@@ -24,6 +24,8 @@ mod deployment;
 #[path = "../../dns_wire.rs"]
 mod dns_wire;
 #[cfg(unix)]
+mod gate_tls;
+#[cfg(unix)]
 mod go;
 #[cfg(unix)]
 mod installation;
@@ -109,6 +111,8 @@ fn main() {
             attack_catalog::gate::run().expect("attack catalog Gate supervisor")
         }
         Some("--attack-client") => attack_catalog::client::run(),
+        Some("--gate-tls") => attack_catalog::gate::run_tls().expect("TLS Gate supervisor"),
+        Some("--gate-tls-client") => gate_tls::client::run(),
         Some("--deployment-edge") => deployment::edge::run().expect("deployment edge relays"),
         Some("--deployment-custody") => deployment::custody::run(),
         Some("--deployment-client") => deployment::client::run(),

@@ -26,7 +26,7 @@ mod health;
 mod lab_ca;
 mod origin;
 mod report;
-mod tls_driver;
+pub(crate) mod tls_driver;
 mod witness;
 
 pub use dns_canary::probe as dns_probe;
