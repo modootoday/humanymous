@@ -198,6 +198,50 @@ impl AdminPlane {
                 label(&policy.version())
             );
         }
+        if let Some(logger) = &self.operational_log {
+            let write_errors: u64 = logger
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .stats()
+                .iter()
+                .map(|sink| sink.write_errors)
+                .fold(0u64, u64::saturating_add);
+            single(
+                &mut out,
+                "hmn_gate_operational_log_queue_depth",
+                "Operational diagnostic records currently waiting for a sink.",
+                "gauge",
+                0,
+            );
+            family(
+                &mut out,
+                "hmn_gate_operational_log_dropped_total",
+                "Best-effort operational diagnostic records dropped before a sink.",
+                "counter",
+            );
+            for level in ["debug", "info", "warn", "error"] {
+                for reason in ["queue_full", "closed"] {
+                    let _ = writeln!(
+                        out,
+                        "hmn_gate_operational_log_dropped_total{{reason=\"{reason}\",level=\"{level}\"}} 0"
+                    );
+                }
+            }
+            single(
+                &mut out,
+                "hmn_gate_operational_log_write_errors_total",
+                "Operational diagnostic sink write, flush, or close failures.",
+                "counter",
+                write_errors,
+            );
+            single(
+                &mut out,
+                "hmn_gate_operational_log_sink_healthy",
+                "Whether every configured operational diagnostic sink has avoided a write error.",
+                "gauge",
+                u8::from(write_errors == 0),
+            );
+        }
         Response {
             status: 200,
             content_type: CONTENT_TYPE,

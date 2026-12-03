@@ -282,3 +282,73 @@ fn a_bare_plane_reports_zeros_and_no_config_version() {
     assert!(text.contains("hmn_gate_settings_apply_total{result=\"applied\"} 0\n"));
     assert!(!text.contains("hmn_gate_config_version"), "{text}");
 }
+
+#[test]
+fn operational_log_families_match_go_golden_and_track_write_errors() {
+    use crate::gateway::logging::{
+        Identity, Level, OperationalLogger, RawSettings, Role as LogRole, Settings as LogSettings,
+    };
+
+    struct FailingWriter;
+    impl std::io::Write for FailingWriter {
+        fn write(&mut self, _buf: &[u8]) -> std::io::Result<usize> {
+            Err(std::io::Error::other("simulated sink failure"))
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Err(std::io::Error::other("simulated flush failure"))
+        }
+    }
+
+    let raw = RawSettings {
+        level: "info",
+        console_format: "plain",
+        console_stream: "stderr",
+        plain_file: "",
+        jsonl_file: "",
+    };
+    let settings = LogSettings::validate(LogRole::Gate, &raw).unwrap();
+    let id = Identity::new(LogRole::Gate, "0.1.0", "n1");
+    let healthy_logger = Arc::new(Mutex::new(
+        OperationalLogger::open(
+            id.clone(),
+            &settings,
+            Box::new(Vec::<u8>::new()),
+            Box::new(Vec::<u8>::new()),
+        )
+        .unwrap(),
+    ));
+    let (plane1, _scratch, _) = plane();
+    let plane1 = plane1.with_operational_log(healthy_logger);
+    let (response, text) = scrape(&plane1, Role::Auditor, 0);
+    assert_eq!(response.status, 200);
+    let golden = GOLDEN["applied"].as_str().unwrap();
+    let start = golden
+        .find("# HELP hmn_gate_operational_log_queue_depth")
+        .unwrap();
+    let end = golden.find("# HELP hmn_gate_goroutines").unwrap();
+    let expected_block = &golden[start..end];
+    assert!(
+        text.ends_with(expected_block),
+        "operational_log block diverged from Go golden:\nACTUAL:\n{text}\nEXPECTED SUFFIX:\n{expected_block}"
+    );
+
+    let failing_logger = Arc::new(Mutex::new(
+        OperationalLogger::open(
+            id,
+            &settings,
+            Box::new(FailingWriter),
+            Box::new(FailingWriter),
+        )
+        .unwrap(),
+    ));
+    failing_logger
+        .lock()
+        .unwrap()
+        .emit(Duration::from_secs(1), Level::Info, "probe", &[]);
+    let (plane2, _scratch2, _) = plane();
+    let plane2 = plane2.with_operational_log(failing_logger);
+    let (response2, text2) = scrape(&plane2, Role::Auditor, 0);
+    assert_eq!(response2.status, 200);
+    assert!(text2.contains("hmn_gate_operational_log_write_errors_total 1\n"));
+    assert!(text2.contains("hmn_gate_operational_log_sink_healthy 0\n"));
+}

@@ -125,7 +125,29 @@ pub struct ServiceHost {
 impl ServiceHost {
     /// Authenticate existing credentials before exposing a ready listener.
     pub async fn bind(configuration: Configuration) -> io::Result<Self> {
-        Self::bind_inner(configuration, None, None, None, None, None, None).await
+        Self::bind_inner(configuration, None, None, None, None, None, None, None).await
+    }
+
+    /// Bind the gateway with optional witness, TLS config, and shared
+    /// operational logger (exposed on the admin listener's Prometheus metrics
+    /// when configured).
+    pub async fn bind_with_logger(
+        configuration: Configuration,
+        witness: Option<ExternalWitness>,
+        tls: Option<Arc<rustls::ServerConfig>>,
+        operational_log: Option<Arc<Mutex<crate::gateway::logging::OperationalLogger>>>,
+    ) -> io::Result<Self> {
+        Self::bind_inner(
+            configuration,
+            witness,
+            None,
+            None,
+            None,
+            tls,
+            None,
+            operational_log,
+        )
+        .await
     }
 
     /// Consume a pinned external client. No witness failure permits fallback.
@@ -133,7 +155,17 @@ impl ServiceHost {
         configuration: Configuration,
         witness: ExternalWitness,
     ) -> io::Result<Self> {
-        Self::bind_inner(configuration, Some(witness), None, None, None, None, None).await
+        Self::bind_inner(
+            configuration,
+            Some(witness),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        .await
     }
 
     /// Bind a separately authorized native management service in the same custody
@@ -143,7 +175,17 @@ impl ServiceHost {
         witness: Option<ExternalWitness>,
         policy: ManagementPolicy,
     ) -> io::Result<Self> {
-        Self::bind_inner(configuration, witness, Some(policy), None, None, None, None).await
+        Self::bind_inner(
+            configuration,
+            witness,
+            Some(policy),
+            None,
+            None,
+            None,
+            None,
+            None,
+        )
+        .await
     }
 
     /// Explicit operator recovery with an independently pinned head and witness.
@@ -159,6 +201,7 @@ impl ServiceHost {
             Some(witness),
             management,
             Some(tail),
+            None,
             None,
             None,
             None,
@@ -182,6 +225,7 @@ impl ServiceHost {
             Some(settings),
             None,
             None,
+            None,
         )
         .await
     }
@@ -201,6 +245,7 @@ impl ServiceHost {
             management,
             Some(tail),
             Some(settings),
+            None,
             None,
             None,
         )
@@ -225,6 +270,7 @@ impl ServiceHost {
             settings,
             Some(tls),
             None,
+            None,
         )
         .await
     }
@@ -248,10 +294,12 @@ impl ServiceHost {
             Some(settings),
             tls,
             Some(operator),
+            None,
         )
         .await
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn bind_inner(
         mut configuration: Configuration,
         witness: Option<ExternalWitness>,
@@ -260,6 +308,7 @@ impl ServiceHost {
         settings_policy: Option<SettingsPolicy>,
         tls: Option<Arc<rustls::ServerConfig>>,
         operator: Option<crate::gateway::management::OperatorPolicy>,
+        operational_log: Option<Arc<Mutex<crate::gateway::logging::OperationalLogger>>>,
     ) -> io::Result<Self> {
         configuration
             .validate()
@@ -340,8 +389,14 @@ impl ServiceHost {
         let engine = humanymous_core::scoring::engine::Engine::default();
         let admin = match &configuration.admin {
             Some(config) => Some(
-                admin::AdminService::bind(config, &configuration, audit.clone(), &engine.model)
-                    .await?,
+                admin::AdminService::bind(
+                    config,
+                    &configuration,
+                    audit.clone(),
+                    &engine.model,
+                    operational_log,
+                )
+                .await?,
             ),
             None => None,
         };

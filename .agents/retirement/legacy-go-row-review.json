@@ -2765,7 +2765,7 @@
       "gaps": [
         "divergence: Go served the admin listener over self-signed TLS and allowed it off-host (optional -admin-mtls-ca); the runtime admin listener is plaintext HTTP/1.1 on loopback only",
         "divergence: Go's local-demo dev tokens and per-boot random tokens for unlisted roles are not minted; operators come only from the configured bearer table (owner decision #2: provisioning is configuration-driven)",
-        "virtual-usb routes, and of the metrics route on the served admin listener the four operational_log_* families (the binary's logger is not shared with the admin plane) and the Go runtime gauges goroutines, heap_alloc_bytes and sys_bytes (no Rust counterpart, accepted deviation); the four audit-chain families (hmn_gate_audit_records_total, audit_checkpoints_total, audit_integrity_ok, audit_witnessed) and chain read routes (integrity, proof, audit, incidents, keys, checkpoints) are served by the admin listener with SealedAudit attached via Chain::from_sealed and refresh_integrity_metrics called at boot and on the 1-minute tick (PR #214, 2026-12-03)",
+        "virtual-usb routes, and of the metrics route on the served admin listener the four operational_log_* families are now served via AdminPlane::with_operational_log shared from gateway/main.rs (Go-golden pinned) and the Go runtime gauges goroutines, heap_alloc_bytes and sys_bytes (no Rust counterpart, accepted deviation); the four audit-chain families (hmn_gate_audit_records_total, audit_checkpoints_total, audit_integrity_ok, audit_witnessed) and chain read routes (integrity, proof, audit, incidents, keys, checkpoints) are served by the admin listener with SealedAudit attached via Chain::from_sealed and refresh_integrity_metrics called at boot and on the 1-minute tick (PR #214, 2026-12-03)",
         "kill-switch commit (signed node kill)",
         "intake path that stages retained PermanentBan permits into the plane",
         "intake path that stages ledger-issued ErasurePermits into the plane and the periodic RunDueShreds caller with the attached chain's latest checkpoint"
@@ -3626,7 +3626,7 @@
       "gaps": [
         "boot global monitor posture on the served path (the kill-switch half is decided: owner decision #6 keeps the signed one-way node kill; Go's reversible global monitor flip is an accepted deviation, not ported)",
         "erasure shred runner: the service now composes the admin plane, but nothing stages ledger-issued erasure permits and no periodic AdminPlane::run_due_shreds caller runs",
-        "projection/operational metrics: gateway::admin_plane::metrics serves Go's names and labels on the admin listener (owner decision #5), including the four audit-chain families via SealedAudit attached in AdminService::bind (PR #214), except the four operational_log_* families (the binary's logger is not shared with the admin plane) and the Go runtime gauges goroutines, heap_alloc_bytes and sys_bytes (no Rust counterpart, accepted deviation)",
+        "projection/operational metrics: gateway::admin_plane::metrics serves Go's names and labels on the admin listener (owner decision #5), including the four audit-chain families via SealedAudit attached in AdminService::bind (PR #214), except the four operational_log_* families are now served via AdminPlane::with_operational_log shared from gateway/main.rs (Go-golden pinned) and the Go runtime gauges goroutines, heap_alloc_bytes and sys_bytes (no Rust counterpart, accepted deviation)",
         "settings-driven module modes (owner decision #3): every KnownGates mode is read from the active overlay on the request path (gate.ban, gate.spoof_header, gate.verdict_token, gate.recon_sweep, gate.inject, gate.attest_floor) except gate.smuggle: the runtime's strict HTTP framing refuses smuggling shapes in every mode (stricter than Go, whose smuggle gate could be set to monitor)"
       ],
       "retire_basis": null,
@@ -4158,7 +4158,7 @@
         "TestAuditSubjectFilter": "crates/sdk/humanymous-runtime/src/gateway/operations/audit_search/tests.rs::audit_subject_filter"
       },
       "gaps": [
-        "TestAdminMetricsExposition also expects the four operational_log_* families (the binary's logger is not shared with the admin plane) and the Go runtime gauges goroutines, heap_alloc_bytes and sys_bytes (no Rust counterpart, accepted deviation); the four audit-chain families (hmn_gate_audit_records_total, audit_checkpoints_total, audit_integrity_ok, audit_witnessed) and all other families are served by the admin listener (PR #214, pinned in gateway::tests::service::exposure)"
+        "TestAdminMetricsExposition also expects the four operational_log_* families are now served via AdminPlane::with_operational_log shared from gateway/main.rs (Go-golden pinned) and the Go runtime gauges goroutines, heap_alloc_bytes and sys_bytes (no Rust counterpart, accepted deviation); the four audit-chain families (hmn_gate_audit_records_total, audit_checkpoints_total, audit_integrity_ok, audit_witnessed) and all other families are served by the admin listener (PR #214, pinned in gateway::tests::service::exposure)"
       ],
       "retire_basis": null,
       "confidence": "medium",

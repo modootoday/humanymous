@@ -38,7 +38,9 @@ fn since_epoch() -> std::time::Duration {
         .unwrap_or_default()
 }
 
-fn run(log: &mut Option<OperationalLogger>) -> Result<(), &'static str> {
+fn run(
+    log: &mut Option<std::sync::Arc<std::sync::Mutex<OperationalLogger>>>,
+) -> Result<(), &'static str> {
     let arguments: Vec<_> = std::env::args_os().skip(1).collect();
     if io::stdin().is_terminal() || io::stdout().is_terminal() {
         return Err("private inherited configuration/readiness pipes required");
@@ -63,7 +65,7 @@ fn run(log: &mut Option<OperationalLogger>) -> Result<(), &'static str> {
             )
             .map_err(|refusal| refusal.code())?;
         logging.emit_configured(&mut logger, since_epoch());
-        *log = Some(logger);
+        *log = Some(std::sync::Arc::new(std::sync::Mutex::new(logger)));
     }
     // B02: a `tls` request selects exactly one certificate source (Go -tls-cert/
     // -tls-key, -acme-*, or the explicit dev certificate) before custody opens.
@@ -76,19 +78,20 @@ fn run(log: &mut Option<OperationalLogger>) -> Result<(), &'static str> {
         .map_err(|error| error.code())?;
     // Configured inherited witness pipes are pinned before custody is opened.
     let witness = inherited_witness(&config).map_err(|_| "witness input")?;
+    let shared_log = log.clone();
     let runtime = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
         .enable_all()
         .build()
         .map_err(|_| "runtime")?;
     runtime.block_on(async move {
-        let host = match (&tls, witness) {
-            (Some(tls), witness) => {
-                ServiceHost::bind_tls(config, witness, None, None, None, tls.server_config()).await
-            }
-            (None, Some(witness)) => ServiceHost::bind_with_witness(config, witness).await,
-            (None, None) => ServiceHost::bind(config).await,
-        }
+        let host = ServiceHost::bind_with_logger(
+            config,
+            witness,
+            tls.as_ref().map(listener::PreparedTls::server_config),
+            shared_log,
+        )
+        .await
         .map_err(|_| "service startup")?;
         // ACME renewal (Go autocert) runs beside the bound listener, which
         // answers its TLS-ALPN-01 validation handshakes.
@@ -181,8 +184,11 @@ fn main() {
     let mut log = None;
     if let Err(error) = run(&mut log) {
         // Legacy gateFatalf: only a fixed class of the static error is logged.
-        if let Some(logger) = log.as_mut() {
-            emit_gate_fatal(logger, since_epoch(), fatal_class(error));
+        if let Some(logger) = log.as_ref() {
+            let mut guard = logger
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            emit_gate_fatal(&mut guard, since_epoch(), fatal_class(error));
         }
         eprintln!("humanymous-runtime: {error}");
         std::process::exit(1);

@@ -556,6 +556,7 @@ pub struct AdminPlane {
     policy: Option<policy::Policy>,
     settings: Option<settings::Settings>,
     models: Option<models::Models>,
+    operational_log: Option<Arc<Mutex<crate::gateway::logging::OperationalLogger>>>,
 }
 
 impl AdminPlane {
@@ -585,7 +586,19 @@ impl AdminPlane {
             policy: None,
             settings: None,
             models: None,
+            operational_log: None,
         }
+    }
+
+    /// Attach the process's operational logger so `GET metrics` exposes the
+    /// four `hmn_gate_operational_log_*` Prometheus families from live sink
+    /// counters instead of omitting them.
+    pub fn with_operational_log(
+        mut self,
+        logger: Arc<Mutex<crate::gateway::logging::OperationalLogger>>,
+    ) -> Self {
+        self.operational_log = Some(logger);
+        self
     }
 
     /// Attach the legacy operator ops routes (Go cmd/server/ops.go) to this
