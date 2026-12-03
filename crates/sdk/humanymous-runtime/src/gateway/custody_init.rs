@@ -106,7 +106,8 @@ mod tests {
     struct Scratch(PathBuf);
     impl Scratch {
         fn new() -> Self {
-            let path = std::env::temp_dir().join(format!(
+            let base = fs::canonicalize(std::env::temp_dir()).unwrap();
+            let path = base.join(format!(
                 "humanymous-custody-init-{}-{}",
                 std::process::id(),
                 COUNTER.fetch_add(1, Ordering::Relaxed)

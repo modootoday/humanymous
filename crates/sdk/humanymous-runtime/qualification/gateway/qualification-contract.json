@@ -7,8 +7,8 @@
   "library": {
     "target": "lib",
     "expected_counts": {
-      "linux": 985,
-      "macos": 985,
+      "linux": 990,
+      "macos": 990,
       "windows": 934
     },
     "common_test_names": [
@@ -969,6 +969,11 @@
       "gateway::ban::tests::dual_control::broad_ban_needs_matching_grant",
       "gateway::ban::tests::dual_control::permanent_ban_persists_and_resists_single_operator_lift",
       "gateway::ban::tests::dual_control::temporary_ban_cannot_replace_permanent",
+      "gateway::custody_init::tests::create_once_creates_sealed_custody_and_refuses_existing",
+      "gateway::custody_init::tests::created_custody_opens_with_sealed_log",
+      "gateway::custody_init::tests::refuses_pending_custody_transaction",
+      "gateway::custody_init::tests::refuses_symlinked_and_permission_widened_directory",
+      "gateway::custody_init::tests::refuses_weak_or_empty_passphrase",
       "gateway::logging::tests::file_sink_rejects_symlink",
       "gateway::tests::edge::dual_control::ledger::r162_commit_then_edge_denies",
       "gateway::tests::service::credentials::credentials_object_names_at_least_one_nonempty_file",
@@ -982,10 +987,10 @@
       "gateway::tests::service::exposure::unix_admin_model_refusals",
       "gateway::tests::service::exposure::unix_public_tls_edge_and_loopback_admin_listener",
       "gateway::tests::service::exposure::unix_without_admin_records_carry_a_signed_version",
+      "gateway::tests::service::hosted_only_witnessed_settings_commit_invalidates_sessions_and_restores",
       "gateway::tests::service::inject::unix_configured_inject_is_reported_and_refused_routes_stop_startup",
       "gateway::tests::service::recon_sweep::unix_configured_recon_sweep_is_reported_in_readiness",
       "gateway::tests::service::recon_sweep::unix_refused_recon_sweep_bounds_stop_startup",
-      "gateway::tests::service::hosted_only_witnessed_settings_commit_invalidates_sessions_and_restores",
       "gateway::tests::service::settings_operator::native_operator_commit_is_witnessed_cas_and_invalidates_sessions",
       "gateway::tests::service::trusted_proxies::trusted_proxies_need_a_public_listener_and_a_narrow_allowlist",
       "gateway::tests::service::trusted_proxies::unix_public_listener_keys_bans_on_the_socket_peer",
