@@ -34,18 +34,94 @@ pub use shutdown::{ShutdownRequest, StopBudget};
 
 /// Read one private document. Validating the opened input's provenance is the
 /// caller's responsibility; this helper does not certify an arbitrary file.
+/// Fixed non-configurable secret path used only when stdin reaches immediate
+/// EOF (0 bytes) under unattended container orchestration (roadmap 2j).
+pub const CONTAINER_SECRET_CONFIG_PATH: &str = "/run/secrets/humanymous_runtime_config";
+
+/// Read and validate one private configuration document (<= 64 KiB) from `input`.
 pub fn read_configuration(input: impl Read) -> io::Result<Configuration> {
     let mut bytes = Zeroizing::new(Vec::new());
     input.take(65_537).read_to_end(&mut bytes)?;
+    decode_configuration_bytes(&bytes)
+}
+
+fn decode_configuration_bytes(bytes: &[u8]) -> io::Result<Configuration> {
+    if bytes.is_empty() {
+        return Err(io::Error::other("configuration empty"));
+    }
     if bytes.len() > 65_536 {
         return Err(io::Error::other("configuration budget"));
     }
     let configuration: Configuration =
-        serde_json::from_slice(&bytes).map_err(|_| io::Error::other("configuration JSON"))?;
+        serde_json::from_slice(bytes).map_err(|_| io::Error::other("configuration JSON"))?;
     configuration
         .validate()
         .map_err(|_| io::Error::other("configuration invalid"))?;
     Ok(configuration)
+}
+
+/// Read private configuration from `input` (stdin); if and only if `input`
+/// yields zero bytes (immediate EOF), read from the fixed owner-only regular
+/// file `secret_path` on Unix (roadmap 2j). Any non-empty invalid/truncated/
+/// oversized `input` fails closed without consulting `secret_path`.
+pub fn read_configuration_from_stdin_or_secret(
+    input: impl Read,
+    secret_path: &std::path::Path,
+) -> io::Result<Configuration> {
+    let mut bytes = Zeroizing::new(Vec::new());
+    input.take(65_537).read_to_end(&mut bytes)?;
+    if !bytes.is_empty() {
+        return decode_configuration_bytes(&bytes);
+    }
+    read_private_secret_configuration(secret_path)
+}
+
+#[cfg(unix)]
+fn read_private_secret_configuration(path: &std::path::Path) -> io::Result<Configuration> {
+    use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
+
+    let lmeta = std::fs::symlink_metadata(path)?;
+    if lmeta.file_type().is_symlink() || !lmeta.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "configuration secret must be a regular file",
+        ));
+    }
+    let file = std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc_o_nofollow())
+        .open(path)?;
+    let meta = file.metadata()?;
+    if !meta.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "configuration secret must be a regular file",
+        ));
+    }
+    if meta.mode() & 0o077 != 0 {
+        return Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            "configuration secret must not be group- or world-accessible",
+        ));
+    }
+    let euid = rustix::process::geteuid().as_raw();
+    if meta.uid() != euid {
+        return Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            "configuration secret owner mismatch",
+        ));
+    }
+    read_configuration(file)
+}
+
+#[cfg(unix)]
+fn libc_o_nofollow() -> i32 {
+    rustix::fs::OFlags::NOFOLLOW.bits() as i32
+}
+
+#[cfg(not(unix))]
+fn read_private_secret_configuration(_path: &std::path::Path) -> io::Result<Configuration> {
+    Err(io::Error::other("configuration empty"))
 }
 
 /// How often the snapshot file is checked for an operator update.

@@ -1884,3 +1884,35 @@ possible, readiness keeps reporting witness independence as unqualified, and
 across exec, and in-process pipes) are component evidence only. The Docker
 `runtime-binary-witness-transport` case is the completion authority; it can
 now be authored against this input but is not part of this delta.
+
+### Unattended container configuration secret (roadmap 2j)
+
+Docker Compose (`deployments/compose.release.yaml`) and Kubernetes
+(`deployments/k8s/deployment.yaml`) need unattended startup without an
+interactive `docker compose run -T … < runtime.json` or `kubectl attach -i`
+step, while preserving every startup boundary: `humanymous-runtime` still
+refuses argv (except explicit `attestation-provision`, `attestation-answer`,
+and `core` modes), still refuses a terminal on stdin or stdout, and never reads
+configuration or passphrases from environment variables or a public mount.
+
+Mechanism. Standard input remains primary (systemd continues using
+`StandardInput=file:/etc/humanymous/runtime.json`, and supervisors that pipe
+configuration on stdin behave identically). If standard input delivers at least
+one byte, the binary decodes only standard input and never consults the
+filesystem—truncated, invalid, or oversized (> 65,536 bytes) stdin fails closed
+before custody or bind. Only when standard input reaches immediate EOF (zero
+bytes, as under `docker compose up` or a Kubernetes Deployment without
+`stdinOnce`) does the Unix entrypoint read the single fixed, non-configurable
+secret path `/run/secrets/humanymous_runtime_config`.
+
+Fail-closed rules (all enforced before custody or bind):
+- Missing file, symlink (`O_NOFOLLOW` / `symlink_metadata`), or non-regular
+  file (directory, FIFO, socket, device) refuses startup.
+- Group- or world-accessible permissions (`mode & 0o077 != 0`) or owner UID
+  different from the process effective UID refuses startup.
+- Empty, truncated/invalid JSON, or oversized (> 65,536 bytes) input refuses
+  startup.
+- Raw configuration bytes are held in a `Zeroizing<Vec<u8>>` buffer and
+  zeroized immediately after decoding.
+- Non-Unix hosts keep stdin-only startup and fail closed on empty stdin.
+

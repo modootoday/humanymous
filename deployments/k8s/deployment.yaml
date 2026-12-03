@@ -64,9 +64,9 @@ spec:
           image: ghcr.io/modootoday/humanymous-runtime:latest
           imagePullPolicy: Always
           # No command or args: the entrypoint is /usr/local/bin/humanymous-runtime
-          # and it refuses any argument. Configuration arrives on stdin.
-          stdin: true
-          stdinOnce: true
+          # and it refuses any argument. Unattended container startup (roadmap 2j)
+          # reads the mounted 0400 secret when stdin reaches immediate EOF.
+          stdin: false
           tty: false                # the binary refuses a terminal on stdin or stdout
           # No ports: the runtime binds 127.0.0.1:8444 (`listen`), reachable only
           # from containers in this pod. No probes: the image has no shell, the
@@ -92,6 +92,10 @@ spec:
               mountPath: /tmp               # scratch on read-only rootfs
             - name: data
               mountPath: /var/lib/humanymous  # audit WAL + sealed custody (persistent)
+            - name: runtime-config
+              mountPath: /run/secrets/humanymous_runtime_config
+              subPath: runtime.json
+              readOnly: true
         # PLACEHOLDER: your TLS front proxy. It terminates TLS on :8443, forwards
         # the inventoried routes to the runtime at 127.0.0.1:8444, and serves or
         # forwards everything else (health checks, static assets) straight to the
@@ -119,3 +123,7 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: hmn-data
+        - name: runtime-config
+          secret:
+            secretName: humanymous-runtime-configuration
+            defaultMode: 0400
