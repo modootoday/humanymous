@@ -165,10 +165,17 @@ docker compose -f compose.release.yaml run --rm -T runtime < runtime.json
 ```
 
 The image ships an empty `/var/lib/humanymous` owned by uid/gid 65532 with mode 0700,
-so Docker gives a new `hmn-data` volume that owner and mode on first mount. Sealed
-audit custody (`keys/`) must exist before the first start, and no shipped Rust
-command provisions it yet (roadmap item 2k). The full Go flag mapping and every gap are in
-[`k8s/README.md`](k8s/README.md#go-flag-mapping).
+so Docker gives a new `hmn-data` volume that owner and mode on first mount. Provision
+sealed audit custody (`keys/keys.sealed`) once before the first start using the
+shipped CLI command (passphrase on stdin only, never argv or env):
+
+```bash
+printf '%s\n' "$PASSPHRASE" | humanymous custody-init --directory /var/lib/humanymous/keys
+```
+
+The command refuses existing, pending, symlinked, or permission-widened custody and
+prints only `{"created":true,"writer_public_key":"<64-hex>"}`. The full Go flag
+mapping and remaining gaps are in [`k8s/README.md`](k8s/README.md#go-flag-mapping).
 
 Beyond Compose, two more ways to run the same runtime ship here: **[`k8s/`](k8s/)**:
 Deployment/Service/PVC/Secret manifests (hardened, edge placeholder sidecar, configuration

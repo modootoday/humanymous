@@ -104,10 +104,13 @@ them.
   Running. The CLI's `humanymous runtime-host --plan` reads a file, but on Linux
   its unseal secret backend is unsupported and its plan accepts only
   `humanymous-lab-` service names.
-- **Custody provisioning (blocker).** The runtime opens existing sealed custody
-  (`keys/keys.sealed`) and never creates it. The Go Gate created its keystore
-  from `HMN_UNSEAL` on first boot. No shipped Rust command provisions custody
-  yet; the only provisioning code is the Docker lab supervisor.
+- **Custody provisioning.** The runtime opens existing sealed custody
+  (`keys/keys.sealed`) and never creates it at startup. Provision it once on the
+  PVC's owner-only `keys/` directory (uid 65532, mode 0700) with the shipped CLI
+  command (passphrase on stdin only, never argv or env):
+  `humanymous custody-init --directory /var/lib/humanymous/keys`. It refuses
+  existing, pending, symlinked, or permission-widened custody and prints only
+  the public `writer_public_key` receipt.
 - **Public listener, TLS, ACME.** `listen` and `origin` must be loopback, and the
   binary serves plain HTTP/1.1 on loopback. A front proxy in the same network
   namespace is required.

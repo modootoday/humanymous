@@ -41,11 +41,16 @@ is the only writable location.
 ## 3. Provision sealed audit custody
 
 The runtime opens existing custody (`/var/lib/humanymous/keys/keys.sealed`)
-and never creates it. The Go `gate` created its keystore from `HMN_UNSEAL` on
-first boot; **no shipped Rust command provisions custody yet**. Until one ships,
-this unit cannot start on a fresh host. The only provisioning code today is the
-Docker lab supervisor (`test/lab/runtime/src/product_e2e/gate.rs`), which is
-not an operator tool.
+and never creates it at startup. Provision it once as the `humanymous` user,
+delivering the passphrase exclusively on stdin (16..=4096 non-NUL bytes, never
+argv or environment variables):
+
+```bash
+sudo -u humanymous humanymous custody-init --directory /var/lib/humanymous/keys < /path/to/private-passphrase-file
+```
+
+The command refuses existing `keys.sealed`, pending `keys.pending`, symlinks,
+and widened permissions, and prints only `{"created":true,"writer_public_key":"<64-hex>"}`.
 
 ## 4. Write the configuration document
 
