@@ -51,10 +51,15 @@ pub fn read_passphrase(input: impl Read) -> io::Result<Zeroizing<Vec<u8>>> {
     Ok(bytes)
 }
 
-/// Create `keys.sealed` once in `directory` using the passphrase read from `input`.
-pub fn init_custody(directory: &Path, input: impl Read) -> io::Result<CustodyReceipt> {
+/// Create `keys.sealed` once in `directory` for `owner` using the passphrase
+/// read from `input`.
+pub fn init_custody(
+    directory: &Path,
+    owner: Owner,
+    input: impl Read,
+) -> io::Result<CustodyReceipt> {
     let passphrase = read_passphrase(input)?;
-    let writer_public = create_custody_once(directory, Owner::CurrentUser, &passphrase)?;
+    let writer_public = create_custody_once(directory, owner, &passphrase)?;
     Ok(CustodyReceipt {
         created: true,
         writer_public_key: hex::encode(writer_public),
@@ -64,29 +69,33 @@ pub fn init_custody(directory: &Path, input: impl Read) -> io::Result<CustodyRec
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use std::fs;
+    #[cfg(unix)]
     use std::path::PathBuf;
+    #[cfg(unix)]
     use std::sync::atomic::{AtomicU64, Ordering};
 
+    #[cfg(unix)]
     static COUNTER: AtomicU64 = AtomicU64::new(0);
 
+    #[cfg(unix)]
     struct Scratch(PathBuf);
+    #[cfg(unix)]
     impl Scratch {
         fn new() -> Self {
+            use std::os::unix::fs::PermissionsExt;
             let path = std::env::temp_dir().join(format!(
                 "humanymous-cli-custody-{}-{}",
                 std::process::id(),
                 COUNTER.fetch_add(1, Ordering::Relaxed)
             ));
             fs::create_dir(&path).unwrap();
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).unwrap();
-            }
+            fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).unwrap();
             Self(path)
         }
     }
+    #[cfg(unix)]
     impl Drop for Scratch {
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
@@ -109,23 +118,23 @@ mod tests {
         assert!(read_passphrase(&oversized[..]).is_err());
     }
 
+    #[cfg(unix)]
     #[test]
     fn init_custody_creates_once_and_refuses_existing() {
+        use std::os::unix::fs::PermissionsExt;
         let dir = Scratch::new();
         let keys = dir.0.join("keys");
         fs::create_dir(&keys).unwrap();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            fs::set_permissions(&keys, fs::Permissions::from_mode(0o700)).unwrap();
-        }
+        fs::set_permissions(&keys, fs::Permissions::from_mode(0o700)).unwrap();
         let pass = b"strong-passphrase-for-cli-custody-init-2026!\n";
-        let receipt = init_custody(&keys, &pass[..]).unwrap();
+        let receipt = init_custody(&keys, Owner::CurrentUser, &pass[..]).unwrap();
         assert!(receipt.created);
         assert_eq!(receipt.writer_public_key.len(), 64);
         assert!(keys.join("keys.sealed").exists());
         assert_eq!(
-            init_custody(&keys, &pass[..]).unwrap_err().kind(),
+            init_custody(&keys, Owner::CurrentUser, &pass[..])
+                .unwrap_err()
+                .kind(),
             io::ErrorKind::AlreadyExists
         );
     }

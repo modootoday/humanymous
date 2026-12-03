@@ -28,22 +28,36 @@ pub(super) fn runtime_host(arguments: Vec<String>) -> Result<()> {
     Ok(())
 }
 
-/// `humanymous custody-init --directory PATH`: create `keys.sealed` once in an
-/// owner-only directory, reading the passphrase exclusively from stdin.
+/// `humanymous custody-init --directory PATH [--owner-sid SID]`: create
+/// `keys.sealed` once in an owner-only directory, reading the passphrase
+/// exclusively from stdin.
 #[cfg(feature = "runtime-service")]
 pub(super) fn custody_init(arguments: Vec<String>) -> Result<()> {
     let mut arguments = arguments.into_iter();
     let mut directory = None;
+    #[cfg(windows)]
+    let mut owner_sid = None;
     while let Some(flag) = arguments.next() {
         match flag.as_str() {
             "--directory" if directory.is_none() => {
                 directory = Some(arguments.next().ok_or("--directory value required")?)
             }
+            #[cfg(windows)]
+            "--owner-sid" if owner_sid.is_none() => {
+                owner_sid = Some(arguments.next().ok_or("--owner-sid value required")?)
+            }
             _ => return Err("unknown or duplicate custody-init option".into()),
         }
     }
     let directory = directory.ok_or("--directory required")?;
-    let receipt = humanymous_cli::custody::init_custody(Path::new(&directory), std::io::stdin())?;
+    #[cfg(unix)]
+    let owner = humanymous_runtime::audit::keys::custody::Owner::CurrentUser;
+    #[cfg(windows)]
+    let owner = humanymous_runtime::audit::keys::custody::Owner::WindowsSid(
+        owner_sid.ok_or("--owner-sid required on Windows")?,
+    );
+    let receipt =
+        humanymous_cli::custody::init_custody(Path::new(&directory), owner, std::io::stdin())?;
     println!("{}", serde_json::to_string(&receipt)?);
     Ok(())
 }

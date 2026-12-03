@@ -2445,14 +2445,14 @@
     },
     {
       "source": "crates/cli/src/commands.rs",
-      "sha256": "ca6bee9bd7ae58267c081595934cac4e9f61161983c962c3e8d292704f9175ba",
+      "sha256": "8814629e0c27425b5a5b4135b999dda84a32dffbc871f5f358d2e7632dfca6cd",
       "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session, roadmap 2k custody-init; independent agent review pending)",
       "pages": [
         "docs/reference/install-requirements.md",
         "docs/reference/cli-config-policy.md",
         "docs/how-to/update-ip-reputation-feed.md"
       ],
-      "notes": "Complete147-line strict service/runtime-host CLI composition. Unknown/duplicate options refused, activate and dry mutually exclusive; doctor read-only requires observed running/diagnostic report. Install/upgrade/rollback/remove delegate to ServicePlan; mutation authorization and filesystem/native guarantees require underlying code, not argument parsing. Success JSON keeps product_qualified false. Re-reviewed 2026-11-18: adds the feature-gated ip-intel command (update, sources, inspect) with strict argument parsing; a partial update prints its report and exits non-zero. Re-reviewed 2026-11-18 for PR #123 review fixes: ip-intel update gains the strict single-use --allow-unpinned-checkout flag (duplicate refused, default off) that sets UpdatePlan.allow_unpinned; the usage text names it. No other command changes. Re-reviewed 2026-11-18 for PR #123 second review: ip-intel update refuses a --source named twice at parse time, and the parsed plan goes through ip_intel::check_plan, so an unknown source name or a --url for a source without an operator URL (anything but azure-service-tags) is refused instead of ignored; the strict-argument test covers each refusal. No other command changes. 2026-12-03: adds custody-init --directory PATH handler reading passphrase exclusively from stdin."
+      "notes": "Complete147-line strict service/runtime-host CLI composition. Unknown/duplicate options refused, activate and dry mutually exclusive; doctor read-only requires observed running/diagnostic report. Install/upgrade/rollback/remove delegate to ServicePlan; mutation authorization and filesystem/native guarantees require underlying code, not argument parsing. Success JSON keeps product_qualified false. Re-reviewed 2026-11-18: adds the feature-gated ip-intel command (update, sources, inspect) with strict argument parsing; a partial update prints its report and exits non-zero. Re-reviewed 2026-11-18 for PR #123 review fixes: ip-intel update gains the strict single-use --allow-unpinned-checkout flag (duplicate refused, default off) that sets UpdatePlan.allow_unpinned; the usage text names it. No other command changes. Re-reviewed 2026-11-18 for PR #123 second review: ip-intel update refuses a --source named twice at parse time, and the parsed plan goes through ip_intel::check_plan, so an unknown source name or a --url for a source without an operator URL (anything but azure-service-tags) is refused instead of ignored; the strict-argument test covers each refusal. No other command changes. 2026-12-03: adds custody-init --directory PATH handler reading passphrase exclusively from stdin. 2026-12-03: supports Windows Owner::WindowsSid via --owner-sid and gates Unix Owner::CurrentUser tests."
     },
     {
       "source": "crates/cli/src/installation/mod.rs",
@@ -12763,9 +12763,9 @@
     },
     {
       "source": "crates/cli/src/custody.rs",
-      "sha256": "d08df8824eae74ff09dc2078f15c789acb71892c40cdf39dd1df31bdc21d9cb8",
+      "sha256": "30c4ff66b329fc71713cf8c35e0afa4a1a5a85cbbe2d3a2971bbb35e2cb7b308",
       "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session, roadmap 2k custody-init; independent agent review pending)",
-      "notes": "Shipped CLI create-once custody initialization (roadmap 2k): reads passphrase exclusively from stdin pipe (bounded 4096 bytes, zeroized, never argv/env/logs), invokes gateway::custody_init::create_custody_once, and prints only public writer_public_key JSON receipt.",
+      "notes": "Shipped CLI create-once custody initialization (roadmap 2k): reads passphrase exclusively from stdin pipe (bounded 4096 bytes, zeroized, never argv/env/logs), invokes gateway::custody_init::create_custody_once, and prints only public writer_public_key JSON receipt. 2026-12-03: supports Windows Owner::WindowsSid via --owner-sid and gates Unix Owner::CurrentUser tests.",
       "pages": [
         "docs/reference/install-requirements.md",
         "docs/reference/cli-config-policy.md",
@@ -12774,9 +12774,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/custody_init.rs",
-      "sha256": "b81d569f8d2ca96ac897bf785f330b4777c75751b1844e4894d67b5b403355b9",
+      "sha256": "16ea36c4590eef44b00ffc3953506126a4137c2e5a59fb7995b870deab4860b4",
       "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session, roadmap 2k custody-init; independent agent review pending)",
-      "notes": "Create-once sealed custody helper (roadmap 2k): enforces 16..=4096 non-NUL passphrase policy, refuses symlinks, widened permissions, existing keys.sealed, and pending keys.pending, generates fresh Ed25519 signing seed and HMAC key via OS entropy, and returns only the 32-byte public writer verifying key.",
+      "notes": "Create-once sealed custody helper (roadmap 2k): enforces 16..=4096 non-NUL passphrase policy, refuses symlinks, widened permissions, existing keys.sealed, and pending keys.pending, generates fresh Ed25519 signing seed and HMAC key via OS entropy, and returns only the 32-byte public writer verifying key. 2026-12-03: supports Windows Owner::WindowsSid via --owner-sid and gates Unix Owner::CurrentUser tests.",
       "pages": [
         "docs/reference/on-call-quick-reference.md",
         "docs/standards/draft-v0/validation/implementation-map.md"

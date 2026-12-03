@@ -94,7 +94,7 @@ fn path_present(path: &Path) -> io::Result<bool> {
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use crate::audit::log::{SealedLog, SealedLogOptions, UnlockCredential};
