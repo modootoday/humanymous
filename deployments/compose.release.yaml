@@ -19,7 +19,8 @@
 #   3. provision sealed custody once on the hmn-data volume:
 #      printf '%s\n' "$PASSPHRASE" | humanymous custody-init --directory /var/lib/humanymous/keys
 #   4. docker compose -f compose.release.yaml up -d
-#      (or pipe explicitly: docker compose -f compose.release.yaml run --rm -T runtime < runtime.json)
+#      (or pipe explicitly: docker compose -f compose.release.yaml up -d edge &&
+#       docker compose -f compose.release.yaml run --rm -T runtime < runtime.json)
 #
 # This file ships NO build: and NO secrets; the lab stacks live in
 # deployments/compose.yaml and deployments/lab/.
