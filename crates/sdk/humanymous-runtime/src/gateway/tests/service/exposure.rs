@@ -271,6 +271,38 @@ async fn unix_admin_listener_binds_the_signed_policy_version() {
         "{metrics}"
     );
     assert!(metrics.contains("hmn_gate_bans_active 0"), "{metrics}");
+    assert!(
+        metrics.contains("hmn_gate_audit_records_total "),
+        "{metrics}"
+    );
+    assert!(
+        metrics.contains("hmn_gate_audit_checkpoints_total "),
+        "{metrics}"
+    );
+    assert!(
+        metrics.contains("hmn_gate_audit_integrity_ok "),
+        "{metrics}"
+    );
+    assert!(metrics.contains("hmn_gate_audit_witnessed 0"), "{metrics}");
+    let keys = tokio::task::spawn_blocking(move || {
+        admin_get(admin_address, "/_humanymous/admin/keys", Some(TOKEN))
+    })
+    .await
+    .unwrap();
+    assert!(keys.starts_with("HTTP/1.1 200"), "{keys}");
+    let keys_body: serde_json::Value =
+        serde_json::from_str(keys.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+    assert_eq!(keys_body["key_id"], "k1");
+    assert_eq!(keys_body["sth_public_key"].as_str().map(str::len), Some(64));
+    let integrity = tokio::task::spawn_blocking(move || {
+        admin_get(admin_address, "/_humanymous/admin/integrity", Some(TOKEN))
+    })
+    .await
+    .unwrap();
+    assert!(integrity.starts_with("HTTP/1.1 200"), "{integrity}");
+    let integrity_body: serde_json::Value =
+        serde_json::from_str(integrity.split("\r\n\r\n").nth(1).unwrap()).unwrap();
+    assert_eq!(integrity_body["ok"], true);
     sender
         .send(Some(StopBudget::new(1000, 1000, 5000).unwrap().request()))
         .unwrap();

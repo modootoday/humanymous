@@ -340,13 +340,8 @@ impl ServiceHost {
         let engine = humanymous_core::scoring::engine::Engine::default();
         let admin = match &configuration.admin {
             Some(config) => Some(
-                admin::AdminService::bind(
-                    config,
-                    &configuration,
-                    Box::new(SharedAudit(audit.clone())),
-                    &engine.model,
-                )
-                .await?,
+                admin::AdminService::bind(config, &configuration, audit.clone(), &engine.model)
+                    .await?,
             ),
             None => None,
         };

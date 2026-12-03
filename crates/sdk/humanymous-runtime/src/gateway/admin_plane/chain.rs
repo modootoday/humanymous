@@ -69,10 +69,89 @@ const TOO_MANY: &str = "too many incident lookups";
 const NOT_FOUND: &str = "incident not found";
 const RECON_NOTE: &str = "incident enumeration cap exceeded (bulk-read)";
 
+/// Read/append audit-chain operations shared by a standalone [`Log`] and the
+/// service's custody-bound [`crate::gateway::startup::SealedAudit`].
+pub(super) trait ChainLog: Send {
+    fn len(&self) -> u64;
+    fn checkpoints(&self) -> io::Result<Vec<crate::audit::checkpoint::Checkpoint>>;
+    fn records(&self) -> io::Result<Vec<Record>>;
+    fn writer_public_key(&self) -> [u8; 32];
+    fn witness_public_key(&self) -> Option<[u8; 32]>;
+    fn self_verify(&self) -> crate::audit::verification::Report;
+    fn inclusion_proof_at(
+        &self,
+        sequence: u64,
+        size: u64,
+    ) -> io::Result<Option<crate::audit::log::InclusionProof>>;
+    fn append_record(&mut self, record: Record) -> io::Result<()>;
+}
+
+impl ChainLog for Log {
+    fn len(&self) -> u64 {
+        Log::len(self)
+    }
+    fn checkpoints(&self) -> io::Result<Vec<crate::audit::checkpoint::Checkpoint>> {
+        Log::checkpoints(self)
+    }
+    fn records(&self) -> io::Result<Vec<Record>> {
+        Log::records(self)
+    }
+    fn writer_public_key(&self) -> [u8; 32] {
+        Log::writer_public_key(self)
+    }
+    fn witness_public_key(&self) -> Option<[u8; 32]> {
+        Log::witness_public_key(self)
+    }
+    fn self_verify(&self) -> crate::audit::verification::Report {
+        Log::self_verify(self)
+    }
+    fn inclusion_proof_at(
+        &self,
+        sequence: u64,
+        size: u64,
+    ) -> io::Result<Option<crate::audit::log::InclusionProof>> {
+        Log::inclusion_proof_at(self, sequence, size)
+    }
+    fn append_record(&mut self, record: Record) -> io::Result<()> {
+        Log::append(self, record).map(|_| ())
+    }
+}
+
+impl ChainLog for crate::gateway::startup::SealedAudit {
+    fn len(&self) -> u64 {
+        self.sequence()
+    }
+    fn checkpoints(&self) -> io::Result<Vec<crate::audit::checkpoint::Checkpoint>> {
+        crate::gateway::startup::SealedAudit::checkpoints(self)
+    }
+    fn records(&self) -> io::Result<Vec<Record>> {
+        crate::gateway::startup::SealedAudit::records(self)
+    }
+    fn writer_public_key(&self) -> [u8; 32] {
+        crate::gateway::startup::SealedAudit::writer_public_key(self)
+    }
+    fn witness_public_key(&self) -> Option<[u8; 32]> {
+        crate::gateway::startup::SealedAudit::witness_public_key(self)
+    }
+    fn self_verify(&self) -> crate::audit::verification::Report {
+        crate::gateway::startup::SealedAudit::self_verify(self)
+    }
+    fn inclusion_proof_at(
+        &self,
+        sequence: u64,
+        size: u64,
+    ) -> io::Result<Option<crate::audit::log::InclusionProof>> {
+        crate::gateway::startup::SealedAudit::inclusion_proof_at(self, sequence, size)
+    }
+    fn append_record(&mut self, record: Record) -> io::Result<()> {
+        DurableAudit::append(self, record)
+    }
+}
+
 /// The shared chain, the incident handle key, the per-operator incident
 /// limiter and the cached integrity gauges that `metrics` serves.
 pub struct Chain {
-    log: Arc<Mutex<Log>>,
+    log: Arc<Mutex<dyn ChainLog>>,
     incidents: TokenKey,
     limiter: Mutex<Limiter>,
     integrity_ok: AtomicBool,
@@ -96,6 +175,23 @@ impl Chain {
         incidents: TokenKey,
         limits: rate::Limits,
     ) -> Result<Self, Unavailable> {
+        Self::from_log(log, incidents, limits)
+    }
+
+    /// Attach the serving process's custody-bound [`SealedAudit`] directly.
+    pub(in crate::gateway) fn from_sealed(
+        log: Arc<Mutex<crate::gateway::startup::SealedAudit>>,
+        incidents: TokenKey,
+        limits: rate::Limits,
+    ) -> Result<Self, Unavailable> {
+        Self::from_log(log, incidents, limits)
+    }
+
+    fn from_log(
+        log: Arc<Mutex<dyn ChainLog>>,
+        incidents: TokenKey,
+        limits: rate::Limits,
+    ) -> Result<Self, Unavailable> {
         let config = rate::Config::new(INCIDENT_WINDOW, INCIDENT_SOFT, INCIDENT_HARD, limits)?;
         Ok(Self {
             log,
@@ -108,7 +204,7 @@ impl Chain {
         })
     }
 
-    pub(super) fn log(&self) -> MutexGuard<'_, Log> {
+    pub(super) fn log(&self) -> MutexGuard<'_, dyn ChainLog + 'static> {
         self.log.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
@@ -131,15 +227,14 @@ impl Chain {
 }
 
 /// The plane's audit sink when a chain is attached: append to the shared log.
-struct ChainSink(Arc<Mutex<Log>>);
+struct ChainSink(Arc<Mutex<dyn ChainLog>>);
 
 impl DurableAudit for ChainSink {
     fn append(&mut self, record: Record) -> io::Result<()> {
         self.0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .append(record)
-            .map(|_| ())
+            .append_record(record)
     }
 }
 
