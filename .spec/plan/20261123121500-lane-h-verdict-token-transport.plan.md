@@ -97,8 +97,8 @@ token for a stateless fast path across nodes.
   step-up proof bound to `tokenBind`; `attested` routes hold an unproven
   ALLOW with 401 per `gate.attest_floor`; Go
   TestSettingsAttestationFloorMonitorAuditsWithoutChallenging ported.
-- [ ] Browser collector client for the gateway Pass routes (RIT-signed Pass
-  API calls and the interstitial); a collector change, not part of lane H.
+- [x] Browser collector RIT-signed Pass API client (`BrowserSession::{pass_new, pass_pow, pass_attest, pass_solve}`, bounded `pass_solve_pow`, and `pass_requires_step_up` in `crates/collector/src/pass.rs` and `crates/collector/src/browser/transport/pass.rs`).
+- [ ] Browser Pass interstitial UI and isolated real-browser pilot driving the gateway Pass routes end to end; a collector change, not part of lane H.
 
 ## Verification
 

@@ -1,6 +1,7 @@
 //! Same-origin buffered Fetch owner; no cookie/stream or qualified-producer claim.
 mod bootstrap;
 mod io;
+mod pass;
 mod request;
 #[cfg(all(test, feature = "runtime-pilot"))]
 mod runtime_pilot;
