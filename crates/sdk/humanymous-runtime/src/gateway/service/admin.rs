@@ -96,6 +96,7 @@ impl AdminService {
         configuration: &Configuration,
         audit: Arc<Mutex<SealedAudit>>,
         runtime: &Runtime,
+        operational_log: Option<Arc<Mutex<crate::gateway::logging::OperationalLogger>>>,
     ) -> io::Result<Self> {
         admin
             .validate()
@@ -126,6 +127,9 @@ impl AdminService {
             Box::new(SharedAudit(audit)),
         )
         .with_chain(chain);
+        if let Some(logger) = operational_log {
+            plane = plane.with_operational_log(logger);
+        }
         plane.refresh_integrity_metrics();
         for operator in &admin.operators {
             let role: Role = operator
