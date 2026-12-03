@@ -16,10 +16,11 @@
 #   1. cp .env.example .env   &&   edit .env   (edge image, origin network)
 #   2. cp humanymous-runtime.example.json runtime.json && chmod 0600 runtime.json
 #      && edit it (scope, routes, custody passphrase)
-#   3. provision sealed custody on the hmn-data volume (no shipped Rust command
-#      does this yet; see k8s/README.md "No Rust equivalent")
-#   4. docker compose -f compose.release.yaml up -d edge
-#   5. docker compose -f compose.release.yaml run --rm -T runtime < runtime.json
+#   3. provision sealed custody once on the hmn-data volume:
+#      printf '%s\n' "$PASSPHRASE" | humanymous custody-init --directory /var/lib/humanymous/keys
+#   4. docker compose -f compose.release.yaml up -d
+#      (or pipe explicitly: docker compose -f compose.release.yaml up -d edge &&
+#       docker compose -f compose.release.yaml run --rm -T runtime < runtime.json)
 #
 # This file ships NO build: and NO secrets; the lab stacks live in
 # deployments/compose.yaml and deployments/lab/.

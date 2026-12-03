@@ -40,13 +40,10 @@ $EDITOR secret.example.yaml
 kubectl apply -f secret.example.yaml
 
 # 3. The workload and the Service. Replace the `edge` image first.
+#    The Secret is mounted read-only (mode 0400) at
+#    /run/secrets/humanymous_runtime_config, so the runtime starts unattended
+#    without an interactive `kubectl attach -i` step (roadmap 2j).
 kubectl apply -f deployment.yaml -f service.yaml
-
-# 4. Feed the configuration to the waiting runtime container. Repeat this
-#    after every container start (restart, reschedule, rollout).
-kubectl get secret humanymous-runtime-configuration -o jsonpath='{.data.runtime\.json}' \
-  | base64 -d \
-  | kubectl attach -i "$(kubectl get pod -l app.kubernetes.io/name=humanymous-runtime -o name)" -c runtime
 kubectl logs deploy/humanymous-runtime -c runtime | head -n 1   # readiness JSON
 ```
 
@@ -96,14 +93,14 @@ The runtime parses the document with unknown fields refused and runs
 These Go behaviours have no Rust counterpart today. No flag was invented for
 them.
 
-- **Configuration from a mounted file (blocker).** The binary reads its
-  configuration only from standard input and refuses arguments. Kubernetes
-  cannot pipe a Secret into a container's stdin, so a person (or your own
-  automation) must run `kubectl attach -i` after every container start. Until
-  then the container waits and serves nothing, and Kubernetes reports it
-  Running. The CLI's `humanymous runtime-host --plan` reads a file, but on Linux
-  its unseal secret backend is unsupported and its plan accepts only
-  `humanymous-lab-` service names.
+- **Unattended container configuration (roadmap 2j).** Standard input remains
+  primary, and when stdin reaches immediate EOF (zero bytes) on Unix the
+  runtime reads the fixed owner-only regular file
+  `/run/secrets/humanymous_runtime_config` (`mode & 0o077 == 0`, matching UID,
+  `O_NOFOLLOW`, `<= 64 KiB`). `deployment.yaml` mounts the Secret there with
+  `subPath: runtime.json` and `defaultMode: 0400`, so pods start unattended
+  without `kubectl attach -i`. Missing, symlinked, widened, empty, truncated,
+  or oversized files fail closed before custody or bind.
 - **Custody provisioning.** The runtime opens existing sealed custody
   (`keys/keys.sealed`) and never creates it at startup. Provision it once on the
   PVC's owner-only `keys/` directory (uid 65532, mode 0700) with the shipped CLI
