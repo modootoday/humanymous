@@ -160,8 +160,9 @@ runtime shares its network namespace:
 ```bash
 cp .env.example .env                                   # HMN_EDGE_IMAGE, HMN_ORIGIN_NET
 cp humanymous-runtime.example.json runtime.json && chmod 0600 runtime.json
-docker compose -f compose.release.yaml up -d edge
-docker compose -f compose.release.yaml run --rm -T runtime < runtime.json
+docker compose -f compose.release.yaml up -d
+# Or pipe configuration explicitly on stdin:
+# docker compose -f compose.release.yaml run --rm -T runtime < runtime.json
 ```
 
 The image ships an empty `/var/lib/humanymous` owned by uid/gid 65532 with mode 0700,
@@ -178,10 +179,10 @@ prints only `{"created":true,"writer_public_key":"<64-hex>"}`. The full Go flag
 mapping and remaining gaps are in [`k8s/README.md`](k8s/README.md#go-flag-mapping).
 
 Beyond Compose, two more ways to run the same runtime ship here: **[`k8s/`](k8s/)**:
-Deployment/Service/PVC/Secret manifests (hardened, edge placeholder sidecar, configuration
-fed with `kubectl attach -i`), and **[`systemd/`](systemd/)**: a
-`humanymous-runtime.service` unit that feeds the configuration with
-`StandardInput=file:`. A Rust test
+Deployment/Service/PVC/Secret manifests (hardened, edge placeholder sidecar, unattended
+startup via the `0400` Secret mount at `/run/secrets/humanymous_runtime_config`), and
+**[`systemd/`](systemd/)**: a `humanymous-runtime.service` unit that feeds the
+configuration with `StandardInput=file:`. A Rust test
 (`crates/sdk/humanymous-runtime/tests/gateway/deployment_manifests.rs`) validates the
 shared example configuration with the runtime's own `Configuration` type and checks
 that these manifests name the Rust runtime, not the Go Gate.
