@@ -133,14 +133,28 @@ fn manifests_run_the_rust_runtime_not_the_go_gate() {
     }
     assert!(has(K8S_DEPLOYMENT, &format!("image: {IMAGE}")));
     assert!(has(COMPOSE, &format!("image: {IMAGE}")));
-    // The binary refuses argv; configuration arrives on stdin only.
+    // The binary refuses argv; unattended container startup mounts the private
+    // 0400 secret at /run/secrets/humanymous_runtime_config (roadmap 2j).
     for text in [K8S_DEPLOYMENT, COMPOSE] {
         assert!(!has(text, "args:") && !has(text, "command:"));
     }
-    for setting in ["stdin: true", "stdinOnce: true", "tty: false"] {
+    for setting in [
+        "stdin: false",
+        "tty: false",
+        "mountPath: /run/secrets/humanymous_runtime_config",
+        "subPath: runtime.json",
+        "readOnly: true",
+        "defaultMode: 0400",
+    ] {
         assert!(has(K8S_DEPLOYMENT, setting), "{setting}");
     }
-    assert!(has(COMPOSE, "stdin_open: true"));
+    for setting in [
+        "stdin_open: true",
+        "target: humanymous_runtime_config",
+        "mode: 0400",
+    ] {
+        assert!(has(COMPOSE, setting), "{setting}");
+    }
     let systemd = active(SYSTEMD);
     assert!(systemd.contains(&"ExecStart=/usr/local/bin/humanymous-runtime"));
     assert!(systemd.contains(&"StandardInput=file:/etc/humanymous/runtime.json"));
@@ -155,6 +169,56 @@ fn manifests_run_the_rust_runtime_not_the_go_gate() {
     ));
     assert!(has(RELEASE, "- name: runtime"));
     assert!(has(RELEASE, "humanymous-${{ matrix.name }}"));
+}
+
+#[cfg(unix)]
+#[test]
+fn stdin_or_secret_configuration_reader_fails_closed() {
+    use humanymous_runtime::gateway::service::read_configuration_from_stdin_or_secret;
+    use std::os::unix::fs::{PermissionsExt, symlink};
+
+    let base = std::fs::canonicalize(std::env::temp_dir()).unwrap();
+    let dir = base.join(format!("humanymous-2j-secret-test-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir(&dir).unwrap();
+    std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700)).unwrap();
+
+    let secret = dir.join("humanymous_runtime_config");
+    std::fs::write(&secret, EXAMPLE).unwrap();
+    std::fs::set_permissions(&secret, std::fs::Permissions::from_mode(0o400)).unwrap();
+
+    // Non-empty stdin wins and never falls back on invalid/truncated JSON.
+    assert!(
+        read_configuration_from_stdin_or_secret(EXAMPLE.as_bytes(), &dir.join("absent")).is_ok()
+    );
+    assert!(read_configuration_from_stdin_or_secret(b"{truncated".as_slice(), &secret).is_err());
+
+    // Empty stdin reads the 0400 regular secret file.
+    assert!(read_configuration_from_stdin_or_secret(&b""[..], &secret).is_ok());
+
+    // Missing, empty, oversized, symlinked, or permission-widened secrets fail closed.
+    assert!(read_configuration_from_stdin_or_secret(&b""[..], &dir.join("missing")).is_err());
+
+    let empty = dir.join("empty");
+    std::fs::write(&empty, b"").unwrap();
+    std::fs::set_permissions(&empty, std::fs::Permissions::from_mode(0o400)).unwrap();
+    assert!(read_configuration_from_stdin_or_secret(&b""[..], &empty).is_err());
+
+    let oversized = dir.join("oversized");
+    std::fs::write(&oversized, vec![b' '; 65_537]).unwrap();
+    std::fs::set_permissions(&oversized, std::fs::Permissions::from_mode(0o400)).unwrap();
+    assert!(read_configuration_from_stdin_or_secret(&b""[..], &oversized).is_err());
+
+    let link = dir.join("link");
+    symlink(&secret, &link).unwrap();
+    assert!(read_configuration_from_stdin_or_secret(&b""[..], &link).is_err());
+
+    let wide = dir.join("wide");
+    std::fs::write(&wide, EXAMPLE).unwrap();
+    std::fs::set_permissions(&wide, std::fs::Permissions::from_mode(0o644)).unwrap();
+    assert!(read_configuration_from_stdin_or_secret(&b""[..], &wide).is_err());
+
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]

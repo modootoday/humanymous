@@ -5,11 +5,12 @@
 //! B01 #1).
 use humanymous_runtime::gateway::{
     logging::{OperationalLogger, emit_gate_fatal, fatal_class},
-    service::{ServiceHost, read_configuration},
+    service::{CONTAINER_SECRET_CONFIG_PATH, ServiceHost, read_configuration_from_stdin_or_secret},
     startup::inherited_witness,
     tls::listener,
 };
 use std::io::{self, IsTerminal, Write};
+use std::path::Path;
 
 /// One bounded private request in, one document out. The installation key never
 /// crosses the pipe; only the public key or signed statement is written.
@@ -53,7 +54,11 @@ fn run(
         [mode] if mode == "core" => return core(),
         _ => return Err("private inherited configuration/readiness pipes required"),
     }
-    let config = read_configuration(io::stdin().lock()).map_err(|_| "configuration pipe")?;
+    let config = read_configuration_from_stdin_or_secret(
+        io::stdin().lock(),
+        Path::new(CONTAINER_SECRET_CONFIG_PATH),
+    )
+    .map_err(|_| "configuration pipe")?;
     // Legacy -log-* flags: the optional logging object is validated and its
     // sinks opened before custody; a refusal exits with its static code.
     if let Some(logging) = &config.logging {

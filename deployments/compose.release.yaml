@@ -66,6 +66,16 @@ services:
     # no health path. Its readiness is one JSON line on standard output.
     volumes:
       - hmn-data:/var/lib/humanymous          # audit WAL (audit/) + sealed custody (keys/)
+    secrets:
+      - source: runtime_config
+        target: humanymous_runtime_config
+        uid: "65532"
+        gid: "65532"
+        mode: 0400
+
+secrets:
+  runtime_config:
+    file: ./runtime.json
 
 networks:
   # Join the adopter's existing origin network instead of a bundled demo.
