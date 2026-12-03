@@ -15,8 +15,8 @@
     "oracle_only": "no further Rust port; the responsibility stays only in the frozen Go oracle (981d25c) and leaves with the Go tree in the step 5 needs-human PR. Requires an owner decision cited in retire_basis"
   },
   "totals": {
-    "ported_unit": 294,
-    "partial": 9,
+    "ported_unit": 297,
+    "partial": 6,
     "missing": 0,
     "not_applicable": 2,
     "oracle_only": 9
@@ -39,9 +39,9 @@
       "ported_unit": 1
     },
     "cmd/server": {
+      "oracle_only": 3,
       "partial": 2,
-      "ported_unit": 37,
-      "oracle_only": 3
+      "ported_unit": 37
     },
     "cmd/tlsparrot": {
       "oracle_only": 1
@@ -74,10 +74,10 @@
       "ported_unit": 5
     },
     "internal/gate": {
-      "partial": 6,
       "not_applicable": 1,
-      "ported_unit": 77,
-      "oracle_only": 1
+      "oracle_only": 1,
+      "partial": 3,
+      "ported_unit": 73
     },
     "internal/httpx": {
       "not_applicable": 1
@@ -101,8 +101,8 @@
       "ported_unit": 5
     },
     "internal/network": {
-      "ported_unit": 19,
-      "oracle_only": 1
+      "oracle_only": 1,
+      "ported_unit": 19
     },
     "internal/pass": {
       "ported_unit": 3
@@ -2610,7 +2610,7 @@
     },
     {
       "baseline_path": "internal/gate/admin_test.go",
-      "disposition": "partial",
+      "disposition": "ported_unit",
       "rust_paths": [
         "crates/sdk/humanymous-runtime/src/gateway/admin_plane.rs",
         "crates/sdk/humanymous-runtime/src/gateway/admin_plane/chain.rs",
@@ -4016,7 +4016,7 @@
     },
     {
       "baseline_path": "internal/gate/killswitch_test.go",
-      "disposition": "partial",
+      "disposition": "ported_unit",
       "rust_paths": [
         "crates/sdk/humanymous-runtime/src/audit/control/policy.rs",
         "crates/sdk/humanymous-runtime/src/gateway/admin_plane.rs",
@@ -4121,7 +4121,7 @@
     },
     {
       "baseline_path": "internal/gate/prodhardening_test.go",
-      "disposition": "partial",
+      "disposition": "ported_unit",
       "rust_paths": [
         "crates/sdk/humanymous-runtime/src/gateway/http.rs",
         "crates/sdk/humanymous-runtime/src/gateway/configuration.rs",
@@ -4147,7 +4147,8 @@
         "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::golden_fresh_and_applied_expositions",
         "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::uptime_kill_switch_bans_and_label_escaping",
         "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::any_role_reads_and_anonymous_is_refused",
-        "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::a_bare_plane_reports_zeros_and_no_config_version"
+        "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::a_bare_plane_reports_zeros_and_no_config_version",
+        "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::operational_log_families_match_go_golden_and_track_write_errors"
       ],
       "go_test_map": {
         "TestSecurityHeadersAddOnly": "crates/sdk/humanymous-runtime/src/gateway/tests/edge.rs::forwarded_request_is_cloaked_and_response_gains_add_only_security_headers",
@@ -4158,11 +4159,11 @@
         "TestAuditSubjectFilter": "crates/sdk/humanymous-runtime/src/gateway/operations/audit_search/tests.rs::audit_subject_filter"
       },
       "gaps": [
-        "TestAdminMetricsExposition also expects the four operational_log_* families are now served via AdminPlane::with_operational_log shared from gateway/main.rs (Go-golden pinned) and the Go runtime gauges goroutines, heap_alloc_bytes and sys_bytes (no Rust counterpart, accepted deviation); the four audit-chain families (hmn_gate_audit_records_total, audit_checkpoints_total, audit_integrity_ok, audit_witnessed) and all other families are served by the admin listener (PR #214, pinned in gateway::tests::service::exposure)"
+        "accepted deviation: Go runtime gauges (goroutines, heap_alloc_bytes, sys_bytes) have no Rust counterpart; all other TestAdminMetricsExposition families including audit-chain (PR #214) and operational_log_* (PR #230) are served and Go-golden pinned"
       ],
       "retire_basis": null,
       "confidence": "medium",
-      "notes": "Body cap and empty-chain failure exist. TestAuditSubjectFilter is ported against the gateway::operations::audit_search kernel (session or actor pseudonym); no admin audit route serves it yet. FM11 slice 18: add-only security headers are added to complete proxied responses (owner decision C10; HSTS only with edge.hsts on the TLS listener, refused on plaintext, pinned at unit level only). /_humanymous/healthz and /_humanymous/readyz answer GET with the Go bodies and HEAD with the same head and Content-Length and no body (Go capture tests/fixtures/gateway/edge-probe-methods-go-golden.json over a real listener); readyz answers 503 draining after ReadySwitch::set_ready(false) or once the epoch has failed closed. Named deviations: native-stream responses carry no added security headers because owner decision C10 keeps the native-stream profile out of scope until qualified separately (Go modifyResponse added them to every proxied response; pinned by http::stream::tests::complete_chunk_stream_reframes_and_strips_forged_gateway_fields); other methods stay refused 403 reserved_route (Go's mux answered every method), and the draining body is sent as application/json (Go sniffed text/plain; charset=utf-8). Prometheus exposition (TestAdminMetricsExposition) is not served.",
+      "notes": "Body cap and empty-chain failure exist. TestAuditSubjectFilter is ported against the gateway::operations::audit_search kernel (session or actor pseudonym); no admin audit route serves it yet. FM11 slice 18: add-only security headers are added to complete proxied responses (owner decision C10; HSTS only with edge.hsts on the TLS listener, refused on plaintext, pinned at unit level only). /_humanymous/healthz and /_humanymous/readyz answer GET with the Go bodies and HEAD with the same head and Content-Length and no body (Go capture tests/fixtures/gateway/edge-probe-methods-go-golden.json over a real listener); readyz answers 503 draining after ReadySwitch::set_ready(false) or once the epoch has failed closed. Named deviations: native-stream responses carry no added security headers because owner decision C10 keeps the native-stream profile out of scope until qualified separately (Go modifyResponse added them to every proxied response; pinned by http::stream::tests::complete_chunk_stream_reframes_and_strips_forged_gateway_fields); other methods stay refused 403 reserved_route (Go's mux answered every method), and the draining body is sent as application/json (Go sniffed text/plain; charset=utf-8). Prometheus exposition (TestAdminMetricsExposition) is served on the admin listener with audit-chain (PR #214) and operational_log_* (PR #230) families Go-golden pinned; Go runtime gauges remain an accepted deviation.",
       "test_verification": {
         "crates/sdk/humanymous-runtime/src/audit/verification/mod.rs::absence_is_not_anchoring_and_error_priority_is_preserved": "passed",
         "crates/sdk/humanymous-runtime/src/gateway/tests.rs::configuration_and_readiness_are_honest": "passed",
@@ -4177,7 +4178,8 @@
         "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::golden_fresh_and_applied_expositions": "passed",
         "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::uptime_kill_switch_bans_and_label_escaping": "passed",
         "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::any_role_reads_and_anonymous_is_refused": "passed",
-        "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::a_bare_plane_reports_zeros_and_no_config_version": "passed"
+        "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::a_bare_plane_reports_zeros_and_no_config_version": "passed",
+        "crates/sdk/humanymous-runtime/src/gateway/admin_plane/metrics/tests.rs::operational_log_families_match_go_golden_and_track_write_errors": "passed"
       }
     },
     {
