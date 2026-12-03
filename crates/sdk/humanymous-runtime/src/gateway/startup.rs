@@ -74,6 +74,27 @@ impl SealedAudit {
     pub(in crate::gateway) fn records(&self) -> std::io::Result<Vec<crate::audit::record::Record>> {
         self.log.records()
     }
+    pub(in crate::gateway) fn checkpoints(
+        &self,
+    ) -> std::io::Result<Vec<crate::audit::checkpoint::Checkpoint>> {
+        self.log.checkpoints()
+    }
+    pub(in crate::gateway) fn writer_public_key(&self) -> [u8; 32] {
+        self.log.writer_public_key()
+    }
+    pub(in crate::gateway) fn witness_public_key(&self) -> Option<[u8; 32]> {
+        self.log.witness_public_key()
+    }
+    pub(in crate::gateway) fn self_verify(&self) -> crate::audit::verification::Report {
+        self.log.self_verify()
+    }
+    pub(in crate::gateway) fn inclusion_proof_at(
+        &self,
+        sequence: u64,
+        size: u64,
+    ) -> std::io::Result<Option<crate::audit::log::InclusionProof>> {
+        self.log.inclusion_proof_at(sequence, size)
+    }
     /// Flush before reporting a completed service shutdown; custody stays held.
     pub fn flush(&mut self) -> std::io::Result<()> {
         self.log.flush()

@@ -36,17 +36,20 @@
 //! window reaches the shared ban store. The kill-switch flag stays off: an
 //! approved Go kill-switch commit answers 409 (owner decision #6). Nothing
 //! here feeds scoring.
-use crate::authority::decision::DurableAudit;
 use crate::gateway::admin_approval::Role;
+use crate::gateway::admin_plane::chain::{Chain, INCIDENT_HARD, INCIDENT_WINDOW};
 use crate::gateway::admin_plane::models::Models;
 use crate::gateway::admin_plane::{AdminPlane, Clock, policy::Policy, settings::Settings};
 use crate::gateway::ban::Store;
 use crate::gateway::configuration::ModelSource;
 use crate::gateway::configuration::{AdminListener as AdminConfig, Configuration};
 use crate::gateway::model_admission::{Ed25519Verifier, MAX_SMALL_FILE, read_bounded};
-use crate::gateway::service::ShutdownRequest;
+use crate::gateway::service::{SharedAudit, ShutdownRequest};
 use crate::gateway::settings::configsign::{BootPolicy, SignedPolicy};
 use crate::gateway::settings::overlay::{Overlay, OverlayFileStore};
+use crate::gateway::startup::SealedAudit;
+use crate::gateway::token::TokenKey;
+use crate::network::history::rate::Limits;
 use humanymous_core::model::correction::MAX_BUNDLE_BYTES;
 use humanymous_core::model::inference::Runtime;
 use std::collections::BTreeMap;
@@ -59,7 +62,7 @@ use tokio::net::TcpListener;
 use tokio::sync::watch;
 use zeroize::Zeroizing;
 
-/// Go GC ticker cadence for overlay expiry.
+/// Go GC ticker cadence for overlay expiry and integrity-metric refresh.
 const SWEEP_INTERVAL: Duration = Duration::from_secs(60);
 
 /// A bound admin listener and its plane.
@@ -91,7 +94,7 @@ impl AdminService {
     pub(in crate::gateway) async fn bind(
         admin: &AdminConfig,
         configuration: &Configuration,
-        audit: Box<dyn DurableAudit>,
+        audit: Arc<Mutex<SealedAudit>>,
         runtime: &Runtime,
     ) -> io::Result<Self> {
         admin
@@ -109,13 +112,21 @@ impl AdminService {
             installation: configuration.scope.installation.clone(),
             node: configuration.audit.node_id.clone(),
         };
+        let incident_key = TokenKey::new(key.to_vec())
+            .map_err(|_| io::Error::other("admin incident key refused"))?;
+        let incident_limits = Limits::new(256, INCIDENT_HARD, 128, INCIDENT_WINDOW, 1 << 20, 64)
+            .map_err(|_| io::Error::other("admin incident limits refused"))?;
+        let chain = Chain::from_sealed(audit.clone(), incident_key, incident_limits)
+            .map_err(|_| io::Error::other("admin audit chain refused"))?;
         let mut plane = AdminPlane::new(
             &configuration.audit.node_id,
             scope,
             &key,
             bans.clone(),
-            audit,
-        );
+            Box::new(SharedAudit(audit)),
+        )
+        .with_chain(chain);
+        plane.refresh_integrity_metrics();
         for operator in &admin.operators {
             let role: Role = operator
                 .role()
@@ -274,8 +285,8 @@ fn stage(source: &ModelSource, runtime: &Runtime) -> io::Result<(Models, serde_j
     Ok((models, facts))
 }
 
-/// Go `GC` calling `expireActiveOverlayIfNeeded` once a minute; returns only
-/// on a failure.
+/// Go `GC` calling `expireActiveOverlayIfNeeded` and `RefreshIntegrityMetrics`
+/// once a minute; returns only on a failure.
 async fn sweep(plane: &AdminPlane, epoch: Instant) -> io::Result<()> {
     let mut ticker = tokio::time::interval(SWEEP_INTERVAL);
     ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -283,5 +294,6 @@ async fn sweep(plane: &AdminPlane, epoch: Instant) -> io::Result<()> {
     loop {
         ticker.tick().await;
         plane.sweep_settings(clock(epoch)?)?;
+        plane.refresh_integrity_metrics();
     }
 }

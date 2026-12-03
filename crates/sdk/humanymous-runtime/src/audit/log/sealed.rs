@@ -335,6 +335,26 @@ impl SealedLog {
     pub fn sequence(&self) -> u64 {
         self.log.sequence()
     }
+    /// Writer verification key (public bytes only; never signing seed or HMAC key).
+    pub fn writer_public_key(&self) -> [u8; 32] {
+        self.log.writer_public_key()
+    }
+    /// Optional witness verification key (public bytes only).
+    pub fn witness_public_key(&self) -> Option<[u8; 32]> {
+        self.log.witness_public_key()
+    }
+    /// Replay the sealed chain with its held keys (Go `SelfVerify`).
+    pub fn self_verify(&self) -> crate::audit::verification::Report {
+        self.log.self_verify()
+    }
+    /// Merkle inclusion proof for `sequence` against a `size`-record prefix.
+    pub fn inclusion_proof_at(
+        &self,
+        sequence: u64,
+        size: u64,
+    ) -> io::Result<Option<crate::audit::log::InclusionProof>> {
+        self.log.inclusion_proof_at(sequence, size)
+    }
     /// Startup coverage, absent for new empty or writer-only history.
     pub fn recovery_coverage(&self) -> Option<&WitnessCoverage> {
         self.recovery.as_ref().map(|result| &result.coverage)
