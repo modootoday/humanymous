@@ -13,6 +13,8 @@ use std::{
 };
 
 const HANDSHAKE_BYTES: usize = 262_144;
+#[cfg(windows)]
+const WINDOWS_CANCEL_SLICE: Duration = Duration::from_millis(50);
 
 /// Revocation-only supervisor handle for one connection. No raw transport or
 /// observation constructor is exposed. Dropping this handle alone does not
@@ -72,12 +74,34 @@ impl Ingress {
 }
 impl Read for Ingress {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
-        self.stream.set_read_timeout(Some(self.remaining()?))?;
         // Keep later records in the kernel until rustls consumes the current
         // record's plaintext. The idle probe must not miss a ciphertext tail
         // already hidden in the TLS library's private deframer buffer.
         let limit = self.records.read_limit(buf.len());
-        let count = self.stream.read(&mut buf[..limit])?;
+        let count = loop {
+            let remaining = self.remaining()?;
+            #[cfg(windows)]
+            let timeout = remaining.min(WINDOWS_CANCEL_SLICE);
+            #[cfg(not(windows))]
+            let timeout = remaining;
+            self.stream.set_read_timeout(Some(timeout))?;
+            match self.stream.read(&mut buf[..limit]) {
+                Ok(count) => break count,
+                Err(error)
+                    if cfg!(windows)
+                        && matches!(
+                            error.kind(),
+                            io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock
+                        ) =>
+                {
+                    // Winsock2 shutdown(SD_BOTH) on a cloned socket does not
+                    // reliably wake a peer-silent blocking recv(); re-check
+                    // cancellation and the overall deadline on each slice.
+                    continue;
+                }
+                Err(error) => return Err(error),
+            }
+        };
         self.remaining()?;
         self.records.feed(&buf[..count]);
         if let Some(capture) = &mut self.capture {
