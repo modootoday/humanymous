@@ -67,6 +67,7 @@ mod go_public;
 pub(crate) mod h2_product_binding;
 mod mount_probe;
 mod origin_audit;
+mod pass_recovery;
 mod public_receipts;
 pub(crate) mod qualification;
 pub(crate) mod red_blue_product;
@@ -716,6 +717,8 @@ impl Lab {
             self.case("actual-owned-wargame",result.success && report["scoped_passed"]==true,json!("19 actual programs plus 7 unsupported; audit verdicts and origin deltas retained"))?;
             self.stage = "attestation_process";
             target_attestation::run(self)?;
+            self.stage = "pass_recovery";
+            pass_recovery::run(self)?;
             self.stage = "origin_audit";
             origin_audit::run(self)?;
             self.stage = "attack_catalog";

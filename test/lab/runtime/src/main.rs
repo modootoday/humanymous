@@ -37,6 +37,8 @@ mod origin;
 #[cfg(unix)]
 mod origin_audit;
 #[cfg(unix)]
+mod pass;
+#[cfg(unix)]
 mod process;
 #[cfg(unix)]
 mod product_e2e;
@@ -99,6 +101,7 @@ fn main() {
         }
         Some("--wargame") => wargame::run(),
         Some("--attestation") => attestation::run(),
+        Some("--pass") => pass::run(),
         Some("--origin-audit-origin") => {
             origin_audit::origin::run().expect("owned backend recording origin")
         }
