@@ -459,7 +459,7 @@ fn hpack_string(block: &[u8], at: &mut usize) -> std::result::Result<String, &'s
 
 /// Minimal HPACK decoder for the response header block (literal forms,
 /// static and dynamic indexing). Huffman strings are reported, not guessed.
-fn hpack(
+pub(crate) fn hpack(
     block: &[u8],
     table: &mut Vec<(String, String)>,
 ) -> std::result::Result<Vec<(String, String)>, &'static str> {
