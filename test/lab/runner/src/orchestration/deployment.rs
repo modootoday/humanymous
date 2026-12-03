@@ -57,6 +57,7 @@ const ENROLLMENT_SCHEMA: &str = "humanymous.target-attestation-enrollment/1";
 const INSTALLATION: &str = "/var/lib/humanymous/installation";
 const FOREIGN: &str = "/var/lib/humanymous/foreign-installation";
 const STATE: &str = "/var/lib/humanymous";
+const SECRET_MOUNT: &str = "/run/secrets/humanymous_runtime_config";
 const CLIENT_SCHEMA: &str = "humanymous.deployment-client/1";
 const CHALLENGER_SCHEMA: &str = "humanymous.deployment-attestation/1";
 const PHASES: &[&str] = &["first", "restarted"];
@@ -87,6 +88,7 @@ struct Deployment {
     environment: Vec<(String, String)>,
     network: String,
     expires: String,
+    secret_file: std::path::PathBuf,
 }
 impl Deployment {
     fn new(lab: &Lab) -> Result<Self> {
@@ -101,6 +103,13 @@ impl Deployment {
         };
         let tag = value("HM_LAB_IMAGE_TAG")?;
         let network = format!("{}-origin", lab.project);
+        let secret_file = std::env::temp_dir().join(format!("{}-runtime-secret.json", lab.project));
+        std::fs::write(&secret_file, b"{}\n")?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&secret_file, std::fs::Permissions::from_mode(0o400))?;
+        }
         let mut environment = lab.environment.clone();
         // The manifest's own adopter variables (deployments/.env.example).
         environment.push((
@@ -108,6 +117,10 @@ impl Deployment {
             format!("humanymous/product-lab:{tag}"),
         ));
         environment.push(("HMN_ORIGIN_NET".into(), network.clone()));
+        environment.push((
+            "HMN_RUNTIME_CONFIG".into(),
+            secret_file.to_string_lossy().into_owned(),
+        ));
         Ok(Self {
             project: lab.project.clone(),
             release: lab.config_file(RELEASE)?,
@@ -115,6 +128,7 @@ impl Deployment {
             environment,
             network,
             expires: value("HM_LAB_EXPIRES")?,
+            secret_file,
         })
     }
     fn args(&self, layered: bool, rest: &[&str]) -> Vec<String> {
@@ -207,6 +221,9 @@ impl Deployment {
                     false,
                 )?
                 .success;
+        }
+        if self.secret_file.exists() {
+            clean &= std::fs::remove_file(&self.secret_file).is_ok();
         }
         Ok(clean)
     }
@@ -741,7 +758,12 @@ fn hardened(facts: &Value, image: &Value, volume: &str) -> bool {
         && facts["port_bindings"]
             .as_object()
             .is_none_or(serde_json::Map::is_empty)
-        && facts["mounts"] == json!([{"type":"volume","name":volume,"destination":STATE,"rw":true}])
+        && facts["mounts"].as_array().is_some_and(|mounts| {
+            let volume_mount = json!({"type":"volume","name":volume,"destination":STATE,"rw":true});
+            let secret_mount =
+                json!({"type":"bind","name":null,"destination":SECRET_MOUNT,"rw":false});
+            mounts.len() == 2 && mounts.contains(&volume_mount) && mounts.contains(&secret_mount)
+        })
 }
 
 fn attestation_passed(ledger: &Value) -> bool {
@@ -1005,7 +1027,10 @@ mod tests {
             "image":image,"read_only":true,"privileged":false,"cap_drop":["ALL"],
             "security_opt":["no-new-privileges:true"],"pids_limit":512,"tmpfs":{"/tmp":""},
             "network_mode_is_edge":true,"port_bindings":{},
-            "mounts":[{"type":"volume","name":volume,"destination":STATE,"rw":true}],"volume":volume});
+            "mounts":[
+                {"type":"volume","name":volume,"destination":STATE,"rw":true},
+                {"type":"bind","name":null,"destination":SECRET_MOUNT,"rw":false}
+            ],"volume":volume});
         let first = history(routes, 2 * routes);
         let mut second_records = first["records"].as_array().unwrap().clone();
         second_records.extend(

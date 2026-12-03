@@ -76,7 +76,7 @@ services:
 
 secrets:
   runtime_config:
-    file: ./runtime.json
+    file: ${HMN_RUNTIME_CONFIG:-./runtime.json}
 
 networks:
   # Join the adopter's existing origin network instead of a bundled demo.
