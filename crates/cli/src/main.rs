@@ -15,6 +15,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             return Err("runtime-service feature is required".into());
         }
     }
+    if command == "custody-init" {
+        #[cfg(feature = "runtime-service")]
+        {
+            return commands::custody_init(args.collect());
+        }
+        #[cfg(not(feature = "runtime-service"))]
+        {
+            return Err("runtime-service feature is required".into());
+        }
+    }
     if command == "ip-intel" {
         #[cfg(feature = "ip-intel")]
         {

@@ -16,6 +16,7 @@ pub mod control_plane;
 pub mod coordinator;
 pub mod core_server;
 pub mod credential;
+pub mod custody_init;
 pub mod demo;
 pub mod external_input;
 pub mod gate_config;
