@@ -136,6 +136,9 @@ services:
     entrypoint: [/usr/local/bin/humanymous-runtime-pilot, --gate-tls-client]
     stdin_open: true
     networks: [ingress]
+  pass-pilot:
+    extends: {service: runtime-pilot}
+    command: [--pass]
 networks:
   ingress: &internal
     internal: true
