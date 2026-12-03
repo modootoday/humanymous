@@ -12599,9 +12599,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/tests/exposure.rs",
-      "sha256": "c1309f11d05e363a63591b347802d086007e176b01bb6310bfcd023e4943473a",
-      "reviewer": "claude agent first-pass review 2026-11-19 (Claude Code author session, PR #156 review fixes, lane G; independent agent review pending)",
-      "notes": "Four gateway tests: public edge configuration needs the key and a real TLS source (no public plaintext, no development certificate, loopback origin, no PROXY v2); the admin listener is loopback and distinct; a loopback configuration refuses a wide listener in TLS and plaintext; a public application serves a non-loopback peer over TLS only. Fixture bearer tokens are low-entropy test strings so secret scanning stays clean. Re-reviewed 2026-11-19 for the PR #156 review: adds public receive tests: bounds validation, a silent peer that does not block a second client under a 30 s lifetime, and overflow closure plus receive-deadline expiry freeing the permit; both serving tests fail against the previous serial loop.",
+      "sha256": "bedc121ce2ac171810c050bb3d814e2a09f033aeebf3cbeaf5dea4ae385a7991",
+      "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session, exposure permit-release race fix; independent agent review pending)",
+      "notes": "Four gateway tests: public edge configuration needs the key and a real TLS source (no public plaintext, no development certificate, loopback origin, no PROXY v2); the admin listener is loopback and distinct; a loopback configuration refuses a wide listener in TLS and plaintext; a public application serves a non-loopback peer over TLS only. Fixture bearer tokens are low-entropy test strings so secret scanning stays clean. Re-reviewed 2026-11-19 for the PR #156 review: adds public receive tests: bounds validation, a silent peer that does not block a second client under a 30 s lifetime, and overflow closure plus receive-deadline expiry freeing the permit; both serving tests fail against the previous serial loop. 2026-12-03: retries the post-expiry healthz check within a 2 s bound so peer EOF arriving before the server drops the receive permit does not flake on Windows.",
       "pages": [
         "docs/how-to/https-tls-certificates.md"
       ]

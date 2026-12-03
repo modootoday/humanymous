@@ -202,13 +202,13 @@ async fn public_app(
 }
 
 /// One TLS healthz request from the interface address; the response text.
-fn public_healthz(address: std::net::SocketAddr, client_tls: Arc<rustls::ClientConfig>) -> String {
+fn try_public_healthz(
+    address: std::net::SocketAddr,
+    client_tls: Arc<rustls::ClientConfig>,
+) -> std::io::Result<String> {
     use std::io::{Read as _, Write as _};
-    let socket =
-        std::net::TcpStream::connect_timeout(&address, std::time::Duration::from_secs(3)).unwrap();
-    socket
-        .set_read_timeout(Some(std::time::Duration::from_secs(5)))
-        .unwrap();
+    let socket = std::net::TcpStream::connect_timeout(&address, std::time::Duration::from_secs(3))?;
+    socket.set_read_timeout(Some(std::time::Duration::from_secs(5)))?;
     let mut stream = rustls::StreamOwned::new(
         rustls::ClientConnection::new(
             client_tls,
@@ -217,14 +217,16 @@ fn public_healthz(address: std::net::SocketAddr, client_tls: Arc<rustls::ClientC
         .unwrap(),
         socket,
     );
-    stream
-        .write_all(
-            b"GET /_humanymous/healthz HTTP/1.1\r\nHost: owned.test\r\nContent-Length: 0\r\n\r\n",
-        )
-        .unwrap();
+    stream.write_all(
+        b"GET /_humanymous/healthz HTTP/1.1\r\nHost: owned.test\r\nContent-Length: 0\r\n\r\n",
+    )?;
     let mut response = Vec::new();
     let _ = stream.read_to_end(&mut response);
-    String::from_utf8_lossy(&response).into_owned()
+    Ok(String::from_utf8_lossy(&response).into_owned())
+}
+
+fn public_healthz(address: std::net::SocketAddr, client_tls: Arc<rustls::ClientConfig>) -> String {
+    try_public_healthz(address, client_tls).unwrap()
 }
 
 /// Read from a raw socket until EOF, an error or `wait`; true when the
@@ -335,8 +337,20 @@ async fn public_receive_overflow_closes_and_silent_peers_expire() {
             && started.elapsed() < std::time::Duration::from_secs(1);
         // The silent holder is closed at its receive deadline.
         let holder_closed = closed_within(&mut holder, std::time::Duration::from_secs(5));
-        // Its permit is free again.
-        let served = public_healthz(address, client_tls);
+        // Its permit is freed on the server task right after the socket shuts
+        // down; retry briefly so a fast peer EOF does not race permit release.
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(2);
+        let served = loop {
+            match try_public_healthz(address, Arc::clone(&client_tls)) {
+                Ok(response) if response.starts_with("HTTP/1.1 200") => break response,
+                other if std::time::Instant::now() < deadline => {
+                    let _ = other;
+                    std::thread::sleep(std::time::Duration::from_millis(25));
+                }
+                Ok(response) => break response,
+                Err(error) => panic!("healthz after receive-deadline expiry failed: {error}"),
+            }
+        };
         (holder_closed, overflow_closed, served)
     })
     .await
