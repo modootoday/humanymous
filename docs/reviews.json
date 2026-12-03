@@ -3067,7 +3067,7 @@
     },
     {
       "source": "crates/collector/src/browser/transport/mod.rs",
-      "sha256": "9417af80f5461643d024cb17f3603b953690c0914ec00cd0d80cccefd2e7ba3b",
+      "sha256": "1b4812e76c4f61cae8e4dd048ba6116097e1685b0a7fdb10683b8f1fc1514869",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "WASM-exported BrowserSession/BrowserResponse: connect bootstraps a caller-provisioned scope (<=4 KiB JSON) over secure or loopback same origin; fetch builds one signed buffered request (64 KiB body limit via request.rs), adds x-humanymous protocol/session/counter/bucket/deadline/token headers, waits within the signed deadline, refuses SSE/gRPC streaming, reads up to 1 MiB, validates the counter and ACK, and returns status, exposed headers and bytes. A Flight guard invalidates the key epoch on any incomplete flight; close() invalidates and aborts. No cookies, redirects, retries, streaming or qualified-producer claim; is_closed is local state only.",
       "pages": [
@@ -3201,7 +3201,7 @@
     },
     {
       "source": "crates/collector/src/lib.rs",
-      "sha256": "97fde7407968e349c91c3d007c441876f037f1081971999049b75482f5af532b",
+      "sha256": "056af7ade211380ab633a8edfc8501edced17968f0b77b5f2d93b89d8c3f5219",
       "reviewer": "claude agent first-pass review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "WASM public observation/epoch exports and transport reexports, plus the new pure fingerprint_id module. snapshot() combines fresh L1-L3 with behavior/guard and optional CDP flags; snapshot_json serializes it. New report_json returns a Promise for the explicit loader report: report() refuses after stop, measures the snapshot synchronously, then browser::loader::complete adds environment, advanced and fingerprintId; any probe failure rejects and guard reported is left as measured. stop() is unchanged in behavior, only moved. Source review only, not new execution or independent external certification.",
       "pages": [
@@ -12780,6 +12780,24 @@
       "pages": [
         "docs/reference/on-call-quick-reference.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
+      ]
+    },
+    {
+      "source": "crates/collector/src/pass.rs",
+      "sha256": "435dd8bf45186bae76c2a815f5cb0cd318abf233b5a3c97703cd3418e8441dc6",
+      "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session; owner sample pending)",
+      "notes": "Target-independent gateway Pass client helpers for /_humanymous/pass/{new,pow,attest,solve}: bounded JSON object validation (<=64 KiB), bounded proof-of-work solver wrapping humanymous_core::challenge::proof_of_work::solve (difficulty 0..=24, iterations 1..=20M), and 401 attestation-floor step-up detection. Unit-tested on host; browser interstitial UI and real-browser pilot remain separate.",
+      "pages": [
+        "docs/reference/browser-collector.md"
+      ]
+    },
+    {
+      "source": "crates/collector/src/browser/transport/pass.rs",
+      "sha256": "9635a0adc92b24416779d8a6b269fab45afb78dd56ff388f6587815dee52bc11",
+      "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session; owner sample pending)",
+      "notes": "WASM-exported BrowserSession::{pass_new, pass_pow, pass_attest, pass_solve} methods and pass_solve_pow / pass_requires_step_up helpers driving the cookie-free RIT-signed gateway Pass routes (/_humanymous/pass/*). No cookies, automatic retries or motor gating; verified via wasm32-unknown-unknown check.",
+      "pages": [
+        "docs/reference/browser-collector.md"
       ]
     }
   ],

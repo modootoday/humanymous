@@ -5,6 +5,7 @@ mod browser;
 pub mod detection;
 pub mod fingerprint_id;
 pub mod guard;
+pub mod pass;
 pub mod session;
 #[cfg(target_arch = "wasm32")]
 pub use browser::transport::{BrowserResponse, BrowserSession};
