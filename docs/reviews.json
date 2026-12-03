@@ -8291,9 +8291,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/capture/tls/transport.rs",
-      "sha256": "bb0e93b9e0cf03f5e7f73f193c61d0b14128511ae2989c205699102316b6c5b8",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Owned TCP/TLS capture epoch built on rustls: PendingHandshake takes an accepted socket with one absolute lifetime (up to 30 s), disables early data, caps buffers and the 256 KiB handshake while feeding ClientHelloCapture from the same bytes, and accept() completes the handshake on that socket, refusing HelloRetryRequest. Cancellation is a revocation-only handle that shuts the socket; Connection exposes the hello, actual negotiated ALPN, H2 request/metadata/abuse from an attached H2 capture, read_plaintext/write_plaintext that mark the epoch failed on error, and check_h1_idle, a point-in-time probe refusing buffered plaintext, partial records, pending input, FIN or socket errors before an H1 origin effect. A test asserts the owner and handles are Send/Sync; hop authenticity remains a deployment concern.",
+      "sha256": "0f458dff211307470f76299ccf22630872d7504d462e85e192efd9d40e5fd0fa",
+      "reviewer": "gemini agent review 2026-12-04 (Antigravity session; owner sample pending)",
+      "notes": "Owned TCP/TLS capture epoch built on rustls: PendingHandshake takes an accepted socket with one absolute lifetime (up to 30 s), disables early data, caps buffers and the 256 KiB handshake while feeding ClientHelloCapture from the same bytes, and accept() completes the handshake on that socket, refusing HelloRetryRequest. Cancellation is a revocation-only handle that shuts the socket; Connection exposes the hello, actual negotiated ALPN, H2 request/metadata/abuse from an attached H2 capture, read_plaintext/write_plaintext that mark the epoch failed on error, and check_h1_idle, a point-in-time probe refusing buffered plaintext, partial records, pending input, FIN or socket errors before an H1 origin effect. A test asserts the owner and handles are Send/Sync; hop authenticity remains a deployment concern. Re-reviewed 2026-12-04: on Windows, Ingress::read caps individual SO_RCVTIMEO calls to 50 ms slices and re-checks cancellation and the overall deadline so Winsock2 shutdown(SD_BOTH) reliably wakes peer-silent blocking reads without unsafe code or Linux/macOS behavior change.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
