@@ -257,15 +257,10 @@ fn execute_inner(
             None
         };
         let service = service_case.is_some();
-        let custody = scope == Scope::Workspace
-            && entry["target"] == "audit-key-custody"
+        let custody = entry["target"] == "audit-key-custody"
             && entry["kind"] == json!(["test"])
             && packages.matches(entry, packages::Role::AuditKeyCustody);
-        let captured_helper = if scope == Scope::Workspace {
-            helpers::captured(entry, packages)
-        } else {
-            None
-        };
+        let captured_helper = helpers::captured(entry, packages);
         let required_service = service_case.map_or("", |case| case.test);
         let service_implemented = service_case.is_some_and(|case| case.implemented_for_target());
         let pending = usize::from(service_implemented);
