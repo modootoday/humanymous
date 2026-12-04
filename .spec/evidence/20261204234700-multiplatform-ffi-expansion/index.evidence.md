@@ -23,13 +23,13 @@ adapter verification outcomes for `gemini/multiplatform-ffi-expansion`:
   `SurfaceKind`, hardware/dual attestation, `Physical-T4` ceiling honesty,
   A11y non-blocking invariants, and the owner-approved `humanymous-adapter-<target>`
   (`adapter-*`) canonical naming convention.
-- **Track C (`8ab48b4f`)**: Added pointer-free, `#![forbid(unsafe_code)]`
+- **Track C (`0b87a98a`)**: Added pointer-free, `#![forbid(unsafe_code)]`
   `SurfaceEnvelope` validation (`Command::VALIDATE_ENVELOPE`) in
   `crates/native-abi` and fail-closed `PlayIntegrity`, `AppAttest`
   (`SignCountLedger` replay defense), and `ElectronDual` verification in
   `crates/sdk/humanymous-runtime/src/gateway/surface_attestation.rs`.
 
-## Measured outcomes (`source_sha: 8ab48b4f450853238ffa31d097e4aa7e552ea428`)
+## Measured outcomes (`source_sha: 0b87a98ae0df64f9f0f72b81f0cb3a9b1a847ecc`)
 
 ### 1. `pilot browser` (`browser-windows.json`)
 
