@@ -1,0 +1,84 @@
+{
+  "canonical_git_tree_sha256": "38aa4e242d54fb40473edd027051bd9b298e4a7d7e2d5aaaa116fe6b6da8a0e1",
+  "cases": [
+    {
+      "evidence": "private source-bound owning report",
+      "id": "startup",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "configuration-invalid",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "doctor",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "install-dry-run-no-mutation",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "local-only-admin",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "restart-replay",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "storage-failure-closed",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "documentation-examples",
+      "status": "blocked"
+    }
+  ],
+  "components": [
+    {
+      "assertions": {
+        "failed": 0,
+        "other": 0,
+        "passed": 0,
+        "total": 0
+      },
+      "exit_code": 1,
+      "full_product_qualified": null,
+      "owner": "native-runner",
+      "public_receipt": null,
+      "qualification": "component-only",
+      "required_unavailable_count": null,
+      "safe_diagnostics": null,
+      "schema": 1,
+      "status": "failed"
+    }
+  ],
+  "documentation_review_sha256": "037172f6c3063717e59391d55e7fe54bf9ef659a18bb30264e112d6ef5557e5c",
+  "engine_venue": {
+    "qualifying_venue": true,
+    "venue": "rule-96-affinity"
+  },
+  "errors": 1,
+  "full_product_qualified": false,
+  "images": [],
+  "isolation": "native",
+  "kind": "native",
+  "private_report_sha256": "c588f9c6f94e731704f115a503fc680055d3b0cb77d5e95abef818530ed28c0e",
+  "qualification": "component-only",
+  "release_ready": false,
+  "runtime": "rust",
+  "schema": 1,
+  "skips": 0,
+  "source_changed_during_execution": false,
+  "source_manifest_sha256": "d2846ff024ac2fbcdf28cd4a61cc3bbe878f53a4e80bbee7b0f324d86694b194",
+  "source_sha": "7eeb497f84bc3c6f06e7930fc98290c5cda64d67",
+  "status": "failed"
+}
