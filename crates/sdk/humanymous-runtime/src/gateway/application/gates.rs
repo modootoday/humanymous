@@ -81,6 +81,13 @@ impl Installed {
         *self.epoch.get_or_insert_with(Instant::now)
     }
 
+    /// Drop any cached sticky verdict for `sid` (e.g. after a fresh collect).
+    pub(super) fn invalidate_fast_path(&mut self, sid: &str) {
+        if let Some((sticky, _)) = self.fast_path.as_mut() {
+            sticky.remove(sid);
+        }
+    }
+
     /// Sweep the detector and the fan-out tracker (legacy `Server.GC`).
     pub(super) fn gc(&mut self) -> Result<(), Rejection> {
         let Some(epoch) = self.epoch else {
@@ -179,8 +186,8 @@ impl Application {
     }
 
     /// Record a step-up proof for `sid` bound to `binding` (Go `hmn_su`,
-    /// kept on the server).
-    pub(super) fn remember_step_up(&mut self, sid: &str, binding: &str, ttl: Duration) {
+    /// kept on the server). Returns false when the store is saturated.
+    pub(super) fn remember_step_up(&mut self, sid: &str, binding: &str, ttl: Duration) -> bool {
         let now = self.monotonic();
         self.installed
             .step_up
@@ -190,7 +197,7 @@ impl Application {
                     crate::gateway::pass_store::MAX_PASS_SESSIONS,
                 )
             })
-            .record(sid, binding, now);
+            .record(sid, binding, now)
     }
 
     /// Go `hasValidStepUp`: a recorded, unexpired step-up proof for `sid`
@@ -391,7 +398,10 @@ impl Application {
         // Owner decision #4 (option 1): the session's server-side verdict
         // stands in for Go's `hmn_vt` cookie, for both the verdict-token gate
         // and the upgrade gate's `hasValidToken`.
-        let presented = match (self.installed.fast_path.is_some(), monotonic) {
+        let presented = match (
+            self.installed.fast_path.is_some() && matched.name != "strict",
+            monotonic,
+        ) {
             (true, Some(now)) => {
                 let binding = self.client_binding(req);
                 self.installed

@@ -444,3 +444,35 @@ fn scoring_inputs_and_links_follow_go() {
     );
     assert_eq!(cp.store().get("sid-a").unwrap().label, "bot-lab");
 }
+
+/// P-02: stepUpReceipt is strictly single-use; replaying the same valid receipt
+/// on a second `/stepup` call returns 403 and emits `token.binding_mismatch`.
+#[test]
+fn step_up_receipt_is_single_use() {
+    let mut cp = keyed(Fake::default());
+    let key = TokenKey::new(KEY.to_vec()).unwrap();
+    let receipt = key.issue_receipt("sid-replay", UNIX + 600).unwrap();
+    let headers = fields(&[
+        ("User-Agent", "Mozilla/5.0 capture"),
+        ("Accept-Language", "en-US"),
+        (STEP_UP_RECEIPT_HEADER, &receipt),
+    ]);
+    let req = Request {
+        session: Some("sid-replay"),
+        headers: &headers,
+        ..request("POST", "/stepup")
+    };
+    let first = cp.handle(&req, now(0));
+    assert_eq!(first.status, 200);
+    assert_eq!(first.records.len(), 1);
+    assert_eq!(first.records[0].event_type, EVENT_TOKEN_ISSUED);
+
+    let replay = cp.handle(&req, now(10));
+    assert_eq!(replay.status, 403);
+    assert_eq!(replay.records.len(), 1);
+    assert_eq!(replay.records[0].event_type, EVENT_TOKEN_BINDING_MISMATCH);
+    assert_eq!(
+        replay.records[0].fail_reason,
+        "step-up receipt replay refused"
+    );
+}

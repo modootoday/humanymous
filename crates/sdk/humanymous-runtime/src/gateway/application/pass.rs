@@ -182,14 +182,16 @@ impl Application {
         let response = flow
             .handle(&mut backend, &request, now)
             .ok_or(Rejection::new(403, "reserved_route"))?;
-        let solved = flow_path == pass_flow::SOLVE_PATH
+        let freshly_solved = flow_path == pass_flow::SOLVE_PATH
             && response.status == 200
-            && flow
-                .store()
-                .with_session(sid, monotonic, |state| state.solved)
-                .unwrap_or(false);
+            && matches!(&response.body, Body::Bytes(bytes) if serde_json::from_slice::<serde_json::Value>(bytes).is_ok_and(|value| {
+                value["ok"] == true && value.get("alreadySolved") != Some(&serde_json::Value::Bool(true))
+            }));
         let ttl = *step_up_ttl;
-        if solved {
+        if freshly_solved {
+            if !self.remember_step_up(sid, &binding, ttl) {
+                return Err(Rejection::new(503, "step_up_capacity"));
+            }
             // Go `handleStepUp` audited the minted proof before setting it.
             let record = crate::audit::record::Record {
                 event_type: "token.issued".into(),
@@ -206,7 +208,6 @@ impl Application {
                 ..Default::default()
             };
             self.append_gate_record(record)?;
-            self.remember_step_up(sid, &binding, ttl);
         }
         let Body::Bytes(body) = response.body else {
             return Err(Rejection::new(503, "pass_unavailable"));

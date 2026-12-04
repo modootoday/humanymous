@@ -333,9 +333,11 @@ fn golden_pass_transcripts_replay_through_the_core_http_path() {
                 Some((_, _, accessible)) => {
                     assert_ne!(wire.body, go.as_bytes(), "{context}");
                     let mut ours = wire.json();
-                    if ours["ok"] == true && ours.get("riskScore").is_some()
-                        || ours.get("alreadySolved").is_some()
-                    {
+                    if ours.get("alreadySolved") == Some(&Value::Bool(true)) {
+                        // Deliberate security hardening (P-01): AlreadySolved
+                        // must not mint a fresh stepUpReceipt.
+                        assert!(ours.get("stepUpReceipt").is_none(), "{context}: {ours}");
+                    } else if ours["ok"] == true && ours.get("riskScore").is_some() {
                         assert!(ours["stepUpReceipt"].is_string(), "{context}: {ours}");
                     }
                     if let Some(map) = ours.as_object_mut() {
@@ -345,7 +347,22 @@ fn golden_pass_transcripts_replay_through_the_core_http_path() {
                     assert_eq!(ours, accessible, "{context}");
                     diverged += 1;
                 }
-                None => assert_eq!(String::from_utf8_lossy(&wire.body), go, "{context}"),
+                None => {
+                    let expected_go: Value = serde_json::from_str(go).unwrap_or(Value::Null);
+                    if expected_go.get("alreadySolved") == Some(&Value::Bool(true)) {
+                        // Deliberate security hardening (P-01): AlreadySolved
+                        // must not mint a fresh stepUpReceipt on replay.
+                        let ours = wire.json();
+                        assert!(ours.get("stepUpReceipt").is_none(), "{context}: {ours}");
+                        let mut stripped = expected_go;
+                        if let Some(map) = stripped.as_object_mut() {
+                            map.remove("stepUpReceipt");
+                        }
+                        assert_eq!(ours, stripped, "{context}");
+                    } else {
+                        assert_eq!(String::from_utf8_lossy(&wire.body), go, "{context}");
+                    }
+                }
             }
             replayed += 1;
         }

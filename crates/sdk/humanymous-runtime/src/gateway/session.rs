@@ -431,6 +431,8 @@ impl Sessions {
             .and_then(|session| session.collector_provenance.as_ref())
             .is_some_and(|receipt| {
                 receipt.session_id == id
+                    && receipt.consumed_counter > 0
+                    && receipt.received_at_ms > 0
                     && receipt.engine_version.starts_with("rust-wasm-")
                     && receipt.engine_version.len() > "rust-wasm-".len()
                     && receipt.guard_reported
@@ -444,6 +446,11 @@ impl Sessions {
         counter: u64,
         now: u64,
     ) -> Result<(), Rejection> {
+        // Clear any prior collector provenance before validating a new report
+        // so a failed re-collect cannot leave stale provenance active.
+        if let Some(session) = self.entries.get_mut(id) {
+            session.collector_provenance = None;
+        }
         // Registry metadata and scores are server-owned even when observations
         // are asserted by a client. No network/server signals cross this seam.
         let mut seen = std::collections::HashSet::new();
@@ -507,5 +514,76 @@ impl Sessions {
         }
         self.entries.clear();
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// C-01: a failed re-collect must clear any previously stored
+    /// `collector_provenance` so stale provenance cannot be reused fail-open.
+    #[test]
+    fn failed_recollect_clears_stale_collector_provenance() {
+        let mut sessions = Sessions::default();
+        let id = "sid-c01";
+        sessions.entries.insert(
+            id.to_owned(),
+            Session {
+                created: std::time::Instant::now(),
+                admission: Window::new(10),
+                key: Zeroizing::new([7u8; 32]),
+                counter: 0,
+                expires: 60_000,
+                report: None,
+                collector_provenance: None,
+                profile: RitProfile::NativeFull,
+            },
+        );
+
+        let valid = serde_json::json!({
+            "sessionId": id,
+            "engineVersion": "0.1.0",
+            "signals": [],
+            "guard": { "reported": false }
+        })
+        .to_string();
+        sessions.collect(id, valid.as_bytes(), 1, 2_000).unwrap();
+        assert!(
+            sessions
+                .entries
+                .get(id)
+                .unwrap()
+                .collector_provenance
+                .is_some()
+        );
+
+        // Malformed signal (unknown signal id) must fail AND clear prior provenance.
+        let invalid = serde_json::json!({
+            "sessionId": id,
+            "engineVersion": "0.1.0",
+            "signals": [{
+                "id": "l9.nonexistent.signal",
+                "value": "x",
+                "verdict": "OK",
+                "confidence": 1.0,
+                "collected": "wasm"
+            }],
+            "guard": { "reported": false }
+        })
+        .to_string();
+        let err = sessions
+            .collect(id, invalid.as_bytes(), 2, 3_000)
+            .unwrap_err();
+        assert_eq!(err.status, 400);
+        assert!(
+            sessions
+                .entries
+                .get(id)
+                .unwrap()
+                .collector_provenance
+                .is_none(),
+            "stale provenance must be cleared on failed re-collect"
+        );
     }
 }

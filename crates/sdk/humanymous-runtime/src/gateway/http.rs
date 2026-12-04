@@ -292,6 +292,11 @@ pub fn origin_request(request: &Request, authority: &str, origin_auth: Option<&s
                 | "keep-alive"
                 | "proxy-authorization"
                 | "proxy-authenticate"
+                | "proxy-connection"
+                | "te"
+                | "trailer"
+                | "transfer-encoding"
+                | "upgrade"
         ) || lower.starts_with("x-humanymous-")
             || crate::gateway::guard::is_internal(name)
             || lower == "authorization"

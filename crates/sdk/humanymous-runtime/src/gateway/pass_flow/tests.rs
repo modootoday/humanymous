@@ -276,11 +276,20 @@ fn handler_scenarios_match_go_golden() {
             );
             let go = step["response"].as_str().unwrap();
             if step["contentType"] == "application/json" {
-                assert_eq!(
-                    normalize(body_json(&response)),
-                    normalize(serde_json::from_str(go).unwrap()),
-                    "{context}"
-                );
+                let mut expected: Value = serde_json::from_str(go).unwrap();
+                let actual = body_json(&response);
+                // Deliberate security hardening over Go (P-01): AlreadySolved
+                // must not mint a fresh stepUpReceipt on replay.
+                if expected.get("alreadySolved") == Some(&Value::Bool(true)) {
+                    assert!(
+                        actual.get("stepUpReceipt").is_none(),
+                        "{context}: AlreadySolved must not mint stepUpReceipt"
+                    );
+                    if let Some(map) = expected.as_object_mut() {
+                        map.remove("stepUpReceipt");
+                    }
+                }
+                assert_eq!(normalize(actual), normalize(expected), "{context}");
             } else {
                 assert_eq!(body(&response), go.as_bytes(), "{context}");
             }
@@ -833,4 +842,76 @@ fn saturated_store_fails_closed() {
         )
         .unwrap();
     assert_eq!(unavailable(&reply), UNAVAILABLE);
+}
+
+/// Under MotorEvidence::Off (A11y default), two distinct accessible sessions
+/// submitting empty motor traces (switch/keyboard/1-tap Snap) must both solve
+/// without colliding on the global duplicate-trace guard (P-04).
+#[test]
+fn accessible_empty_motor_traces_do_not_collide_under_motor_off() {
+    let mut flow = mounted(MotorEvidence::Off);
+    let mut harness = Harness::new();
+    for (idx, sid) in ["a11y-1", "a11y-2"].iter().enumerate() {
+        let cookie = format!("hsid={sid}");
+        let base_s = 10 + (idx as u64) * 5;
+        let issue_now = at(1_795_000_000 + base_s as i64, Duration::from_secs(base_s));
+        let solve_now = at(
+            1_795_000_000 + base_s as i64 + 2,
+            Duration::from_secs(base_s + 2),
+        );
+        let issued = issue_and_pay(&mut flow, &mut harness, &cookie, issue_now);
+        let solve = json!({
+            "challengeNonce": issued["challengeNonce"],
+            "offsets": solution(&issued),
+            "trusted": true,
+            "keys": 0,
+            "keyDurs": [],
+            "pointerType": "",
+            "rawT": [],
+            "rawX": [],
+            "rawY": []
+        })
+        .to_string();
+        let reply = flow
+            .handle(
+                &mut harness.backend(),
+                &post(SOLVE_PATH, &cookie, solve.as_bytes()),
+                solve_now,
+            )
+            .unwrap();
+        assert_eq!(
+            reply.status,
+            200,
+            "session {sid} failed: {}",
+            String::from_utf8_lossy(body(&reply))
+        );
+        assert_eq!(body_json(&reply)["ok"], true);
+    }
+}
+
+/// Pass endpoints enforce exact HTTP methods (P-06): PAGE_PATH and KPI_PATH
+/// accept only GET/HEAD; NEW_PATH accepts only GET/POST.
+#[test]
+fn pass_endpoints_enforce_http_methods() {
+    let mut flow = mounted(MotorEvidence::Off);
+    let mut harness = Harness::new();
+    let now = at(1_795_000_000, Duration::from_secs(1));
+    for (method, path) in [
+        ("POST", PAGE_PATH),
+        ("DELETE", PAGE_PATH),
+        ("POST", KPI_PATH),
+        ("DELETE", NEW_PATH),
+        ("PUT", NEW_PATH),
+    ] {
+        let req = Request {
+            method,
+            path,
+            cookie: Some("hsid=m1"),
+            red_team: None,
+            fingerprint: "fp-m",
+            body: b"",
+        };
+        let reply = flow.handle(&mut harness.backend(), &req, now).unwrap();
+        assert_eq!(reply.status, 405, "{method} {path} should return 405");
+    }
 }

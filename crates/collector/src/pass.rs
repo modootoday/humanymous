@@ -53,17 +53,15 @@ pub fn solve_pow(seed_hex: &str, difficulty: i32, max_iterations: u32) -> Option
 /// before retrying an `attested` route (owner decision #4 option 1: 401 on
 /// unproven ALLOW under `gate.attest_floor`).
 pub fn requires_step_up(status: u16, body: &[u8]) -> bool {
-    if status != 401 {
+    if status != 401 || body.is_empty() || body.len() > MAX_PASS_BODY_BYTES {
         return false;
     }
-    if body.is_empty() || body.len() > MAX_PASS_BODY_BYTES {
-        return true;
-    }
-    serde_json::from_slice::<serde_json::Value>(body).map_or(true, |value| {
-        value
-            .get("reason")
-            .and_then(serde_json::Value::as_str)
-            .is_none_or(|reason| reason == "attestation_required" || reason == "gate.attest_floor")
+    serde_json::from_slice::<serde_json::Value>(body).is_ok_and(|value| {
+        value.get("step_up").and_then(serde_json::Value::as_str) == Some("required")
+            || matches!(
+                value.get("reason").and_then(serde_json::Value::as_str),
+                Some("attestation_required" | "gate.attest_floor")
+            )
     })
 }
 
@@ -119,13 +117,19 @@ mod tests {
 
     #[test]
     fn step_up_detection_matches_attestation_floor_401() {
-        assert!(requires_step_up(401, b""));
+        assert!(requires_step_up(
+            401,
+            br#"{"verdict":"ALLOW","step_up":"required"}"#
+        ));
         assert!(requires_step_up(
             401,
             br#"{"reason":"attestation_required"}"#
         ));
         assert!(requires_step_up(401, br#"{"reason":"gate.attest_floor"}"#));
+        assert!(!requires_step_up(401, br#"{"error":"session"}"#));
         assert!(!requires_step_up(401, br#"{"reason":"session_expired"}"#));
+        assert!(!requires_step_up(401, b""));
+        assert!(!requires_step_up(401, b"{not-json"));
         assert!(!requires_step_up(200, b""));
         assert!(!requires_step_up(403, b""));
     }

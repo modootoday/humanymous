@@ -2993,7 +2993,7 @@
     },
     {
       "source": "crates/collector/src/browser/mod.rs",
-      "sha256": "a0e7dac7658c362eedaac158af3a21c9f112248e44252a93764df00206ca916c",
+      "sha256": "0d3476d9c94faaec6d9611286f10089874bae0a303d40874bff4d7d7444b415a",
       "reviewer": "claude agent first-pass review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "Browser I/O root for the WASM collector: declares the advanced, behavior, cdp, environment, fingerprint, guard, integrity, loader, reflection, resources and transport modules, and capture() synchronously reads navigator/document facts (webdriver, UA, client hints <=128 brands, plugin/language counts, Playwright/Phantom/CDP markers, window/document key lists <=16384, WebGL vendor/renderer, memory, screen, getter and iframe integrity) into a Snapshot. Its now-async browser test also checks report_json: environment and advanced probed, guard not reported, fingerprintId equals loader::fingerprint_id and is 24 hex chars, signals and engine version equal a fresh detect over the same JSON round trip, empty session_id; after enable_guard_hooks guard is reported, and report() fails after stop with iframes cleaned up. Test declarations only, no run result inferred.",
       "pages": [
@@ -3087,7 +3087,7 @@
     },
     {
       "source": "crates/collector/src/browser/transport/runtime_pilot.rs",
-      "sha256": "4975eedf1e36a6a8e1838b5f9f40d36411b40c84e4d1a1033cfa3f4bef8f9882",
+      "sha256": "66803fa2b97fff6bc6691b394bbcf293005692c6111be4283dc0b7bad63ec5a9",
       "reviewer": "claude agent first-pass review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "Feature-gated (runtime-pilot) wasm test that runs actual Fetch against the separately owned runtime lab from pilot/fixture.json, now in two epochs. Stripped epoch: effect route returns 403 CHALLENGE with a valid ACK and no exposed x-humanymous headers, a 65537-byte body fails locally without poisoning, the maximum body traverses, the loader report (guard hooks off) is ingested, and a missing required capability fails before counter use and poisons the ambiguous epoch. Complete epoch: a new session whose page explicitly calls enable_guard_hooks before collecting; its report must be COLLECTED with 200, and the required-collector route must answer with the fixture's status and verdict (403 DENY) through a fetch that only succeeds on an acknowledged consumed decision; the session stays open and is closed. The sensitive document URL is restored. The lab must separately prove proxy hits, isolation, no egress and audit outcomes; the file is not proof it ran.",
       "pages": [
@@ -3201,7 +3201,7 @@
     },
     {
       "source": "crates/collector/src/lib.rs",
-      "sha256": "056af7ade211380ab633a8edfc8501edced17968f0b77b5f2d93b89d8c3f5219",
+      "sha256": "70c4748d2468f100f45075825d9465cd4a266d07d88ba88f016edd9b7f390076",
       "reviewer": "claude agent first-pass review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "WASM public observation/epoch exports and transport reexports, plus the new pure fingerprint_id module. snapshot() combines fresh L1-L3 with behavior/guard and optional CDP flags; snapshot_json serializes it. New report_json returns a Promise for the explicit loader report: report() refuses after stop, measures the snapshot synchronously, then browser::loader::complete adds environment, advanced and fingerprintId; any probe failure rejects and guard reported is left as measured. stop() is unchanged in behavior, only moved. Source review only, not new execution or independent external certification.",
       "pages": [
@@ -8312,7 +8312,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/application.rs",
-      "sha256": "b3876c0c9e03c22c7801b758862ea2d31ce57dccad0835ebdeda230053591394",
+      "sha256": "36d4539f8e72fd6ccc0f6c45b1b489adae85036e7871d0fa18183b4bf42f725f",
       "reviewer": "claude agent review 2026-11-19 (Claude Code session; owner sample pending)",
       "notes": "Single-owner gateway Application that composes sessions, the frozen scoring engine and durable audit. It enforces Host==scope authority and validates browser/native session bootstrap and collect routes, rejecting reserved routes (403), route-inventory or profile mismatch (409), missing required raw_tls/original_h2/collector evidence (422) and failed admission (429); it scores other requests and appends a runtime.decision/collect audit record (request commitment hash, fail_closed) before answering, and audit failure poisons sessions with 503. Re-reviewed 2026-11-18: an origin_* refusal after the committed ALLOW and before any client byte now appends one upstream.error record linked by the ALLOW record's request id and commitment, with route class, revision, latency, a static error class and code but no transport error text; the client still gets the 503 refusal, and a failed append poisons the epoch and answers durable_audit. serve/serve_until are loopback-only, one request per connection with per-connection deadlines, bounded shutdown drain and settings-command handling; the code says this is an experimental loopback pilot, not a production throughput claim. Re-reviewed 2026-11-18: optional IntelReader install; when ip_reputation is configured each loopback connection must start with a PROXY v2 header (dropped otherwise) and the recovered client address sets only the frozen is_datacenter_ip observation input. Tor and blocklist never reach the observation. Re-reviewed 2026-11-18 for PR #123 review fixes: the PROXY v2 header wait is raced against shutdown (a requested shutdown ends it with no request read, so nothing to drain) and ends at the earlier of the request deadline and the configured proxy_header_timeout_ms (default 1000 ms), so a silent loopback peer can no longer hold the serialized accept loop for the full request deadline. Malformed, truncated or late headers still drop only that connection; LOCAL/UNSPEC stay unattributed. Re-reviewed 2026-11-19 (FM11 slice 18): adds Decision::Gate and wires gateway::application::edge into the served path: probes before session observation, the ban and spoof-header gates after the reserved-route check and before route inventory, the origin-cloak token on the forwarded request and add-only security headers (no HSTS) on the complete proxied response. No score, weight, threshold, rule, band or signal ID changes. Re-reviewed 2026-11-19 (FM11 slice 18 review follow-up): Decision::Probe carries the probe status and fixed body; a non-enforcing spoof gate's stripped fields replace the request's fields in the scored view only (request integrity and the commitment still use the sent bytes); gate refusals and probes to HEAD keep the head and omit the body. Re-reviewed 2026-11-19 (FM11 lane B, composite sweep): Application gains the sweep_interval field (default the legacy one-minute maintenance period) and the plaintext accept loop runs maintenance::ticker between requests, calling the composite Application::gc; no decision, score, weight, threshold, rule, band or signal ID changes. Re-reviewed 2026-11-19 (FM11 lane D slice 2): composes the credential, upgrade and sweep gates (application::gates) after session authorization and admission and before scoring; request id and commitment are computed before the gates (the commitment hash moved unchanged into fn commitment) so a trust-upgrade forward carries the linkage of its ALLOW; a gate answer to an authorized request carries the counter acknowledgement. Scoring, verdicts and records of the scored path are unchanged. Owner decision #8 (issue #75 comment 7017558784): install_signed_policy binds the signed effective-policy version (legacy configVersion) as config_version of runtime.decision, runtime.collect and upstream.error records, read at record time; scope.revision until installed. Policy-neutral. 2026-11-20: config_version is visible inside gateway for the service test accessor; behavior unchanged. 2026-11-21 (plan B26): attributes_clients() (loopback PROXY v2 edge or a public listener) is the one predicate for client-keyed gates. 2026-11-22 (owner decision #3): install_gate_overlay and gate_mode read the active settings overlay on every request; an explicit gate mode replaces the boot mode for gate.ban and gate.spoof_header, and a gate the overlay leaves out keeps its configured mode. Modes only; no score, weight, threshold, rule, band or signal ID changes. 2026-11-22 (owner decision #7): the plaintext forward builds origin bytes through origin_bytes (identity Accept-Encoding on an inject route) and runs inject_html before the add-only security headers. 2026-11-23 (owner decision #4, route presets): the matched route's preset sets enforcing and the preset name for the gates; a non-enforcing preset (monitor, off) records the decision in mode monitor and forwards a non-ALLOW verdict. Scoring unchanged. 2026-11-24 (owner decision #4 option 1): a scored ALLOW of an enforcing non-collect request calls remember_allow for the verdict fast path. Scoring unchanged. 2026-11-24 (owner decision #4 step-up): mounts the gateway Pass from the pass object, routes /_humanymous/pass/* through RIT authorization to serve_pass, and holds a scored ALLOW on an attested route without a step-up proof (401 step_up_challenge, verdict and score recorded unchanged) per gate.attest_floor.",
       "pages": [
@@ -8560,7 +8560,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/control_plane.rs",
-      "sha256": "d5ec399f74b744bb01ba22cfa75b4b3be6ad5f14dfabf9dd8e712c10f7f0cde4",
+      "sha256": "93c73c4915b02cf2bd732bb1d2b9eabc77742319ec1da5e751af3a70e64d8e5d",
       "reviewer": "claude agent review 2026-11-19 (Claude Code session; owner sample pending)",
       "notes": "Pure control-plane kernel ported from legacy internal/gate/control.go at 981d25c (SoT-19 §3): routes /session, /collect, /stepup, /loader.js, /csp-report (204), /healthz and /readyz (503 draining with the sniffed text/plain content type Go sends), 404 page not found otherwise; POST only before the composed gateway::control_flood guard on session, collect and stepup (429, Retry-After 10, one sampled breach record); hsid reuse or a 32 lowercase hex mint with Path=/; HttpOnly; Secure; SameSite=Lax; step-up 501 without a token key, 400 without a session, 403 plus one token.binding_mismatch record with the Go reason text for a missing, forged, mismatched or expired receipt, else a 30 minute hmn_su proof bound to the header fingerprint and socket subnet with a token.issued record; shared gateway::token::Epochs or the e1 fallback; log-only cohort shadow measurement; readiness gate. Scoring, session-id randomness and pseudonyms come from the caller Backend; no score, weight, threshold or signal ID is touched. Deliberate differences: /loader.js serves the composition root collector bundle with the Go headers instead of the Go inline JavaScript (404 without one; no authored foreign code in Rust sources); non-canonical paths are 404 instead of ServeMux 301; a session-id source failure, a pre-1970 wall clock or a scoring failure answers 503; the SoT-39 engine configurator hook is not carried. Not wired into the hosted gateway. Re-reviewed 2026-11-19 for the PR #137 review findings: Request no longer carries User-Agent, Accept-Language, Sec-CH-UA, nonce or receipt fields; it carries the handler-visible header multimap (any casing, repeats kept) and ProtoMajor, and Request::header reads them with Go Header.Get semantics, so token binding, the nonce and the step-up receipt come from the same headers Go read. Backend::network is removed: the kernel builds the L5 report itself from the gate header projection (control_plane::headers) with network::report::build, no TLS/HTTP/2/TCP capture and no datacenter classification, as Go scoreBeacon did. The flood breach record now carries Go's deny; the DENY difference is gone.",
       "pages": [
@@ -8587,7 +8587,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/control_plane/tests.rs",
-      "sha256": "9e7c357ab0a36d8f2b095880fdf6b7b89c93972a7d16ab6bf0242640af8baaaf",
+      "sha256": "86a0e48b8f7171401e2f78332d835cb98f6e99dd9bc81565faacb24a548bbf84",
       "reviewer": "claude agent review 2026-11-19 (Claude Code session; owner sample pending)",
       "notes": "10 unit tests with a deterministic Backend: loader serves only a supplied bundle, non-canonical paths are 404 without a redirect, a scoring failure answers 503 with no sticky verdict, token or record, strict body decoding where Go was lenient plus the read-error and null-body cases, pre-1970 clock and bad session-id source failures fail closed, verdict tokens round-trip only on ALLOW with a key and are refused for an unsealable session id, shared epochs replace e1, the step-up proof binds to the presenting client and never verifies as a verdict token, the cohort shadow measures without changing the answer, and label, link and pseudonym inputs follow Go. Re-reviewed 2026-11-19 for the PR #137 review findings: the deterministic Backend no longer supplies a network report; requests carry owned header fields (a shared capture User-Agent/Accept-Language set, and the step-up receipt sent as a lowercase x-hmn-stepup-receipt header to exercise canonical lookup).",
       "pages": [
@@ -8821,7 +8821,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/http.rs",
-      "sha256": "8f5d129a3af3d1e1f7bd46b547e3bce23e794f3590d58af68a69d725d6cbba72",
+      "sha256": "7867e2bb0295e5dfbf7b3d58d79dd98343bc08fee3a20aa2437a44e544dc55e4",
       "reviewer": "claude agent review 2026-11-19 (Claude Code session; owner sample pending)",
       "notes": "Strict bounded single-frame HTTP/1.1 for the gateway: 16 KiB header and 64 KiB body limits. It rejects Transfer-Encoding, Upgrade, Expect, Trailer, TE, Proxy-Connection, connection values other than close or keep-alive, duplicate or invalid header names, more than 100 headers and a missing Host; Content-Length must be canonical except for browser GET/HEAD. It keeps original header order and casing, rebuilds origin requests while dropping internal and hop headers, writes fixed no-store/close JSON responses and gateway metadata, and validates opaque origin responses. Tests replay every legacy smuggleScan case on the wire, check order and casing retention, forged trust-header removal and cookie-preserving response validation. Re-reviewed 2026-11-19 (FM11 slice 18): origin_request takes an optional origin-cloak token and appends one X-Hmny-Origin-Auth field after dropping internal headers; adds write_text/text_frame for Go http.Error refusals (text/plain, nosniff, body plus newline, fixed printable fields only) and factors the reason phrase. Tests pin both. Re-reviewed 2026-11-19 (FM11 slice 18 review follow-up): text_frame and write_text take a HEAD flag (head and Content-Length kept, body omitted); probe_frame writes the probe JSON with the local response head. Unit tests pin both. Re-reviewed 2026-11-19 (FM11 lane D slice 2): write_text and text_frame take owned or static field names; output bytes are unchanged.",
       "pages": [
@@ -9050,7 +9050,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/pass_flow.rs",
-      "sha256": "65a921a8932bc4b011c8fece25a3067358866627611826f8f584be103bf79d55",
+      "sha256": "3967e718626047302540b1faf4e4adb87f64b5a7c9fbafdb8f21f0147c94d635",
       "reviewer": "claude agent review 2026-11-19 (Claude Code session; owner sample pending)",
       "notes": "Owner decision B1 (issue #75 comment 6979694428) exact-parity port of legacy cmd/server pass_handler.go: the six Pass routes (accessible page, new, pow, attest, solve, kpi) as a transport-agnostic PassFlow with a mount function and a Backend over the collector store, the frozen engine and an optional hub, in Go handler order with single-use instances, PoW binding, the attestation budget, velocity metering and step-up receipts. MotorEvidence::Off (default) keeps realEventOK and the behavior tells off for accessibility; GoParity exists for differential parity and needs an owner decision to serve. Deliberate fail-closed differences are listed in the module doc and pinned by tests. Mounted on the Core served path by lane F. Re-reviewed 2026-11-19 (PR #150 review fixes on claude/fm11-bulk): the velocity level is committed only after its escalation is scored and stored, and the solve is scored before its trace is reserved, so a 503 neither hides the escalation nor spends the trace; successful-path output is unchanged (Go parity goldens pass unchanged). Re-reviewed 2026-11-19 (FM11 lane F mount): JSON bodies are written with humanymous_core::model::go_json (Go encoding/json number text: an integral float is 0, not 0.0) and the /api/pass/new reply is a typed struct whose top-level keys are Go's sorted map keys while the challenge and PoW keep Go struct field order, so served bodies equal the Go golden byte for byte; no decision, status or signal changed (the lane C replay passes unchanged). Mounted into core_server by lane F through core_server::pass::PassMount. Owner decision #9: documentation states MotorEvidence::GoParity is never served (accessibility hard rule). Behavior unchanged.",
       "pages": [
@@ -9060,7 +9060,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/pass_flow/tests.rs",
-      "sha256": "9d235a480c06050bc0e858629dfa19096daa0e65c2d23b74b25e5cf658437c2b",
+      "sha256": "bead4c34424192ff62344432c838b30c6de548403fe0c0b04369641ce6916f8b",
       "reviewer": "claude agent review 2026-11-19 (Claude Code session; owner sample pending)",
       "notes": "B1 differential tests: replays every recorded Go handler request in pass-flow-go-golden.json with injected nonces and wall seconds and compares status, content type, Set-Cookie, JSON or text bytes and the final stored signals and frozen-engine scores; velocity fusion and passFP against the golden; motor evidence off by default never gates Pass; expiry reported as expiry; per-fingerprint attestation budget; the accessible page markers; and the pinned refusal and decoding differences. Re-reviewed 2026-11-19 (PR #150 review fixes on claude/fm11-bulk): adds a Flaky backend over StoreBackend and saturated_store_fails_closed, limiter_failure_fails_closed (over-long limiter key on the velocity and attestation limiters), scoring_failure_on_solve_fails_closed_and_keeps_the_trace and scoring_failure_on_velocity_fails_closed_and_keeps_the_escalation, each asserting 503 pass unavailable.",
       "pages": [
@@ -9254,7 +9254,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/session.rs",
-      "sha256": "6054e470f2c62f39d096ca18d3a3a7ff8f6dd0fd1c5f7ee4a07045a44304e334",
+      "sha256": "d610f46e558ab6a791a1e39e7fbcb9a9c0dabdd62181179f9053ff208badb726",
       "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "Volatile bounded session and rotating integrity-token owner: issues random 32-byte session ids and keys with capacity and TTL, provisions browser auth-only sessions only with a browser policy, and authorize() consumes exactly the next token after checking profile, deadline, counter and the RIT canonical binding of scope, method, target, deadline and all headers/body (browser profile requires strict counter+1 and returns an ACK signer). Clock rollback or audit failure poisons the epoch permanently via EpochHealth. collect() stores a session-bound client report with registry-rescored client-plane signals only and records fresh collector provenance, required for collector routes only with a rust-wasm engine and guard reported. Re-reviewed 2026-11-18: the only change declares the public store submodule (the Go-parity CollectorStore component port); session behaviour is unchanged. Re-reviewed 2026-11-19 for claude/fm11-residual-15: declares the pow submodule (PoW challenge exchange over the collector store). Re-reviewed 2026-11-19 (FM11 lane B, composite sweep): adds Sessions::sweep (drops expired sessions without moving or poisoning the epoch clock; a clock behind the last request or past the safe integer range sweeps nothing) and len/is_empty counts.",
       "pages": [
@@ -9731,7 +9731,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/tls/h2.rs",
-      "sha256": "31521e5602f90549bc3e483b6141476f8437d374fe39d7182cdf191243d4317f",
+      "sha256": "412a800344659a3a80bcf5781cd2cae80fb48a70cd21de26a91b9888ad786069",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "First-profile HTTP/2 serving consumer for stream 1 only: sends SETTINGS with the initial window set to the body limit, acknowledges client SETTINGS, keeps DATA in a gateway-local body owner, and on END_STREAM refuses trailers, length mismatch or oversize, converts pseudo-headers (https scheme only) to a gateway Request, and records an H2 claim. respond() converts the H1-shaped response to HPACK HEADERS and DATA frames, dropping hop-by-hop headers; the H1 response must be UTF-8. Three unit tests cover frames and body ownership.",
       "pages": [
@@ -12294,7 +12294,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/core_server/pass/tests.rs",
-      "sha256": "51f10545e2e0c8ebb5d026114996ecf88ad22aeced6e6fbccc339b6c2dc38637",
+      "sha256": "4fcf2f9c8e9016f8bed0738c3a59333825d3e86c829824498630f1bd2ff2c6e6",
       "reviewer": "claude agent first-pass review 2026-11-19 (Claude Code author session, FM11 lane F; independent agent review pending)",
       "notes": "Replays every recorded Go Pass request of tests/fixtures/gateway/pass-flow-go-golden.json (not regenerated) as wire requests through read_request, CoreServer::handle and encode with injected nonces and a moved clock: status, content type, Set-Cookie presence, security headers, passFP and exact body bytes equal Go except seven realEventOK/behavior-tell steps pinned to the MotorEvidence::Off answer; final stored signals and scores equal Go outside the five motor sessions, which are pinned with no l4.* tell. Also: the Core golden pass-mount KPI case byte for byte and 404 while unmounted, the page with session issue and Core store ensure, the accessible default (GoParity refused; fast regular untrusted keyboard input clears), fail-closed 503 on limiter refusal, poisoned Pass lock and unavailable Core history, no Core poisoning by a panicking handler, and a loopback socket.",
       "pages": [
@@ -12314,7 +12314,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/application/sticky.rs",
-      "sha256": "22081daf422c6f1b9a560fc53588bc307fe627d3474eb637975b8dc6446259ab",
+      "sha256": "f685caf40bb06111302adc1ce0ba25db8168eb04bcec10d11290daf4166bc76d",
       "reviewer": "claude agent first-pass review 2026-11-24 (Claude Code author session, lane H owner decision #4 option 1; independent agent review pending)",
       "notes": "Bounded server-side sticky ALLOW verdicts (owner decision #4 option 1): per session the Go tokenBind binding and a monotonic expiry; check maps absent/binding mismatch/expired/valid onto the verdict-token gate's Token and drops an invalid entry; a new session beyond the bound records nothing (it is scored every time); gc sweeps expired entries.",
       "pages": [
@@ -12323,7 +12323,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/application/pass.rs",
-      "sha256": "ee2757501bbb4d568a9ad5647c3e45db441ce3ae6969347b65d339ee51044ac6",
+      "sha256": "bab147789a8f38e66325467815d779c136cdaa2684f14007844adc4a8ea11372",
       "reviewer": "claude agent first-pass review 2026-11-24 (Claude Code author session, lane H owner decision #4 step-up proof; independent agent review pending)",
       "notes": "Gateway Pass for the step-up proof (owner decision #4): pass_flow mounted with a per-process master key and MotorEvidence::Off on /_humanymous/pass/{new,pow,attest,solve}; the RIT session is the Pass session; a bounded per-session report keeps the flow's folded network signals (never the served verdicts); a solve that marks the session solved appends token.issued and records a server-side step-up proof bound to tokenBind; responses are local answers; page and KPI are not served.",
       "pages": [
@@ -12470,7 +12470,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/application/gates.rs",
-      "sha256": "78b13853f0bda3d6dffe70d02a6a35e583bbd4204260d3ae9414cda7bf6dbb62",
+      "sha256": "c7f18ae7630abfffdb91ab03f4f2a45783e816252aef3aadad88e7980be899fc",
       "reviewer": "claude agent review 2026-11-19 (Claude Code session; owner sample pending)",
       "notes": "FM11 lane D: served-path composition of the gateway::gates kernel. Opt-in capabilities (Web Bot Auth key directory with a one-hour nonce cache, PAT issuers, WebAuthn registry with the fan-out tracker, sweep detector with its mode); the service binary installs none. Gates run in Go order after authorization and admission, before scoring; records are appended before the effect (append failure poisons the epoch); a deny is the Go 403 with the incident pointer; a trust upgrade forwards with the ALLOW linkage stamped on its record. WebAuthn installation is refused without the PROXY v2 client address; an enforcing sweep refusal is 503 sweep_unavailable. No detection change. 2026-11-21 (plan B26): install_webauthn accepts a public listener for the fan-out subnet. 2026-11-22 (owner decisions #2 and #3): the sweep gate's mode is the installed boot mode replaced per request by the active overlay's gate.recon_sweep; the service installs the detector from configuration. Kernel, records and responses unchanged. 2026-11-23 (route presets): run_gates takes the route's enforcing flag and preset name; no preset carries the attestation floor. 2026-11-24 (owner decision #4 option 1): install_verdict_fast_path, client_binding (Go tokenBind), remember_allow; the verdict-token gate runs before the upgrade gate on the session's sticky verdict in its gate.verdict_token overlay mode, and the upgrade gate's hasValidToken reads it; sticky entries are swept with the other kernels. 2026-11-24 (step-up): Matched route facts with attest_floor, the step-up sticky store (remember_step_up, has_step_up), floor_mode and floor_holds (legacy applyVerdict floor with the monitor/shadow would_challenge record); the verdict-token gate's floor asks the recorded step-up proof.",
       "pages": [
@@ -12784,7 +12784,7 @@
     },
     {
       "source": "crates/collector/src/pass.rs",
-      "sha256": "435dd8bf45186bae76c2a815f5cb0cd318abf233b5a3c97703cd3418e8441dc6",
+      "sha256": "ce6fe55d618d426b34407d593a76b455ac4753739c5f697095513c60f990a651",
       "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session; owner sample pending)",
       "notes": "Target-independent gateway Pass client helpers for /_humanymous/pass/{new,pow,attest,solve}: bounded JSON object validation (<=64 KiB), bounded proof-of-work solver wrapping humanymous_core::challenge::proof_of_work::solve (difficulty 0..=24, iterations 1..=20M), and 401 attestation-floor step-up detection. Unit-tested on host; browser interstitial UI and real-browser pilot remain separate.",
       "pages": [
