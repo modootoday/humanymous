@@ -1,7 +1,46 @@
 {
   "schema": 1,
-  "crates_io": {"verified": false, "repository": "modootoday/humanymous", "evidence": "", "evidence_sha256": "", "workflow": "release.yml", "environment": "crates"},
-  "npm": {"verified": false, "repository": "modootoday/humanymous", "evidence": "", "evidence_sha256": "", "workflow": "release.yml", "environment": "npm", "direct_publish_allowed": false},
-  "rubygems": {"verified": false, "repository": "modootoday/humanymous", "evidence": "", "evidence_sha256": "", "workflow": "release.yml", "environment": "rubygems", "direct_publish_allowed": false, "package_name": null, "package_ready": false, "publisher_mode": "pending", "publisher_configured": false},
-  "pypi": {"verified": false, "repository": "modootoday/humanymous", "evidence": "", "evidence_sha256": "", "workflow": "release.yml", "environment": "pypi", "direct_publish_allowed": false, "package_name": null, "package_ready": false, "publisher_mode": "pending", "publisher_configured": false}
+  "crates_io": {
+    "verified": true,
+    "repository": "modootoday/humanymous",
+    "evidence": ".spec/evidence/20261204034200-crates-io-trusted-publisher-bootstrap/index.evidence.md",
+    "evidence_sha256": "5fa0c0d6d4dfc6b28cf1646a82a57c1ddc6e50e2338bbb74b8d431438c656ab4",
+    "workflow": "release.yml",
+    "environment": "crates"
+  },
+  "npm": {
+    "verified": false,
+    "repository": "modootoday/humanymous",
+    "evidence": "",
+    "evidence_sha256": "",
+    "workflow": "release.yml",
+    "environment": "npm",
+    "direct_publish_allowed": false
+  },
+  "rubygems": {
+    "verified": false,
+    "repository": "modootoday/humanymous",
+    "evidence": "",
+    "evidence_sha256": "",
+    "workflow": "release.yml",
+    "environment": "rubygems",
+    "direct_publish_allowed": false,
+    "package_name": null,
+    "package_ready": false,
+    "publisher_mode": "pending",
+    "publisher_configured": false
+  },
+  "pypi": {
+    "verified": false,
+    "repository": "modootoday/humanymous",
+    "evidence": "",
+    "evidence_sha256": "",
+    "workflow": "release.yml",
+    "environment": "pypi",
+    "direct_publish_allowed": false,
+    "package_name": null,
+    "package_ready": false,
+    "publisher_mode": "pending",
+    "publisher_configured": false
+  }
 }
