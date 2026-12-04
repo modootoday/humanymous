@@ -124,6 +124,11 @@ fn native_archive(root: &Path, build: Option<&Value>) -> Result<Value> {
         )?;
     }
     let archive_hash = source::file(&directory.join(&name))?;
+    fs::write(
+        directory.join(format!("{name}.sha256")),
+        format!("{archive_hash}  {name}\n"),
+    )
+    .map_err(|e| e.to_string())?;
     write_json(
         &directory.join(format!("{name}.manifest.json")),
         &json!({"schema":"humanymous.native-components/1","source":before,"archive_sha256":archive_hash,"known_distribution_notices":notices,"known_notice_verification":notice_verification,"content_verification":content_verification,"binary_build_source_receipt_verified":build.is_some(),"build_receipt":build,"full_product_qualified":false,"release_ready":false}),
