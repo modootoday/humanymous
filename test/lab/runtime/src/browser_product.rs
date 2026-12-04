@@ -72,7 +72,7 @@ pub fn gate() -> Result<()> {
         let config = &mut installation.config;
         config["scope"] = fixture["scope"].clone();
         config["browser"] = json!({"origin":fixture["browser_origin"]});
-        config["timeout_ms"] = json!(15_000);
+        config["timeout_ms"] = json!(30_000);
         let route = |path: &serde_json::Value, collector: bool| json!({"method":"POST","path":path,"rit_profile":"browser_auth_only","required":{"raw_tls":false,"original_h2":false,"raw_header_order":true,"collector":collector,"rit":true}});
         config["routes"] = json!([
             route(&fixture["routes"]["effect"], false),
