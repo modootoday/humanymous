@@ -59,6 +59,7 @@ use crate::network::history::Unavailable;
 use crate::network::history::cohort::{Cohort, Observer};
 use humanymous_core::signals::report::{ScoreResult, SessionReport, Timestamp};
 use humanymous_core::signals::wire::quote_json_go;
+use sha2::{Digest, Sha256};
 use std::net::IpAddr;
 use std::time::Duration;
 
@@ -350,8 +351,9 @@ impl<B: Backend> ControlPlane<B> {
         let Some(unix) = unix_seconds(now.wall) else {
             return Response::error(503, "clock unavailable");
         };
+        let receipt = request.header(STEP_UP_RECEIPT_HEADER);
         let key = self.token_key.as_ref().expect("checked above");
-        if let Err(reason) = key.verify_receipt(request.header(STEP_UP_RECEIPT_HEADER), sid, unix) {
+        if let Err(reason) = key.verify_receipt(receipt, sid, unix) {
             let fail_reason = match reason {
                 Reason::BindingMismatch => "step-up receipt sid mismatch — Core Pass likely not co-served in the Gate cookie jar (hsid diverged); real human may loop on the attested route".to_owned(),
                 Reason::Expired => "step-up receipt expired (check Core↔Gate clock skew / NTP; the client can re-solve for a fresh receipt)".to_owned(),
@@ -370,6 +372,20 @@ impl<B: Backend> ControlPlane<B> {
             });
             return response;
         }
+        let receipt_nonce = format!("sur:{}", hex::encode(Sha256::digest(receipt.as_bytes())));
+        if !self.nonces.use_once(&receipt_nonce, now.mono) {
+            let mut response = Response::error(403, "step-up receipt already redeemed");
+            response.records.push(Record {
+                event_type: EVENT_TOKEN_BINDING_MISMATCH.into(),
+                actor: self.subject(sid, sid),
+                verdict: "deny".into(),
+                enforcement_mode: "enforce".into(),
+                fail_reason: "step-up receipt replay refused".into(),
+                ..control_record()
+            });
+            return response;
+        }
+        let key = self.token_key.as_ref().expect("checked above");
         let epoch = self.epoch(unix);
         let bind = token_bind(request);
         let Ok(proof) = key.issue_step_up(sid, &bind, &epoch, unix.saturating_add(TOKEN_TTL))

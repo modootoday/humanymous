@@ -447,12 +447,27 @@ impl PassFlow {
         now: Now,
     ) -> Option<Response> {
         Some(match request.path {
-            PAGE_PATH => self.page(backend, request, now),
-            NEW_PATH => self.new_instance(backend, request, now),
+            PAGE_PATH => {
+                if !matches!(request.method, "GET" | "HEAD") {
+                    return Some(text(405, "GET or HEAD only"));
+                }
+                self.page(backend, request, now)
+            }
+            NEW_PATH => {
+                if !matches!(request.method, "GET" | "POST") {
+                    return Some(text(405, "GET or POST only"));
+                }
+                self.new_instance(backend, request, now)
+            }
             POW_PATH => self.pow(request, now),
             ATTEST_PATH => self.attestation(request, now),
             SOLVE_PATH => self.solve(backend, request, now),
-            KPI_PATH => json_response(&serde_json::to_value(self.store.kpi()).unwrap_or_default()),
+            KPI_PATH => {
+                if !matches!(request.method, "GET" | "HEAD") {
+                    return Some(text(405, "GET or HEAD only"));
+                }
+                json_response(&serde_json::to_value(self.store.kpi()).unwrap_or_default())
+            }
             _ => return None,
         })
     }
@@ -787,11 +802,7 @@ impl PassFlow {
         let red_team = valid_red_team(request.red_team)?;
         let attempt = match self.admit(session, now)? {
             Admission::AlreadySolved => {
-                let mut out = json!({"ok": true, "alreadySolved": true});
-                if let Some(receipt) = self.receipt(session, &now) {
-                    out["stepUpReceipt"] = Value::String(receipt);
-                }
-                return Ok(json_response(&out));
+                return Ok(json_response(&json!({"ok": true, "alreadySolved": true})));
             }
             Admission::RetryCap => {
                 return Ok(json_response(
@@ -878,7 +889,16 @@ impl PassFlow {
         let mut report = backend.report(session).unwrap_or_default();
         append(&mut report, vec![solved_signal()]);
         let scored = backend.score(&mut report).ok_or(Failure::Scoring)?;
-        if !self.store.reserve_trace(digest, now.mono) {
+        let empty_trace = proof.raw_t.is_empty()
+            && proof.durations.is_empty()
+            && proof.pressures.is_empty()
+            && proof.key_durs.is_empty();
+        // Under MotorEvidence::Off (Hard Constraint 3 / A11y), slow keyboard,
+        // switch, or single-tap Snap users legitimately emit empty motor arrays;
+        // reserving SHA256("||||") globally would DoS all other A11y users.
+        // Single-use is already enforced by challengeNonce + PoW + state.solved.
+        let reserve_global = self.motor_evidence == MotorEvidence::GoParity || !empty_trace;
+        if reserve_global && !self.store.reserve_trace(digest, now.mono) {
             return Ok(reject(self, backend, "duplicate interaction trace"));
         }
         self.record(&kpi_label, attempt.difficulty, true);
