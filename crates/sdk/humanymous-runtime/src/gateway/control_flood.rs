@@ -69,6 +69,7 @@ pub enum Decision {
 /// Bounded per-source flood guard.
 pub struct Guard {
     limiter: Limiter,
+    subnet_limiter: Limiter,
     hard: usize,
 }
 
@@ -86,13 +87,17 @@ impl Guard {
         limits: Limits,
     ) -> Result<Self, Unavailable> {
         let config = Config::new(window, soft, hard, limits)?;
+        let subnet_config = Config::new(window, soft, hard, limits)?;
         Ok(Self {
             limiter: Limiter::new(config),
+            subnet_limiter: Limiter::new(subnet_config),
             hard,
         })
     }
 
     /// Meter one request from `client` to `endpoint` at monotonic `now`.
+    /// Tracks both exact IP and client subnet (`/24` IPv4 / `/48` IPv6) so
+    /// IPv6 `/64` rotation cannot bypass flood limits (AR05).
     pub fn admit(&mut self, client: IpAddr, endpoint: &str, now: Duration) -> Decision {
         let key = format!("cp:{client}");
         let count = match self.limiter.observe(&key, now) {
@@ -101,15 +106,23 @@ impl Guard {
             // refuse rather than serve an uncounted request.
             Ok(Observation::IgnoredEmptyKey) | Err(_) => return Decision::Drop { breach: None },
         };
-        if count < self.hard {
+        let subnet = crate::gateway::token::client_subnet(client);
+        let sub_key = format!("cp-sub:{subnet}");
+        let sub_count = match self.subnet_limiter.observe(&sub_key, now) {
+            Ok(Observation::Counted { count, .. }) => count,
+            Ok(Observation::IgnoredEmptyKey) | Err(_) => return Decision::Drop { breach: None },
+        };
+        let worst = count.max(sub_count);
+        if worst < self.hard {
             return Decision::Pass;
         }
-        let breach = (count == self.hard + 1).then(|| Box::new(breach_record(endpoint)));
+        let breach = (worst == self.hard + 1).then(|| Box::new(breach_record(endpoint)));
         Decision::Drop { breach }
     }
 
     /// Bounded eviction of idle sources (Go `Limiter.GC`).
     pub fn gc(&mut self, now: Duration) -> Result<GcResult, Unavailable> {
+        let _ = self.subnet_limiter.gc(now)?;
         self.limiter.gc(now)
     }
 }

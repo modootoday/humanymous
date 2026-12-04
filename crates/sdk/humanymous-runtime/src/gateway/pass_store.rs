@@ -134,6 +134,8 @@ pub struct PassSession {
     pub velocity_level: u8,
     /// Instance additionally requires a rate-limited attestation token.
     pub attest_required: bool,
+    /// Client fingerprint pinned at instance issuance (AR04: blocks solver-farm handoff).
+    pub fingerprint: String,
 }
 
 impl PassSession {
@@ -150,6 +152,7 @@ impl PassSession {
             pow_ok: false,
             velocity_level: 0,
             attest_required: false,
+            fingerprint: String::new(),
         }
     }
     /// Whether the retry cap for this instance is reached.

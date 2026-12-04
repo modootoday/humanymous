@@ -915,3 +915,124 @@ fn pass_endpoints_enforce_http_methods() {
         assert_eq!(reply.status, 405, "{method} {path} should return 405");
     }
 }
+
+/// AR04: Solver-farm handoff (Browser A fetches `/api/pass/new`, Solver Farm B
+/// on a different fingerprint submits `/pow`, `/attest`, or `/solve`) is refused.
+#[test]
+fn pass_solver_farm_handoff_is_refused_on_pow_attest_and_solve() {
+    let mut flow = mounted(MotorEvidence::Off);
+    let mut harness = Harness::new();
+    let now = at(1_795_000_000, Duration::from_secs(10));
+    let cookie = "hsid=farm-handoff";
+    let browser_new = Request {
+        method: "GET",
+        path: NEW_PATH,
+        cookie: Some(cookie),
+        red_team: None,
+        fingerprint: "fp-real-browser",
+        body: b"",
+    };
+    let issued = body_json(
+        &flow
+            .handle(&mut harness.backend(), &browser_new, now)
+            .unwrap(),
+    );
+    let nonce = issued["challengeNonce"].as_str().unwrap();
+
+    // Solver farm on a different fingerprint cannot attest, submit PoW, or solve.
+    let attest_body = json!({"challengeNonce": nonce}).to_string();
+    let farm_attest = Request {
+        method: "POST",
+        path: ATTEST_PATH,
+        cookie: Some(cookie),
+        red_team: None,
+        fingerprint: "fp-solver-farm",
+        body: attest_body.as_bytes(),
+    };
+    let r_attest = body_json(
+        &flow
+            .handle(&mut harness.backend(), &farm_attest, now)
+            .unwrap(),
+    );
+    assert_eq!(r_attest["ok"], false);
+    assert_eq!(r_attest["reason"], "session binding mismatch");
+
+    let pow_body = json!({"challengeNonce": nonce, "bucket": 0, "nonce": "0"}).to_string();
+    let farm_pow = Request {
+        method: "POST",
+        path: POW_PATH,
+        cookie: Some(cookie),
+        red_team: None,
+        fingerprint: "fp-solver-farm",
+        body: pow_body.as_bytes(),
+    };
+    let r_pow = body_json(&flow.handle(&mut harness.backend(), &farm_pow, now).unwrap());
+    assert_eq!(r_pow["ok"], false);
+    assert_eq!(r_pow["reason"], "session binding mismatch");
+
+    let solve_body = json!({
+        "challengeNonce": nonce,
+        "offsets": solution(&issued),
+        "trusted": true
+    })
+    .to_string();
+    let farm_solve = Request {
+        method: "POST",
+        path: SOLVE_PATH,
+        cookie: Some(cookie),
+        red_team: None,
+        fingerprint: "fp-solver-farm",
+        body: solve_body.as_bytes(),
+    };
+    let r_solve = body_json(
+        &flow
+            .handle(&mut harness.backend(), &farm_solve, now)
+            .unwrap(),
+    );
+    assert_eq!(r_solve["ok"], false);
+    assert_eq!(r_solve["reason"], "session binding mismatch");
+}
+
+/// AR04: `/api/pass/pow` is metered against solver-farm flooding while leaving
+/// generous headroom for real human retries.
+#[test]
+fn pass_pow_endpoint_is_rate_limited_against_flood() {
+    let mut flow = mounted(MotorEvidence::Off);
+    let mut harness = Harness::new();
+    let cookie = "hsid=pow-flood";
+    let issued = body_json(
+        &flow
+            .handle(
+                &mut harness.backend(),
+                &get(NEW_PATH, Some(cookie)),
+                at(1_795_000_000, Duration::from_secs(1)),
+            )
+            .unwrap(),
+    );
+    let body = json!({
+        "challengeNonce": issued["challengeNonce"],
+        "bucket": 0,
+        "nonce": "bad"
+    })
+    .to_string();
+    let mut hit_limit = false;
+    for i in 0..25_u64 {
+        let reply = body_json(
+            &flow
+                .handle(
+                    &mut harness.backend(),
+                    &post(POW_PATH, cookie, body.as_bytes()),
+                    at(
+                        1_795_000_000 + i as i64,
+                        Duration::from_secs(2) + Duration::from_millis(i * 10),
+                    ),
+                )
+                .unwrap(),
+        );
+        if reply.get("reason").and_then(Value::as_str) == Some("pow rate limit exceeded") {
+            hit_limit = true;
+            break;
+        }
+    }
+    assert!(hit_limit, "expected /api/pass/pow flood to hit rate limit");
+}

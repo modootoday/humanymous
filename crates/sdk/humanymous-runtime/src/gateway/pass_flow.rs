@@ -203,6 +203,7 @@ pub struct PassFlow {
     store: PassStore,
     velocity: Limiter,
     attest: Limiter,
+    pow_limiter: Limiter,
     master_key: Zeroizing<Vec<u8>>,
     web_dir: PathBuf,
     step_up: Option<TokenKey>,
@@ -245,6 +246,7 @@ pub fn mount(config: Config) -> Result<PassFlow, Unavailable> {
             ATTEST_BUDGET,
             MAX_ATTEST_HITS,
         )?,
+        pow_limiter: limiter(60, 10, 20, 24)?,
         master_key: Zeroizing::new(config.master_key),
         web_dir: config.web_dir,
         step_up: config.step_up,
@@ -416,6 +418,7 @@ struct Attempt {
     nonce: Option<String>,
     pow_ok: bool,
     attest_required: bool,
+    fingerprint: String,
 }
 
 enum Admission {
@@ -607,6 +610,7 @@ impl PassFlow {
                 state.difficulty = puzzle;
                 state.pow_difficulty = pow_bits;
                 state.attest_required = attest_required;
+                state.fingerprint = request.fingerprint.to_owned();
                 state.instance
             })
             .map_err(|refusal| failure_response(Failure::Store(refusal)))?;
@@ -643,13 +647,14 @@ impl PassFlow {
         &self,
         session: &str,
         now: Now,
-    ) -> Result<(Option<String>, u32, bool), Response> {
+    ) -> Result<(Option<String>, u32, bool, String), Response> {
         self.store
             .with_session(session, now.mono, |state| {
                 (
                     state.nonce.as_ref().map(PassNonce::to_hex),
                     state.pow_difficulty,
                     state.solved,
+                    state.fingerprint.clone(),
                 )
             })
             .map_err(|refusal| failure_response(Failure::Store(refusal)))
@@ -663,8 +668,8 @@ impl PassFlow {
         let Some(body) = decode::<AttestBody>(request.body, MAX_PREFLIGHT_BODY) else {
             return text(400, "bad body");
         };
-        let issued = match self.issued_nonce(session, now) {
-            Ok((issued, _, _)) => issued,
+        let (issued, pinned_fp) = match self.issued_nonce(session, now) {
+            Ok((issued, _, _, fp)) => (issued, fp),
             Err(response) => return response,
         };
         let Some(issued) = issued
@@ -686,6 +691,9 @@ impl PassFlow {
                 "reason": "attestation budget exhausted — retry shortly",
             }));
         }
+        if !pinned_fp.is_empty() && pinned_fp != request.fingerprint {
+            return json_response(&json!({"ok": false, "reason": "session binding mismatch"}));
+        }
         let window = unix_seconds(&now) / attestation::WINDOW;
         let token = attestation::issue(&self.master_key, session, &issued, window);
         json_response(&json!({"ok": true, "token": token}))
@@ -699,10 +707,27 @@ impl PassFlow {
         let Some(body) = decode::<PowBody>(request.body, MAX_PREFLIGHT_BODY) else {
             return text(400, "bad body");
         };
-        let (issued, bits, solved) = match self.issued_nonce(session, now) {
+        let level = match Self::observe(
+            &mut self.pow_limiter,
+            &format!("pow|{}", request.fingerprint),
+            now.mono,
+        ) {
+            Ok(level) => level,
+            Err(failure) => return failure_response(failure),
+        };
+        if level == Level::Hard {
+            return json_response(&json!({
+                "ok": false,
+                "reason": "pow rate limit exceeded",
+            }));
+        }
+        let (issued, bits, solved, pinned_fp) = match self.issued_nonce(session, now) {
             Ok(state) => state,
             Err(response) => return response,
         };
+        if !pinned_fp.is_empty() && pinned_fp != request.fingerprint {
+            return json_response(&json!({"ok": false, "reason": "session binding mismatch"}));
+        }
         let current = unix_seconds(&now) / proof_of_work::WINDOW;
         let ok = match issued {
             Some(issued) if !solved && body.challenge_nonce == issued => {
@@ -755,6 +780,7 @@ impl PassFlow {
                     nonce: state.nonce.as_ref().map(PassNonce::to_hex),
                     pow_ok: state.pow_ok,
                     attest_required: state.attest_required,
+                    fingerprint: state.fingerprint.clone(),
                 })
             })
             .map_err(Failure::Store)
@@ -823,6 +849,9 @@ impl PassFlow {
             Self::publish(backend, session, false, why);
             json_response(&json!({"ok": false, "reason": why, "triesLeft": tries_left}))
         };
+        if !attempt.fingerprint.is_empty() && attempt.fingerprint != request.fingerprint {
+            return Ok(reject(self, backend, "session binding mismatch"));
+        }
         let Some(nonce) = attempt
             .nonce
             .clone()
@@ -910,7 +939,9 @@ impl PassFlow {
         backend.pass_outcome(&before, true);
         let mut out =
             json!({"ok": true, "verdict": scored.verdict, "riskScore": scored.risk_score});
-        if let Some(receipt) = self.receipt(session, &now) {
+        if scored.verdict != "DENY"
+            && let Some(receipt) = self.receipt(session, &now)
+        {
             out["stepUpReceipt"] = Value::String(receipt);
         }
         Ok(json_response(&out))
