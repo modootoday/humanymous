@@ -88,6 +88,11 @@ impl StickyVerdicts {
         self.entries.retain(|_, entry| now < entry.until);
     }
 
+    /// Explicitly invalidate a session's cached verdict (e.g., on fresh collect).
+    pub(super) fn remove(&mut self, sid: &str) {
+        self.entries.remove(sid);
+    }
+
     #[cfg(test)]
     pub(super) fn len(&self) -> usize {
         self.entries.len()

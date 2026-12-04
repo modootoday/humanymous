@@ -197,7 +197,18 @@ impl Application {
         let active = slot
             .read()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
-        match active.as_ref().and_then(|overlay| overlay.gates.get(id)) {
+        let Some(overlay) = active.as_ref() else {
+            return boot;
+        };
+        if let Some(expires) = overlay.expires_at {
+            let Ok(now_ms) = crate::authority::now_ms() else {
+                return boot;
+            };
+            if i128::from(now_ms).saturating_mul(1_000_000) > expires.unix_nanos() {
+                return boot;
+            }
+        }
+        match overlay.gates.get(id) {
             None => boot,
             Some(Overlay::Off) => Gate::Off,
             Some(Overlay::Monitor) => Gate::Monitor,
@@ -452,6 +463,7 @@ impl Application {
                         .collect_browser(id, &req.body, authorized.counter, now)?
                 }
             }
+            self.installed.invalidate_fast_path(id);
             ("COLLECTED".to_owned(), 0.0, String::new())
         } else {
             // Legacy spoofHeaderGate strips forged trust headers from the

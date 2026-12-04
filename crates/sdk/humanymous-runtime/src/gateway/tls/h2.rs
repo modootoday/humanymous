@@ -155,31 +155,81 @@ fn gateway_request(fields: &[(Vec<u8>, Vec<u8>)], body: Vec<u8>) -> Result<Reque
     let mut authority = None;
     let mut path = None;
     let mut headers = Vec::new();
+    let mut seen = std::collections::BTreeSet::new();
     for (name, value) in fields {
         let name = std::str::from_utf8(name).map_err(|_| Refusal::InvalidField)?;
         let value = std::str::from_utf8(value).map_err(|_| Refusal::InvalidField)?;
         match name {
-            ":method" => method = Some(value.to_owned()),
-            ":authority" => authority = Some(value.to_owned()),
-            ":path" => path = Some(value.to_owned()),
+            ":method" => {
+                if method.replace(value.to_owned()).is_some() {
+                    return Err(Refusal::InvalidField);
+                }
+            }
+            ":authority" => {
+                if authority.replace(value.to_owned()).is_some() {
+                    return Err(Refusal::InvalidField);
+                }
+            }
+            ":path" => {
+                if path.replace(value.to_owned()).is_some() {
+                    return Err(Refusal::InvalidField);
+                }
+            }
             ":scheme" => {
                 if value != "https" {
                     return Err(Refusal::Protocol);
                 }
             }
             _ if name.starts_with(':') => return Err(Refusal::InvalidField),
-            "host" => headers.push((name.to_owned(), value.to_owned())),
-            _ => headers.push((name.to_owned(), value.to_owned())),
+            _ => {
+                let lower = name.to_ascii_lowercase();
+                if matches!(
+                    lower.as_str(),
+                    "connection"
+                        | "keep-alive"
+                        | "proxy-connection"
+                        | "te"
+                        | "trailer"
+                        | "transfer-encoding"
+                        | "upgrade"
+                ) || !seen.insert(lower)
+                {
+                    return Err(Refusal::InvalidField);
+                }
+                headers.push((name.to_owned(), value.to_owned()));
+            }
         }
     }
     let (method, authority, target) = match (method, authority, path) {
         (Some(m), Some(a), Some(p)) if !m.is_empty() && !a.is_empty() && !p.is_empty() => (m, a, p),
         _ => return Err(Refusal::MissingField),
     };
-    if !headers
-        .iter()
-        .any(|(name, _)| name.eq_ignore_ascii_case("host"))
+    if !crate::gateway::configuration::method(&method)
+        || !crate::gateway::configuration::target(&target)
     {
+        return Err(Refusal::InvalidField);
+    }
+    if let Some((_, cl)) = headers
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case("content-length"))
+    {
+        let declared = cl
+            .parse::<usize>()
+            .ok()
+            .filter(|n| n.to_string() == *cl)
+            .ok_or(Refusal::InvalidField)?;
+        if declared != body.len() {
+            return Err(Refusal::InvalidField);
+        }
+    }
+    if let Some((_, host)) = headers
+        .iter()
+        .find(|(name, _)| name.eq_ignore_ascii_case("host"))
+    {
+        if !host.eq_ignore_ascii_case(&authority) {
+            return Err(Refusal::InvalidField);
+        }
+    } else {
         headers.insert(0, ("host".into(), authority));
     }
     Ok(Request {
@@ -256,10 +306,13 @@ fn h2_response_frames(stream: u32, h1: &[u8]) -> io::Result<Vec<u8>> {
 type ParsedH1Response = (String, Vec<(String, String)>, Vec<u8>);
 
 fn parse_h1_response(bytes: &[u8]) -> io::Result<ParsedH1Response> {
-    let text = std::str::from_utf8(bytes).map_err(|_| io::Error::other("H2 response utf8"))?;
-    let (head, body) = text
-        .split_once("\r\n\r\n")
+    let split = bytes
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
         .ok_or_else(|| io::Error::other("H2 response framing"))?;
+    let head =
+        std::str::from_utf8(&bytes[..split]).map_err(|_| io::Error::other("H2 response utf8"))?;
+    let body = &bytes[split + 4..];
     let mut lines = head.split("\r\n");
     let status_line = lines
         .next()
@@ -287,7 +340,7 @@ fn parse_h1_response(bytes: &[u8]) -> io::Result<ParsedH1Response> {
         }
         headers.push((name, value.trim().to_owned()));
     }
-    Ok((status, headers, body.as_bytes().to_vec()))
+    Ok((status, headers, body.to_vec()))
 }
 
 /// Gateway-local DATA retention; Capture metadata remains body-free (N05).
@@ -498,5 +551,57 @@ mod tests {
         );
         // DATA frame kind appears after HEADERS.
         assert!(frames[9..].windows(4).any(|w| w[3] == 0));
+    }
+
+    #[test]
+    fn h2_gateway_request_refuses_smuggling_and_mismatch_invariants() {
+        let base = |extra: &[(&[u8], &[u8])]| {
+            let mut fields: Vec<(Vec<u8>, Vec<u8>)> = vec![
+                (b":method".to_vec(), b"POST".to_vec()),
+                (b":scheme".to_vec(), b"https".to_vec()),
+                (b":authority".to_vec(), b"owned.test".to_vec()),
+                (b":path".to_vec(), b"/effect".to_vec()),
+            ];
+            for (k, v) in extra {
+                fields.push((k.to_vec(), v.to_vec()));
+            }
+            fields
+        };
+        assert!(gateway_request(&base(&[]), b"ok".to_vec()).is_ok());
+        // Space in :path (H2->H1 request-line smuggling).
+        let bad_path = vec![
+            (b":method".to_vec(), b"POST".to_vec()),
+            (b":scheme".to_vec(), b"https".to_vec()),
+            (b":authority".to_vec(), b"owned.test".to_vec()),
+            (b":path".to_vec(), b"/effect HTTP/1.1".to_vec()),
+        ];
+        assert!(gateway_request(&bad_path, vec![]).is_err());
+        // :authority != host mismatch.
+        assert!(gateway_request(&base(&[(b"host", b"evil.test")]), vec![]).is_err());
+        // Duplicate regular header.
+        assert!(
+            gateway_request(
+                &base(&[
+                    (b"authorization", b"Bearer a"),
+                    (b"authorization", b"Bearer b")
+                ]),
+                vec![]
+            )
+            .is_err()
+        );
+        // Hop-by-hop te: trailers refused.
+        assert!(gateway_request(&base(&[(b"te", b"trailers")]), vec![]).is_err());
+        // Content-Length mismatch refused.
+        assert!(gateway_request(&base(&[(b"content-length", b"99")]), b"ok".to_vec()).is_err());
+    }
+
+    #[test]
+    fn h2_response_frames_preserve_binary_non_utf8_body() {
+        let mut h1 = b"HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: 4\r\n\r\n".to_vec();
+        h1.extend_from_slice(&[0xff, 0xfe, 0x00, 0x80]);
+        let (_, _, body) = parse_h1_response(&h1).unwrap();
+        assert_eq!(body, vec![0xff, 0xfe, 0x00, 0x80]);
+        let frames = h2_response_frames(STREAM, &h1).unwrap();
+        assert!(frames.ends_with(&[0xff, 0xfe, 0x00, 0x80]));
     }
 }
