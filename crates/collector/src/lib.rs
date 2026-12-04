@@ -126,6 +126,9 @@ impl BrowserCollector {
     fn snapshot(
         &self,
     ) -> Result<humanymous_core::signals::report::ClientReport, wasm_bindgen::JsValue> {
+        if self.stopped {
+            return Err(wasm_bindgen::JsValue::from_str("collector stopped"));
+        }
         let mut snapshot = browser::capture()?;
         if let Some(observation) = &self.cdp {
             snapshot.cdp_flags = observation.flags().ok_or_else(|| {

@@ -16,7 +16,11 @@ use reflection::{call, get, go_string, int, string, truthy};
 use wasm_bindgen::JsValue;
 
 fn length(value: &JsValue) -> Result<i64, JsValue> {
-    int(&get(value, "length")?)
+    let n = int(&get(value, "length")?)?;
+    if n < 0 {
+        return Err(JsValue::from_str("negative length refused"));
+    }
+    Ok(n)
 }
 fn count(value: &JsValue) -> Result<Option<i64>, JsValue> {
     if truthy(value) {
@@ -26,6 +30,7 @@ fn count(value: &JsValue) -> Result<Option<i64>, JsValue> {
     }
 }
 fn keys(global: &JsValue, value: &JsValue) -> Result<Vec<String>, JsValue> {
+    const MAX_KEY_BYTES: usize = 256 * 1024;
     let object = get(global, "Object")?;
     let keys = call(&object, "keys", std::slice::from_ref(value))?;
     let n = length(&keys)?;
@@ -33,8 +38,16 @@ fn keys(global: &JsValue, value: &JsValue) -> Result<Vec<String>, JsValue> {
         return Err(JsValue::from_str("property enumeration budget"));
     }
     let mut out = Vec::new();
+    let mut total_bytes = 0usize;
     for i in 0..n {
-        out.push(go_string(&get(&keys, &i.to_string())?)?);
+        let entry = go_string(&get(&keys, &i.to_string())?)?;
+        total_bytes = total_bytes
+            .checked_add(entry.len())
+            .ok_or_else(|| JsValue::from_str("property enumeration byte budget"))?;
+        if total_bytes > MAX_KEY_BYTES {
+            return Err(JsValue::from_str("property enumeration byte budget"));
+        }
+        out.push(entry);
     }
     Ok(out)
 }
@@ -83,7 +96,9 @@ pub(super) fn capture() -> Result<Snapshot, JsValue> {
     } else {
         false
     };
-    let memory = get(&navigator, "deviceMemory")?.as_f64();
+    let memory = get(&navigator, "deviceMemory")?
+        .as_f64()
+        .filter(|value| value.is_finite() && *value >= 0.0);
     let screen = get(&global, "screen")?;
     let screen = if truthy(&screen) {
         Some((
