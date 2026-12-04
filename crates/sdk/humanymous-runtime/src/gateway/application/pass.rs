@@ -144,12 +144,13 @@ impl Application {
     pub(super) fn serve_pass(
         &mut self,
         req: &Request,
+        tls: Option<&crate::capture::tls::Connection>,
         flow_path: &'static str,
         sid: &str,
         now_ms: u64,
     ) -> Result<Decision, Rejection> {
         let monotonic = self.monotonic();
-        let binding = self.client_binding(req);
+        let binding = self.client_binding_observed(req, tls);
         let client = self.sessions.report(sid);
         let Some(mounted) = self.pass.as_mut() else {
             return Err(Rejection::new(403, "reserved_route"));
@@ -185,7 +186,9 @@ impl Application {
         let freshly_solved = flow_path == pass_flow::SOLVE_PATH
             && response.status == 200
             && matches!(&response.body, Body::Bytes(bytes) if serde_json::from_slice::<serde_json::Value>(bytes).is_ok_and(|value| {
-                value["ok"] == true && value.get("alreadySolved") != Some(&serde_json::Value::Bool(true))
+                value["ok"] == true
+                    && value.get("alreadySolved") != Some(&serde_json::Value::Bool(true))
+                    && value.get("verdict").and_then(serde_json::Value::as_str) != Some("DENY")
             }));
         let ttl = *step_up_ttl;
         if freshly_solved {

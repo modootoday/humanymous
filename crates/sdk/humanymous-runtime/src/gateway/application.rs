@@ -313,6 +313,14 @@ impl Application {
         if req.header("host") != Some(self.config.scope.authority.as_str()) {
             return Err(Rejection::new(403, "authority"));
         }
+        let binding = crate::gateway::session::SessionBinding {
+            tls_ja4: tls
+                .and_then(|owner| owner.client_hello())
+                .map(|hello| crate::network::tls::ja4(hello).1),
+            tls_alpn: tls
+                .and_then(|owner| owner.negotiated_alpn())
+                .map(|proto| proto.to_vec()),
+        };
         let path = req.target.split('?').next().unwrap_or("");
         if path == "/_humanymous/browser/session" {
             if req.method != "POST"
@@ -332,6 +340,7 @@ impl Application {
             }
             browser::validate(&self.config, req)?;
             let issued = self.sessions.issue_browser(&self.config, now)?;
+            self.sessions.bind_session(&issued.session, binding);
             return Ok(Decision::Local(
                 200,
                 serde_json::to_vec(&issued).map_err(|_| Rejection::new(503, "serialization"))?,
@@ -348,6 +357,7 @@ impl Application {
                 return Err(Rejection::new(400, "session_request"));
             }
             let issued = self.sessions.issue(&self.config, now)?;
+            self.sessions.bind_session(&issued.session, binding);
             return Ok(Decision::Local(
                 200,
                 serde_json::to_vec(&issued).map_err(|_| Rejection::new(503, "serialization"))?,
@@ -361,11 +371,13 @@ impl Application {
             }
             let mut authorized = self.sessions.authorize(&self.config, req, now)?;
             *ack = authorized.ack.take();
+            self.sessions
+                .verify_binding(&authorized.session, &binding)?;
             if !self.sessions.admit_authorized(&authorized.session) {
                 return Err(Rejection::new(429, "session_admission"));
             }
             let sid = authorized.session.clone();
-            return self.serve_pass(req, flow_path, &sid, now);
+            return self.serve_pass(req, tls, flow_path, &sid, now);
         }
         let collect = path == "/_humanymous/collect" || path == "/_humanymous/browser/collect";
         // Fields after a non-enforcing spoof gate stripped forged trust headers.
@@ -414,6 +426,7 @@ impl Application {
         let mut authorized = self.sessions.authorize(&self.config, req, now)?;
         *ack = authorized.ack.take();
         let id = &authorized.session;
+        self.sessions.verify_binding(id, &binding)?;
         if !self.sessions.admit_authorized(id) {
             return Err(Rejection::new(429, "session_admission"));
         }
@@ -422,10 +435,12 @@ impl Application {
             format!("{id}:{}", authorized.counter).as_bytes(),
         ));
         let correlation_id = commitment(req);
+        let mut inhibit_fast_path = false;
         if !collect {
             // Legacy ServeHTTP gates between route resolution and the verdict.
             match self.run_gates(
                 req,
+                tls,
                 id,
                 now,
                 (&request_id, &correlation_id),
@@ -435,7 +450,11 @@ impl Application {
                     name: preset,
                 },
             )? {
-                gates::Gated::Continue => {}
+                gates::Gated::Continue {
+                    inhibit_fast_path: inhibit,
+                } => {
+                    inhibit_fast_path = inhibit;
+                }
                 gates::Gated::Answer(decision) => return Ok(decision),
                 gates::Gated::Forward => {
                     self.check_deadline(deadline, clock())?;
@@ -482,9 +501,11 @@ impl Application {
                 }
                 None => req,
             };
+            let is_h2 = tls.is_some_and(|owner| owner.negotiated_alpn() == Some(b"h2"));
             let mut header = HeaderInfo {
                 method: req.method.clone(),
-                version: "11".into(),
+                version: if is_h2 { "20".into() } else { "11".into() },
+                is_h2,
                 names: req.headers.iter().map(|(n, _)| n.clone()).collect(),
                 order_reliable: true,
                 casing_reliable: true,
@@ -565,7 +586,7 @@ impl Application {
             && !collect
             && enforcing
             && attested
-            && self.floor_holds(req, id, &route_class)?;
+            && self.floor_holds(req, tls, id, &route_class)?;
         let record = Record {
             event_type: if collect {
                 "runtime.collect"
@@ -602,8 +623,8 @@ impl Application {
         self.check_deadline(deadline, clock())?;
         // Owner decision #4 (option 1): a scored ALLOW on an enforcing route
         // is kept on the server for the verdict fast path, when installed.
-        if verdict == "ALLOW" && !collect && enforcing {
-            self.remember_allow(req, id);
+        if verdict == "ALLOW" && !collect && enforcing && !inhibit_fast_path {
+            self.remember_allow(req, tls, id);
         }
         if held {
             // Go served the step-up interstitial with 401; the client runs

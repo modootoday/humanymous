@@ -124,8 +124,8 @@ pub(super) struct Matched {
 
 /// What the served path does after the gates.
 pub(super) enum Gated {
-    /// Score the request.
-    Continue,
+    /// Score the request; `inhibit_fast_path` blocks hijack re-pinning on binding mismatch.
+    Continue { inhibit_fast_path: bool },
     /// Answer with this decision.
     Answer(Decision),
     /// Trusted fast path: forward without scoring; the request linkage must
@@ -201,9 +201,17 @@ impl Application {
     }
 
     /// Go `hasValidStepUp`: a recorded, unexpired step-up proof for `sid`
-    /// bound to this client.
-    pub(super) fn has_step_up(&mut self, req: &Request, sid: &str) -> bool {
-        let binding = self.client_binding(req);
+    /// bound to this client (including TLS JA4/ALPN when present).
+    pub(super) fn has_step_up(
+        &mut self,
+        req: &Request,
+        tls: Option<&crate::capture::tls::Connection>,
+        sid: &str,
+    ) -> bool {
+        let binding = self.client_binding_observed(req, tls);
+        if binding.is_empty() {
+            return false;
+        }
         let now = self.monotonic();
         self.installed
             .step_up
@@ -229,11 +237,12 @@ impl Application {
     pub(super) fn floor_holds(
         &mut self,
         req: &Request,
+        tls: Option<&crate::capture::tls::Connection>,
         sid: &str,
         route_class: &str,
     ) -> Result<bool, Rejection> {
         let mode = self.floor_mode();
-        let step_up = self.has_step_up(req, sid);
+        let step_up = self.has_step_up(req, tls, sid);
         let decided = crate::gateway::attest_floor::decide(
             crate::gateway::attest_floor::Request {
                 attest_floor: true,
@@ -273,10 +282,41 @@ impl Application {
         token::token_bind(key.as_deref(), &subnet)
     }
 
+    /// Transport-aware client binding (AR02): folds observed TLS JA4 and ALPN
+    /// into `client_binding` so a worker on a different TLS stack cannot reuse
+    /// a browser's `fast_path` or `step_up` proof.
+    pub(super) fn client_binding_observed(
+        &self,
+        req: &Request,
+        tls: Option<&crate::capture::tls::Connection>,
+    ) -> String {
+        let base = self.client_binding(req);
+        let Some(owner) = tls else {
+            return base;
+        };
+        let ja4_stable = owner
+            .client_hello()
+            .map(|hello| crate::network::tls::ja4(hello).1)
+            .unwrap_or_default();
+        let alpn = owner
+            .negotiated_alpn()
+            .map(|proto| String::from_utf8_lossy(proto).into_owned())
+            .unwrap_or_default();
+        format!("{base}|tls:{ja4_stable}|{alpn}")
+    }
+
     /// Record a scored ALLOW of an enforcing route for the fast path (Go
     /// `issueVerdictTokenOnAllow`, without a token on the wire).
-    pub(super) fn remember_allow(&mut self, req: &Request, sid: &str) {
-        let binding = self.client_binding(req);
+    pub(super) fn remember_allow(
+        &mut self,
+        req: &Request,
+        tls: Option<&crate::capture::tls::Connection>,
+        sid: &str,
+    ) {
+        let binding = self.client_binding_observed(req, tls);
+        if binding.is_empty() {
+            return;
+        }
         let Some(epoch) = self.installed.epoch else {
             return;
         };
@@ -335,6 +375,7 @@ impl Application {
     pub(super) fn run_gates(
         &mut self,
         req: &Request,
+        tls: Option<&crate::capture::tls::Connection>,
         sid: &str,
         now_ms: u64,
         linkage: (&str, &str),
@@ -403,14 +444,25 @@ impl Application {
             monotonic,
         ) {
             (true, Some(now)) => {
-                let binding = self.client_binding(req);
-                self.installed
-                    .fast_path
-                    .as_mut()
-                    .map(|(sticky, _)| sticky.check(sid, &binding, now))
+                let binding = self.client_binding_observed(req, tls);
+                if binding.is_empty() {
+                    Some(gates::Token::Absent)
+                } else {
+                    self.installed
+                        .fast_path
+                        .as_mut()
+                        .map(|(sticky, _)| sticky.check(sid, &binding, now))
+                }
             }
             _ => None,
         };
+        let binding_mismatch =
+            presented == Some(gates::Token::Invalid(token::Reason::BindingMismatch));
+        if binding_mismatch {
+            if let Some(step_up) = self.installed.step_up.as_mut() {
+                step_up.remove(sid);
+            }
+        }
         let verdict = match (presented, self.installed.fast_path.as_ref()) {
             (Some(presented), Some((_, boot))) => {
                 let mode = self.gate_mode("gate.verdict_token", *boot);
@@ -418,7 +470,7 @@ impl Application {
                 let config_version = self.config_version();
                 let host = req.header("host").unwrap_or("").to_owned();
                 // Go `hasValidStepUp`: only looked up on an attested route.
-                let step_up = matched.attest_floor && self.has_step_up(req, sid);
+                let step_up = matched.attest_floor && self.has_step_up(req, tls, sid);
                 let floor = gates::Floor {
                     mode: floor_mode,
                     step_up,
@@ -474,6 +526,8 @@ impl Application {
         if let Some(gated) = self.settle(sweep, linkage)? {
             return Ok(gated);
         }
-        Ok(Gated::Continue)
+        Ok(Gated::Continue {
+            inhibit_fast_path: binding_mismatch,
+        })
     }
 }
