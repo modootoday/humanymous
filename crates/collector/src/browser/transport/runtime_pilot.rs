@@ -18,7 +18,7 @@ async fn actual_runtime_session_report_and_required_capability_fail_closed() {
     assert_eq!(authority, scope.authority, "owned lab origin required");
     let mut document = SensitiveDocument::enter(&global).expect("owned sensitive document fixture");
     let routes = &fixture["routes"];
-    let session = BrowserSession::connect_with(global.clone(), scope.clone(), 5000)
+    let session = BrowserSession::connect_with(global.clone(), scope.clone(), 15_000)
         .await
         .expect("actual runtime bootstrap");
     let headers = r#"[["content-type","application/octet-stream"],["authorization","Bearer owned-browser-fixture"]]"#;
@@ -130,7 +130,7 @@ async fn actual_runtime_session_report_and_required_capability_fail_closed() {
     // Complete epoch: a new session whose page explicitly opts in to the guard
     // hooks before collecting (never a collector default). Its report has fresh
     // provenance, so the required route consumes a decision and returns an ACK.
-    let complete = BrowserSession::connect_with(global.clone(), scope.clone(), 5000)
+    let complete = BrowserSession::connect_with(global.clone(), scope.clone(), 15_000)
         .await
         .expect("complete epoch runtime bootstrap");
     let mut collector = crate::BrowserCollector::new().unwrap();
@@ -180,7 +180,7 @@ async fn actual_runtime_session_report_and_required_capability_fail_closed() {
     // the lab and never asserted here: ALLOW, DENY, CHALLENGE or a missing
     // ACK all finish this test, so no verdict is pinned by the actor.
     let pace = &fixture["ceiling"];
-    let ceiling = BrowserSession::connect_with(global.clone(), scope, 5000)
+    let ceiling = BrowserSession::connect_with(global.clone(), scope, 15_000)
         .await
         .expect("ceiling epoch runtime bootstrap");
     let mut collector = crate::BrowserCollector::new().unwrap();

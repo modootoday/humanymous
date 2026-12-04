@@ -3087,7 +3087,7 @@
     },
     {
       "source": "crates/collector/src/browser/transport/runtime_pilot.rs",
-      "sha256": "45919f2a0fd11aca86317c130510e38222451fb2f337533539ea01b26e608f02",
+      "sha256": "4975eedf1e36a6a8e1838b5f9f40d36411b40c84e4d1a1033cfa3f4bef8f9882",
       "reviewer": "claude agent first-pass review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "Feature-gated (runtime-pilot) wasm test that runs actual Fetch against the separately owned runtime lab from pilot/fixture.json, now in two epochs. Stripped epoch: effect route returns 403 CHALLENGE with a valid ACK and no exposed x-humanymous headers, a 65537-byte body fails locally without poisoning, the maximum body traverses, the loader report (guard hooks off) is ingested, and a missing required capability fails before counter use and poisons the ambiguous epoch. Complete epoch: a new session whose page explicitly calls enable_guard_hooks before collecting; its report must be COLLECTED with 200, and the required-collector route must answer with the fixture's status and verdict (403 DENY) through a fetch that only succeeds on an acknowledged consumed decision; the session stays open and is closed. The sensitive document URL is restored. The lab must separately prove proxy hits, isolation, no egress and audit outcomes; the file is not proof it ran.",
       "pages": [
