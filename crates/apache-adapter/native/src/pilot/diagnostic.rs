@@ -106,7 +106,7 @@ fn pid_file_matches(server: &Server, base: &Path) -> Option<bool> {
 pub(super) fn run() -> Result<bool, Error> {
     let base = std::env::temp_dir().join(format!(
         "h-apache-cli-{}",
-        humanymous_framework_adapter::uuid()?
+        humanymous_adapter_framework::uuid()?
     ));
     std::fs::create_dir(&base)?;
     std::fs::set_permissions(&base, std::fs::Permissions::from_mode(0o700))?;

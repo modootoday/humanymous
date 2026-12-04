@@ -1,10 +1,10 @@
 //! NAPI error translation; shared context owns config/envelope/admission.
-pub(crate) use humanymous_framework_adapter::internal_header as internal;
-pub(crate) use humanymous_framework_adapter::{Configuration, Observation};
+pub(crate) use humanymous_adapter_framework::internal_header as internal;
+pub(crate) use humanymous_adapter_framework::{Configuration, Observation};
 pub(crate) fn error(reason: &str) -> napi::Error {
     napi::Error::from_reason(reason.to_owned())
 }
-fn boundary(e: humanymous_framework_adapter::Error) -> napi::Error {
+fn boundary(e: humanymous_adapter_framework::Error) -> napi::Error {
     error(e.0)
 }
 pub(crate) fn parse(value: &str) -> napi::Result<Configuration> {
@@ -15,7 +15,7 @@ pub(crate) fn now() -> napi::Result<u64> {
     humanymous_runtime::authority::now_ms().map_err(|_| error("clock unavailable"))
 }
 pub(crate) fn uuid() -> napi::Result<String> {
-    humanymous_framework_adapter::uuid().map_err(boundary)
+    humanymous_adapter_framework::uuid().map_err(boundary)
 }
 #[cfg(test)]
 pub(crate) fn encode(
@@ -25,7 +25,7 @@ pub(crate) fn encode(
     deadline: u64,
 ) -> napi::Result<Vec<u8>> {
     o.headers.retain(|[name, _]| !internal(name));
-    humanymous_framework_adapter::encode(
+    humanymous_adapter_framework::encode(
         c,
         o,
         body,

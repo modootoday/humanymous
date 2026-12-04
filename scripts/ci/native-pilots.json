@@ -120,7 +120,7 @@
     },
     {
       "id": "node-host-process",
-      "package": "humanymous-node-adapter",
+      "package": "humanymous-adapter-node",
       "target": "host_process",
       "kind": "test",
       "os": ["linux", "macos", "windows"],
@@ -139,7 +139,7 @@
     },
     {
       "id": "dotnet-hosted-linux",
-      "package": "humanymous-dotnet-adapter",
+      "package": "humanymous-adapter-dotnet",
       "target": "hosted",
       "kind": "test",
       "os": ["linux"],
@@ -157,7 +157,7 @@
     },
     {
       "id": "dotnet-package-linux",
-      "package": "humanymous-dotnet-adapter",
+      "package": "humanymous-adapter-dotnet",
       "target": "package",
       "kind": "test",
       "os": ["linux"],
@@ -174,7 +174,7 @@
     },
     {
       "id": "dotnet-hosted-windows",
-      "package": "humanymous-dotnet-adapter",
+      "package": "humanymous-adapter-dotnet",
       "target": "hosted",
       "kind": "test",
       "os": ["windows"],
@@ -212,7 +212,7 @@
   "unsupported": [
     {
       "id": "dotnet-hosted-macos-unsupported",
-      "package": "humanymous-dotnet-adapter",
+      "package": "humanymous-adapter-dotnet",
       "target": "hosted",
       "kind": "test",
       "os": ["macos"],
@@ -224,7 +224,7 @@
     },
     {
       "id": "dotnet-package-macos-unsupported",
-      "package": "humanymous-dotnet-adapter",
+      "package": "humanymous-adapter-dotnet",
       "target": "package",
       "kind": "test",
       "os": ["macos"],

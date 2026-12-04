@@ -1,8 +1,8 @@
 use crate::failure;
-use humanymous_core::integrity::adapter::AdapterProfile;
-use humanymous_framework_adapter::{
+use humanymous_adapter_framework::{
     Admission, Configuration, Observation, Pending, body_length, internal_header,
 };
+use humanymous_core::integrity::adapter::AdapterProfile;
 use humanymous_runtime::authority::client::Verdict;
 use pyo3::{
     prelude::*,
@@ -120,7 +120,7 @@ impl Wsgi {
             let rt = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
                 .build()
-                .map_err(|_| humanymous_framework_adapter::Error("adapter runtime unavailable"))?;
+                .map_err(|_| humanymous_adapter_framework::Error("adapter runtime unavailable"))?;
             rt.block_on(pending.decide(&config, &observation, &body, AdapterProfile::PythonWsgi))
         });
         let bound = match result {

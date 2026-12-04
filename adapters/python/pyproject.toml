@@ -3,7 +3,7 @@ requires = ["maturin==1.16.0"]
 build-backend = "maturin"
 
 [project]
-name = "humanymous-python-adapter"
+name = "humanymous-adapter-python"
 version = "0.1.0a1"
 description = "Experimental Rust native WSGI and ASGI authority bridge"
 requires-python = ">=3.12,<3.15"

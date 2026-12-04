@@ -74,7 +74,7 @@ fn serve(stream: &mut TcpStream, count: &AtomicUsize) -> Result<(), super::Error
             {
                 return Err("origin duplicate framing".into());
             }
-            spoof |= humanymous_framework_adapter::internal_header(name);
+            spoof |= humanymous_adapter_framework::internal_header(name);
         }
     }
     let length = length.ok_or("origin framing")?;

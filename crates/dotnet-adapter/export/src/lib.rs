@@ -1,6 +1,6 @@
 //! Narrow pointer-free .NET export; all request/security ownership stays Rust.
 #![deny(unsafe_code)]
-use humanymous_dotnet_adapter::bridge::{Bridge, DECIDE};
+use humanymous_adapter_dotnet::bridge::{Bridge, DECIDE};
 use humanymous_native_abi::{Command, Reply, Response, Status};
 use std::{
     panic::catch_unwind,

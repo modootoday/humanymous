@@ -269,8 +269,8 @@ humanymous_test_support::process::capture_with_stderr; no new process supervisor
 manifest/dependency, C# file or unsafe code. After root allocates compilation/run:
 
 ```text
-cargo test --locked -p humanymous-dotnet-adapter --test hosted --no-run
-cargo test --locked -p humanymous-dotnet-adapter --test hosted -- --ignored --nocapture --exact generic::actual_generic_abi_only_process --test-threads=1
+cargo test --locked -p humanymous-adapter-dotnet --test hosted --no-run
+cargo test --locked -p humanymous-adapter-dotnet --test hosted -- --ignored --nocapture --exact generic::actual_generic_abi_only_process --test-threads=1
 ```
 
 The supervisor sets HUMANYMOUS_DOTNET_GENERIC_INPUT to a bounded strict JSON file
@@ -438,8 +438,8 @@ paths. Run these commands from that exact source checkout, serially, checking
 each real exit before continuing:
 
 ```text
-cargo build --locked --release -p humanymous-dotnet-adapter-export --message-format=json-render-diagnostics
-cargo test --locked --release -p humanymous-dotnet-adapter --test hosted --no-run --message-format=json-render-diagnostics
+cargo build --locked --release -p humanymous-adapter-dotnet-export --message-format=json-render-diagnostics
+cargo test --locked --release -p humanymous-adapter-dotnet --test hosted --no-run --message-format=json-render-diagnostics
 ```
 
 Capture both stdout JSONL and stderr privately, including elapsed time, compiler
@@ -596,7 +596,7 @@ separate profiles. Do not call these browser/capture qualification.
 
 ## Historical pre-approval requests and handover
 
-Root owns Cargo workspace and lock. Register humanymous-dotnet-adapter with
+Root owns Cargo workspace and lock. Register humanymous-adapter-dotnet with
 framework-adapter, authority and integrity path dependencies and serde_json dev
 dependency. No new third-party dependency is requested.
 Workspace/profile/encoder integration is now present; these requests are fulfilled.
@@ -674,8 +674,8 @@ integrate ABI via its owner, then run the tracked host contract on free hosted
 runners. Source/manifest/feature changes need root graph-window coordination.
 
 Verify (only on root allocation): cargo test --locked --offline
--p humanymous-dotnet-adapter --lib -- --test-threads=1; cargo clippy --locked
---offline -p humanymous-dotnet-adapter --all-targets -- -D warnings. Direct fmt:
+-p humanymous-adapter-dotnet --lib -- --test-threads=1; cargo clippy --locked
+--offline -p humanymous-adapter-dotnet --all-targets -- -D warnings. Direct fmt:
 rustfmt --edition2024 --check crates/dotnet-adapter/src/lib.rs. Owned Specfold
 check is allowed without Cargo. Actual processes/IPC/OS/Docker remain hosted.
 

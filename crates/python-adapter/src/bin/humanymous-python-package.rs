@@ -82,7 +82,7 @@ fn inspect(wheel: &Path) -> Result<(), String> {
         )?;
         let parsed = parsed.cast::<PyTuple>()?;
         let name: String = parsed.get_item(0)?.extract()?;
-        if name != "humanymous-python-adapter" {
+        if name != "humanymous-adapter-python" {
             return Err(pyo3::exceptions::PyRuntimeError::new_err(
                 "unexpected distribution",
             ));

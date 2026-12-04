@@ -1,11 +1,11 @@
 //! Reviewed synchronous Linux httpd bridge. Host pointer validity and callback
 //! serialization are ABI premises, not conclusions from null checks.
 use crate::ffi::*;
-use humanymous_apache_adapter::{Cancellation, Child, Mpm, ReadMode, Replay};
-use humanymous_core::integrity::adapter::AdapterProfile;
-use humanymous_framework_adapter::{
+use humanymous_adapter_apache::{Cancellation, Child, Mpm, ReadMode, Replay};
+use humanymous_adapter_framework::{
     Admission, Configuration, Observation, Pending, body_length, internal_header,
 };
+use humanymous_core::integrity::adapter::AdapterProfile;
 use humanymous_runtime::authority::client::{BoundResponse, Verdict};
 use std::ffi::{CStr, c_char, c_int, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};

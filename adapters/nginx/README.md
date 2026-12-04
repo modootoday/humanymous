@@ -37,7 +37,7 @@ HUMANYMOUS_NGINX_IMAGE (source-bound local image tag). Missing values fail close
 The required component's fixed command interface is pilot-contract.json:
 
 ```
-cargo test --locked -p humanymous-nginx-adapter --lib
+cargo test --locked -p humanymous-adapter-nginx --lib
 docker compose -p humanymous-nginx-native -f adapters/nginx/compose.yaml build
 docker compose -p humanymous-nginx-native -f adapters/nginx/compose.yaml run --rm native-pilot
 docker compose -p humanymous-nginx-native -f adapters/nginx/compose.yaml down --remove-orphans

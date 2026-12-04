@@ -819,7 +819,7 @@ pub fn run() -> std::result::Result<(), Box<dyn std::error::Error>> {
         &bundle.join("apache-coordinator.marker"),
         b"owned Apache run\n",
     )?;
-    let nonce = humanymous_framework_adapter::uuid()?;
+    let nonce = humanymous_adapter_framework::uuid()?;
     let mut owned = Owned {
         nonce: nonce.clone(),
         name: format!("h-apache-{nonce}"),

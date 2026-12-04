@@ -20,13 +20,13 @@ static ACTIVE: AtomicUsize = AtomicUsize::new(0);
 /// Only a successful acquisition can create a guard:
 ///
 /// ```no_run
-/// use humanymous_framework_adapter::Admission;
+/// use humanymous_adapter_framework::Admission;
 /// let permit = Admission::acquire().expect("capacity available");
 /// drop(permit);
 /// ```
 ///
 /// ```compile_fail
-/// use humanymous_framework_adapter::Admission;
+/// use humanymous_adapter_framework::Admission;
 /// drop(Admission);
 /// ```
 pub struct Admission {

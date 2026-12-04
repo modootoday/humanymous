@@ -1,5 +1,5 @@
 [package]
-name = "humanymous-python-adapter"
+name = "humanymous-adapter-python"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -19,7 +19,7 @@ host-pilot = ["native"]
 package-tool = ["native"]
 
 [dependencies]
-humanymous-framework-adapter = { path = "../framework-adapter" }
+humanymous-adapter-framework = { path = "../framework-adapter" }
 humanymous-runtime = { workspace = true, features = ["authority"] }
 humanymous-core.workspace = true
 pyo3 = { version = "=0.30.1", optional = true }

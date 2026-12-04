@@ -165,7 +165,7 @@ impl Packages {
             );
         }
         // A role-less member, selected only by declarations (dotnet pilots).
-        records.insert("humanymous-dotnet-adapter", json!({"id":"opaque-humanymous-dotnet-adapter","name":"humanymous-dotnet-adapter","version":"0.1.0","manifest_path":root.join("crates/dotnet-adapter/Cargo.toml"),"source":null,"targets":[]}));
+        records.insert("humanymous-adapter-dotnet", json!({"id":"opaque-humanymous-adapter-dotnet","name":"humanymous-adapter-dotnet","version":"0.1.0","manifest_path":root.join("crates/dotnet-adapter/Cargo.toml"),"source":null,"targets":[]}));
         records.insert("humanymous-delivery", json!({"id":"opaque-humanymous-delivery","name":"humanymous-delivery","version":"0.1.0","manifest_path":root.join("scripts/ci/delivery/Cargo.toml"),"source":null,"targets":[]}));
         let records: Vec<_> = records.into_values().collect();
         let members: Vec<_> = records.iter().map(|record| record["id"].clone()).collect();

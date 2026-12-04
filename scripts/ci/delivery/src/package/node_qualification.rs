@@ -232,7 +232,7 @@ fn package_evidence(root: &Path, tuple: &str) -> Result<Value> {
             "run",
             "--locked",
             "-p",
-            "humanymous-node-adapter",
+            "humanymous-adapter-node",
             "--bin",
             "humanymous-node-package",
             "--",

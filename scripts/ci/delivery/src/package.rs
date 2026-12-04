@@ -225,7 +225,7 @@ pub fn node(root: &Path) -> Result<PathBuf> {
                 "run",
                 "--locked",
                 "-p",
-                "humanymous-node-adapter",
+                "humanymous-adapter-node",
                 "--bin",
                 "humanymous-node-package",
                 "--",

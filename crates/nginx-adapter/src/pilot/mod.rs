@@ -1,8 +1,8 @@
 //! Rust-only driver for actual nginx and shared authority on owned loopback/UDS.
 mod authority;
 mod origin;
+use humanymous_adapter_nginx::request::{Configuration, Ingress, nonce};
 use humanymous_core::integrity::adapter::AdapterProfile;
-use humanymous_nginx_adapter::request::{Configuration, Ingress, nonce};
 use humanymous_runtime::authority::client::{self, ClientOptions, ExpectedBinding};
 use std::io::{BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -69,7 +69,7 @@ fn start_production(startup: &serde_json::Value) -> Result<(Process, serde_json:
 }
 
 pub fn run() -> Result<(), Error> {
-    humanymous_nginx_adapter::report::source_identity(
+    humanymous_adapter_nginx::report::source_identity(
         option_env!("HUMANYMOUS_SOURCE_REV").unwrap_or(""),
         option_env!("HUMANYMOUS_SOURCE_MANIFEST").unwrap_or(""),
     )?;
@@ -115,7 +115,7 @@ async fn async_run() -> Result<(), Error> {
         &nginx_conf,
         format!(
             r#"
-load_module /opt/nginx/modules/libhumanymous_nginx_adapter.so;
+load_module /opt/nginx/modules/libhumanymous_adapter_nginx.so;
 daemon off;
 worker_processes 1;
 pid {base}/nginx.pid;
@@ -369,7 +369,7 @@ http {{
         !effect
             .headers
             .iter()
-            .any(|h| humanymous_nginx_adapter::request::strip_header(&h.0)),
+            .any(|h| humanymous_adapter_nginx::request::strip_header(&h.0)),
         "spoof header origin leak",
     )?;
     ensure(
@@ -765,16 +765,16 @@ http {{
     cases.push(serde_json::json!({"name":"actual-process-same-WAL-restart-and-nginx-reload","statuses":statuses,"origin_delta":0,"records_before":sequence,"records_after":verified.sequence(),"independent_witness":false}));
     let version = Command::new("/opt/nginx/sbin/nginx").arg("-V").output()?;
     use sha2::Digest;
-    let artifact = std::fs::read("/opt/nginx/modules/libhumanymous_nginx_adapter.so")?;
+    let artifact = std::fs::read("/opt/nginx/modules/libhumanymous_adapter_nginx.so")?;
     let engine = std::fs::read("/opt/nginx/sbin/nginx")?;
     let lock = std::fs::read("/opt/nginx/source-Cargo.lock")?;
     let package_bytes = std::fs::read("/opt/nginx/modules/package-manifest.json")?;
-    let package = humanymous_nginx_adapter::package::Manifest::parse(&package_bytes)?;
-    let module_identity = humanymous_nginx_adapter::package::artifact(
-        std::path::Path::new("/opt/nginx/modules/libhumanymous_nginx_adapter.so"),
+    let package = humanymous_adapter_nginx::package::Manifest::parse(&package_bytes)?;
+    let module_identity = humanymous_adapter_nginx::package::artifact(
+        std::path::Path::new("/opt/nginx/modules/libhumanymous_adapter_nginx.so"),
         64 * 1024 * 1024,
     )?;
-    let engine_identity = humanymous_nginx_adapter::package::artifact(
+    let engine_identity = humanymous_adapter_nginx::package::artifact(
         std::path::Path::new("/opt/nginx/sbin/nginx"),
         64 * 1024 * 1024,
     )?;
@@ -789,10 +789,10 @@ http {{
             && package.engine_build.as_bytes() == version.stderr,
         "package build binding",
     )?;
-    let groups = humanymous_nginx_adapter::report::completed_groups(&mut cases)?;
+    let groups = humanymous_adapter_nginx::report::completed_groups(&mut cases)?;
     println!(
         "{}",
-        serde_json::json!({"schema":humanymous_nginx_adapter::report::SCHEMA,"status":"passed",
+        serde_json::json!({"schema":humanymous_adapter_nginx::report::SCHEMA,"status":"passed",
         "qualification":"component nginx+actual authority library; trusted synthetic ALLOW fixture",
         "source_revision":option_env!("HUMANYMOUS_SOURCE_REV"),"source_manifest":option_env!("HUMANYMOUS_SOURCE_MANIFEST"),
         "nginx":String::from_utf8_lossy(&version.stderr),"module_sha256":hex::encode(sha2::Sha256::digest(artifact)),

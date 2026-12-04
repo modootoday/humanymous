@@ -2,7 +2,7 @@
 
 Scaffold aligned with nginx/apache network-none hardening. Execution stays
 `not_run` until an owned Dockerfile/image and Root allocation exist. Prefer
-`cargo test -p humanymous-python-adapter --features host-pilot` for current
+`cargo test -p humanymous-adapter-python --features host-pilot` for current
 component pilots (S6 `python-ruby-pilots` packet).
 
 ```bash

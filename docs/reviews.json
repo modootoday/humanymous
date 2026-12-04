@@ -3,7 +3,7 @@
   "reviews": [
     {
       "source": "Cargo.lock",
-      "sha256": "f2a579c127f5e0fa75cc5d371d28b4c3bbd03db8c99df3b73e77eb11e5000f43",
+      "sha256": "14a101da95c04ce89f3778f26f16f5850facda7954ff073adecc6526c53bb02b",
       "reviewer": "gemini agent review 2026-12-04 (Antigravity session; owner sample pending)",
       "notes": "Cargo-generated lockfile (format version 4) pinning 664 packages, including the consolidated workspace members humanymous-core, humanymous-runtime, humanymous-platform, the adapter, browser, CEF and CLI crates and their third-party dependencies. Re-reviewed 2026-11-18: the only change since the prior review adds the already-locked rustix 1.1.6 to the dependency list of humanymous-runtime-pilot (test/lab/runtime, a Unix-only target dependency for clearing close-on-exec on inherited witness pipes); the package count is unchanged and `cargo metadata --locked` resolves. It fixes resolution for --locked builds only; it is not install, OS-support or artifact qualification evidence. Re-reviewed 2026-11-18 (IP reputation feed): adds the already-locked ureq 3.5.1 to humanymous-cli's dependency list as an optional dependency of the ip-intel feature; no new package. Merge 2026-11-18 (codex/rust 4998af75 into claude/ip-reputation-feed): the merged lockfile carries both changes (ureq in humanymous-cli and rustix 1.1.6 in humanymous-runtime-pilot) and no other package change; cargo metadata --locked resolves. Re-reviewed 2026-11-18 for the PR #80 merge of codex/rust: on top of that, humanymous-attacker additionally depends on the already-locked base64 0.22.1, hex, hmac 0.12.1, sha2 0.10.9 and humanymous-runtime; no package added or version changed. Merge 2026-11-18 (codex/rust 4308ff47 into claude/ip-reputation-feed): the merged lockfile carries the ureq, rustix and humanymous-attacker dependency-list changes and no other package change. Re-reviewed 2026-11-18 for the merge of codex/rust into claude/b02-acme-issuer: the lockfile is the union of both sides and now pins 689 packages; the 25 packages beyond codex/rust are the B02 acme feature's optional instant-acme =0.8.5 (ring, hyper-rustls) and x509-parser =0.18.1 dependency trees of humanymous-runtime. cargo metadata --locked resolves and the --locked runtime builds and tests passed on this merge. Merge 2026-11-18 (codex/rust 4308ff47 into claude/b02-acme-issuer): the merged lockfile carries both branches' dependency-list changes and no other package change. Merge 2026-11-19 (PR #131 claude/b02-binary-wiring 8798db87, with stacked PR #68 and PR #69, into the merge train claude/fm11-train-2, which carries PR #74, PR #135, PR #140, PR #141, PR #143, PR #144 and PR #146 on codex/rust 6dc75989): git merged the lock file without conflict; the merged lock is the train's package set plus the B02 ACME, X.509 and their transitive packages, and cargo --locked accepts it for the runtime with all features and with acme,dev-self-signed; nothing else changed. Re-reviewed 2026-11-19 (claude/lab-tls-h2-gate, product-e2e TLS profile): humanymous-runtime-pilot (test/lab/runtime) additionally depends on the already-locked rcgen 0.14.10 and rustls 0.23.46, with the same pinned versions and features as humanymous-runtime, for the per-run lab CA minted inside the TLS Gate container and the driver's TLS client; no package added or version changed, and cargo --locked builds and tests the pilot. Re-reviewed 2026-11-25 (Dependabot #53 and #54, RustCrypto 0.11 port): the workspace moves to sha2 0.11.1 and hmac 0.13.0 with their RustCrypto 0.11 dependencies (digest 0.11, hybrid-array); hmac 0.12.1 is removed, and sha2 0.10.9 with digest 0.10.7 stays only as a dependency of the pinned meari crates. hex 0.4.3, already locked, joins the members that hash without it. cargo --locked builds the workspace. Re-reviewed 2026-11-25 (issue #190): the cef-rs git pin moves from 224a785 to bacdb41c17f30f4eca4a6f747586fbf7f280ab90, so exactly three packages change source and version: cef and cef-dll-sys 156.3.0+156.0.15 to 156.5.0+156.0.28, and download-cef 3.0.0 to 3.0.1, whose upstream fix 2c769e9 accepts a CEF builds index above the old 10 MiB JSON limit. No other package changed. Re-reviewed 2026-12-03: bumps cookie 0.18.2 to 0.18.3 (RUSTSEC-2026-0594) and url 2.5.7 to 2.5.9 with form_urlencoded 1.2.2 to 1.2.3 (RUSTSEC-2026-0592); cargo --locked resolves and tests pass. Re-reviewed 2026-12-04 (Dependabot #207 napi 3.16.2, #208 magnus 0.9.4, #209 keyring-core 1.1.0): dependency patch/minor bumps only; cargo --locked resolves and tests pass.",
       "pages": [
@@ -56,7 +56,7 @@
     },
     {
       "source": "adapters/apache/Dockerfile.native",
-      "sha256": "178b2901519a1bf647ea73ae5272cf379a07ee59411a167798971f93f78c04b6",
+      "sha256": "63d6b2a5c7280a86bdf629152a699e42d4a5e2591cef0fd2094d8b2fa67b0366",
       "reviewer": "codex/rust-pages",
       "pages": [
         "docs/reference/supported-topologies.md",
@@ -274,7 +274,7 @@
     },
     {
       "source": "adapters/dotnet/src/Humanymous.Native/NativeBinding.cs",
-      "sha256": "c60f549045db118e914e2048dedcb8e1e09455067c7d7bd223daa1cf09953490",
+      "sha256": "3116131eb538ded2a1a295136d87d9dc141506ed730ab8c3b194d2d31f2f28fb",
       "reviewer": "codex/rust-pages",
       "notes": "216 lines fully read in two contiguous chunks. Fixed88/48-byte x64 little-endian ABI, safe search path and collectible-load refusal; opaque handles with DangerousAddRef lease acquired before Task.Run and held through native authority call. Data copied32-byte chunks and bounded1MiB replay; cancel does not prove actual native task joined. SafeHandle ReleaseHandle returnsfalse on exception; source cannot establish actual GC/PInvoke/dispose race safety, installed package or worker termination.",
       "pages": [
@@ -420,7 +420,7 @@
     },
     {
       "source": "adapters/nginx/Dockerfile.native",
-      "sha256": "357b58d2f72a8d14dd4de9f50fc4d6a9dae63ee28b92b540d1b912dd4157aa2a",
+      "sha256": "1003bdf7411f9ffd235bcb73f6b2b83d822c235ca4cfaae7692e14bdf80c3f61",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Two-stage nginx native lab image: pins Rust 1.99.1 and Debian bases by digest, checksum-verifies nginx 1.30.6 source and configures it with --with-compat, then runs adapter lib tests, builds the export-modules .so, the pilot and package binaries (each with -D warnings Clippy) and the consolidated humanymous-runtime authority binary, and writes package-manifest.json. The final non-root (65532) stage has /opt/pilot as entrypoint and is a test lab, not a minimal production image; the recipe alone is not evidence of a run.",
       "pages": [
@@ -449,7 +449,7 @@
     },
     {
       "source": "adapters/nginx/README.md",
-      "sha256": "63a349204895367e2817b83d75b6b6b61b9655635ac032f118727f8d138c93d5",
+      "sha256": "0d31dea6db3b5844998c56abdabdb60a2b1e0be5e2e703a989333fdf77f56c88",
       "reviewer": "Codex nginx owner, chat01a1b2f5-ea98-7023-b7af-ad527b820084; source-owner review, not independent review",
       "notes": "Documents Linux HTTP1 native bounds, private provisioning, required source/image env, proxy configuration, exact813 success, unsigned package and synthetic ALLOW limits. Explicit Docker commands do not select Windows Desktop context; last16/16 load numbers belong to older measured evidence and are not recovered813 per-case values. No production tuple. Pages reviewed the source-owner report; no new native execution.",
       "pages": [
@@ -568,7 +568,7 @@
     },
     {
       "source": "adapters/node/Dockerfile.pilot",
-      "sha256": "f7d5b5bcb8f0fe852268fda2fd65589c2cdde1402256cabb9c80fd9d29bab042",
+      "sha256": "091c9c9e1a3e5f19a909d5f59690c8a7b22a0cccd00bcabd4bace950b23a5c4d",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Digest-pinned Node 24, Bun 1.3.14 and Rust 1.99.1 component image: runs npm ci with --ignore-scripts, builds the humanymous-authority binary and the node-adapter host-pilot package binary, builds the napi host-glue addon and compiles the host_process test with --no-run, then sets offline Cargo, nonroot 65532 and CMD run-host-tests. It is component/authority host lifecycle acceptance only; network none and resource bounds must be supplied by the caller, and it is not the full product lab.",
       "pages": [
@@ -644,7 +644,7 @@
     },
     {
       "source": "adapters/node/package.json",
-      "sha256": "d584969e4879562c7a48b59e1091e0e54bb66dcf906b2976907d45dbf865a77d",
+      "sha256": "ca0f2d7fa7fb041b4d4017017ca1bba421ca4270980f4202ad6a32e8e846f2b2",
       "reviewer": "Codex Go owner delegated read-only Node review; not Node implementation author or external interoperability evaluator",
       "notes": "Experimental package explicit generated CJS/ESM/types/native/provenance allowlist; Node>=22 metadata, candidate Windows/Linux targets, pinned dev tools. Rust scripts/prepack inspect exist; publishConfig is not publication authorization or package qualification. Pages reviewed the full-file report; no new host execution or release tuple acceptance.",
       "pages": [
@@ -761,7 +761,7 @@
     },
     {
       "source": "adapters/python/COMPOSE.md",
-      "sha256": "3712646ceb9651354cfe47b23f7f562decf4f60d53095747e31a4d9c19b19395",
+      "sha256": "ac93971116ee53d5a0e8620e588df1e05bdb8ef378fe15a7bdb38240d0a6a487",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Short operator note for the Python adapter Compose home: the compose scaffold mirrors the nginx/apache network-none hardening, execution stays not_run until an owned Dockerfile/image and Root allocation exist, and current component pilots run via `cargo test -p humanymous-python-adapter --features host-pilot`; gives the `docker compose ... --profile host-pilot config` render command only.",
       "pages": [
@@ -797,7 +797,7 @@
     },
     {
       "source": "adapters/python/pilot-contract.json",
-      "sha256": "6e28056e27311f6962b7f7772c86e1c3208f951621834d2792275a5d6e8f9b3d",
+      "sha256": "da8bdf09647403d7af8d62d5232ba04abcdcd0c93cb80dbbdf67ba9e716c8690",
       "reviewer": "codex/rust-pages",
       "notes": "31 full lines. Three groups7 required native-object cases and exact source/artifact/interpreter/dependency bindings. not_run, no actual network server or installed-wheel proof. Required zero ignored/filtered is obligation, not result. Current source fully read separately: d68682e4 reported check/Clippy and two receipt pure tests supersede prior receipt-parser failure only; two filtered controller definitions, no new refactored WSGI/ASGI/server/import/package or accepted lifecycle execution. Chronology statements are not independently rerun or promoted as raw execution proof.",
       "pages": [
@@ -815,7 +815,7 @@
     },
     {
       "source": "adapters/python/pyproject.toml",
-      "sha256": "c0677234def685d21c4540f41e505d12d071d62e3c1bd165dc9eb4147202b265",
+      "sha256": "9373792807e87713d92e55e29db22676acd19d90edbd7c84263db0ec07e00289",
       "reviewer": "codex/rust-pages",
       "notes": "Read complete maturin/PyO3 candidate package metadata: pinned upstream build backend, experimental package/version/module/feature selection and CPython version range. Candidate registry name and empty tuples are not publication, installed-wheel proof, stable ABI3/free-threaded or subinterpreter qualification.",
       "pages": [
@@ -896,7 +896,7 @@
     },
     {
       "source": "adapters/ruby/package.json",
-      "sha256": "f2f73893e9c1bdab86d46279a12b26804462298531f6bdb4e778eb209b41a96f",
+      "sha256": "1a9a15e59a1fd0c1ff558d0f47ff40b64074003f8db5c276c710f4c343d8c740",
       "reviewer": "codex/rust-pages",
       "notes": "Read complete experimental gem metadata: candidate unverified name/publisher, require name, empty tuples and absent source-gem/multi-Ruby ABI support. These declarations are not actual RubyGems archive generation, publication or installed ABI proof.",
       "pages": [
@@ -1465,7 +1465,7 @@
     },
     {
       "source": "crates/apache-adapter/Cargo.toml",
-      "sha256": "306897ca71d128a8ed0684286327496ad65e69a833159c6c1462b7c738ede7e5",
+      "sha256": "b6b97f5ee3e89022c48033f63a50c38fdec7e165d5605b0aeb409967e9def69b",
       "reviewer": "codex/rust-pages",
       "pages": [
         "docs/reference/supported-topologies.md",
@@ -1475,7 +1475,7 @@
     },
     {
       "source": "crates/apache-adapter/INTEGRATION.md",
-      "sha256": "ced0f3ca8b16c906377129daf5a6e37c0cc9111705fd3ce15d1d84327c5ef862",
+      "sha256": "f5dec148c2eb1980262432092f32e93509e529b2b4f784396b8f0d412d55eff2",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Apache adapter integration frontier: records the accepted eight-package handoff and adapter-family naming migration inventory (legacy package/library/module/LoadModule identities mapped to proposed humanymous names, no rename performed), and the qualified component tuple at source b400094 where hosted run passed safe12/native13 tests and all 45 MPM cases with cleanup. Earlier 23/22, 33/12 and 35/10 outcomes stay failed history; qualification covers only the pinned H1 explicit-Content-Length tuple, not later source, TLS/H2 or full product.",
       "pages": [
@@ -1485,7 +1485,7 @@
     },
     {
       "source": "crates/apache-adapter/native/Cargo.toml",
-      "sha256": "9ccfb335cc1d543b80af5cdc00467388d03d5ad5e76e984316a8148de8af6909",
+      "sha256": "bdc8a5ee7ee71950c19defba2206aa60023ee493b883c5c4d28ea8a14eadd7f6",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Manifest for humanymous-apache-native (cdylib+rlib, publish=false) with empty default features. Opt-in httpd pulls framework-adapter, runtime (audit+authority), core, tokio, zeroize, rustix, bindgen =0.73.2, sha2 and serde_json; pilot enables the separate humanymous-apache-pilot binary; pilot-probes implies httpd; rustix is a Linux-only target dependency. Lints deny unsafe_code. Default-feature checks therefore do not build the httpd hooks or establish hosted module loading. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes.",
       "pages": [
@@ -1533,7 +1533,7 @@
     },
     {
       "source": "crates/apache-adapter/native/src/coordinator/host.rs",
-      "sha256": "6f41b0f3bb6eeb8a9798d64e3a2dcd0e22d0c2ef743f1e2397b673034e2e9eb1",
+      "sha256": "cbb2d35608baff3f4012e2e12e92386edd955c8755a3a0f012f860e958f98174",
       "reviewer": "codex/rust-pages",
       "pages": [
         "docs/reference/supported-topologies.md",
@@ -1543,7 +1543,7 @@
     },
     {
       "source": "crates/apache-adapter/native/src/host.rs",
-      "sha256": "2f92325ce79b3d1d414b98cc7f9e5d9f85b5e5b5e103b8b2140510f8988c5f58",
+      "sha256": "8e180df0476a24c635cac0ce5127d1c928b24defa02f0011e5d5a93707f62b52",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Synchronous Linux httpd module bridge (exported `humanymous_module`, HumanymousConfig TAKE1 directive): child_init reads an absolute, canonical, NOFOLLOW, same-UID 0600 private configuration of at most 64 KiB, requires a dedicated server and enforced input deadline, and identifies only known MPMs by explicit queries. The post_read_request guard rejects subrequests, proxies, mod_cache/mod_ssl, Transfer-Encoding/Upgrade/Trailer/Expect and missing or duplicate Content-Length, reads the exact body with the socket timeout reset to the remaining Pending budget (restored or the connection aborted), decides on a per-request current-thread Tokio runtime and returns 403 on DENY/CHALLENGE; ALLOW is rechecked in fixups/quick handler (unchanged request, no read EOF) and consumed once in the handler, with a bounded replay input filter supplying the body. Host pointer validity and callback serialization are stated ABI premises; pilot-probes subrequest/redirect probes are feature-gated test paths, and the EOF probe is point-in-time only.",
       "pages": [
@@ -1573,7 +1573,7 @@
     },
     {
       "source": "crates/apache-adapter/native/src/pilot/diagnostic.rs",
-      "sha256": "2ad5f9e6985e5f09dd92316b1323c5bb2c350be96b71694a5756eda4bb2a266b",
+      "sha256": "46054dcdae91948e8188cd6a424f838b099bc7aae73f3aebb9fc7538bfe1a011",
       "reviewer": "codex/rust-pages",
       "pages": [
         "docs/reference/supported-topologies.md",
@@ -1583,7 +1583,7 @@
     },
     {
       "source": "crates/apache-adapter/native/src/pilot/mod.rs",
-      "sha256": "6b7222292bb45b1487820fe83f16a5c5df60910b13e49a728d18181d1e4020c7",
+      "sha256": "b8474dea5088682fe1a01e50d9f577158eb9e741dd777b98c38082d464da4b44",
       "reviewer": "codex/rust-pages",
       "pages": [
         "docs/reference/supported-topologies.md",
@@ -1593,7 +1593,7 @@
     },
     {
       "source": "crates/apache-adapter/native/src/pilot/origin.rs",
-      "sha256": "34408581bcbc7f896edf48fe0c6931bf468e4e6439329d8fe33669fb6d672823",
+      "sha256": "0978339d2f8168f6244a004f6d01a7fad3cc6e00f37b02e1dc00fa5ba43a1309",
       "reviewer": "codex/rust-pages",
       "pages": [
         "docs/reference/supported-topologies.md",
@@ -3320,7 +3320,7 @@
     },
     {
       "source": "crates/dotnet-adapter/Cargo.toml",
-      "sha256": "8ded3af09e432f5301dc99c80377caced0ed8b9f1fa4ef33bd9e3bd5384088cc",
+      "sha256": "5d753d8cc784d25a235eb67bea1b5401c409ac8596e950a67bf465b8c3f071b8",
       "reviewer": "claude agent first-pass review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "Manifest for the unpublished humanymous-dotnet-adapter crate (workspace version/edition/lints, packages only src, Cargo.toml and INTEGRATION.md). It depends on humanymous-runtime with the authority feature, the framework-adapter, humanymous-core and native-abi crates plus serde/tokio; dev-dependencies add runtime audit/native-security features and platform testing. Declaring these dependencies is not ABI or managed host execution. 2026-11-18: dev-dependencies enable runtime test-authority (D4, test-only) and platform windows-object for the N2 stdin query. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes.",
       "pages": [
@@ -3329,7 +3329,7 @@
     },
     {
       "source": "crates/dotnet-adapter/INTEGRATION.md",
-      "sha256": "ecd4e51e479c79b92bb3275f68679ac1a15926c3d6e1aaeab7d3c40d170be285",
+      "sha256": "fb03cfe83efaa8fed74039c50bcf21d30c1cf27427cd0c68b22fcbb9e79e13e3",
       "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "Integration request and handover log for the .NET adapter lane: records retained-harness and pure checkpoints, the target public names (NuGet humanymous, Humanymous namespace, humanymous-native library), the L4 consumer contract, pending byte commitments, the prebuilt Kestrel and generic ABI-only preparation, and an unresolved request for a managed binding/NativeAOT exception. It states all 21 actual-host contract cases, real GC/Kestrel, NativeAOT and package install remain NOT_RUN and the full objective is blocked, so no managed or package success is claimed. 2026-11-18: launch.rs section now describes the creator-channel admission consumer. 2026-11-18: adds the package-matrix controller section (derived admission per mode, borrowed original budget, short pkg scratch for the 100-byte socket bound, dotnet-package component) and supersedes HUMANYMOUS_DOTNET_FIXTURE_PARENT. Re-reviewed 2026-11-18 for the merge of claude/dotnet-host-contract-cases (PR #120, b4bf94e9) into claude/dotnet-package-matrix (PR #126): the package launch scratch now prefers RUNNER_TEMP, falls back to the canonical temp root instead of the evidence bundle, and its deletion is required as the last provider fact, as in the hosted component. Re-reviewed 2026-11-18 for the PR #120 and #126 review fixes: the package controller section now states that the package component downloads and SHA-512-checks SDK 10.0.403 itself and gives the controller only that private SDK, that launch scratch moved from RUNNER_TEMP to the canonical temp root because the 46-byte package socket suffix does not fit under /home/runner/work/_temp, that the real path is checked before any build, and that the envelope lineage names the controller and release export.",
       "pages": [
@@ -3338,7 +3338,7 @@
     },
     {
       "source": "crates/dotnet-adapter/export/Cargo.toml",
-      "sha256": "ed3e0e51be373556712ec28062eb3ca64ae66f0ac89dcd54b1505467c23b26df",
+      "sha256": "70d0bc44605e65f8cec048642054a0d5ebaff912bcdfb5c05eba0e03897e5fc2",
       "reviewer": "codex/rust-pages",
       "notes": "23-line separate cdylib/rlib facade, safe core/nativeABI and Tokio reused; unsafe denied except approved export attribute in source. Compile target not installed runtime proof.",
       "pages": [
@@ -3347,7 +3347,7 @@
     },
     {
       "source": "crates/dotnet-adapter/export/src/lib.rs",
-      "sha256": "0fdcac276e59e4f89914e185f16624e468d563325b7c197654c983b45050a6f8",
+      "sha256": "1340df6aa4b6ba0df5bcc3346798b5129ef517c617452836b5f440ecfa29ed3e",
       "reviewer": "codex/rust-pages",
       "notes": "122-line by-value command facade fully read. Global bridge mutex and process-lived one-worker runtime; prepare releases lock during authority future then completes under rechecked revocation. Panic/poison permanently revoke, panic payload forgotten to avoid secondary destructor unwind. No foreign pointers/callbacks; process-lived runtime does not establish native unload/reload or worker-drain compatibility.",
       "pages": [
@@ -3356,7 +3356,7 @@
     },
     {
       "source": "crates/dotnet-adapter/src/bridge.rs",
-      "sha256": "1837bc5e063fe2e37cb558a60fa2fdf26322cea7b6d25a1bb1b15fc33aee2eb2",
+      "sha256": "88c68540a1894e682ba49bbb33c5dbd7e799a722371993e0dfbbde16eff357e2",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Pointer-free .NET bridge over the shared native-abi registry. It provides per-installation CONFIGURE, BEGIN (unknown length allowed), APPEND of at most 32 bytes, EOF, DECIDE via prepare/Ticket outside the lock, CANCEL, a REPLAY copy issued once only after ALLOW, a HANDOFF that requires replay plus an unchanged route, header classification and packed METRICS; strict deny_unknown_fields metadata is capped at 64KiB. The ticket's cancellation poll (5ms plus scheduler delay) drops the IPC future, and completion requires the same Arc bridge identity; close and revoke cancel children. Source tests cover child revocation, flight lease release, cross-bridge refusal, version, duplicate-key metadata and replay-without-ALLOW refusal, not a managed runtime.",
       "pages": [
@@ -3365,7 +3365,7 @@
     },
     {
       "source": "crates/dotnet-adapter/src/lib.rs",
-      "sha256": "19643c7a690cb316b3e4fdfc81f5d59428dbccdcfce01e21634ab5d8a4443afc",
+      "sha256": "a234d69c41be98e704b31f004156ffd8fa12a9704f1821fed7ad190e7454630e",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Safe Rust request-ownership core for a future ASP.NET Core binding (explicitly not installed Kestrel middleware or a qualified P/Invoke export): reserves admission and one original Pending deadline, copies body bytes under max/declared limits, seals only on actual EOF with declared-length equality, and allows one authority decision (CONNECT/Upgrade refused; dropped or failed attempt cancels, no retry). Handoff consumes the bound result once and requires Allow, unexpired deadline, unchanged method/target/authority/sanitized ordered headers, no abort/started response/upgrade/raw/peer/connection, linearized against cancellation by a mutex. Unit tests use synthetic config and verdicts, including a barrier race with exactly one winner.",
       "pages": [
@@ -3437,7 +3437,7 @@
     },
     {
       "source": "crates/dotnet-adapter/tests/package.rs",
-      "sha256": "0d297ea4748b875b22ff9dd0f3a10ad4b68ff126737aed7f78870df8814d8868",
+      "sha256": "0a208239fb9eece980b025e3e9b8efefadd868c3ac93bef5dee146d09098f087",
       "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "Ignored, supervisor-driven SDK/package matrix. It requires canonical source, native, harness and provenance inputs, a clean HEAD matching provenance, matching lock/native/harness SHA-256 digests, rustc 1.99.1 and SDK 10.0.403. It packs into a private feed, then publishes JIT/AOT x source/packed builds with separate caches; packed native bytes must be restored, not injected. It runs the harness expecting two profiles with zero failed or ignored, rechecks package/native digests and a clean tree, and writes a projection that asserts host_contract_complete. Stage logs are retained and full_product/publication stay false. A non-ignored test only checks command env construction; no SDK or host run happens here. 2026-11-18: the controller refuses without its own creator-channel admission, uses the admitted private work as parent (pkg scratch), and hands each mode's harness a derived envelope on a stdin pipe with the remaining original deadline. The final host_contract_complete assertion is unchanged.",
       "pages": [
@@ -3483,7 +3483,7 @@
     },
     {
       "source": "crates/framework-adapter/Cargo.toml",
-      "sha256": "a48c2d94b19b2a9db076ae87a37a06acd27ee4d7b6d022df3c1bf12744ef08b3",
+      "sha256": "9ccf387ba4ebffafc26bb3dcf0777f478366887796b1e75d6fdb58821e79b228",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Unpublished manifest (23 lines) for humanymous-framework-adapter, the shared host-framework adapter library: depends on humanymous-runtime with the authority feature, humanymous-core, and workspace serde/serde_json, base64, sha2, hex, getrandom, zeroize and tokio, with workspace lints. It installs no host SDK and adds no separate scoring, IPC or crypto implementation.",
       "pages": [
@@ -3493,7 +3493,7 @@
     },
     {
       "source": "crates/framework-adapter/INTEGRATION.md",
-      "sha256": "aa2ffb5a7bd05b9e82d00f06b5cedb446ad4bc19f7d5ed4e4d75430f309c29c8",
+      "sha256": "ceff07ed145a7a290bf9fd3674b8afada3a207a24afdb514a2befe15c884485f",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Integration record for the shared framework-adapter context: strict private config, 64-slot acquire-only admission and complete-body envelope projection over the existing Integrity parser and Authority client, with normalized producer profiles for Python ASGI/WSGI, Ruby Rack, Apache and ASP.NET Core, and the Node config/admission migration that requires the Node regression corpus to be rerun. It records six pure units at ac7dc4a9 and Windows CPython 3.12 compile/link-only evidence at 252ad259 (zero runtime tests), an impact map for the humanymous-adapter-<context> rename and the unified `humanymous` public identity, a host ABI inventory, and a proposed facade feature matrix. It states no release-qualified tuple exists and that ASGI Drop-path cancellation (CA-ASGI-DROP-01) has no hard deadline.",
       "pages": [
@@ -3513,7 +3513,7 @@
     },
     {
       "source": "crates/framework-adapter/src/lib.rs",
-      "sha256": "e0a012386d84fe2d4c61be5e5f96e35247d2f3ce189a194ab64db6ae923858e3",
+      "sha256": "5bbe9c7e0c14d83e600055c3e02616222f9bb2d4b6b14505ea092f4f0e789f60",
       "reviewer": "codex/rust-pages",
       "pages": [
         "docs/standards/draft-v0/validation/implementation-map.md"
@@ -4167,7 +4167,7 @@
     },
     {
       "source": "crates/nginx-adapter/Cargo.toml",
-      "sha256": "f7e90a5c1acd9cd706893b26072e86138bc71e58a7491e36c91b4f87cfa3b7ba",
+      "sha256": "1feb7a66aeb5a569960e762a7d9f62ad28e237dcdd578716de5cdb065375809b",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Manifest for the unpublished humanymous-nginx-adapter rlib/cdylib: default features empty; native enables the Linux-only optional ngx git dependency pinned to rev ebbcd514, export-modules builds on native, pilot enables humanymous-runtime/audit for the humanymous-nginx-pilot binary, and package gates the humanymous-nginx-package binary. Depends on shared core/runtime(authority) plus serde, crypto and tokio, with unsafe_code denied. Feature declarations do not load nginx or qualify a native tuple or signed package.",
       "pages": [
@@ -4176,7 +4176,7 @@
     },
     {
       "source": "crates/nginx-adapter/INTEGRATION.md",
-      "sha256": "d3960e346556fd5c5752c19f842f75ae01ef16be6c735d7a236d3c0a20d9e3c5",
+      "sha256": "39c10fecb7e4b9bdab98bd6ea721c43fc367417c1504d43e4504da9c6bbb90fc",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Integration delta for the nginx adapter. It first sets out the planned rename of humanymous-nginx-adapter to humanymous-adapter-nginx and public humanymous identity as a coordinated, not yet completed, migration, with a surface-by-surface impact table. It then gives the committed host ABI inventory and the latest hosted qualification: exact 8132117, run 42355168729, 35 groups passed and 0 failed or not run, with local pure 14 tests. It keeps the shared parser/client description and historical P1 source-only NOT_RUN notes, which cannot override the source-bound receipt. Other OS, TLS/H2, streaming and full product remain unqualified.",
       "pages": [
@@ -4204,7 +4204,7 @@
     },
     {
       "source": "crates/nginx-adapter/src/bin/package.rs",
-      "sha256": "5b4c2ebdd8f2a04c7540525b9e57431c5f2be110e34d746e86b7df590b56fb7e",
+      "sha256": "a9864baf4165c639c4ef8df0d9af07a6c1326af87d69c9993ba8242cbe6a07a4",
       "reviewer": "Codex nginx owner, chat01a1b2f5-ea98-7023-b7af-ad527b820084; source-owner review, not independent review",
       "notes": "Package writer only admits Linux x86_64 GNU, accepts four artifact/output paths, hashes bounded files, runs engine -V, validates exact manifest and creates a new output file. Not installer, signer or publish action. Engine command is trusted build input; output is collected before8KiB stderr check, not a hostile-command streaming output bound. Pages reviewed the source-owner report; no new native execution.",
       "pages": [
@@ -4241,7 +4241,7 @@
     },
     {
       "source": "crates/nginx-adapter/src/package.rs",
-      "sha256": "140dc60c0606a578742ce100c1acd634dbedfb8668bcc10cb0ab6719bebc1301",
+      "sha256": "d0deb458bce113652b4ab6b52e39137f043c712cc86c2fe3273f853c0d6208e5",
       "reviewer": "Codex nginx owner, chat01a1b2f5-ea98-7023-b7af-ad527b820084; source-owner review, not independent review",
       "notes": "Manifest0.1 denies unknown/duplicate fields through typed serde; bounds32KiB parsing, checks pinned tuple/source/configure flags, keeps signed/load-qualified false; matches module/engine/lock and streams bounded artifact hashes; four negative/roundtrip tests. Trusted directories must resist replacement. Same-length in-place changes/TOCTOU are not secure-installer protection; configure substring checks alone are not native load proof. Tests are source observations here, not newly executed. Pages reviewed the source-owner report; no new native execution.",
       "pages": [
@@ -4261,7 +4261,7 @@
     },
     {
       "source": "crates/nginx-adapter/src/pilot/mod.rs",
-      "sha256": "a22c37194e769861037715f28b41134373ddbf0d4d8f2fa9ad7bbc28a4868caa",
+      "sha256": "d9822b77018b11b7fc6c358b830b48b11f9311577f78137573efab207e00e152",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "808-line Rust driver for actual nginx plus the shared authority on owned loopback/UDS: requires source identity and an explicit owned-Docker non-root marker, checks credential-file ACLs and negative framing (deny 403, challenge 409, keepalive challenge_unavailable), bodies, duplicate headers, ETag, HEAD, SSE and cancellation, body deadlines (503, no origin effect), 32 concurrent requests where only admitted>0 and admitted+rejected==32 are required, direct IPC/replay, an actual production executable via private pipes with nginx reload (production status may be 403 or 409), same-WAL restart with trusted head, and package/module/engine/Cargo.lock hash binding before printing a passed report with full_product_qualified false. Unsupported and remaining items (original TLS/H2/H3, independent witness, cross-user matrix, load) are listed in the report.",
       "pages": [
@@ -4300,7 +4300,7 @@
     },
     {
       "source": "crates/node-adapter/Cargo.toml",
-      "sha256": "22467a5e1f30f98d9fe5fb00341cd3a2024866e8b63b2a1f1c56b16d3211d278",
+      "sha256": "4b2775cf8d7454264632efbfe4ab15e94a5ad995eccb3ca77923eb8f277d296e",
       "reviewer": "gemini agent review 2026-12-04 (Antigravity session; owner sample pending)",
       "notes": "Manifest for the unpublished humanymous-node-adapter cdylib+rlib (edition 2024, Rust 1.99.1): default features empty with optional host-pilot; depends on humanymous-framework-adapter, shared core and runtime(authority), and exact-pinned napi 3.16.1 (napi8, dyn-symbols, tokio_rt), napi-derive 3.7.0 and napi-build 2.6.0; dev-deps add runtime audit/native-security and Windows-only windows-permissions. unsafe_code denied. Build targets are not a qualified OS/runtime matrix. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-12-04 (Dependabot #207): bumps napi to 3.16.2; no surface, contract, or qualification claim change.",
       "pages": [
@@ -4309,7 +4309,7 @@
     },
     {
       "source": "crates/node-adapter/INTEGRATION.md",
-      "sha256": "c4572ce66064fe091f5a4839d2d37ae1befd7176288fdeebda5b1b0cafac0846",
+      "sha256": "945a58b94589e4d7e9bc420b036fcd33269eecf9bcb5e033153f4e8fc6f0a3d9",
       "reviewer": "Codex Go owner delegated read-only Node review; not Node implementation author or external interoperability evaluator",
       "notes": "Chronological component receipts have explicit drift and later-source exclusions. Historical Windows52/Linux36 cannot qualify fixed source refactor or package edits. Hosted source813 loader work did not produce missing qualification receipt. Memory hold text is operational history; no fresh execution claimed by this review. Pages reviewed the full-file report; no new host execution or release tuple acceptance.",
       "pages": [
@@ -4345,7 +4345,7 @@
     },
     {
       "source": "crates/node-adapter/src/envelope.rs",
-      "sha256": "180bbde33a6fc3e55a338a5e8306f4d50b08c61953e8a34f6167d329a6d4b7d7",
+      "sha256": "171eb4d97e7ce9a664af07b1431d4b90eb6e99bc8ad5befcb70c05deea61d38c",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "NAPI error translation layer that re-exports the shared framework-adapter Configuration, Observation and internal-header predicate and maps framework errors to napi::Error. parse and uuid are production helpers; now and the Node-profile encode, which strips internal headers before encoding, are test-only. Three pure tests check exact binary body and header sanitization, rejection of over-limit body, admin route, peer provenance and Upgrade, and distinct 36-character UUIDs; no host callbacks or IPC.",
       "pages": [
@@ -4399,7 +4399,7 @@
     },
     {
       "source": "crates/node-adapter/src/stream.rs",
-      "sha256": "2b9032467d7bb6e60a0f70f5215dd66a1d09d0fcb243218413277f989a3d9359",
+      "sha256": "466a6485d6f1e996e84b4bc6574f2dafa9ec8a6f3305fd0248af5840068c8346",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Node-API body ownership for Express and Hono/Fetch: acquires a shared Admission and one request budget at entry, refuses requests already parsed, non-HTTP/1 or already consumed, retains internal-header-stripped observations, pauses and collects the complete body within max_body and the original remaining time (abort, error, client close and timer all cancel to 503), then runs one decision. Non-ALLOW maps to 403/409/503; for ALLOW, Express replays body events and sanitized rawHeaders, Fetch rebuilds a Request with the verified bytes and signal, and consume_handoff checks cancellation and check_handoff before consuming the bound ALLOW immediately before origin invocation. Bun is detected so lowercased rawHeaders are not used as raw evidence; app response streams are not collected and host execution is required to qualify timing.",
       "pages": [
@@ -4444,7 +4444,7 @@
     },
     {
       "source": "crates/python-adapter/Cargo.toml",
-      "sha256": "f456d91ed46b120285e8223d44f298ca07c32e1642a8f6b449a6c36826899d24",
+      "sha256": "5b620e75f811e416f21aa8bd445654667add507c67b129ed7584f9f146b2d21c",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Unpublished manifest for humanymous-python-adapter (lib humanymous_python, cdylib+rlib): default features are empty; native enables optional pyo3 =0.30.1 and pyo3-async-runtimes =0.30.0, and extension-module, host-pilot and package-tool each enable native. Depends on the framework adapter, runtime (authority) and core; dev-dependencies add platform testing and runtime audit/native-security. The humanymous-python-package binary requires package-tool, so default builds and tests do not compile native callbacks.",
       "pages": [
@@ -4462,7 +4462,7 @@
     },
     {
       "source": "crates/python-adapter/src/asgi.rs",
-      "sha256": "ff3f20154c87101f82c10bf1980534938caf515c7bc9442013e7cf441980e0d1",
+      "sha256": "34d382aac1c212694f3801f1eff1813853507d552e3050c5065426a8e0749327",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "PyO3 `Asgi` guard class (module humanymous_python) for HTTP/1.0-1.1 ASGI scopes: lifespan scopes are forwarded transparently without a decision, while HTTP requests acquire admission, build an observation from original raw_path/query and headers (internal authority headers stripped, Upgrade/Trailer/Transfer-Encoding and duplicate or missing Host rejected), and read the complete body within the original Pending deadline (over-limit returns 503). One receive future is held across the authority decision to detect disconnect and is retained for the downstream app after a one-shot body replay; authority failure returns 503, DENY 403 and CHALLENGE 409 with a `{}` no-store body. Source does not establish actual framework cancellation, context or cleanup behaviour.",
       "pages": [
@@ -4471,7 +4471,7 @@
     },
     {
       "source": "crates/python-adapter/src/async_call.rs",
-      "sha256": "f498d1e78e6e1b3b34b72b617e7b72852efddd35326d0564ea696b26a7de205f",
+      "sha256": "77acd39bd1b657ab426cc99dd04a74d33348f6089561ee459fcdc157950b1695",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Runs Python async callbacks on their owning event loop. call_soon_threadsafe schedules a Start callback with copied context. For origin calls it checks the handoff deadline, then consumes the BoundResponse, requiring ALLOW, before invoking the application. It ensures a future, retains both task and permit before registering the done callback, and Done settles only for the retained terminal task. Guard Drop marks the call cancelled and schedules task.cancel. That cancellation is best-effort: it may block on the mutex or GIL and does not establish task termination or permit settlement. No runtime execution in this review.",
       "pages": [
@@ -4489,7 +4489,7 @@
     },
     {
       "source": "crates/python-adapter/src/bin/humanymous-python-package.rs",
-      "sha256": "0b6a8d92343bde8550f20870f6c2d6f924ba13f1a00a1d929596e0c1157533c5",
+      "sha256": "4754a2762204bbc3cc52788546fb571a8b0a3f06fdb70255a26ed4658e520a82",
       "reviewer": "codex/rust-pages",
       "notes": "Maturin1.16.0 version string and locked release command; inspect bounds archive bytes100MiB/member count128/individual claimed size and requires one native extension plus compatible tag. Filename tags and hashes do not attest generation provenance. Inspection uses embedded interpreter; install-test invokes external pip then imports through embedded interpreter after major/minor string comparison. External command status/output have no local timeout; output capture and descendant containment are not bounded here. No package/install/import execution performed.",
       "pages": [
@@ -4534,7 +4534,7 @@
     },
     {
       "source": "crates/python-adapter/src/wsgi.rs",
-      "sha256": "8c420d51734134a50ddf600af1f68ec866a069ab444a50749c92d3ded10a7003",
+      "sha256": "9a716458cf79422a8e7dd01226459f9afcb0aeb95263301982df87e3c394eb0d",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "PyO3 root WSGI middleware: construction requires a declared enforced synchronous input deadline; each call needs a trusted disconnect callback, RAW_URI/REQUEST_URI, HTTP/1.0 or 1.1 and Host, strips internal headers, rejects upgrade/transfer-encoding/trailer headers, reads the bounded body with pending-deadline checks, and asks the authority with the GIL detached. Non-ALLOW maps to 403 (DENY) or 409, failures to 503; on ALLOW the body is replayed via BytesIO and disconnect, handoff deadline and a final bound ALLOW consume are checked before calling the app. Pending checks do not preempt a blocked read, and the app iterable lifecycle is downstream-owned.",
       "pages": [
@@ -4561,7 +4561,7 @@
     },
     {
       "source": "crates/python-adapter/tests/component_controller.rs",
-      "sha256": "82a16e14edff30a6f4c2fca824339df1e0b382e63995150a59053a1dfb32bb0b",
+      "sha256": "4a5c9cd69ed8f3bdee90eb80606592b1915897e7cc92fc0d1c0c72205c4b6320",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Ignored hosted coordinator (unix, host-pilot feature) whose coordinate test first calls require_safe_lifecycle, then requires a non-root GITHUB_ACTIONS actor, a fresh 0700 bundle in RUNNER_TEMP and a target dir inside it. The controller records nine steps: checks git HEAD equals GITHUB_SHA, builds a venv with hash-pinned waitress plus Flask/Django, runs check, Clippy, pure wsgi_server tests (expects exactly 2 passed 6 ignored), builds the extension module and authority, copies the harness, validates discovery and the actual 8-test/14-row/28-case receipt, and compares before/after source, dependency and artifact manifests. Summaries keep wholeProductQualified false; existing code is not an executed success. Re-reviewed 2026-11-18 for PR #123 review fixes: adds the non-ignored source_manifest_skips_gitlinks_by_mode test, which builds a temporary git repository, adds a mode 160000 gitlink with an empty directory (an uninitialized submodule) and asserts the source manifest is unchanged by it. The ignored coordinate and coordinate_cleanup controllers are unchanged.",
       "pages": [
@@ -4660,7 +4660,7 @@
     },
     {
       "source": "crates/ruby-adapter/Cargo.toml",
-      "sha256": "9866523d938478f3f9c0157c8436dfdb2ce6aa51f36b046c84b2d0cdb251a1d6",
+      "sha256": "df0f6a3121ed5f4b16e56fb4c49ea7f591278b8d6bc762e7339df87d5a7f16ed",
       "reviewer": "gemini agent review 2026-12-04 (Antigravity session; owner sample pending)",
       "notes": "Manifest for humanymous-ruby-adapter (lib humanymous_ruby, cdylib+rlib, publish=false): empty defaults, native enables optional magnus =0.9.3 with bytes, and package-tool and host-pilot both imply native; always-on dependencies are framework-adapter, runtime with authority, core, tokio, serde and serde_json. A default build therefore omits the Magnus extension and cannot qualify Ruby ABI or installed require. Re-reviewed 2026-12-04 (Dependabot #208): bumps magnus to 0.9.4; no surface, contract, or qualification claim change.",
       "pages": [
@@ -4705,7 +4705,7 @@
     },
     {
       "source": "crates/ruby-adapter/src/native.rs",
-      "sha256": "2c4c009b0675ce7be14c5c4210bcf35e6b85fcefd8c2b1a735d893cbfa2e25d9",
+      "sha256": "107969c5ae444f11e058821c0f04bbe830f79f4c3844c7ff3d435d1b2fb3011a",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "220-line magnus Rack extension. wrap requires a server input deadline and stores app and options in VM ivars. call takes a shared admission and Pending budget, refuses non-HTTP/1.x, unlisted targets and Upgrade/Trailer/Transfer-Encoding headers, disables hijack, strips internal headers, reads exactly CONTENT_LENGTH bytes in chunks of up to 64KiB, and runs the authority decision on a Rust-only worker while Ruby waits with GVL-yielding sleeps and liveness checks. Non-ALLOW maps to 403/409/503; ALLOW replays the body as StringIO after the handoff deadline and one consume. capabilities() reports no raw TLS, H2, streaming, websocket or hijack and empty releaseQualifiedTuples; real server, GC and GVL behaviour need native probes.",
       "pages": [

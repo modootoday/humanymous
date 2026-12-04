@@ -1,6 +1,6 @@
 {
   "schema": "humanymous.native-gem-metadata/1",
-  "name": "humanymous-ruby-adapter",
+  "name": "humanymous-adapter-ruby",
   "nameStatus": "candidate-unverified",
   "version": "0.1.0.pre.1",
   "summary": "Experimental Rust native Rack authority bridge",

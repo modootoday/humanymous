@@ -2,10 +2,10 @@ use crate::{
     async_call::{call, call_origin},
     failure,
 };
-use humanymous_core::integrity::adapter::AdapterProfile;
-use humanymous_framework_adapter::{
+use humanymous_adapter_framework::{
     Admission, Configuration, Observation, Pending, internal_header,
 };
+use humanymous_core::integrity::adapter::AdapterProfile;
 use humanymous_runtime::authority::client::Verdict;
 use pyo3::{
     prelude::*,

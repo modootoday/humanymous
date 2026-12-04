@@ -75,7 +75,7 @@ passes the measured framework/authority topology gates. No native support claim
 follows from compiling the cdylib alone. No npm publish authorized here.
 
 Pending CI interface: native build/generation uses the Rust package driver
-`cargo run --locked -p humanymous-node-adapter --bin humanymous-node-package -- build`
+`cargo run --locked -p humanymous-adapter-node --bin humanymous-node-package -- build`
 from a checkout with `npm ci --ignore-scripts` in adapters/node. It invokes exact
 upstream @napi-rs/cli3.10.12 twice for generated commonjs/esm loaders and their
 declarations, with --release and Cargo --locked. No authored loader source.

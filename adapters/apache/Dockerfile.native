@@ -30,8 +30,8 @@ ENV HUMANYMOUS_APU_INCLUDE=/opt/httpd/include
 ENV HUMANYMOUS_CLANG_LIBRARY=/usr/lib/llvm-14/lib/libclang.so.1
 ENV LIBCLANG_PATH=/usr/lib/llvm-14/lib/libclang.so.1
 RUN rustup component add clippy --toolchain 1.99.1
-RUN cargo test --locked -p humanymous-apache-adapter --lib
-RUN cargo clippy --locked -p humanymous-apache-adapter --all-targets -- -D warnings
+RUN cargo test --locked -p humanymous-adapter-apache --lib
+RUN cargo clippy --locked -p humanymous-adapter-apache --all-targets -- -D warnings
 # Native package registration is owned by root and is a prerequisite for these.
 RUN mkdir /out
 RUN HUMANYMOUS_APACHE_ABI_RECEIPT=/out/apache-abi-production.json cargo build --locked --release -p humanymous-apache-native --features httpd --lib

@@ -1,6 +1,6 @@
 //! Hosted build artifact provenance writer. Does not install, sign or publish.
 #![forbid(unsafe_code)]
-use humanymous_nginx_adapter::package::{self, Manifest};
+use humanymous_adapter_nginx::package::{self, Manifest};
 use std::{io::Write, path::Path, process::Command};
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     if !cfg!(all(
@@ -23,7 +23,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     let manifest = Manifest {
         schema: "humanymous.nginx.package/0.1".into(),
-        package: "humanymous-nginx-adapter".into(),
+        package: "humanymous-adapter-nginx".into(),
         target: package::TARGET.into(),
         rust: "1.99.1".into(),
         nginx: "1.30.6".into(),

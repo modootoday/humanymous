@@ -1,5 +1,5 @@
 [package]
-name = "humanymous-apache-adapter"
+name = "humanymous-adapter-apache"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

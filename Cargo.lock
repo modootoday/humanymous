@@ -1980,11 +1980,121 @@ dependencies = [
 ]
 
 [[package]]
+name = "humanymous-adapter-apache"
+version = "0.1.0"
+
+[[package]]
+name = "humanymous-adapter-dotnet"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "humanymous-adapter-framework",
+ "humanymous-core",
+ "humanymous-native-abi",
+ "humanymous-platform",
+ "humanymous-runtime",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tokio",
+]
+
+[[package]]
+name = "humanymous-adapter-dotnet-export"
+version = "0.1.0"
+dependencies = [
+ "humanymous-adapter-dotnet",
+ "humanymous-native-abi",
+ "tokio",
+]
+
+[[package]]
+name = "humanymous-adapter-framework"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "getrandom 0.4.3",
+ "hex",
+ "humanymous-core",
+ "humanymous-runtime",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tokio",
+ "zeroize",
+]
+
+[[package]]
 name = "humanymous-adapter-go"
 version = "0.1.0"
 dependencies = [
  "humanymous-runtime",
  "serde",
+]
+
+[[package]]
+name = "humanymous-adapter-nginx"
+version = "0.1.0"
+dependencies = [
+ "base64 0.23.1",
+ "getrandom 0.4.3",
+ "hex",
+ "humanymous-core",
+ "humanymous-runtime",
+ "ngx",
+ "rustix 1.1.6",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tokio",
+ "zeroize",
+]
+
+[[package]]
+name = "humanymous-adapter-node"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "humanymous-adapter-framework",
+ "humanymous-core",
+ "humanymous-runtime",
+ "napi",
+ "napi-build",
+ "napi-derive",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tokio",
+ "windows-permissions",
+]
+
+[[package]]
+name = "humanymous-adapter-python"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "humanymous-adapter-framework",
+ "humanymous-core",
+ "humanymous-platform",
+ "humanymous-runtime",
+ "pyo3",
+ "pyo3-async-runtimes",
+ "serde_json",
+ "sha2 0.11.1",
+ "tokio",
+]
+
+[[package]]
+name = "humanymous-adapter-ruby"
+version = "0.1.0"
+dependencies = [
+ "humanymous-adapter-framework",
+ "humanymous-core",
+ "humanymous-runtime",
+ "magnus",
+ "serde",
+ "serde_json",
+ "tokio",
 ]
 
 [[package]]
@@ -2000,19 +2110,15 @@ dependencies = [
 ]
 
 [[package]]
-name = "humanymous-apache-adapter"
-version = "0.1.0"
-
-[[package]]
 name = "humanymous-apache-native"
 version = "0.1.0"
 dependencies = [
  "bindgen 0.73.2",
  "getrandom 0.4.3",
  "hex",
- "humanymous-apache-adapter",
+ "humanymous-adapter-apache",
+ "humanymous-adapter-framework",
  "humanymous-core",
- "humanymous-framework-adapter",
  "humanymous-runtime",
  "rustix 1.1.6",
  "serde_json",
@@ -2162,47 +2268,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "humanymous-dotnet-adapter"
-version = "0.1.0"
-dependencies = [
- "hex",
- "humanymous-core",
- "humanymous-framework-adapter",
- "humanymous-native-abi",
- "humanymous-platform",
- "humanymous-runtime",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tokio",
-]
-
-[[package]]
-name = "humanymous-dotnet-adapter-export"
-version = "0.1.0"
-dependencies = [
- "humanymous-dotnet-adapter",
- "humanymous-native-abi",
- "tokio",
-]
-
-[[package]]
-name = "humanymous-framework-adapter"
-version = "0.1.0"
-dependencies = [
- "base64 0.23.1",
- "getrandom 0.4.3",
- "hex",
- "humanymous-core",
- "humanymous-runtime",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tokio",
- "zeroize",
-]
-
-[[package]]
 name = "humanymous-lab-runner"
 version = "0.1.0"
 dependencies = [
@@ -2238,42 +2303,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "humanymous-nginx-adapter"
-version = "0.1.0"
-dependencies = [
- "base64 0.23.1",
- "getrandom 0.4.3",
- "hex",
- "humanymous-core",
- "humanymous-runtime",
- "ngx",
- "rustix 1.1.6",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tokio",
- "zeroize",
-]
-
-[[package]]
-name = "humanymous-node-adapter"
-version = "0.1.0"
-dependencies = [
- "hex",
- "humanymous-core",
- "humanymous-framework-adapter",
- "humanymous-runtime",
- "napi",
- "napi-build",
- "napi-derive",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tokio",
- "windows-permissions",
-]
-
-[[package]]
 name = "humanymous-pages"
 version = "0.1.0"
 dependencies = [
@@ -2299,35 +2328,6 @@ dependencies = [
  "serde_json",
  "windows-permissions",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "humanymous-python-adapter"
-version = "0.1.0"
-dependencies = [
- "hex",
- "humanymous-core",
- "humanymous-framework-adapter",
- "humanymous-platform",
- "humanymous-runtime",
- "pyo3",
- "pyo3-async-runtimes",
- "serde_json",
- "sha2 0.11.1",
- "tokio",
-]
-
-[[package]]
-name = "humanymous-ruby-adapter"
-version = "0.1.0"
-dependencies = [
- "humanymous-core",
- "humanymous-framework-adapter",
- "humanymous-runtime",
- "magnus",
- "serde",
- "serde_json",
- "tokio",
 ]
 
 [[package]]

@@ -320,7 +320,7 @@ fn write_configuration(base: &Path, credential: &str) -> Result<std::path::PathB
 fn suite(mpm: &str, cases: &mut Vec<serde_json::Value>) -> Result<(), Error> {
     let base = std::env::temp_dir().join(format!(
         "h-apache-{}",
-        humanymous_framework_adapter::uuid()?
+        humanymous_adapter_framework::uuid()?
     ));
     std::fs::create_dir(&base)?;
     std::fs::set_permissions(&base, std::fs::Permissions::from_mode(0o700))?;

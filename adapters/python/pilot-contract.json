@@ -23,7 +23,7 @@
   "expectedCases": 7,
   "expectedIgnored": 0,
   "expectedFiltered": 0,
-  "command": ["cargo", "test", "--locked", "-p", "humanymous-python-adapter", "--features", "host-pilot", "--lib", "--", "--include-ignored", "--test-threads=1", "--nocapture"],
+  "command": ["cargo", "test", "--locked", "-p", "humanymous-adapter-python", "--features", "host-pilot", "--lib", "--", "--include-ignored", "--test-threads=1", "--nocapture"],
   "requiredEnvironment": {"HUMANYMOUS_HOSTED_NATIVE_PILOT": "1"},
   "sourceBindingRequired": ["source_sha", "cargo_lock_sha256", "native_artifact_sha256", "python_version", "os_arch_abi", "installed_dependency_closure_sha256"],
   "scope": "real-framework-object native-callback dependency-unavailable and trusted-server-lifespan components",
