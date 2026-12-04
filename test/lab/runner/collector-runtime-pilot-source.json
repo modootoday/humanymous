@@ -2,8 +2,8 @@
   "schema": 1,
   "path": "crates/collector/src/browser/transport/runtime_pilot.rs",
   "name": "browser::transport::runtime_pilot::actual_runtime_session_report_and_required_capability_fail_closed",
-  "sha256": "45919f2a0fd11aca86317c130510e38222451fb2f337533539ea01b26e608f02",
-  "bytes": 10244,
+  "sha256": "4975eedf1e36a6a8e1838b5f9f40d36411b40c84e4d1a1033cfa3f4bef8f9882",
+  "bytes": 10250,
   "sites": [
     {
       "line": 11,
