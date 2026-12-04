@@ -282,9 +282,10 @@ impl Application {
         token::token_bind(key.as_deref(), &subnet)
     }
 
-    /// Transport-aware client binding (AR02): folds observed TLS JA4 and ALPN
-    /// into `client_binding` so a worker on a different TLS stack cannot reuse
-    /// a browser's `fast_path` or `step_up` proof.
+    /// Transport-aware client binding (AR02): folds observed TLS engine into
+    /// `client_binding` so a worker on a different TLS stack (or plaintext)
+    /// cannot reuse a browser's `fast_path` or `step_up` proof, while tolerating
+    /// TLS 1.3 session resumption and H1->H2 ALPN upgrades on the same stack.
     pub(super) fn client_binding_observed(
         &self,
         req: &Request,
@@ -294,15 +295,8 @@ impl Application {
         let Some(owner) = tls else {
             return base;
         };
-        let ja4_stable = owner
-            .client_hello()
-            .map(|hello| crate::network::tls::ja4(hello).1)
-            .unwrap_or_default();
-        let alpn = owner
-            .negotiated_alpn()
-            .map(|proto| String::from_utf8_lossy(proto).into_owned())
-            .unwrap_or_default();
-        format!("{base}|tls:{ja4_stable}|{alpn}")
+        let engine = crate::network::tls::engine_from_client_hello(owner.client_hello());
+        format!("{base}|tls:{engine}")
     }
 
     /// Record a scored ALLOW of an enforcing route for the fast path (Go
@@ -458,11 +452,6 @@ impl Application {
         };
         let binding_mismatch =
             presented == Some(gates::Token::Invalid(token::Reason::BindingMismatch));
-        if binding_mismatch {
-            if let Some(step_up) = self.installed.step_up.as_mut() {
-                step_up.remove(sid);
-            }
-        }
         let verdict = match (presented, self.installed.fast_path.as_ref()) {
             (Some(presented), Some((_, boot))) => {
                 let mode = self.gate_mode("gate.verdict_token", *boot);

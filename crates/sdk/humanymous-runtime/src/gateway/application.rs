@@ -314,12 +314,10 @@ impl Application {
             return Err(Rejection::new(403, "authority"));
         }
         let binding = crate::gateway::session::SessionBinding {
-            tls_ja4: tls
-                .and_then(|owner| owner.client_hello())
-                .map(|hello| crate::network::tls::ja4(hello).1),
-            tls_alpn: tls
-                .and_then(|owner| owner.negotiated_alpn())
-                .map(|proto| proto.to_vec()),
+            tls_present: tls.is_some(),
+            tls_engine: tls.map(|owner| {
+                crate::network::tls::engine_from_client_hello(owner.client_hello()).to_owned()
+            }),
         };
         let path = req.target.split('?').next().unwrap_or("");
         if path == "/_humanymous/browser/session" {

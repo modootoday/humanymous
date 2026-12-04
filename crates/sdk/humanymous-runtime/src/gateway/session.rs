@@ -62,12 +62,13 @@ pub(in crate::gateway) struct FreshCollectorProvenance {
     guard_reported: bool,
 }
 
-/// Runtime-only transport/subnet binding pinned at session issuance to block
-/// cross-client session handoff (`wreq`/`curl-impersonate`/worker replay).
+/// Runtime-only transport binding pinned at session issuance to block
+/// cross-engine or TLS-to-plaintext session handoff while tolerating
+/// legitimate TLS 1.3 session resumption and H1->H2 ALPN upgrades.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(in crate::gateway) struct SessionBinding {
-    pub tls_ja4: Option<String>,
-    pub tls_alpn: Option<Vec<u8>>,
+    pub tls_present: bool,
+    pub tls_engine: Option<String>,
 }
 
 struct Session {
@@ -260,10 +261,10 @@ impl Sessions {
         }
     }
 
-    /// Fail closed if an authorized session is replayed across a different
-    /// TLS JA4 fingerprint or ALPN protocol (cross-transport session handoff).
-    /// Subnet changes stay scored (preserving mobile roaming and `HR-11`) while
-    /// `StickyVerdicts` (`fast_path`/`step_up`) independently enforce subnet binding.
+    /// Fail closed if a TLS-bootstrapped session is replayed over plaintext
+    /// or from a different TLS engine (cross-transport session handoff).
+    /// Legitimate TLS 1.3 resumption and H1->H2 ALPN upgrades on the same
+    /// TLS stack remain allowed.
     pub(in crate::gateway) fn verify_binding(
         &self,
         id: &str,
@@ -272,13 +273,12 @@ impl Sessions {
         let Some(session) = self.entries.get(id) else {
             return Err(Rejection::new(401, "session"));
         };
-        if let Some(expected) = session.binding.tls_ja4.as_deref()
-            && presented.tls_ja4.as_deref() != Some(expected)
-        {
+        if session.binding.tls_present && !presented.tls_present {
             return Err(Rejection::new(403, "session_binding"));
         }
-        if let Some(expected) = session.binding.tls_alpn.as_deref()
-            && presented.tls_alpn.as_deref() != Some(expected)
+        if let Some(expected) = session.binding.tls_engine.as_deref()
+            && !expected.is_empty()
+            && presented.tls_engine.as_deref() != Some(expected)
         {
             return Err(Rejection::new(403, "session_binding"));
         }
@@ -650,27 +650,30 @@ mod tests {
             },
         );
         let original = SessionBinding {
-            tls_ja4: Some("t13d1516h2_8daaf6152771_e5627efa2ab1".into()),
-            tls_alpn: Some(b"h2".to_vec()),
+            tls_present: true,
+            tls_engine: Some("chrome".into()),
         };
         sessions.bind_session(id, original.clone());
         assert!(sessions.verify_binding(id, &original).is_ok());
 
-        let other_ja4 = SessionBinding {
-            tls_ja4: Some("t13d1516h2_000000000000_111111111111".into()),
-            ..original.clone()
-        };
-        assert_eq!(
-            sessions.verify_binding(id, &other_ja4).unwrap_err().status,
-            403
-        );
-        let downgraded_alpn = SessionBinding {
-            tls_alpn: Some(b"http/1.1".to_vec()),
-            ..original
+        let other_engine = SessionBinding {
+            tls_present: true,
+            tls_engine: Some("go".into()),
         };
         assert_eq!(
             sessions
-                .verify_binding(id, &downgraded_alpn)
+                .verify_binding(id, &other_engine)
+                .unwrap_err()
+                .status,
+            403
+        );
+        let plaintext_downgrade = SessionBinding {
+            tls_present: false,
+            tls_engine: None,
+        };
+        assert_eq!(
+            sessions
+                .verify_binding(id, &plaintext_downgrade)
                 .unwrap_err()
                 .status,
             403
