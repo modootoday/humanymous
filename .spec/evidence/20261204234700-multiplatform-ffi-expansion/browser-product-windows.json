@@ -1,0 +1,103 @@
+{
+  "canonical_git_tree_sha256": "6fff1eba714cafba7a05d24b4cd3de21b0b73533e4ea2339980b625a3cb89ccb",
+  "cases": [
+    {
+      "evidence": "private source-bound owning report",
+      "id": "collector-parity",
+      "status": "passed"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "challenge-keyboard",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "challenge-assistive",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "missing-signals-closed",
+      "status": "passed"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "human-control",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "coherent-browser-ceiling",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "documentation-examples",
+      "status": "blocked"
+    }
+  ],
+  "components": [
+    {
+      "assertions": {
+        "failed": 0,
+        "other": 0,
+        "passed": 63,
+        "total": 63
+      },
+      "exit_code": 2,
+      "full_product_qualified": false,
+      "owner": "lab-runner",
+      "public_receipt": null,
+      "qualification": "component-only",
+      "required_unavailable_count": 11,
+      "safe_diagnostics": {
+        "browser_actor": {
+          "dns_finish": "succeeded",
+          "exit_code": 0,
+          "filtered_count": 66,
+          "full_product_qualified": false,
+          "inventory_count": 67,
+          "inventory_matched": true,
+          "parser_summary_matched": true,
+          "process_success": true,
+          "schema": "humanymous.lab-browser-actor-outcome/1",
+          "selected_count": 1,
+          "source_prefix_authenticated": false,
+          "state": "observed",
+          "test_passed": true
+        },
+        "failure_count": 0,
+        "failures": [],
+        "partial": false,
+        "schema": "humanymous.lab-safe-diagnostics/1"
+      },
+      "schema": "humanymous.product-lab/2",
+      "status": "blocked"
+    }
+  ],
+  "documentation_review_sha256": "b7f544571c1b39f752fa062cf9ef1c9720fba86a62bc001ca753fea85721f4a3",
+  "engine_venue": {
+    "qualifying_venue": true,
+    "venue": "rule-96-affinity"
+  },
+  "errors": 0,
+  "full_product_qualified": false,
+  "images": [
+    "sha256:97bf397943ecba842b247b318946b6b267c4d3d71ca79211f853fb75b475bdee",
+    "sha256:328f5a77d19660e0fab87d446778e94014a694a08cdc0c45ee5bf621b3ea6c73",
+    "sha256:eb8efcc6f2320a09d5e017817842dc449ffcb2e9df265b59e2467cc2d92f6ac6"
+  ],
+  "isolation": "docker",
+  "kind": "browser-product",
+  "private_report_sha256": "98214235ae230e893f9dc577700d333bd6f65302757bf0f6828041ee96619536",
+  "qualification": "component-only",
+  "release_ready": false,
+  "runtime": "rust",
+  "schema": 1,
+  "skips": 17,
+  "source_changed_during_execution": false,
+  "source_manifest_sha256": "6debcef6cf7585df536182a061fd91471f69922f1c0237a8e95d18f96644797b",
+  "source_sha": "8ab48b4f450853238ffa31d097e4aa7e552ea428",
+  "status": "blocked"
+}

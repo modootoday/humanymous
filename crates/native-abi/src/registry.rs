@@ -70,6 +70,9 @@ impl Registry {
             .filter(|b| b.owner == context)
             .ok_or(Status::HANDLE)
     }
+    pub(crate) fn bytes(&self, context: u64, handle: u64) -> Result<&[u8], Status> {
+        Ok(self.buffer(context, handle)?.bytes.as_slice())
+    }
     /// Create an empty context after exact version negotiation.
     pub fn open(&mut self, version: Version) -> Result<u64, Status> {
         version.validate()?;

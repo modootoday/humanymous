@@ -20,6 +20,13 @@ Freeze, A11y non-blocking guarantees, and honest qualification ceilings.
 
 ## Architectural principles
 
+0. **Canonical adapter naming (owner decision 2026-12-05)**: All language and
+   platform adapters standardize on the `humanymous-adapter-<target>`
+   (`adapter-*`) naming convention (existing `apache`, `dotnet`, `framework`,
+   `go`, `nginx`, `node`, `python`, `ruby`, plus new `unity`, `unreal`,
+   `android`, `ios`). Package/lockfile migration for the seven legacy
+   `humanymous-<target>-adapter` crates is separated into a dedicated
+   `needs-human` PR because `Cargo.lock` is human-gated.
 1. **Single Rust core, zero policy duplication**: Scoring, RIT signing,
    attestation verification, and fail-closed state machines stay exclusively
    in Rust (`humanymous-core`, `humanymous-runtime`, `humanymous-native-abi`).
