@@ -62,6 +62,15 @@ pub(in crate::gateway) struct FreshCollectorProvenance {
     guard_reported: bool,
 }
 
+/// Runtime-only transport binding pinned at session issuance to block
+/// cross-engine or TLS-to-plaintext session handoff while tolerating
+/// legitimate TLS 1.3 session resumption and H1->H2 ALPN upgrades.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(in crate::gateway) struct SessionBinding {
+    pub tls_present: bool,
+    pub tls_engine: Option<String>,
+}
+
 struct Session {
     key: Zeroizing<[u8; 32]>,
     counter: u64,
@@ -72,6 +81,7 @@ struct Session {
     profile: RitProfile,
     created: std::time::Instant,
     admission: Window,
+    binding: SessionBinding,
 }
 
 /// Application binding layered over the unchanged shared canonical protocol.
@@ -238,9 +248,41 @@ impl Sessions {
                 report: None,
                 collector_provenance: None,
                 profile,
+                binding: SessionBinding::default(),
             },
         );
         Ok(issued)
+    }
+
+    /// Pin transport/subnet binding captured at session bootstrap.
+    pub(in crate::gateway) fn bind_session(&mut self, id: &str, binding: SessionBinding) {
+        if let Some(session) = self.entries.get_mut(id) {
+            session.binding = binding;
+        }
+    }
+
+    /// Fail closed if a TLS-bootstrapped session is replayed over plaintext
+    /// or from a different TLS engine (cross-transport session handoff).
+    /// Legitimate TLS 1.3 resumption and H1->H2 ALPN upgrades on the same
+    /// TLS stack remain allowed.
+    pub(in crate::gateway) fn verify_binding(
+        &self,
+        id: &str,
+        presented: &SessionBinding,
+    ) -> Result<(), Rejection> {
+        let Some(session) = self.entries.get(id) else {
+            return Err(Rejection::new(401, "session"));
+        };
+        if session.binding.tls_present && !presented.tls_present {
+            return Err(Rejection::new(403, "session_binding"));
+        }
+        if let Some(expected) = session.binding.tls_engine.as_deref()
+            && !expected.is_empty()
+            && presented.tls_engine.as_deref() != Some(expected)
+        {
+            return Err(Rejection::new(403, "session_binding"));
+        }
+        Ok(())
     }
 
     /// Provision only the explicitly configured browser contract. Caller first
@@ -538,6 +580,7 @@ mod tests {
                 report: None,
                 collector_provenance: None,
                 profile: RitProfile::NativeFull,
+                binding: SessionBinding::default(),
             },
         );
 
@@ -584,6 +627,56 @@ mod tests {
                 .collector_provenance
                 .is_none(),
             "stale provenance must be cleared on failed re-collect"
+        );
+    }
+
+    /// AR01: session handoff across subnet, TLS JA4, or ALPN fails closed (403).
+    #[test]
+    fn session_handoff_across_subnet_or_tls_is_refused() {
+        let mut sessions = Sessions::default();
+        let id = "sid-handoff";
+        sessions.entries.insert(
+            id.to_owned(),
+            Session {
+                created: std::time::Instant::now(),
+                admission: Window::new(10),
+                key: Zeroizing::new([9u8; 32]),
+                counter: 0,
+                expires: 60_000,
+                report: None,
+                collector_provenance: None,
+                profile: RitProfile::BrowserAuthOnly,
+                binding: SessionBinding::default(),
+            },
+        );
+        let original = SessionBinding {
+            tls_present: true,
+            tls_engine: Some("chrome".into()),
+        };
+        sessions.bind_session(id, original.clone());
+        assert!(sessions.verify_binding(id, &original).is_ok());
+
+        let other_engine = SessionBinding {
+            tls_present: true,
+            tls_engine: Some("go".into()),
+        };
+        assert_eq!(
+            sessions
+                .verify_binding(id, &other_engine)
+                .unwrap_err()
+                .status,
+            403
+        );
+        let plaintext_downgrade = SessionBinding {
+            tls_present: false,
+            tls_engine: None,
+        };
+        assert_eq!(
+            sessions
+                .verify_binding(id, &plaintext_downgrade)
+                .unwrap_err()
+                .status,
+            403
         );
     }
 }

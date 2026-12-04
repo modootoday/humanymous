@@ -172,3 +172,23 @@ fn invalid_thresholds_refused_and_idle_sources_evicted() {
     let swept = guard.gc(Duration::from_secs(60 * 6 + 1)).unwrap();
     assert_eq!((swept.scanned, swept.removed), (1, 1));
 }
+
+/// AR05: rotating distinct IPv6 /64 addresses inside the same /48 subnet
+/// must still trip the control-plane flood guard at `hard`.
+#[test]
+fn ipv6_slash_64_rotation_inside_same_slash_48_hits_subnet_flood_guard() {
+    let limits = default_limits().unwrap();
+    let mut guard = Guard::with_thresholds(Duration::from_secs(10), 2, 4, limits).unwrap();
+    for i in 1..=3_u16 {
+        let addr: IpAddr = format!("2001:db8:abcd:{i:x}::1").parse().unwrap();
+        assert_eq!(
+            guard.admit(addr, "collect", Duration::from_millis(u64::from(i))),
+            Decision::Pass
+        );
+    }
+    let fourth: IpAddr = "2001:db8:abcd:4::1".parse().unwrap();
+    assert!(matches!(
+        guard.admit(fourth, "collect", Duration::from_millis(4)),
+        Decision::Drop { .. }
+    ));
+}
