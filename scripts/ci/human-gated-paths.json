@@ -34,7 +34,8 @@
     "go.sum",
     "SECURITY.md",
     ".claude/settings.json",
-    ".spec/sot/unattended-operation.sot.md"
+    ".spec/sot/unattended-operation.sot.md",
+    ".spec/sot/governance.sot.md"
   ],
   "suffixes": [
     ".go"
