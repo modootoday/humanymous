@@ -60,7 +60,7 @@ jobs:
       id: public_crates_save
       if: ${{ success() && github.repository == 'modootoday/humanymous' && github.event_name == 'push' && (github.ref == 'refs/heads/codex/rust' || github.ref == 'refs/heads/main') && steps.public_crates_plan.outputs.save_allowed == 'true' && steps.public_crates_restore.outputs.cache-hit != 'true' }}
       continue-on-error: true
-      uses: actions/cache/save@9255dc7a253b0ccc959486e2bca901246202afeb
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
       with:
         path: ${{ steps.public_crates_plan.outputs.archive_paths }}
         key: public-crates-v1-${{ runner.os }}-${{ runner.arch }}-rust1.99.1-${{ hashFiles('Cargo.lock') }}
