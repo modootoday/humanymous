@@ -1,0 +1,77 @@
+{
+  "assertions": {
+    "assistive-challenge": "passed",
+    "human-allow-control": "passed",
+    "keyboard-challenge": "passed",
+    "zero-motor-control": "passed"
+  },
+  "attestation": "human-attested",
+  "automated": false,
+  "automation_baseline": false,
+  "case": "human-control",
+  "clears_required_unavailable": false,
+  "date": "2026-12-04",
+  "environment": {
+    "assistive_technology": [
+      {
+        "name": "Narrator",
+        "version": "Windows 11"
+      }
+    ],
+    "browser": "Microsoft Edge 142",
+    "input_methods": [
+      "pointer",
+      "keyboard",
+      "screen-reader"
+    ],
+    "os": "Windows 11 24H2"
+  },
+  "evidence_label": "human-attested/local",
+  "full_product_qualified": false,
+  "limits": [
+    "a person's attestation, not a measured or reproducible product run",
+    "the edge TLS terminator owns the browser handshake; no raw TLS/H2 Gate claim",
+    "unwitnessed Gate; authority/Core absent",
+    "one tester, one environment; not a population or accessibility certification"
+  ],
+  "produced_by": "human-record",
+  "provider_note": null,
+  "record_sha256": "f96ca48316af9b127c7a3ec14bff216c3d62e3a36ee15f6dcd5673fb7b054ea2",
+  "release_ready": false,
+  "schema": "humanymous.lab-human-control-receipt/1",
+  "source_sha": "22eb238dd5dcc4e195aafecad39119d1627b7295",
+  "status": "attested_complete",
+  "steps": [
+    {
+      "assertion": null,
+      "id": "ca-trusted",
+      "outcome": "passed"
+    },
+    {
+      "assertion": null,
+      "id": "gate-reached",
+      "outcome": "passed"
+    },
+    {
+      "assertion": "human-allow-control",
+      "id": "ordinary-pass",
+      "outcome": "passed"
+    },
+    {
+      "assertion": "keyboard-challenge",
+      "id": "pass-keyboard-only",
+      "outcome": "passed"
+    },
+    {
+      "assertion": "assistive-challenge",
+      "id": "pass-screen-reader",
+      "outcome": "passed"
+    },
+    {
+      "assertion": "zero-motor-control",
+      "id": "pass-zero-pointer",
+      "outcome": "passed"
+    }
+  ],
+  "venue": "local"
+}
