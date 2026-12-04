@@ -6,7 +6,8 @@ COPY . .
 RUN cargo build --release --locked -p humanymous-lab-runner
 
 FROM compiler AS runtime-compiler
-RUN cargo build --release --locked -p humanymous-runtime -p humanymous-cli
+RUN cargo build --release --locked -p humanymous-runtime && \
+    cargo build --release --locked -p humanymous-cli --features runtime-service
 RUN cargo build --release --locked --manifest-path test/lab/runtime/Cargo.toml
 RUN cargo test --locked -p humanymous-runtime-pilot
 RUN cargo clippy --locked -p humanymous-runtime-pilot --all-targets -- -D warnings
