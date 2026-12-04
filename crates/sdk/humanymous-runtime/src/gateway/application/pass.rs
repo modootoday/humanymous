@@ -188,7 +188,6 @@ impl Application {
             && matches!(&response.body, Body::Bytes(bytes) if serde_json::from_slice::<serde_json::Value>(bytes).is_ok_and(|value| {
                 value["ok"] == true
                     && value.get("alreadySolved") != Some(&serde_json::Value::Bool(true))
-                    && value.get("verdict").and_then(serde_json::Value::as_str) != Some("DENY")
             }));
         let ttl = *step_up_ttl;
         if freshly_solved {

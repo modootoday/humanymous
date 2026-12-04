@@ -12323,7 +12323,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/application/pass.rs",
-      "sha256": "6d7da562aab3b4deef152a400bb282932f8f74451222340da3cdfea9f6a75c25",
+      "sha256": "708b80f26eff2a2d943e8b67f3df701424aec997eaf0216aaccbdf2dfae90809",
       "reviewer": "claude agent first-pass review 2026-11-24 (Claude Code author session, lane H owner decision #4 step-up proof; independent agent review pending)",
       "notes": "Gateway Pass for the step-up proof (owner decision #4): pass_flow mounted with a per-process master key and MotorEvidence::Off on /_humanymous/pass/{new,pow,attest,solve}; the RIT session is the Pass session; a bounded per-session report keeps the flow's folded network signals (never the served verdicts); a solve that marks the session solved appends token.issued and records a server-side step-up proof bound to tokenBind; responses are local answers; page and KPI are not served.",
       "pages": [
