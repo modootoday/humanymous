@@ -34,6 +34,16 @@ web/detector.wasm
 .git/
 .github/
 .agent-runs/
+.spec/
+.spec.local/
+.specfold/
+target/
+# Agent/local Cargo target trees (untracked Cap0/lab workdirs); never ship in image context
+target-*/
+# Adapters (incl. nginx .build-cache / node_modules) — not part of core/gate/bots images
+adapters/
+**/node_modules/
+**/.build-cache/
 .cache/
 .tmp/
 .local-trust/

@@ -1,0 +1,44 @@
+{
+  "schema": "humanymous.workflow-catalog/1",
+  "public_crate_archive_cache": {
+    "schema":"humanymous.public-crate-cache-policy/1",
+    "key":"public-crates-v1-${{ runner.os }}-${{ runner.arch }}-rust1.99.1-${{ hashFiles('Cargo.lock') }}",
+    "restore_path":"~/.cargo/registry/cache/index.crates.io-*/*.crate",
+    "max_archive_bytes":1073741824,"max_repository_cache_gb":10,"max_retention_days":7,
+    "compiled_artifacts_allowed":false
+  },
+  "publisher_candidates": {
+    "nuget": {"state":"research-only","repository":"modootoday/humanymous","workflow":"release.yml","environment_candidate":"nuget","environment_created":false,"job_present":false,"verified":false,"package_ready":false,"package_id":null}
+  },
+  "planned_publishers": {
+    "rubygems": {"workflow":"release.yml","environment":"rubygems","state":"preparation-only","job_present":false},
+    "pypi": {"workflow":"release.yml","environment":"pypi","state":"preparation-only","job_present":false}
+  },
+  "workflows": [
+    {"file":"wargame-validation.yml","name":"CI / Wargame","jobs":["preflight","product"],"concurrency":{"group":"wargame-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
+    {"file":"image-validation.yml","name":"CI / Images","jobs":["preflight","image"],"concurrency":{"group":"image-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
+    {"file":"mount-probe-validation.yml","name":"CI / Mount diagnostic","jobs":["preflight","probe"],"concurrency":{"group":"mount-probe-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
+    {"file":"component-validation.yml","name":"CI / Native components","jobs":["preflight","component","service","header","native-surface"],"concurrency":{"group":"native-component-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
+    {"file":"browser-product-validation.yml","name":"CI / Browser product diagnostic","jobs":["preflight","product"],"concurrency":{"group":"browser-product-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
+    {"file":"python-validation.yml","name":"CI / Python component","jobs":["component"],"concurrency":{"group":"python-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
+    {"file":"go-validation.yml","name":"CI / Go component","jobs":["preflight","product"],"concurrency":{"group":"go-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
+    {"file":"h2-hosted-venue-validation.yml","name":"CI / H2 hosted venue Cap","jobs":["preflight","cap"],"concurrency":{"group":"h2-hosted-venue-cap-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
+    {"file":"apache-validation.yml","name":"CI / Apache component","jobs":["component"],"concurrency":{"group":"apache-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
+    {"file":"local-parity.yml","name":"CI / Local parity","jobs":["compare"],"concurrency":{"group":"local-parity-benchmark","cancel-in-progress":false},"artifacts":[]},
+    {"file":"ci.yml","name":"CI / Validate","jobs":["validate"],"concurrency":{"group":"rust-ci-${{ github.ref }}","cancel-in-progress":"${{ github.event_name == 'pull_request' }}"},"artifacts":[]},
+    {"file":"surface.yml","name":"CI / Surface","jobs":["public-surface","secret-scan"],"concurrency":{"group":"surface-${{ github.ref }}","cancel-in-progress":"${{ github.event_name == 'pull_request' }}"},"artifacts":[]},
+    {"file":"history.yml","name":"CI / History","jobs":["history"],"concurrency":{"group":"history-${{ github.ref }}","cancel-in-progress":true},"artifacts":[]},
+    {"file":"merge-gate.yml","name":"CI / Merge gate","jobs":["gate"],"concurrency":{"group":"merge-gate-${{ github.ref }}","cancel-in-progress":true},"artifacts":[]},
+    {"file":"settings-drift.yml","name":"CI / Settings drift","jobs":["drift"],"concurrency":{"group":"settings-drift","cancel-in-progress":false},"artifacts":[]},
+    {"file":"rust-validation.yml","name":"CI / Rust","jobs":["policy","native","msrv","quality","browser","browser-product","nginx","rust-images","docker","images","packages","node","dotnet","advisories","documentation","pages","merge-ready","ready"],"concurrency":null,"artifacts":["native-workspace-${{ matrix.os }}-${{ github.sha }}","native-binaries-${{ matrix.os }}-${{ github.sha }}","native-${{ matrix.os }}-${{ github.sha }}","browser-linux-${{ github.sha }}","docker-linux-${{ github.sha }}","validated-crates-${{ github.sha }}","node-native-${{ github.sha }}","advisories-${{ github.sha }}"]},
+    {"file":"collector-component.yml","name":"CI / Collector","jobs":["firefox-component"],"concurrency":{"group":"collector-component-${{ github.ref }}","cancel-in-progress":true},"artifacts":["collector-component-${{ github.sha }}"]},
+    {"file":"cef-native-component.yml","name":"CI / CEF","jobs":["windows-x64"],"concurrency":{"group":"cef-component-${{ github.ref }}","cancel-in-progress":true},"artifacts":["cef-native-component-${{ github.sha }}"]},
+    {"file":"cross-os-probe.yml","name":"CI / Cross OS","jobs":["native"],"concurrency":{"group":"cross-os-probe-${{ github.ref }}","cancel-in-progress":true},"artifacts":["probe-${{ matrix.os }}-${{ matrix.arch }}-${{ github.sha }}"]},
+    {"file":"pages-build.yml","name":"Docs / Build","jobs":["build"],"concurrency":null,"artifacts":["checked-pages-${{ github.sha }}","pages-outcomes-${{ github.sha }}","pages-apex-${{ github.sha }}","pages-subpath-${{ github.sha }}"]},
+    {"file":"pages-validation.yml","name":"Docs / Validate","jobs":["preflight","validate"],"concurrency":{"group":"pages-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
+    {"file":"pages.yml","name":"Docs / Deploy","jobs":["validate","deploy"],"concurrency":{"group":"pages-production","cancel-in-progress":false},"artifacts":[],"environments":{"deploy":"github-pages"}},
+    {"file":"release.yml","name":"Release / Publish","jobs":["validate","readiness","images","images-ok","gh-release","crates","npm"],"concurrency":{"group":"release","cancel-in-progress":false},"artifacts":["digest-${{ matrix.name }}","image-verification-${{ github.sha }}"],"environments":{"images":"release","gh-release":"release","crates":"crates","npm":"npm"}},
+    {"file":"codeql.yml","name":"CI / CodeQL","jobs":["analyze"],"concurrency":null,"artifacts":[]},
+    {"file":"frozen-go-oracle.yml","name":"Legacy / Go Oracle","jobs":["go","external-input-kernel-smoke","detector-vs-bots"],"concurrency":{"group":"frozen-go-oracle-${{ github.ref }}","cancel-in-progress":true},"artifacts":[]}
+  ]
+}

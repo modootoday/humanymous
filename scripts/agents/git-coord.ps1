@@ -22,6 +22,7 @@ param(
   [string]$Subject = "",
   [string]$Body = "",
   [string]$MessageFile = "",
+  [string[]]$OnlyPaths = @(),
   [switch]$Force
 )
 
@@ -48,8 +49,10 @@ function Get-GitOpsClaim {
 function Test-GitOpsStale($claim) {
   if (-not $claim) { return $false }
   try {
-    $since = [datetime]::Parse([string]$claim.since)
-    return ((Get-Date) - $since).TotalMinutes -gt $GitOpsTtlMinutes
+    # ConvertFrom-Json may already produce DateTime(Utc); a string roundtrip
+    # would discard its zone and incorrectly age a fresh UTC claim.
+    $since = [datetimeoffset]$claim.since
+    return ([datetimeoffset]::UtcNow - $since.ToUniversalTime()).TotalMinutes -gt $GitOpsTtlMinutes
   } catch { return $true }
 }
 
@@ -111,7 +114,7 @@ function Action-Preflight {
   }
 
   Write-Host "NOTE agent commits MUST use: git-coord commit -Provider <claude|grok|codex|gemini> -Subject 'type: …'"
-  Write-Host "     (injects Co-Authored-By per .agents/sessions/COMMIT-CONVENTION.md)"
+  Write-Host "     (no co-author trailer per rule 92; name the provider in the PR body)"
   Write-Host "=== preflight done (claim git-ops before add/commit/push) ==="
 }
 
@@ -194,21 +197,32 @@ function Action-Commit {
     throw "Subject must be Conventional Commits, e.g. feat(scope): summary"
   }
 
-  $trailer = "Co-Authored-By: $($id.Display) <$($id.Email)>"
-  $xprov = "X-Agent-Provider: $useProvider"
   $msg = $subjectText.TrimEnd() + "`n"
   if ($bodyText -and $bodyText.Trim().Length -gt 0) {
     $msg += "`n" + $bodyText.Trim() + "`n"
   }
-  $msg += "`n" + $trailer + "`n" + $xprov + "`n"
+  # Rule 92: no co-author trailer; provider attribution goes in the PR body.
 
   $tmp = Join-Path $env:TEMP ("hmn-commit-" + [guid]::NewGuid().ToString("N") + ".txt")
   Set-Content -Path $tmp -Value $msg -Encoding utf8
   try {
-    git commit -F $tmp
+    if ($OnlyPaths.Count -gt 0) {
+      [string[]]$literalPaths = @(foreach ($ownedPath in $OnlyPaths) {
+        if ([string]::IsNullOrWhiteSpace($ownedPath) -or [IO.Path]::IsPathRooted($ownedPath) -or
+            ($ownedPath -split '[/\\]') -contains '..') {
+          throw "OnlyPaths requires nonempty repository-relative owned paths"
+        }
+        ":(top,literal)$($ownedPath.Replace('\', '/'))"
+      })
+      # Preserve other lanes' staged entries. Git updates only these paths in
+      # its commit index; callers still hold git-ops throughout the transaction.
+      git commit -F $tmp --only -- @literalPaths
+    } else {
+      git commit -F $tmp
+    }
     if ($LASTEXITCODE -ne 0) { throw "git commit failed ($LASTEXITCODE)" }
     $sha = git rev-parse --short HEAD
-    Write-Host "OK committed $sha with $trailer"
+    Write-Host "OK committed $sha (provider ${useProvider}: name it in the pull request body)"
   } finally {
     Remove-Item $tmp -Force -ErrorAction SilentlyContinue
   }

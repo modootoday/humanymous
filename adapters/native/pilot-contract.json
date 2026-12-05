@@ -1,0 +1,142 @@
+{
+  "schema": "humanymous.native-abi-pilot/0.1",
+  "sourceCrate": "crates/native-abi",
+  "exportCrate": "crates/native-abi/export",
+  "entrypoint": "humanymous_native_abi_v1",
+  "toolchain": "1.99.1",
+  "edition": "2024",
+  "implementedBoundary": "safe-rust-core-and-pointer-free-export",
+  "qualification": "local-component-header-and-managed-generic-caller",
+  "execution": "not_run",
+  "executionScope": "hosted-header-compiler-and-dynamic-abi-pilot",
+  "runner": "standard-free-github-hosted-only",
+  "componentVerification": {
+    "evidence": "evidence:root/20261107081545",
+    "sourceCheckpoint": "6e33131617338e0d00246ff658317550dbc0a9ab",
+    "runner": "local-windows-x86_64",
+    "corePassed": 16,
+    "exportPassed": 6,
+    "diagnosticParserPassed": 3,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 0,
+    "clippy": "all-targets-deny-warnings-passed"
+  },
+  "cases": [
+    "exact-version-size-reserved-negotiation",
+    "zero-wrong-kind-stale-wrong-owner-handles",
+    "zero-initialized-buffers-and-checked-ranges",
+    "global-byte-context-and-buffer-caps",
+    "free-close-and-nonreused-id-exhaustion",
+    "panic-status-and-permanent-poison",
+    "pointer-free-inline-command-lifecycle-and-zero-error-outputs",
+    "compiler-layout-diagnostic-parser-fail-closed"
+  ],
+  "pendingCases": [
+    "upstream-generated-c-header-provenance",
+    "genuine-hosted-generic-native-dynamic-abi-consumer",
+    "actual-c-and-cpp-compiler-layout",
+    "cpp-exception-raii-allocator-lifetime",
+    "supported-os-architecture-matrix",
+    "full-product-docker-e2e"
+  ],
+  "blockers": [
+    "hosted-pinned-header-generation-and-provenance",
+    "hosted-c-and-cpp-compiler-layout-execution",
+    "hosted-generic-native-abi-consumer-execution"
+  ],
+  "hostGlueScope": {
+    "managedGenericProbe": "local-windows-x64-fdd-jit-passed",
+    "authoredCppGlue": "not_approved-not_implemented",
+    "cppRaiiExceptionQualification": "not_run"
+  },
+  "localArtifactAndCallerVerification": {
+    "evidence": "evidence:root/20261107081545",
+    "header": "cbindgen-0.29.4-generated-msvc-c11-cpp14-compiled",
+    "dllInspection": "passive-x64-export-observed",
+    "caller": "approved-csharp-framework-dependent-jit",
+    "passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 4,
+    "actualPidBound": true,
+    "nativeProcessExit": 0,
+    "frames": 2,
+    "fixtureRemoved": true,
+    "strictCpp11": "not_run",
+    "layoutEquivalence": "not_run",
+    "cppCaller": "not_run",
+    "dotnetAdapterQualified": false
+  },
+  "securityDecision": false,
+  "productSuccess": false,
+  "threeTierVerification": {
+    "plan": "plan:root/20261205145500",
+    "receiptSchema": "humanymous.native-ffi-surface-receipt/1",
+    "demosRoot": "adapters/native/demos",
+    "requiredArtifactHashes": [
+      "source_sha",
+      "abi_library_sha256",
+      "header_sha256"
+    ],
+    "tier1CleanRoom": {
+      "profile": "adapters/native/header-proof-profile.json",
+      "negativeCases": [
+        "invalid-version-and-nonzero-flags",
+        "zero-oversized-and-truncated-envelope",
+        "invalid-surface-kind-and-utf8",
+        "concurrent-serialized-dispatch",
+        "use-after-close-handle-revocation",
+        "panic-and-poison-containment"
+      ]
+    },
+    "tier2aDemoSurfaces": [
+      {
+        "id": "c-cpp",
+        "path": "adapters/native/demos/c-cpp",
+        "surfaceKind": "desktop",
+        "represents": "C11/C++17 native host and Unreal plugin ABI boundary"
+      },
+      {
+        "id": "dotnet",
+        "path": "adapters/native/demos/dotnet",
+        "surfaceKind": "desktop",
+        "represents": ".NET 8 P/Invoke JIT/NativeAOT and Unity C# ABI boundary"
+      },
+      {
+        "id": "go",
+        "path": "adapters/native/demos/go",
+        "surfaceKind": "desktop",
+        "represents": "Go dynamic FFI host boundary"
+      },
+      {
+        "id": "electron",
+        "path": "adapters/native/demos/electron",
+        "surfaceKind": "desktop",
+        "represents": "Electron Main + Renderer ElectronDual pairing boundary"
+      }
+    ],
+    "tier2bContractOnly": [
+      {
+        "id": "mobile-contract",
+        "path": "adapters/native/demos/mobile-contract",
+        "surfaceKinds": ["mobile"],
+        "attestations": ["play_integrity", "app_attest"]
+      }
+    ],
+    "tier3RedBlueScenarios": [
+      "positive_control_allow_and_exact_bytes",
+      "a11y_motor_free_non_blocking",
+      "envelope_and_attestation_tamper_deny",
+      "replay_and_sign_count_monotonic_deny",
+      "authority_unreachable_fail_closed"
+    ],
+    "qualifiedSurfaces": [],
+    "unqualifiedSurfaces": [
+      "android-real-device-play-integrity",
+      "ios-real-device-app-attest",
+      "unity-il2cpp-editor-build",
+      "unreal-editor-plugin-build"
+    ]
+  }
+}

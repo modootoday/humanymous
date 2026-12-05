@@ -1,0 +1,267 @@
+{
+  "canonical_git_tree_sha256": "91c4a6bca115abb62c1bc16a21621935ccecd45e49cac8c65a29d660450f5c88",
+  "cases": [
+    {
+      "evidence": "private source-bound owning report",
+      "id": "attack-catalog",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "gate",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "pass",
+      "status": "passed"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "swarm",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "deployment",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "human-control",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "raw-tls-h2",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "audit-restart",
+      "status": "passed"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "origin-isolation",
+      "status": "failed"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "documentation-examples",
+      "status": "blocked"
+    }
+  ],
+  "components": [
+    {
+      "assertions": {
+        "failed": 2,
+        "other": 0,
+        "passed": 53,
+        "total": 55
+      },
+      "exit_code": 1,
+      "full_product_qualified": false,
+      "owner": "lab-runner",
+      "public_receipt": {
+        "case_statuses": [
+          {
+            "expectation_matches": null,
+            "index": 0,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 1,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 2,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 3,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 4,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 5,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 6,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 7,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 8,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": null,
+            "index": 9,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": null,
+            "index": 10,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 11,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 12,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 13,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 14,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 15,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": null,
+            "index": 16,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 17,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": null,
+            "index": 18,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 19,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": null,
+            "index": 20,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 21,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": null,
+            "index": 22,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 23,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 24,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 25,
+            "status": "evaluated"
+          }
+        ],
+        "full_product_qualified": false,
+        "raw_contents_included": false,
+        "raw_sha256": "74d79551015250885b3a41c9ece5eb326fec65dfefc730b5c27e211b31c44573",
+        "report_schema": "humanymous.wargame-network.v2",
+        "schema": "humanymous.lab-wargame-public/1",
+        "source_manifest_sha256": "c881d8c8c0311bbb97dcbe19e8cdf766210297219b47a9c4ad7a7c2b4c632226",
+        "source_sha": "86bcdf65be16a250fd21c69cd3790882f1c7837d",
+        "verifier": {
+          "full_product_qualified": false,
+          "internally_consistent": true,
+          "mode": "owned_process_network",
+          "schema": "humanymous.wargame-verification.v1",
+          "scoped_passed": true,
+          "totals": {
+            "errors": 0,
+            "evaluated": 19,
+            "expectation_mismatches": 0,
+            "scheduled": 26,
+            "skipped": 0,
+            "unsupported": 7
+          }
+        }
+      },
+      "qualification": "component-only",
+      "required_unavailable_count": 10,
+      "safe_diagnostics": {
+        "failure_count": 2,
+        "failures": [
+          {
+            "case_id": "origin-isolation",
+            "error_code": "assertion_failed",
+            "status": "failed"
+          },
+          {
+            "case_id": "execution",
+            "error_code": "assertion_failed",
+            "status": "failed"
+          }
+        ],
+        "partial": false,
+        "schema": "humanymous.lab-safe-diagnostics/1"
+      },
+      "schema": "humanymous.product-lab/2",
+      "status": "failed"
+    }
+  ],
+  "documentation_review_sha256": "037172f6c3063717e59391d55e7fe54bf9ef659a18bb30264e112d6ef5557e5c",
+  "engine_venue": {
+    "qualifying_venue": true,
+    "venue": "rule-96-affinity"
+  },
+  "errors": 1,
+  "full_product_qualified": false,
+  "images": [
+    "sha256:d8f0675002481b39ee07f4d3aee9e0651d2f0a035b6896fe67a1c4fc5e71a873"
+  ],
+  "isolation": "docker",
+  "kind": "docker",
+  "private_report_sha256": "820d8ae1227d83520c96fecc859fd4cfed74f84ae7766905502f3e6475c8a71b",
+  "qualification": "component-only",
+  "release_ready": false,
+  "runtime": "rust",
+  "schema": 1,
+  "skips": 14,
+  "source_changed_during_execution": false,
+  "source_manifest_sha256": "e18ac03104797fbd3363842ec8f29e98c08a8a359e18fc02b3162664aa3db2ac",
+  "source_sha": "86bcdf65be16a250fd21c69cd3790882f1c7837d",
+  "status": "failed"
+}

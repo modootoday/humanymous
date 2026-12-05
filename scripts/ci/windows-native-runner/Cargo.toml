@@ -1,0 +1,25 @@
+[package]
+name = "humanymous-native-runner"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99.1"
+license = "Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+humanymous-platform = { path = "../../../crates/integrations/humanymous-platform", version = "0.1.0", default-features = false, features = ["testing", "windows-object", "windows-file-create"] }
+humanymous-runtime = { path = "../../../crates/sdk/humanymous-runtime", version = "0.1.0", default-features = false, features = ["native-security"] }
+serde_json = "1.0"
+sha2 = "0.11.1"
+hex = "0.4.3"
+getrandom = "0.4.3"
+zeroize = "1.9.1"
+
+[target.'cfg(windows)'.dependencies]
+windows-permissions = "=0.2.4"
+windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_NetworkManagement_NetManagement", "Win32_Security", "Win32_System_Threading", "Win32_System_JobObjects", "Win32_System_Registry", "Win32_System_Services", "Win32_UI_WindowsAndMessaging"] }
+
+[lints.rust]
+unsafe_code = "deny"

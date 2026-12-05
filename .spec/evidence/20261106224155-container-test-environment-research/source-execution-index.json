@@ -1,0 +1,220 @@
+{
+  "schema": "humanymous.lab-source-execution-index/1",
+  "aggregation": "Distinct immutable executions; never sum rows into one qualification denominator.",
+  "rows": [
+    {
+      "source": "8132117e7bf1445939d7dee9066fcf45ccf0915b",
+      "run": 42355168729,
+      "profile": "generic_and_browser",
+      "result": "failed",
+      "facts": "Generic 26 scheduled/0 evaluated/19 errors/7 unsupported. Browser product8assertions/7pass/1fail at browser_gate_start before writer identity.",
+      "evidence": "hosted-8132117-failures.json"
+    },
+    {
+      "source": "438a3feea0ea2f5e305aa6e3816dc7b60a069bd6",
+      "run": 42365025258,
+      "profile": "go8",
+      "result": "failed",
+      "facts": "Runtime build failure;8not_run/0evaluated. Same-source Unix strict Clippy blocker reproduced separately; original private Docker exact failing substep unavailable.",
+      "evidence": "hosted-go-438a3fee-failure.json"
+    },
+    {
+      "source": "448765343b14e6e138dede756fecc4178a3820e4",
+      "run": 42367272089,
+      "profile": "go8",
+      "result": "failed",
+      "facts": "Runtime build failure;8not_run/0evaluated. Elapsed time alone does not establish timeout.",
+      "evidence": "hosted-go-44876534-failure.json"
+    },
+    {
+      "source": "15f63fefb23777eeee52c57f7dbf0dbeffef8f8b",
+      "run": 42369171124,
+      "profile": "go8",
+      "result": "failed",
+      "facts": "All8actor attempts failed actor_writer_mount;0evaluated/8unknown assertion counts.",
+      "evidence": "hosted-go-15f63fef-failure.json"
+    },
+    {
+      "source": "b482d5beaa2ffd5c1b30fb63e5c56ab7c4824697",
+      "run": 42372825588,
+      "profile": "mount_probe",
+      "result": "diagnostic_collection_complete",
+      "facts": "4observations/8paths all actor_mount_mode refusals. Numeric modes remain private/unknown publicly.",
+      "evidence": "mount-probe-b482d5be-baseline.json"
+    },
+    {
+      "source": "c3211e27ba941f3f11809e420d07d61ececad623",
+      "run": 42374587466,
+      "profile": "mount_probe",
+      "result": "diagnostic_collection_complete",
+      "facts": "Same4observations/8paths all predicates accept;0refusal/0unobserved. No custody/full qualification.",
+      "evidence": "mount-probe-c3211e27-repair.json"
+    },
+    {
+      "source": "c3211e27ba941f3f11809e420d07d61ececad623",
+      "run": 42375310198,
+      "profile": "go8",
+      "result": "bounded_component_pass",
+      "facts": "8evaluated/8pass/40known assertions;cleanup true/source unchanged. Full tuple not recovered locally;no full/release qualification.",
+      "evidence": "hosted-go-c3211e27-success.json"
+    },
+    {
+      "source": "49394e382f7a710c41907d6ec873b4a84638a149",
+      "run": 42378961845,
+      "profile": "browser_product",
+      "result": "failed_after_startup",
+      "facts": "Preflight10Go/22Lab/76delivery pass; product18assertions16pass2fail: witness-exchange and browser_actor. Exact early actor root cause unknown; full/release false.",
+      "evidence": "hosted-browser-49394e38-failure.json"
+    },
+    {
+      "source": "bb763c1f0f3b838b0ff5213936e0ec37b62a22b0",
+      "run": 42381878489,
+      "profile": "browser_product_diagnostic",
+      "result": "failed_after_entered_dns_finish",
+      "facts": "Preflight10Go/22Lab/81delivery pass; product18assertions16pass2fail. Last entered-stage actor_browser_dns_finish; exact actor/test/DNS-finish outcome unknown. Full/release false.",
+      "evidence": "hosted-browser-bb763c1f-failure.json"
+    },
+    {
+      "source": "306eedc83801ad153bf8aed68d89a8b1dbb30847",
+      "run": 42387564172,
+      "profile": "generic_wargame",
+      "result": "catalog_scoped_pass_full_gate_refused",
+      "facts": "26scheduled/19evaluated/0errors/0skipped/7unsupported/0mismatch; Lab72/72assertions pass. Ownerfull-required exit2, outerfailure/fullfalse retained. Original private body unavailable locally.",
+      "evidence": "hosted-generic-306eedc8-scoped.json"
+    },
+    {
+      "source": "306eedc83801ad153bf8aed68d89a8b1dbb30847",
+      "run": 42390164354,
+      "profile": "browser_product_typed_diagnostic",
+      "result": "failed_process_exit1_dns_succeeded",
+      "facts": "18assertions16pass2fail. Typed13fields observed: inventory67/selected1/filtered66 matched, processfalse/exit1/summaryfalse/testfalse, DNSfinishsucceeded. Exact tool/test failure cause unknown; fullfalse.",
+      "evidence": "hosted-browser-306eedc8-failure.json"
+    },
+    {
+      "evidence": "hosted-browser-b4fdbc38-failure-join.json",
+      "source": "b4fdbc38f234f0df2777f0c6dce01540cbf26fcf",
+      "result": "failed",
+      "profile": "browser_product",
+      "run": 42394466559,
+      "facts": "18assertions16pass2fail. Finite selected_test_failed; DNS succeeded, inventory67/1/66 matched, process exit1. Exact underlying assertion unknown; canonical CI dcfe454d."
+    },
+    {
+      "source": "e70edeeb984cbcff65ab63132f47caa2a125bf38",
+      "evidence": "hosted-browser-e70edeeb-failure.json",
+      "facts": "Go10/Lab31/Delivery95 preflight passes. Product18/16pass/2fail;9unavailable; selected_test_failed with no matched panic site. Underlying assertion/old-Origin bytes unknown; later framing defect does not prove original bytes.",
+      "result": "failed",
+      "run": 42402268161,
+      "profile": "browser_product"
+    },
+    {
+      "evidence": "hosted-go-a19e3802-success-join.json",
+      "profile": "go8",
+      "result": "passed",
+      "run": 42406688473,
+      "facts": "New public-facade consumer actual Docker8/8pass40knownassertions0unknown/failure/notrun; cleanuptrue/sourceunchanged/annotations0. PreflightLab34/Delivery110+Unixactor/Clippy. CanonicalGoowner17d6c08e; full/releasefalse and rawtuple unrecovered.",
+      "source": "a19e380218b87ea77c2f0d48d9fdd7edfa9fd8cb"
+    },
+    {
+      "source": "9586f7e488e4a0570d4fa7a1f89dfb4c2c05a56b",
+      "run": 42407744891,
+      "job": 128512402634,
+      "profile": "browser_component",
+      "result": "failed",
+      "facts": "77assertions75pass2fail; collector-component assertion_failed and execution collector_process;9unavailable;catalog26/19evaluated/7unsupported/0errors/mismatch scopedtrue. Browser-product separate/pending; original assertion unknown.",
+      "evidence": "hosted-browser-component-9586f7e4-failure-join.json"
+    },
+    {
+      "source": "9586f7e488e4a0570d4fa7a1f89dfb4c2c05a56b",
+      "run": 42407744891,
+      "job": 128516030159,
+      "profile": "browser_product",
+      "result": "failed_bootstrap_panic",
+      "facts": "18assertions16pass2fail. Finite browser_panic_bootstrap identifies fixed c61 runtime_pilot.rs line22;DNSsucceeded67/1/66matched,process exit1. Inner bootstrap failure and original e70 cause unknown;fullfalse.",
+      "evidence": "hosted-browser-product-9586f7e4-bootstrap-failure.json"
+    },
+    {
+      "source": "1f87d310492b2bf23f62395c97b90e766af5f84a",
+      "run": 42415763028,
+      "job": 128534175499,
+      "profile": "browser_product",
+      "result": "bootstrap_http403",
+      "facts": "PreflightLab36/Delivery116/Go10+1/facade2+2+2/Unixcheck/Clippy/policy passes. Product18/16pass2fail, finite browser_bootstrap_http_forbidden;DNSsucceeded67/1/66matched. Nested runtime403reason unknown;originale70cause notinferred.",
+      "evidence": "hosted-browser-1f87d310-http-forbidden.json"
+    },
+    {
+      "source": "edc30181b3b01be4f59c8d16ea641b343c3b05b3",
+      "run": 42418752735,
+      "job": 128543239795,
+      "profile": "browser_product",
+      "result": "bootstrap_http403_origin",
+      "facts": "PreflightLab37/Delivery116/Go10+1/facade2+2+2/Unixcheck/Clippy/policy pass. Product18/16pass2fail, finite browser_bootstrap_http_forbidden_origin;DNSsucceeded67/1/66matched. Missing/null/other Origin unknown, Fetchmetadata branch notproven;fullfalse.",
+      "evidence": "hosted-browser-edc30181-origin-rejection.json"
+    },
+    {
+      "source": "1f87d310492b2bf23f62395c97b90e766af5f84a",
+      "run": 42415763189,
+      "job": 128537039877,
+      "profile": "full_ci_browser",
+      "result": "failure",
+      "facts": "77assertions75pass2fail;collector-component and collector_process. Exact inner collector failure unknown.",
+      "evidence": "full-ci-1f87-browser-source-join.json"
+    },
+    {
+      "source": "1f87d310492b2bf23f62395c97b90e766af5f84a",
+      "run": 42415763189,
+      "job": 128541529321,
+      "profile": "full_ci_browser-product",
+      "result": "failure",
+      "facts": "18assertions16pass2fail;genericbootstrapHTTP403;DNSsucceeded67/1/66matched. Sealed originalmember verified; no laterOriginclassification transferred.",
+      "evidence": "full-ci-1f87-browser-source-join.json"
+    },
+    {
+      "source": "1f2b9a93d68deb310ffd53f927977a75d807e007",
+      "run": 42423423776,
+      "job": 128557090823,
+      "profile": "browser_product",
+      "result": "gate_build_failed_before_browser",
+      "facts": "PreflightLab40/Delivery121/GNUproducer3passed6filtered/Go10+1/facade2+2+2/Unixcheck/Clippy/policy pass. Product3assertions2pass1fail browser_gate_build, actor not_observed. No actual wire class; staleAuditpackage caller is source defect, not proven first failed Docker RUN.",
+      "evidence": "hosted-browser-1f2b9a93-build-failure.json"
+    },
+    {
+      "source": "5d68cd39f1d44b30d0df2804675d83cd28025d7e",
+      "run": 42425474990,
+      "job": 128563546997,
+      "profile": "browser_product",
+      "result": "bootstrap_origin_browser_proxy_null",
+      "facts": "Preflight Lab40/Delivery121/GNUproducer3passed6filtered/Go10+1/facade2+2+2/Unixcheck/Clippy/policy passed. Actual Docker actor observed67/1/66matched;18assertions16pass2fail, B-only null Origin diagnostic. No G/Runtime header attestation, full/releasefalse,9requiredunavailable.",
+      "evidence": "hosted-browser-5d68cd39-null-origin.json"
+    },
+    {
+      "source": "f8aec28651919e97ef924afa8d633e3c4df38805",
+      "profile": "source_pin_windows_checks",
+      "result": "passed_after_explicit_harness_env_correction",
+      "facts": "Inventory45;default44passed1ignored;separate requiredactualsource1passed44filtered. Scopedfmt/check/strictClippy exit0. Retains originalnoncanonicalroot0passed1failed44filtered and priorfmtmodulefailure. 14964inputs3158Gitarchive+11806registry0decodedchanges; noUnix/browser/Docker/fullqualification.",
+      "evidence": "source-pin-f8aec286-windows-checks.json"
+    },
+    {
+      "source": "f8aec28651919e97ef924afa8d633e3c4df38805",
+      "run": 42429778301,
+      "job": 128576757106,
+      "profile": "browser_product",
+      "result": "selected_browser_pass_referer_assertion_failed",
+      "facts": "GNUdefault45passed1ignored;requiredsourcegate1passed45filtered;Delivery121/Unixproducer3passed6filtered/Go+facade/checkClippygreen. Actualbrowser67/1/66process0/testtrue;43assertions41pass2fail browser-wire-no-referer-at-both-proxies/browser_receipts. No exactRefererbytes, full/releasefalse9unavailable.",
+      "evidence": "hosted-browser-f8aec286-referer-assertion.json"
+    },
+    {
+      "source": "3137c905ac4e52b8b345fa2306af9e4ef4d42b48",
+      "run": 42432665570,
+      "job": 128585596675,
+      "profile": "browser_product",
+      "result": "all49_assertions_pass_full_qualification_blocked",
+      "facts": "GNUdefault46passed1ignored;requiredpin1passed46filtered;actualUnixproducer4passed6filtered/Delivery121/Go+facade/checkClippygreen. Browserselected1passed67inventory66filtered;49assertions49passed0failed;ownerexit2/requiredunavailable9/fullreleasefalse/statusblocked. Sensitivehistory andB/GprivateReferer gate passed; nofullqualification.",
+      "evidence": "hosted-browser-3137c905-49-assertions-pass.json"
+    }
+  ],
+  "unmeasured": [
+    "Generic813 remediation is measured in distinctrun42387564172/source306:19evaluated/0errors/7unsupported/scopedtrue. This is a26-case scoped catalog result, not full product qualification.",
+    "Typed browser actor DTO executed in42390164354/source306: observed67/1/66matched, processfalse/exit1/summaryfalse, DNSsucceeded. Exact tool/harness versus selected-test failure cause remains unverified.",
+    "No row establishes full product or release qualification."
+  ]
+}

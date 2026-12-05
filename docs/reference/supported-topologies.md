@@ -1,119 +1,323 @@
 ---
-description: "Which evidence is available per topology: Core can inspect the original encrypted connection; the current Gate has a smaller collector and no ClientHello extraction."
-keywords: ["supported deployment topologies","connection fingerprint placement","bot detection behind CDN","raw encrypted-connection termination","Gate reverse proxy vs Core engine","transport pass-through Proxy Protocol version 2","single-node vs multi-node scaling","network evidence inactive","open source bot detection","self-hosted deployment"]
+layout: doc
+title: Deployment capability boundaries
+permalink: /reference/supported-topologies.html
+reviewed: 2026-11-07
 ---
+# Deployment capability boundaries
 
-# Supported topologies: where each kind of evidence is actually available
+**Diátaxis quadrant:** Reference. **Audience:** infrastructure integrators.
 
-**Diátaxis quadrant:** Reference.
-**Audience:** integrators and platform engineers deciding where to place humanymous, and evaluators checking which evidence is available before benchmarking.
+These are qualification profiles, not a list of released Rust deployments.
 
-This page is limitations-first. The single most important fact about deploying humanymous is that **its detection layers are not all active in every topology** — some depend on the process terminating raw TLS on its own accept loop, and one of the two shipped binaries does not capture them at all. If you benchmark the rich demo engine and then deploy the reverse proxy, or you place either behind a TLS-terminating CDN, you inherit a materially weaker detector *and nothing in the request path will tell you*. This page maps exactly what is active where, so you size expectations to your real topology, not the demo.
+| Profile | Boundary |
+| --- | --- |
+| Direct TLS edge | Original handshake and protocol observations require capture before normalization |
+| CDN or load-balancer origin | Upstream TLS is not the client's TLS; original facts are unavailable without an authenticated supported channel |
+| Framework middleware | Request lifecycle hooks do not imply raw network or response-transformation capability |
+| Managed edge hook | Provider observations, body access and execution limits require explicit qualification |
+| Native server module | Worker, reload, application binary interface (ABI) and ownership behavior need independent pilots |
 
-This repository is a **reference implementation**, not a production-hardened build. Where a capability is deferred to production, this page says so and links [production vs reference](./production-vs-reference.md).
+Required unavailable capabilities prevent route readiness. A deliberately limited
+profile must declare its gaps. HTTP/3 capture is not qualified by an HTTP/2
+implementation. Keep management local and authenticated in every profile.
+See the [integrator guide](../start-here/integrator.md).
 
-## The one fact to take away first
+## Rust network components versus a live capture path
 
-The complete Core pipeline splits into two groups by **where the evidence comes from**:
+The Rust network library transforms supplied observations. Its presence does
+not mean the loopback runtime or an application adapter captures original TLS,
+HTTP/2 or TCP data.
 
-- **browser-side evidence** — the complete Core bundle collects JavaScript and WebAssembly evidence. Gate's current loader supplies a smaller report; injection alone does not make the complete browser plane active.
-- **network and consistency evidence** — Core can derive connection fingerprints and cross-checks when it directly terminates and parses the original client connection. Gate currently does not implement that extraction.
+| Component | Implemented boundary |
+| --- | --- |
+| `tls::parse_client_hello`, `tls::parse_record` | Observe supplied handshake/record prefixes. Legacy tolerance can accept a declared length beyond captured bytes or incomplete trailing extensions; success is not strict handshake validity or complete capture |
+| `http2::Fingerprint` | Retains supplied SETTINGS/header/pseudo-header ordering; constructing a value does not prove a complete connection preface or header block was captured |
+| `http2::FrameMonitor` | Bounded passive frame accounting over supplied bytes, not an HTTP/2 server or complete stream validator |
+| `http::HeaderInfo` | Carries explicit order/casing reliability flags from the capture owner; a normalized header list must not be relabeled reliable raw evidence |
+| `http::project_request` and `http::client_ip` with its siblings | Legacy header projection and client-address transforms over a supplied header list. The projection always reports order and casing as unreliable. Forwarded headers count only from a peer in a caller-supplied CIDR allowlist, which is empty by default, so no peer is trusted unless the caller lists it. Even then the forwarded address is unvalidated text, not an authenticated client |
+| `http::peek_tcp` and `http::WireOrder` | Bounded HTTP/1 header-name peek (64 KiB, one 750 ms deadline) that replays every consumed byte. Any socket peek that saw at least one header name yields a `WireOrder`, including a partial peek, as the legacy server did; no runtime listener consumes it yet |
+| `report::Observation` and `report::build` | Assemble supplied observations and operator classifications into the compatibility report; absent TLS emits an explicit unobserved-plane marker |
 
-If an intermediary re-terminates the encrypted connection before Core, Core sees the intermediary's connection, not the browser's. Gate lacks the complete connection-fingerprint plane in both direct and re-terminated topologies.
+Record reassembly, strict completeness validation, trusted capture provenance and
+connection/request binding remain responsibilities of the actual ingress owner.
+A structure, parser success or server-source label cannot authenticate its own
+input. Forwarded client IP and operator-supplied proxy/datacenter classifications
+are not automatically independently observed original-peer facts.
 
-## The two shipped surfaces are not equivalent detectors
+The compatibility report field `negotiated_alpn` is currently populated from the
+first offered ALPN entry in the supplied ClientHello. That field name must not be
+read as proof of the protocol actually negotiated with the server. Preserve the
+captured byte layer and source when evaluating it; do not silently reinterpret
+this compatibility behavior as a newly qualified observation.
 
-There are two binaries, and they do **not** have the same detection coverage. This is the gap most likely to surprise you.
+The current runtime's missing original TLS/HTTP/2 capability remains a readiness
+limit. See [implementation status](production-vs-reference.md) and the
+[origin contract](gate-origin-contract.md) before selecting a deployment profile.
 
-| Surface | Binary | Client plane (browser-side collection stages) | Network plane (network and consistency-check TLS/H2) | Notes |
-| --- | --- | --- | --- | --- |
-| **Core detection engine** | `cmd/server` (`:8443`) | Yes | **Yes** — captures the raw ClientHello + H2 frames on its own accept loop | The rich demo/reference surface. What most people benchmark. |
-| **Gate reverse proxy** | `cmd/gate` (`:8444`) | **Reduced** — current loader, not Core's full report | **No** — Gate does **not** currently extract the ClientHello | The component deployed in front of an origin. Do not reuse Core accuracy claims. |
+### Same-transport capture candidate
 
-The consequence, stated plainly: **an integrator who evaluates the Core engine and then deploys the Gate loses the network plane.** Gate currently has its reduced browser loader plus edge observations such as headers, request behavior, and client address intelligence. It does not receive Core's full browser report or capture the browser's encryption handshake and HTTP/2 frames. Gate logs that limitation at startup. If production requires connection fingerprints, add raw ClientHello and HTTP/2 capture to Gate's accept loop (Core's `captureListener` is the reference pattern), or deploy Core as the encrypted-connection terminator. See [production vs reference](./production-vs-reference.md).
+A separate Rust capture context now contains a bounded first-ClientHello
+assembler and a `tls::Connection` owner that consumes the actual TCP socket and
+completes a rustls handshake. Its negotiated ALPN comes from that connection,
+not the first protocol offered by the client. HTTP/2 observations are fed from
+the same owner's decrypted bytes and borrowed by stream ID; the passive capture
+parser alone cannot establish that provenance. Complete header sections do not
+establish complete request bodies or application authorization.
 
-## Topology matrix: what fires where
+The initial owner has an absolute lifetime of at most 30 seconds, disables early
+data and refuses HelloRetryRequest. Observed terminal I/O failure, cancellation
+or expiry revokes access to its handshake/request evidence. A supervisor's
+revocation handle does not cancel merely by being dropped; dropping the
+connection owner shuts down the socket. Supervised worker joining and request,
+tenant and stream binding still belong to the consuming runtime.
 
-Read your intended topology across the row. "Client" = browser-side collection stages, "Network" = network and consistency-check TLS/H2, "Headers/IP" = header-order + IP-intel heuristics + behavioral rate/correlation.
+This candidate is not yet a qualified runtime ingress or framework profile.
+Pure parser fixtures and compilation do not prove actual TLS/HTTP2 serving,
+cancellation, origin isolation or product behavior. Original-hop observations
+describe the client only when this deployment terminates that client's original
+connection; behind retermination they describe the proxy hop. Existing adapter
+and loopback profiles must keep refusing required unavailable TLS/H2 planes until
+their actual integration is qualified. HTTP/3 and human identity are not implied.
 
-| Topology | Who terminates the browser's TLS | Client (browser-side collection stages) | Network (network and consistency-check) | Headers / IP / behavior | Verdict quality |
-| --- | --- | --- | --- | --- | --- |
-| **Core engine, direct-facing** | The Core itself | Active | **Active** | Active | Full — the design's intended shape |
-| **Gate proxy, direct-facing** | The Gate itself | Reduced | **Inactive** (Gate does not capture ClientHello) | Active | Reduced — no connection-handshake or HTTP/2-frame evidence |
-| **Core/Gate behind a transport-pass-through load balancer** (Proxy Protocol) | The humanymous process | Full on Core / reduced on Gate | Active on Core / inactive on Gate | Active (real client address recovered through Proxy Protocol version 2) | As direct-facing; address-keyed state stays correct |
-| **Core/Gate behind a CDN or application-layer load balancer that re-terminates TLS** | The CDN / application-layer load balancer | Active | **Inactive** — silently | Active, but IP is the CDN's unless XFF is trust-configured | Weakest — client plane + headers only |
-| **Behind a corporate encrypted-traffic inspection proxy** (client side) | The inspection proxy | Full on Core / reduced on Gate | Active on Core, but **mismatched** — the connection fingerprint belongs to the proxy, not the user's browser | Active | Risk of false positives from browser and connection-fingerprint inconsistencies; see limitations |
+## Experimental Rust Node-API framework bridge
 
-Two rows deserve emphasis:
+See the [Rust Node adapter API](node-adapter.md) for current interfaces and
+qualification limits. Its release-qualified platform list remains empty.
 
-- **Behind a content delivery network or application-layer load balancer, the network plane is inert and silent.** This common production topology removes the evidence used to distinguish browser connections from libraries that imitate their encryption handshake. The reference build does not import connection fingerprints supplied by an intermediary. Treat such an import as a production integration, and do not claim network-plane coverage until it is implemented and tested.
-- **Transport pass-through keeps Core's network plane while still load-balancing.** Terminate the encrypted connection at Core, put a transport-layer load balancer in front, and use Proxy Protocol version 2 if Core needs the original client address. Do not put a re-terminating intermediary ahead of it. See the `-trusted-proxies` flag in [command-line, configuration, and per-route policy](./cli-config-policy.md).
+### Node-API options and explicit template ownership
 
-```mermaid
-flowchart TB
-  subgraph GOOD["Network plane ACTIVE"]
-    direction LR
-    B1["Browser"] -->|"raw encrypted connection"| Pass["Transport-pass-through load balancer<br/>(Proxy Protocol version 2 optional)"] -->|"raw encrypted connection"| C1["humanymous Core<br/>terminates connection · reads ClientHello"]
-  end
-  subgraph BAD["Network plane INERT (silent)"]
-    direction LR
-    B2["Browser"] -->|"raw encrypted connection"| CDN["Content delivery network / web application firewall / application load balancer<br/>re-terminates encryption"] -->|"new encrypted connection"| C2["humanymous<br/>sees the intermediary's ClientHello"]
-  end
-```
+See [options and template ownership](node-adapter.md#node-api-options-and-explicit-template-ownership).
 
-## The hosting-network signal needs a dataset (it now fails open)
+### Node request ownership and outcomes
 
-The machine signal `l5.ip.datacenter_asn` flags requests from known cloud or hosting address ranges. It depends on a real autonomous-system and cloud-address dataset, which the reference build does **not** ship. Without that dataset it deliberately **fails open** and flags no one. An earlier placeholder treated every public address as a hosting address, which challenged all real users outside loopback. Missing this signal is safer than challenging everyone, so it remains silent until an integrator supplies verified ranges through `SetDatacenterCIDRs`.
+See [request ownership and outcomes](node-adapter.md#node-request-ownership-and-outcomes).
 
-## Single-node by default; what scales and what does not
+### Node package qualification boundary
 
-humanymous defaults to **single-node, in-process state**. Only three kinds of shared state have a distribution seam today (an experimental, off-by-default `-redis` backend): **bans**, **sticky verdicts**, and the **rate limiter**. Everything else is per-process in memory:
+See [package qualification](node-adapter.md#node-package-qualification-boundary).
 
-- Cross-session **correlation** (residential-proxy-rotation catch, cross-session correlation rule)
-- The recon **sweep** detector (decision-probing sweep protection)
-- The **nonce** caches (anti-replay)
-- The Core's **request-integrity token counter** and **proof of work solve-state**
+## Experimental native nginx component
 
-The consequence for a multi-node deployment behind a load balancer: correlation, sweep, and nonce anti-replay weaken as node count rises, and replicating the Core desyncs request-integrity token counters (spurious missing or replayed request-integrity token rule friction) and loses proof of work state (re-challenging users who already solved). Until those seams exist, the supported scale-out shape is: **cap the Core to a single vertically-scaled node**, or accept single-node correlation limits and pin verdict/token continuity with a shared token key (`HMN_TOKEN_KEY`) and the `-redis` ban/verdict backend. See [CLI flags](./cli-config-policy.md) and [production vs reference](./production-vs-reference.md).
+See the [native nginx adapter reference](nginx-adapter.md) for the experimental
+Linux profile, historical component evidence and outstanding current-source gates.
 
-## Clock dependence
+### nginx provisioning and request projection
 
-Three mechanisms derive a value from wall-clock time buckets and therefore assume loosely-synchronized clocks (NTP) across any fleet: the **request-integrity token** time bucket, the **origin-cloaking epoch**, and the **verdict-token epoch**. Each tolerates roughly ±1 bucket of skew as a grace window. A node whose clock drifts more than a bucket past its peers will see spurious request-integrity token/token friction. Run NTP; do not deploy a fleet with unsynchronized clocks.
+See [provisioning and request projection](nginx-adapter.md#nginx-provisioning-and-request-projection).
 
-## Attested routes need one shared cookie jar (a topology prerequisite)
+### nginx dispatch and resource limits
 
-The `attested` preset adds an attestation floor on operator-marked high-value routes: a scoring-ALLOW there is priced to CHALLENGE → Pass unless the session presents possession or a step-up proof. That step-up proof depends on a **topology prerequisite** — it belongs alongside the port and co-location facts in [install requirements](./install-requirements.md#ports), because it is a placement constraint, not a runtime tunable.
+See [dispatch and resource limits](nginx-adapter.md#nginx-dispatch-and-resource-limits).
 
-The mechanism: on a verified Pass solve the Core mints a session-bound receipt; the Gate redeems it at `POST /__hmn/stepup` and issues the `hmn_su` proof. The receipt is bound **only to the `hsid` session id**. So the Core-Pass front-end and the Gate must serve `hsid` in the **same cookie jar**, or the id the Gate reads will not match the id the receipt was minted for. Note this is **not** a same-origin requirement:
+## Other native host candidates
 
-| Placement of Core-Pass relative to the Gate | Shared `hsid`? | Result |
-| --- | --- | --- |
-| Same host, different ports | Yes — cookies are not port-scoped | Works |
-| Pass proxied through the Gate | Yes — one origin | Works |
-| Split-domain / cross-subdomain Pass, no shared cookie `Domain` on `hsid` | No — `hsid` diverges | `verifyStepUpReceipt` returns a sid mismatch and 403s indefinitely; `hmn_su` is never minted; a real human loops on the route |
+These developing source boundaries do not add release-qualified host tuples.
 
-The failure mode is bounded but permanent until fixed: a diverged cookie jar is **never** a DENY and **never** clears itself — the human keeps solving the Pass without ever getting the fast-path. Because a valid-signature/wrong-sid receipt is a cross-plane misconfiguration (not automated traffic), the Gate logs it with an actionable reason rather than a blanket block.
+| Candidate | Current boundary and remaining qualification |
+| --- | --- |
+| Go HTTP origin | Rust Gate integration for Go HTTP origins uses the existing Rust Gate, without a new Go SDK or provisioned Go adapter producer. One source-bound eight-case hosted component run passed as described below. chi, Gin, Echo, Fiber and fasthttp each require separate host evidence; proxy compatibility does not establish in-process middleware or pooled-buffer safety |
+| Python WSGI/ASGI | Rust-native `humanymous_python.Wsgi(app, options_json)` and `Asgi(app, options_json)` are candidate interfaces. No wheel or runtime tuple is qualified. WSGI needs the actual server's raw target and input deadline; ASGI needs its declared HTTP/1/raw-path boundary. Candidate package Python-version metadata does not establish CPython ABI, free-threaded, subinterpreter or framework support |
+| Ruby Rack | Rust extension source exposes `Humanymous.wrap(app, options_json)`. Registration at the outer application boundary needs actual raw target, content length, authority and a server-enforced input deadline. The intended precompiled gem targets one exact Ruby minor ABI; platform tags do not establish installed gem, Rack/Sinatra/Rails, GC/GVL or ABI compatibility. No runtime tuple is qualified |
+| ASP.NET Core | Safe Rust request-lifecycle and managed shim source now exist with a normalized producer profile. Actual middleware/PInvoke execution, NativeAOT, GC/abort ownership and NuGet installation remain unqualified; the generic native ABI is not itself that managed binding |
+| Apache | Safe lifecycle/replay and opt-in native module source exist. One exact Linux tuple passed the 45-case native pilot described below. Other versions, platforms and module graphs remain unqualified. Source archives and selected header hashes alone do not prove the installed ABI |
+| Common C/C++ boundary | Source exports the pointer-free by-value `humanymous_native_abi_v1` buffer/lifecycle command boundary over one safe owner. This is not an installed application security SDK. Header generation configuration and Rust units do not prove actual C/C++ layout, dynamic loading, unload, exception or allocator compatibility |
 
-To deploy attested routes correctly:
+The ASP.NET Core packed-candidate restore configuration maps its experimental
+package identity to an owned feed, with selected SDK dependency prefixes mapped
+to the upstream feed. This is declared restore routing, not a verified restore
+or dependency closure. Its notice preserves the project's and compatibility
+code's license boundaries while explicitly leaving final native dependency
+notices and vulnerability review as release gates.
 
-- Co-serve the Core-Pass front-end **through the Gate**, or set a shared cookie `Domain` on `hsid` so it is the same value on both planes.
-- Set a **shared `HMN_TOKEN_KEY`** across the Core and the Gate — the receipt is signed with it and verified with it; without a shared key the receipt cannot verify at all.
+The Apache candidate separates a safe lifecycle crate from its native module.
+The default native feature set does not build the httpd hooks.
+Default-feature all-target compilation and lint have passed separately from
+the nine safe lifecycle/replay tests; those checks do not build the server hooks.
+The opt-in
+generator accepts only `x86_64-unknown-linux-gnu`, requires explicit absolute
+include roots and the exact libclang library, checks selected header hashes,
+and records the observed include closure and generated bindings digest.
+That build receipt is evidence about ABI inputs, not successful module loading
+or request enforcement. The separate `pilot` executable and `pilot-probes`
+hooks must not be confused with the production module's behavior.
 
-See [Configure attested routes](../how-to/configure-attested-routes.md) for the route-marking and end-to-end redemption walkthrough.
+The safe Apache request owner requires the current child PID and generation,
+an initial request, bounded admission and an original budget of at most 30
+seconds. It copies at most 1 MiB and exposes the body only after exact-length
+completion. Cleanup cancellation and child shutdown invalidate even completed
+input. Replay retains admission, checks liveness on each read and supports
+bounded byte, line and speculative reads; replay itself grants no authorization.
+These source-level properties do not prove that httpd invokes cleanup, enforces
+socket deadlines or consumes the bound authority response before origin effects.
 
-## Checklist: pick your topology deliberately
+The authored native bridge is narrower still: a dedicated plain HTTP/1 listener,
+without a virtual-host chain, `mod_ssl` or `mod_cache`. It requires a single
+Content-Length and refuses transfer coding, Upgrade, trailers and Expect.
+Configuration must be child-owned private input and declare enforced synchronous
+input deadlines; the source also sets the socket timeout from the remaining
+original budget. Normalized observations provide no peer/connection capture.
+The source maps both DENY and CHALLENGE to HTTP 403, and boundary failures to
+503; this does not implement accessible challenge recovery or select Draft v0
+status codes. Final checks compare method, target, authority, headers and URI
+before consuming the bound ALLOW once. Callback ordering, host-pointer validity, filter behavior and origin isolation
+need evidence from the exact native host tuple; source review alone is insufficient.
+Its current pilot contract requires 45 named scenario/MPM pairs across event,
+worker and prefork, with separate failed and not-run totals and observed cleanup.
+The contract contains no executed results or qualified artifact identities.
+The coordinator and receipt validator have source-bound execution evidence.
+At source `b4000944`, [hosted run 42374566498](https://github.com/modootoday/humanymous/actions/runs/42374566498)
+passed all 45 distinct scenario/MPM pairs: event, worker and prefork each passed
+15, with zero failed or not run. Pilot and container/image cleanup were observed;
+both attach and container processes exited successfully. The pinned Apache
+2.4.70/APR 1.7.6/APR-util 1.6.6 Linux tuple built both production and opt-in probe
+modules using generated bindings. This qualifies that component tuple's plain
+HTTP/1 explicit-Content-Length boundary, shared authority/WAL and owned origin
+witness. It does not qualify later source changes, arbitrary module graphs,
+SSL/HTTP/2, Windows Desktop or the complete product.
 
-- If you want the **complete seven-stage** verdict, deploy the **Core engine as the encrypted-connection terminator**, direct-facing or behind a **transport-pass-through load balancer**, with no re-terminating intermediary in front.
-- If you must sit **behind a content delivery network or application-layer load balancer**, expect the **network plane to be inert** and size detection to the evidence that remains. Importing intermediary-supplied connection fingerprints requires a separate production integration.
-- If you deploy the **Gate proxy**, know that it captures **no connection fingerprints** today and receives only a reduced browser report; it is primarily the enforcement, injection, and audit surface.
-- If you **scale out**: keep the Core single-node, or accept the documented multi-node correlation/nonce/request-integrity token limits; enable the `-redis` ban/verdict backend and a shared `HMN_TOKEN_KEY`.
-- If you run **attested routes**: co-serve Core-Pass through the Gate (or share a cookie `Domain` on `hsid`) so `hsid` does not diverge, and set a shared `HMN_TOKEN_KEY` on both planes — otherwise the step-up receipt never verifies and humans loop on the route.
-- **Run NTP** on every node.
+The earlier source `b5c15f0d`, [run 42373232097](https://github.com/modootoday/humanymous/actions/runs/42373232097),
+remains failed historical evidence: 35 passed and ten failed, all in prefork;
+pilot cleanup was not established despite separate container/image cleanup.
+The later successful run does not rewrite those earlier observations.
 
-## Related pages
+The coordinator and validator require all 45 distinct case
+IDs, recompute outcome totals and compare the expected source, image and artifact
+digests. Successful parsing is not a passing pilot: process exit, all required
+cases and cleanup must also satisfy the contract. Unverified report counts remain
+unknown rather than becoming zero failures. The public projection permits bounded
+compiler codes and source locations; raw diagnostics and artifacts stay private.
+Its cleanup checks concern the owned container and image tag, not all shared
+image contents, build caches, volumes or external effects. The current host
+source now separates hosted Linux from Windows Desktop engine profiles. The
+Windows path selects the explicit Desktop client and `desktop-linux` context,
+checks its named-pipe endpoint plus the provisioned server ID/version and Linux
+OS type, and records engine identity. Hosted Linux requires a Unix endpoint.
+Do not transfer hosted results to the Windows Desktop profile. A context label or
+successful identity comparison alone does not establish containment or cleanup.
+Local execution needs verified engine provenance before
+its results can be compared with a hosted runner.
+The authored pilot uses the real shared authority and WAL with frozen synthetic
+reports for its ALLOW/DENY/CHALLENGE paths. Its loopback origin counts complete
+received requests before writing an echo response; this is not a business-commit
+witness or production browser provenance. The reload source now retains an
+owned request-worker guard that joins on early return as well as explicit
+completion, with bounded connect/read/write operations. The successful hosted tuple includes owned process-group checks before wait/reap
+and pidfd-based normal signals. Its isolated prefork CLI observation exited and
+reaped successfully without timeout, truncated output or forced cleanup. These
+observations do not establish general CLI or arbitrary process-tree containment.
 
-- [Where Gate fits: vs WAF, CDN bot manager, and CAPTCHA](../explanation/where-gate-fits.md) — the threat-tier (five attacker cost bands, from direct HTTP automation through coherent browser or human-assisted automation) model and when Gate is *not* the right tool.
-- [Which piece am I using?](../explanation/which-piece-am-i-using.md) — the three surfaces (Core `:8443`, Gate `:8444`, Observatory) so you never confuse two binaries.
-- [Production vs reference](./production-vs-reference.md) — the canonical production responsibility list, including ClientHello capture at the gate.
-- [CLI, config & per-route policy](./cli-config-policy.md) — `-trusted-proxies` (PROXY protocol), `-redis`, `HMN_TOKEN_KEY`, and the route model.
-- [Will this break my app?](../explanation/will-this-break-my-app.md) — fail-open/closed behavior and monitor-first rollout.
+The public Rust facade at source `e696e6a5` provides the optional `adapter-go`
+feature with the `humanymous::adapters::go` namespace. Default features are empty;
+enabling this namespace reuses the existing owning integration contracts and
+does not initialize a host automatically. Namespace and consumer compilation
+checks do not qualify a Go host, framework, native producer or deployment.
+Internal package migration and CLI admission must be tied to their own accepted
+source and execution evidence.
+
+For Rust Gate integration for Go HTTP origins, source `c3211e27` passed the
+bounded eight-case profile in [hosted run 42375310198](https://github.com/modootoday/humanymous/actions/runs/42375310198).
+All eight ordered cases were evaluated and passed, with 40 known assertions,
+zero failed or not-run cases and no unknown assertion counts. The owner exited
+successfully, cleanup was observed and the source inventory remained unchanged.
+The cases cover binary ALLOW, dependency failure, cancellation, incomplete body,
+forged provenance, origin bypass, upgrade refusal and response semantics. This is
+component qualification; full-product and release readiness remain false. It does
+not qualify later source changes, browser provenance or every Go framework.
+
+The earlier source `15f63fef`, [run 42369171124](https://github.com/modootoday/humanymous/actions/runs/42369171124),
+remains failed evidence. Eight actor attempts failed at writer-mount setup before
+semantic evaluation; assertion counts were unknown. The later success does not
+rewrite that failure or turn those earlier attempts into measured passing cases.
+
+The Go candidate's synthetic trusted-session cases cannot attest browser or
+human activity. Origin contact counts and observed application mutations are
+different denominators: a successful transport contact alone does not prove a
+business effect. A narrow HEAD/duplicate-cookie probe does not qualify 204/304,
+streaming or post-origin rollback. Preserve failed and unexecuted cases when
+evaluating each selected fixture and compiler input.
+
+The Python candidate host contract has three groups and seven framework-object
+cases for dependency-unavailable behavior and trusted-server lifespan forwarding.
+Those cases are not an actual network server, production authority, successful
+authenticated ALLOW, installed wheel, response-streaming or cancellation-race
+qualification. Empty qualified tuples remain the current support declaration.
+
+A separate WSGI server harness and native factory have historical component
+evidence. At source `7842b6a8`, an ordinary UID1000 WSL run used a private
+Waitress/Flask/Django environment and passed eight tests: six actual groups
+covering 14 rows and 28 cases, plus two framing tests. The earlier failed run is
+retained. This is local component evidence with test-only frozen inputs, not
+hosted qualification, production browser provenance or an installed wheel.
+
+That result does not qualify the later shared WSGI/ASGI refactor. At source
+`d68682e4`, all-target check and strict Clippy passed, followed by two receipt-parser
+tests; two controller definitions were filtered. No new server, framework import
+or package installation ran. The current controller still refuses execution
+until its shared owned-lifetime contract is accepted. Current WSGI 28-case and
+ASGI 42-case execution, hosted qualification, production-wheel clean installation
+and Windows support remain separate pending gates. The historical incomplete-body
+case measures idle closure, not a total upload deadline against a progressing body.
+
+The current Ruby native-callable contract requires eight cases in four groups:
+five liveness negatives and three dependency-unavailable framework-object cases.
+Its four default pure Rust cases are separate. The contract records zero native
+executions; required counts are not passing results. These are not an actual
+server, successful production authority path, installed gem, GC-compaction or
+GVL/cancellation qualification. Its native
+extension is feature-gated: a default crate check can exclude the extension and
+cannot replace an explicit native build and installed `require` test. Candidate
+gem metadata is not a verified registry name, publisher or multi-Ruby loader.
+
+The native source requires the trusted server environment callback
+`humanymous.client_disconnected`. Only exact Ruby `false` means connected and
+exact `true` means disconnected; missing, failing or nonboolean callbacks do not
+grant admission. The source checks before processing, during authority waiting
+and before the application handoff. A synthetic callback does not qualify a real
+server's disconnect detection, input deadline or cancellation/GC/GVL behavior.
+
+### Managed source follow-through
+
+The naming contract at source `3962278c` selects the public product name
+`humanymous`, with managed `humanymous.dll` and native `humanymous-native.dll`
+as distinct filenames. This is a target contract. It does not establish that
+the current package, imports, resolver or published artifacts have migrated;
+the experimental interfaces below retain their current source meaning.
+
+Current ASP.NET source declares `HumanymousHost(supervisorConfiguration)` and
+`HumanymousMiddleware.InvokeAsync(HttpContext)`. The private configuration must
+come from the supervisor, never a request or public log. The shim's
+`LibraryImport` targets the separate `humanymous_dotnet_v1` entrypoint; a passing
+generic `humanymous_native_abi_v1` unit test does not qualify that binding.
+Its source guards a 64-bit little-endian layout and copies data through bounded
+by-value commands. SafeHandle leases retain native ownership across the awaited
+decision; source declarations alone do not prove GC, disposal or loader safety.
+
+Install this candidate before all body readers, response writers and protected
+effects. Source collects input to EOF, forwards cancellation to the native
+request, copies approved bytes for replay and performs a final native handoff
+check before calling the application. It restores the original request stream
+afterward. A seekable stream already advanced from its beginning rejects; this
+does not detect or qualify every custom earlier consumer of nonseekable input.
+
+The current shim maps DENY to 403 and other non-ALLOW verdicts, including
+CHALLENGE, to 503. It does not inject a challenge recovery page. These are
+candidate implementation mappings, not generic Draft v0 status assignments.
+
+Selected dependency and input exceptions before application handoff become a
+503 or connection abort. The downstream application runs outside that catch;
+its exceptions retain the host application's normal handling. A `finally` block
+restores the original request stream and disposes the replay buffer. A later
+error does not prove that the application was never called or that its effects
+rolled back. The candidate package requires
+a supplied native artifact and runtime identifier; that check alone does not
+verify its hash or package lineage. .NET 10 target metadata,
+AOT-compatible settings and a pinned SDK do not qualify an installed package,
+JIT/NativeAOT tuple, managed cancellation race or complete product.
+
+The managed test host now tracks its GC worker and bounds its control-task join
+before emitting a successful stopped message. A timed-out control join returns
+failure instead. These are source checks, not observed shutdown: the supervisor
+must still measure process exit/reaping and retained-resource release. Its
+optional generic ABI roundtrip is a separate test profile, not a substitute for
+middleware, JIT/NativeAOT, C++ or package qualification.

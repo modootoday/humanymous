@@ -1,129 +1,168 @@
 ---
-title: Gate → origin request contract & origin-cloaking spec
-description: "The exact request humanymous Gate presents to your origin: headers it ADDS, re-derives and forwards, and strips; that the origin sees only ALLOW traffic and no verdict header; and the full X-Hmny-Origin-Auth (HMAC/epoch) validation spec with copy-paste Go and nginx/njs validators."
-keywords: ["humanymous Gate origin contract","X-Hmny-Origin-Auth origin cloaking","HMAC-SHA256 epoch token 421","validate origin cloaking token","X-Forwarded-For re-derived from socket","stripped trust headers reverse proxy","origin sees only ALLOW traffic","no verdict header to origin","pkg/origincloak public package","nginx njs origin validator"]
+layout: doc
+title: Edge-to-origin contract
+permalink: /reference/gate-origin-contract.html
+reviewed: 2026-11-07
 ---
+# Edge-to-origin contract
 
-# Gate → origin request contract & origin-cloaking spec
+**Diátaxis quadrant:** Reference. **Audience:** application and proxy integrators.
 
-> **Diátaxis quadrant:** Reference. **Audience:** integrators writing an origin application that sits behind humanymous Gate ("Gate" after first mention) and needs to know exactly what request it will receive and how to authenticate it.
+The origin must reject direct bypass of the enforcement path. Strip or reject
+externally supplied internal decision headers; only authenticated configured
+peers may assert bound observations. A generally qualified application adapter
+must preserve legitimate application credentials according to its declared profile.
 
-This page is the wire-level contract between Gate and the origin it proxies. It lists every header Gate **adds**, **re-derives and forwards**, and **strips**; states what the origin does *not* receive; and gives the complete `X-Hmny-Origin-Auth` origin-cloaking specification with two copy-paste validators. It is a lookup, not a walkthrough — for the deployment recipe see [Cloak the origin so direct hits get a 421](../how-to/deployment-policy-operations.md#recipe-cloak-the-origin-so-direct-hits-get-a-421); for where the verdict is decided see [How Gate sees a request](../concepts/how-gate-sees-a-request.md).
+## Experimental loopback runtime exception
 
-## The origin only ever sees ALLOW traffic
+The `native_full` profile reserves and binds `Authorization` for its own
+runtime capability, then strips it before forwarding. Within that profile,
+separate upstream application `Authorization` is unsupported. Do not place this slice
+over an arbitrary existing application and assume its authentication survives.
 
-Enforcement happens at the **edge**, before the origin is contacted. A request that scores DENY is blocked (`403`), a CHALLENGE is served the interstitial, and a misrouted/failed-closed request gets a `421` — none of these reach the origin. By the time Gate opens an upstream connection the verdict is already ALLOW.
+Working source adds a separately selected `browser_auth_only` profile that
+rejects ambient cookies and preserves application Authorization in the origin
+request builder. Its response path inserts a consumed-counter ACK bound to the
+actual local or origin response status. At runtime source `adb8e3ed`, native
+component fixtures exercised the shared client/server model and these branches.
+Those cases do not execute browser Fetch or establish a qualified browser
+credential-preservation guarantee. The native-profile exception above remains
+applicable when that profile is selected.
 
-Consequently:
+The default buffered profile accepts complete HTTP/1.1 requests, with 64 KiB
+request and origin response body limits and a 16 KiB header bound.
+Transfer-encoded/chunked requests,
+upgrades, duplicate request headers and encoded/dot-segment paths are unsupported.
+Validated duplicate `Set-Cookie` response fields retain their separate values.
+Origin effects follow durable audit append and deadline/liveness checks;
+an ambiguous origin failure is not retried.
 
-- **Gate sends the origin no verdict, risk, or score header.** There is no `X-Hmn-Verdict`, no risk band, nothing for the origin to read the decision from — the decision was already acted on at the edge. If an inbound client tries to forge `X-Hmn-Verdict`, Gate strips it (see the table below); it never reaches the origin from either direction.
-- The origin's only job at the trust boundary is to confirm the request **came through Gate** (the origin-cloaking check) and otherwise treat it as an ordinary ALLOW-ed request.
+Current response-decoder source accepts bounded complete HTTP/1.1 responses with
+an exact Content-Length, a simple chunked body or a body delimited by connection
+close. It decodes chunked bodies and reframes chunked/close-delimited entities
+with Content-Length and `Connection: close`; this is buffering, not response
+streaming. Decoded entities remain bounded to 64 KiB. Chunk extensions, trailers,
+ambiguous lengths, interim responses and protocol upgrades reject. HEAD, 204 and
+304 responses cannot carry entity bytes. Gateway-owned `X-Humanymous-` fields and
+selected hop-by-hop fields are removed before response metadata is added.
+The frozen native component runs exercised these decoder cases. Ordinary repeated
+fields are not a blanket HTTP compatibility or credential-preservation guarantee.
 
-## Header contract
+### Explicit native response streaming
 
-Gate rewrites the upstream request in `internal/gate/gate.go` (the `Rewrite` hook) and `internal/gate/guard.go` (`stripInbound`). The three groups:
+A route may select `response_profile: native_stream` instead of the default
+`buffered`. It still requires a complete request body before dispatch; this is
+not streaming upload integrity. Only the `native_full` integrity profile accepts
+this option. Browser integrity and the optional TLS/H1 listener require buffered
+responses and reject this combination.
 
-| Direction | Header | Value the origin receives |
-|---|---|---|
-| **ADDED** | `X-Hmny-Origin-Auth` | The rotating origin-cloaking token — `hex(HMAC-SHA256(key, "hmny-origin\|"+epoch))`. Present on every proxied request. Validate it (below). |
-| **ADDED** | `Accept-Encoding: identity` | Forced, replacing whatever the client sent, so the origin returns an un-recompressed body (Gate injects into plain HTML). Your origin should honour it and not force its own compression. |
-| **RE-DERIVED & FORWARDED** | `X-Forwarded-For` | The inbound **socket IP** Gate observed — a single authoritative value, not the client-supplied chain. Any inbound `X-Forwarded-For` is stripped first, so this cannot be spoofed by the client. |
-| **RE-DERIVED & FORWARDED** | `X-Forwarded-Host` | The client's original `Host` (Gate sets `pr.Out.Host = pr.In.Host`, then `SetXForwarded` records the host). |
-| **RE-DERIVED & FORWARDED** | `X-Forwarded-Proto` | The inbound scheme Gate terminated (`https` on the TLS edge). |
-| **STRIPPED** | `X-Forwarded-For` | Removed on the way in, then re-derived from the socket (above). The client's own chain never survives. |
-| **STRIPPED** | `X-Real-Ip` | Removed. Use `X-Forwarded-For` for the real client IP. |
-| **STRIPPED** | `Forwarded` | Removed (RFC 7239 form; not re-emitted). |
-| **STRIPPED** | `Cf-Connecting-Ip` | Removed — a client cannot impersonate a CDN-forwarded source. |
-| **STRIPPED** | `X-Hmny-Origin-Auth` | Any **inbound** copy is stripped before Gate sets its own, so a client cannot forge the cloaking token; its presence inbound is itself an attack signal (trusted-header forgery protection). |
-| **STRIPPED** | `X-Hmn-Verdict` | Gate's internal verdict header — stripped inbound and never emitted upstream. |
+The native response path forwards a bounded entity incrementally, with a total
+1 MiB body limit and the connection/request deadline. It accepts validated length,
+simple chunked or connection-close framing, strips forged gateway fields and
+retains downstream backpressure. A known oversized body rejects before the
+downstream response head. A later malformed or truncated stream closes without a
+successful chunk terminator or a replacement success/error response. Bytes and
+origin effects already delivered cannot be retracted.
 
-The strip list is the single `internalHeaders` slice in `internal/gate/guard.go`; the additions and re-derivation are the `Rewrite` hook in `internal/gate/gate.go`. Everything else the client sent (path, method, cookies, `User-Agent`, `Content-Type`, request body, and so on) is forwarded unchanged.
+An actual loopback fixture observed the first event before allowing the origin
+to finish. It used a synthetic report and an in-memory audit fixture; this does
+not establish independent durable audit, all socket cancellation races, graceful
+service shutdown or general streaming proxy compatibility. No generic Draft v0
+streaming wire or browser response-streaming support follows from it.
 
-## Origin-cloaking (`X-Hmny-Origin-Auth`) specification
+### Selected TLS observations
 
-The origin-cloaking token lets your origin reject any request that did **not** come through Gate (a direct hit that bypasses detection), returning `421 Misdirected Request` (enforcement rule direct-origin bypass protection). The construction is public and importable at `github.com/modootoday/humanymous/pkg/origincloak` — Gate's own enforcement path calls the same package, so the two cannot drift.
+At later runtime source `1646c482`, six selected ordinary-user Windows TLS cases
+passed, with 46 library cases filtered out. They cover same-owner handshake/ALPN
+observation, malformed request refusal, handshake cancellation and policy/origin
+agreement. Both synthetic client identities received `CHALLENGE` with HTTP 403
+and no origin effect. This is actual TLS component evidence, not an observed
+ALLOW-to-origin path, the complete library, real browser/human/assistive use or
+independent witness deployment. Full TLS ingress qualification remains open.
 
-**Construction:**
+### Local decision authority boundary
 
-- **Header:** `X-Hmny-Origin-Auth` (`origincloak.Header`).
-- **Value:** `hex(HMAC-SHA256(key, "hmny-origin|" + epoch))` (`origincloak.Token(key, epoch)`).
-- **Epoch:** `epoch = "e" + floor(unix_seconds / 3600)` — a one-hour wall-clock bucket (`origincloak.Epoch(t)`; `origincloak.EpochWindow == time.Hour`). Gate and the origin each derive the epoch from their **own** clock with no coordination.
-- **Key:** the value you pass Gate with `-origin-key` is **hex text**, but Gate does **not** hex-decode it — it uses the literal ASCII bytes of that string as the HMAC key (`originKey := []byte(*originKeyHex)` in `cmd/gate/main.go`). Your origin must key the HMAC with the **same literal bytes** — i.e. `[]byte(hexString)`, not the decoded hex. (Any string works as a key; "hex" is only the documented convention.) If `-origin-key` is unset, Gate uses a random per-boot key and cloaking cannot be validated end-to-end — set a fixed, shared key.
+The separate local IPC authority has a different capability boundary: its
+currently reviewed route path rejects required browser collection, request-
+integrity, original TLS and HTTP/2 planes. The loopback runtime's session/integrity
+implementation must not be attributed to that IPC profile. See
+[configuration](cli-config-policy.md) and [implementation mapping](../standards/draft-v0/validation/implementation-map.md).
 
-**Acceptance set (mandatory ±1 bucket / 3 epochs):** because the two clocks are independent, a validator that accepts **only** the current epoch drops every proxied request each time an hour boundary is crossed. The origin **must** accept the three-epoch grace set — **next, current, and previous** (`origincloak.EpochGrace(t)` returns exactly `[Epoch(t+1h), Epoch(t), Epoch(t-1h)]`). The grace is symmetric on purpose: if Gate's clock is slightly ahead across a boundary it emits the *next* bucket, so a past-only grace would reject valid traffic. A token is therefore valid for at most ~2 hours.
+## Native local decision client
 
-**Clock-sync (NTP) requirement:** both machines must keep reasonable time (run NTP). The ±1-bucket grace tolerates sub-hour skew in either direction; drift beyond one bucket will blackhole traffic. This is the one operational dependency of the scheme.
+The shared Rust `humanymous_authority::client::decide` API uses an explicitly
+provisioned adapter parser profile and independently supplied outstanding-request binding.
+It checks the actual local server UID or Windows SID/process identity before
+sending the scoped bearer. An envelope's declared peer is an application
+observation, not proof of that IPC server identity. The client has no TCP fallback,
+redirect or automatic retry.
 
-**Validation:** on every inbound request, compute the three-epoch acceptance set, HMAC each with your key, and compare (constant-time) against the received header. On no match, return `421`. On match, you may strip the header before handing the request to your app. Use a constant-time compare (`hmac.Equal`) to avoid a timing oracle — `origincloak.Valid` already does.
+The returned `BoundResponse` is not Clone. `consume(self)` rechecks wall-clock
+rollback, authority expiry and the monotonic budget. Inspecting `verdict()` alone
+does not perform that consumption check or invoke the application. The host must
+consume the response, recheck cancellation/deadline at its dispatch boundary and
+invoke only the originally bound handler at most once. A Rust move-only response
+does not itself prove that an arbitrary application performs one business effect.
+Non-200 service responses and malformed, mismatched or expired replies become
+client errors rather than application ALLOW.
 
-### Validator (a): Go `http.Handler` middleware
+## Local handlers and shutdown
 
-Imports the public package; `origincloak.Valid` does the epoch grace and constant-time compare for you:
+The Unix candidate requires an absolute filesystem socket in a private canonical
+directory, checks owner/mode and kernel peer UID, and compares the socket's
+device/inode before and after connection. Startup never unlinks an existing
+socket path. Listener cleanup only attempts removal of its original socket
+identity; neither startup failure nor a stale filename authorizes deleting a
+live endpoint. Trusted ancestor control and same-owner/privileged compromise
+remain deployment assumptions.
 
-```go
-import (
-	"net/http"
-	"time"
+The Windows candidate accepts only a local pipe name, applies the configured
+protected descriptor, rejects remote admission and checks the server PID plus
+pipe privacy before sending the credential. Its asynchronous write wrapper
+avoids blocking flush/deferred-close behavior; successful enqueue or flush is
+not proof that the peer consumed the message. The owner observes closure within
+its deadline, and cancellation can discard remaining bytes. Actual DACL,
+cross-principal, endpoint-replacement and shutdown cases need source-bound
+native execution; these checks do not establish application effect completion.
 
-	"github.com/modootoday/humanymous/pkg/origincloak"
-)
+The shared local transport also provides `LocalHandler`, `LocalContext` and
+`LocalResponse` for separately authorized consumers. Actual OS peer context,
+bounded framing and cancellation do not grant administration authority. A
+management consumer still needs its own listener, credential, exact routes,
+Origin/CSRF/scope checks and audit/control issuers. The decision binary continues
+to refuse administration routes; generic handler availability is not completed
+runtime management integration. Current runtime source now consumes this seam
+for separate observer status/settings reads and an optional independently
+credentialed resource operator. The operator requires witnessed durable settings;
+it does not authorize scoring changes or destructive controls. Its exact contract
+and unexecuted native lifecycle gates are recorded in the
+[operations reference](on-call-quick-reference.md#experimental-native-status-service).
 
-// key is the SAME literal bytes you passed Gate: []byte(hexOriginKey).
-func cloak(key []byte, next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !origincloak.Valid(key, r.Header.Get(origincloak.Header), time.Now()) {
-			http.Error(w, "direct origin access is not allowed", http.StatusMisdirectedRequest) // 421
-			return
-		}
-		r.Header.Del(origincloak.Header) // optional: strip before your app sees it
-		next.ServeHTTP(w, r)
-	})
-}
-```
+`serve_handler_until` explicitly stops acceptance, cancels tracked connections
+and waits for admission-owning workers. Its successful return acknowledges that
+drain; a timeout is incomplete shutdown. Dropping the serving future requests
+cancellation without acknowledging drain. Detached work must retain its context
+and admission ownership until it ends. The consuming runtime must keep custody
+and state alive while such workers remain and finish its required audit flush
+before reporting graceful shutdown. These transport components do not establish
+complete product lifecycle qualification.
 
-### Validator (b): nginx / njs
+The generic local-handler fixture uses a synthetic `GET /management/status`
+consumer, distinct from the runtime's actual POST management routes. It checks
+an accepted same-process peer, a different credential, a wrong route and Origin
+refusal. That fixture does not itself establish cross-account peer rejection or
+the runtime operator's scope, CAS and witness policy. Separate blocking-worker
+cases check that cancellation preserves admission until the worker ends, and
+that explicit stop waits before acknowledging drain. Their effect counter is
+synthetic; it is not a durable application commit witness. Attribute execution
+results to the exact source and operating system rather than treating generic
+transport coverage as management-product qualification.
 
-For an nginx origin that cannot import Go, compute the same three-epoch set in njs (`js_import` + `js_content`, or `js_set` for an `if`-based gate). The key is the literal hex string bytes, matching Gate:
+Keep method, target/query semantics, duplicate header meaning and exact body
+representation intact. Complete-body integrity finishes before any origin
+effect. Bound buffering and timeouts; do not retry non-idempotent requests after
+partial forwarding. Streaming needs its own tested contract.
 
-```js
-import crypto from 'crypto';
-
-const ORIGIN_KEY = process.env.HMN_ORIGIN_KEY; // the SAME hex string you gave Gate -origin-key
-const WINDOW = 3600; // seconds; one epoch bucket == origincloak.EpochWindow
-
-function epoch(offsetBuckets) {
-    return 'e' + (Math.floor(Date.now() / 1000 / WINDOW) + offsetBuckets);
-}
-function token(ep) {
-    return crypto.createHmac('sha256', ORIGIN_KEY).update('hmny-origin|' + ep).digest('hex');
-}
-function valid(h) {
-    // ±1 bucket grace: next, current, previous (mirrors origincloak.EpochGrace)
-    return h === token(epoch(1)) || h === token(epoch(0)) || h === token(epoch(-1));
-}
-
-// Reject direct hits with 421; the location that calls this must be reachable
-// ONLY from Gate at the network layer as well (firewall / private network).
-function guard(r) {
-    if (!valid(r.headersIn['X-Hmny-Origin-Auth'] || '')) {
-        r.return(421, 'direct origin access denied');
-        return;
-    }
-    r.internalRedirect('@app'); // hand off to your real upstream
-}
-
-export default { guard };
-```
-
-> **Note:** an OpenResty/Lua origin uses the identical logic — `ngx.hmac_sha1` is SHA-1, so use `resty.openssl.hmac` (or FFI) for SHA-256, build the same `next/current/previous` epoch set, and `ngx.exit(421)` on no match. The HMAC message is the literal string `hmny-origin|` + epoch; the key is the raw hex string bytes.
-
-## Reference validator in the test suite
-
-A worked, runnable validator ships at `test/gate/e2e.mjs` — the `validOriginAuth(h)` helper and the upstream stub around it derive the same `next/current/previous` epoch set and return `421` on a direct hit (`origin-direct-hit-blocked`). Read it as the canonical cross-language reference for the njs/Lua re-implementations above; it also drives an end-to-end ALLOW / CHALLENGE / DENY / 421 pass through a live Gate (see [Test your integration behind Gate](../how-to/deployment-policy-operations.md#test-your-integration-behind-gate)).
-
-## Related pages
-
-- [Cloak the origin so direct hits get a 421](../how-to/deployment-policy-operations.md#recipe-cloak-the-origin-so-direct-hits-get-a-421) — the deployment recipe and `curl` verification.
-- [enforcement rules, verdicts & signal reference](hard-rules-verdicts.md) — direct-origin bypass protection (direct-origin bypass) and trusted-header forgery protection (inbound trust-header spoof).
-- [CLI, config & per-route policy reference](cli-config-policy.md) — the `-origin-key` flag and every other flag.
-- [How Gate sees a request](../concepts/how-gate-sees-a-request.md) — where the verdict is decided before the origin is contacted.
+Management is never an origin-facing public route. The Rust forwarding and
+adapter implementations require conformance and actual deployment pilots before
+these properties can be claimed for a release. See [compatibility](../explanation/will-this-break-my-app.md).

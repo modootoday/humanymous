@@ -1,0 +1,578 @@
+{
+  "schema": "humanymous.performance-readiness/0.1",
+  "observed_date": "2026-11-07",
+  "status": "four_scoped_builds_terminal_source_unchanged",
+  "benchmark_status": "BUILD_AND_FIXED_FUNCTION_COMPARISON_COMPLETED_PRODUCT_RUNTIME_NOT_RUN",
+  "execution_allocated": true,
+  "baseline_source_selected": true,
+  "immutable_source_sha": "9b064dbd8942d4fad7f1623da97b6b64c0177a7f",
+  "source_sha_observed_not_allocated": "5ffa253022e1a7f7a64f9ab2a95f664ba40f4e23",
+  "workload_result": "four_library_builds_integrity_verification_and_one_release_function_comparison_exit_0",
+  "speedup": null,
+  "speedup_scope": "no general build or product runtime speedup; fixed-corpus paired observations are in r1_function_comparison",
+  "allocation_count": null,
+  "runtime_throughput": null,
+  "full_product_qualified": false,
+  "b3_command_observation_research": {
+    "status": "source_only_proposal_routed_to_delivery_owner",
+    "reviewed_local_date": "2026-11-08",
+    "checkpoint": "6aa87db167abf5c958bc2f60a05a25846e8a23f4",
+    "inspected_source_files": 4,
+    "working_blobs_matching_checkpoint": 4,
+    "private_source_observation_sha256": "ac5759bb8fd73dbbe9ea9525348992c672e3b3a95e34388c99138e852b7c3d66",
+    "finding": "component timeout wrapper hides inner Cargo from literal-program metrics and optional timing injection",
+    "directory_identity_gap": "CLI target-dir request and independently configured intermediate build-dir are not represented by the current target_dir hash",
+    "owner_acknowledged": true,
+    "source_patch_implemented": false,
+    "compiler_executed": false,
+    "coverage_pilot_executed": false,
+    "cache_reuse_authority_enabled": false
+  },
+  "native_tool_identity": {
+    "cargo_version": "cargo 1.99.1 (5f94df478 2026-08-27)",
+    "cargo_sha256": "aa5b8980be3681899fde765ba47e2ed361463ae9dd8ee7cd1963c18d23743a0f",
+    "rustc_version": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+    "rustc_commit": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "rustc_sha256": "ba03e3ba03a73d9fef19ab3659140f94b43615ec1d587fe9befc9aed3bd5aa72",
+    "host": "x86_64-pc-windows-msvc",
+    "llvm": "23.1.1",
+    "version_query_exit_codes": [
+      0,
+      0
+    ],
+    "external_linker_sdk_identity": "not_observed",
+    "compilation_performed": true
+  },
+  "r1_owner": "root-integration",
+  "r1_corpus_inventory_before_measurement": {
+    "scope": "read-only byte inventory, not timing",
+    "oracle_cases": 81,
+    "oracle_canonical_utf8_bytes_total": 15174,
+    "oracle_canonical_utf8_bytes_minimum": 181,
+    "oracle_canonical_utf8_bytes_maximum": 192,
+    "one_synthetic_long_case_header_payload_bytes_before_framing": 49152,
+    "representative_product_traffic_claimed": false,
+    "corpus_reweighted_after_timing": false,
+    "retained_inspection_correction": "case-colliding header keys require a case-sensitive JSON hashtable; initial rejected parse and zero-count exploratory output were discarded"
+  },
+  "r1_status": "functional_verification_and_one_fixed_corpus_release_comparison_completed",
+  "r1_release_build": {
+    "source_sha": "c4786b675f75c4d8b679cf4308e37cdbfadd4cab",
+    "exit_code": 0,
+    "build_finished_success": true,
+    "cargo_rounded_footer_seconds": 16.97,
+    "existing_target": "target/authority-followup-release",
+    "binary_bytes": 623104,
+    "binary_sha256": "cce5b7da9dbbebe5d85a97184036688955e86ae0b68dc8bb46f6ff112a795365",
+    "profile": {
+      "opt_level": "3",
+      "debuginfo": 0,
+      "debug_assertions": false,
+      "overflow_checks": false,
+      "test": false
+    },
+    "profile_settings_changed": false,
+    "jobs": 1,
+    "incremental": 0,
+    "locked": true,
+    "offline": true,
+    "compiler_artifact_events": 41,
+    "fresh": 21,
+    "rebuilt": 20,
+    "unknown": 0,
+    "external_packages": 30,
+    "new_packages_outside_before_scope": 0,
+    "source_files_before_and_after": 2563,
+    "source_difference_records": 0,
+    "selected_registry_files_before_and_after": 1041,
+    "selected_registry_difference_records": 0,
+    "config_candidates": 18,
+    "inherited_environment_keys": 3,
+    "observed_tool_hashes": 3,
+    "config_environment_observed_tools_equal": true,
+    "complete_artifact_reuse_key_proven": false
+  },
+  "r1_function_comparison": {
+    "schema": "humanymous.canonical-function-comparison/0.1",
+    "strict_schema_validated": true,
+    "source_sha": "c4786b675f75c4d8b679cf4308e37cdbfadd4cab",
+    "actual_process_runs": 1,
+    "actual_exit_code": 0,
+    "stderr_bytes": 0,
+    "native_pid_retained_privately": true,
+    "binary_sha256_before_and_after": "cce5b7da9dbbebe5d85a97184036688955e86ae0b68dc8bb46f6ff112a795365",
+    "source_files_after": 2563,
+    "source_difference_records": 0,
+    "source_manifest_sha256_before_and_after": "ed07e5141cd2c5abe057e1a9364393c2303e837ce5737b0d3203b9bbbf89bc83",
+    "oracle_cases": 81,
+    "extra_cases": 6,
+    "iterations_per_case": 256,
+    "warmup_iterations_per_case": 16,
+    "pairs": 5,
+    "timing_rows": 10,
+    "operations_per_row": 22272,
+    "output_bytes_per_row": 16757760,
+    "fixture_sha256": "6ee2be626741c3168b03a9da9948545c5d831aa0d6a8a805368112f630cbde58",
+    "canonical_outputs_sha256": "015ce43ed61c74c043392a87741f8c2b3807d0f7cec65b112f1909a5d1fea1a8",
+    "raw_json_sha256": "b1eb3af9bd5f9a5a361ac420c3ba3545e56c4c036e0ba6d62a53f424c4376110",
+    "pair_observations": [
+      {
+        "pair": 0,
+        "baseline_ns": 20321700,
+        "candidate_ns": 17134800,
+        "relative_reduction_percent": 15.68225099278111
+      },
+      {
+        "pair": 1,
+        "baseline_ns": 19302100,
+        "candidate_ns": 16648400,
+        "relative_reduction_percent": 13.748245009610349
+      },
+      {
+        "pair": 2,
+        "baseline_ns": 19502800,
+        "candidate_ns": 15928000,
+        "relative_reduction_percent": 18.329675738868268
+      },
+      {
+        "pair": 3,
+        "baseline_ns": 18910000,
+        "candidate_ns": 15978500,
+        "relative_reduction_percent": 15.502379693283974
+      },
+      {
+        "pair": 4,
+        "baseline_ns": 19035700,
+        "candidate_ns": 15477300,
+        "relative_reduction_percent": 18.693297330804747
+      }
+    ],
+    "paired_reduction_percent_median": 15.68225099278111,
+    "paired_reduction_percent_minimum": 13.748245009610349,
+    "paired_reduction_percent_maximum": 18.693297330804747,
+    "timing_scope": "function calls, output destruction, byte counting and one deadline check per corpus iteration; fixture preparation excluded",
+    "cooperative_timed_budget_seconds": 120,
+    "hard_os_wall_clock_claimed": false,
+    "additional_independent_process_repetitions": 0,
+    "allocation_count": null,
+    "cpu_seconds": null,
+    "rss": null,
+    "production_throughput_claimed": false,
+    "tail_latency_claimed": false,
+    "product_runtime_qualified": false,
+    "admission_commit_percent": 82.95126824783817,
+    "admission_free_physical_gib": 29.742027282714844,
+    "windows_compiler_count_before": 0,
+    "windows_compiler_count_later_after_snapshot": 3,
+    "actual_compiler_timing_overlap": "unknown from sparse snapshots",
+    "machine_idle_claimed": false,
+    "host_environment_after_only": {
+      "scope": "observed after execution; not a before/after hardware control",
+      "os": "Microsoft Windows 11 Pro",
+      "os_version": "10.0.26200",
+      "os_build": "26200",
+      "cpu": "Intel(R) Core(TM) i9-14900K",
+      "physical_cores": 24,
+      "logical_processors": 32,
+      "total_visible_memory_gib": 63.33790588378906,
+      "experiment_set_cpu_quota": false,
+      "experiment_set_memory_limit": false,
+      "inherited_process_job_limits": "not_observed"
+    },
+    "corpus_reweighted_after_measurement": false
+  },
+  "r1_verification": {
+    "phase": "native_test_check_clippy_and_fmt_only",
+    "source_sha": "c4786b675f75c4d8b679cf4308e37cdbfadd4cab",
+    "venue": "native_windows_msvc",
+    "jobs": 1,
+    "incremental": 0,
+    "locked": true,
+    "offline": true,
+    "tests_exit_code": 0,
+    "check_exit_code": 0,
+    "strict_clippy_exit_code": 0,
+    "fmt_exit_code": 0,
+    "test_harnesses": [
+      {
+        "kind": "library",
+        "passed": 24
+      },
+      {
+        "kind": "request_parity",
+        "passed": 1,
+        "fixture_vectors": 81
+      },
+      {
+        "kind": "resource_parity",
+        "passed": 1
+      },
+      {
+        "kind": "verification_parity",
+        "passed": 1,
+        "fixture_vectors": 27
+      },
+      {
+        "kind": "example_test_harness",
+        "passed": 0,
+        "benchmark_main_executed": false
+      }
+    ],
+    "total_passed_tests": 27,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 0,
+    "cargo_rounded_footer_seconds": {
+      "tests": 6.06,
+      "check": 3.12,
+      "clippy": 1.56
+    },
+    "source_files_before": 2563,
+    "source_files_after": 2563,
+    "source_difference_records": 0,
+    "source_manifest_sha256_before_and_after": "ed07e5141cd2c5abe057e1a9364393c2303e837ce5737b0d3203b9bbbf89bc83",
+    "registry_before_full_census_files": 55842,
+    "actual_external_artifact_packages": 30,
+    "selected_registry_files_before": 1041,
+    "selected_registry_files_after": 1041,
+    "selected_registry_difference_records": 0,
+    "selected_registry_manifest_sha256_before_and_after": "fa75ff2951456e1c0a7d1aa5ad7ecd81696fb04c0608d441a0a1e0528861136b",
+    "whole_shared_registry_unchanged_claimed": false,
+    "config_candidates": 18,
+    "inherited_environment_keys": 3,
+    "before_after_tools": 3,
+    "config_environment_observed_tools_equal": true,
+    "clippy_plugin_hash_scope": "after-only; before plugin byte identity not observed",
+    "complete_artifact_reuse_key_proven": false,
+    "release_build_executed_in_this_phase": false,
+    "benchmark_executed_in_this_phase": false,
+    "functional_scope": "Integrity native units and three parity integration harnesses; example test harness only",
+    "full_product_qualified": false
+  },
+  "r1_fixtures": [
+    {
+      "path": "crates/integrity/tests/fixtures/request.json",
+      "sha256": "6ee2be626741c3168b03a9da9948545c5d831aa0d6a8a805368112f630cbde58",
+      "cases_declared_in_current_test_source": 81,
+      "tests_executed_during_initial_inspection": false,
+      "subsequent_native_parity_harness_executed": true,
+      "execution_receipt": "r1_verification"
+    },
+    {
+      "path": "crates/integrity/tests/fixtures/verification.json",
+      "sha256": "d623988f446c2d11fce701c9b070f06771f8a10ba3cc264dec794906928908ff",
+      "cases_declared_in_current_test_source": 27,
+      "tests_executed_during_initial_inspection": false,
+      "subsequent_native_parity_harness_executed": true,
+      "execution_receipt": "r1_verification"
+    }
+  ],
+  "prior_comparison_hash_verification": {
+    "evidence_id": "evidence:root/20261107092034",
+    "files_checked": 4,
+    "mismatches": 0,
+    "new_workload_execution": false,
+    "fully_cold_cache_proven": false,
+    "general_speedup_claimed": false
+  },
+  "b1": {
+    "package": "humanymous-signals",
+    "kind": "library_build",
+    "runs": 4,
+    "initial_cache_label": "existing_target_possible_invalidation",
+    "target": "target/validation-authority",
+    "target_ownership_allocated": true,
+    "jobs": 1,
+    "incremental": 0,
+    "budget_seconds": 300,
+    "all_terminal_wall_upper_bound_seconds": 69.4907721,
+    "within_budget": true,
+    "root_source_graph_window": "completed_before_allocated_snapshot",
+    "observation_profile": "project_quiet_external_load_observed",
+    "machine_idle_claimed": false,
+    "timing_provider": "Cargo rounded Finished stderr footer; outer tool wall time includes controller and admission overhead",
+    "cpu_seconds": null,
+    "rss": null,
+    "compiler_cache_hit_count": null,
+    "archive_cache_hit_count": null,
+    "tests_executed": false,
+    "freshness_scope": "compiler-artifact JSON events, not proof of global compiler-cache hits",
+    "records": [
+      {
+        "run": 0,
+        "exit_code": 0,
+        "build_finished_success": true,
+        "cargo_footer_seconds": 5.55,
+        "tool_outer_seconds": 5.8342537,
+        "artifact_events": 23,
+        "fresh": 15,
+        "rebuilt": 8,
+        "unknown": 0
+      },
+      {
+        "run": 1,
+        "exit_code": 0,
+        "build_finished_success": true,
+        "cargo_footer_seconds": 0.18,
+        "tool_outer_seconds": 1.4016945,
+        "artifact_events": 23,
+        "fresh": 23,
+        "rebuilt": 0,
+        "unknown": 0
+      },
+      {
+        "run": 2,
+        "exit_code": 0,
+        "build_finished_success": true,
+        "cargo_footer_seconds": 0.16,
+        "tool_outer_seconds": 1.6569098,
+        "artifact_events": 23,
+        "fresh": 23,
+        "rebuilt": 0,
+        "unknown": 0
+      },
+      {
+        "run": 3,
+        "exit_code": 0,
+        "build_finished_success": true,
+        "cargo_footer_seconds": 0.18,
+        "tool_outer_seconds": 1.6974302,
+        "artifact_events": 23,
+        "fresh": 23,
+        "rebuilt": 0,
+        "unknown": 0
+      }
+    ],
+    "closure": {
+      "source_files_before": 2539,
+      "source_files_after": 2539,
+      "difference_records": 0,
+      "source_manifest_sha256_before_and_after": "fbe43e2b7d5fe4acfc0873a16a9447b30d5501ffdabfaae752f14e1a943c0fec",
+      "archive_sha256": "055b8c86318d4fdb030d87378497c90028deb458088fc8eada253a8fc4087015",
+      "cargo_lock_sha256": "803338fdd91d5fdafe33946053518d98639850604b827dbe59028b6bb3d6eef3",
+      "config_candidates_before_and_after": 18,
+      "config_files_present": 0,
+      "environment_dimensions_before_and_after": 18,
+      "tools_before_and_after": 2,
+      "config_environment_tools_equal": true,
+      "complete_artifact_reuse_key_proven": false
+    },
+    "admission": {
+      "commit_percent_before_each": [
+        82.67762007152865,
+        82.12717397486595,
+        82.09249846534954,
+        82.79800714108157
+      ],
+      "free_physical_gib_before_each": [
+        30.626296997070312,
+        30.81564712524414,
+        30.836509704589844,
+        30.389968872070312
+      ],
+      "windows_compiler_process_count_before_each_and_after": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "wsl_compiler_processes": "not_observed",
+      "host_cpu_background_load": "not_fully_measured"
+    },
+    "retained_corrections": [
+      "Initial archive command failed because of PowerShell native argument syntax; corrected before any build",
+      "Exploratory DateTime duration arithmetic was invalid; explicit DateTimeOffset chronology proves the terminal upper bound"
+    ]
+  },
+  "pending": [
+    "root accepts full measurement contract",
+    "independent-process reproducibility and representative runtime profiles remain outside the one fixed-corpus run",
+    "separate actual product runtime and security qualification",
+    "remaining build and runtime research experiments"
+  ],
+  "runtime_optionalization_cli_check": {
+    "source": "5d68cd39f1d44b30d0df2804675d83cd28025d7e",
+    "status": "10 terminal exit0 checks; finite allocation returned",
+    "venue": "Windows x86_64-pc-windows-msvc Rust/Cargo 1.99.1, jobs1, incremental0, existing dev profile",
+    "command": "cargo check --locked --offline -p humanymous-cli --bin humanymous --no-default-features --jobs 1 --message-format=json --timings",
+    "source_files_per_arm": 3128,
+    "source_postflight_differences_per_arm": 0,
+    "expected_arm_difference": "Runtime Cargo.toml only",
+    "manifest_A_sha256": "9c3353fdf4ead93eb7213a34c4cbf0b679b2b2de714066243b39c38f793fc556",
+    "manifest_B_sha256": "c2c174b6e4a71b72637ca62958b4378ab68b22ef179886a682406c8bafb9bbd7",
+    "lock_sha256": "5d3e1453ab8c3cdba1d22443effc045740e629153784d0c3b4ac62b7231cbf00",
+    "normal_runtime_features": [
+      "native-security"
+    ],
+    "cold_artifact_paired_wall_reduction_percent": [
+      45.38516186056953,
+      46.45547652464683
+    ],
+    "batch_seconds": 107.7287421,
+    "preparation_source_hash_seconds": 28.7947548,
+    "postflight_source_hash_seconds": 2.9703531,
+    "results": [
+      {
+        "id": "01-A-cold",
+        "wall_seconds": 32.4586032,
+        "exit": 0,
+        "artifact_events": 117,
+        "fresh": 0,
+        "rebuilt": 117,
+        "build_script_events": 12,
+        "success": true,
+        "runtime_features": [
+          "native-security"
+        ],
+        "cargo_footer": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 32.37s",
+        "timing_sha256": "5e7f51b2875112ca0f88234f27253dbd628c8529ebe09f2f362a5c3697e4d549"
+      },
+      {
+        "id": "02-B-cold",
+        "wall_seconds": 17.7272136,
+        "exit": 0,
+        "artifact_events": 62,
+        "fresh": 0,
+        "rebuilt": 62,
+        "build_script_events": 9,
+        "success": true,
+        "runtime_features": [
+          "native-security"
+        ],
+        "cargo_footer": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.65s",
+        "timing_sha256": "831bc712e33eb09a4de7951dc4e45bdd880e89edfcdb367e83d3343f7a2fcd98"
+      },
+      {
+        "id": "03-B-cold",
+        "wall_seconds": 17.7003842,
+        "exit": 0,
+        "artifact_events": 62,
+        "fresh": 0,
+        "rebuilt": 62,
+        "build_script_events": 9,
+        "success": true,
+        "runtime_features": [
+          "native-security"
+        ],
+        "cargo_footer": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.62s",
+        "timing_sha256": "04c71418a86724a508b3cbf61331858475fe19de6dbd8defaee9cd89b5f84d77"
+      },
+      {
+        "id": "04-A-cold",
+        "wall_seconds": 33.0573195,
+        "exit": 0,
+        "artifact_events": 117,
+        "fresh": 0,
+        "rebuilt": 117,
+        "build_script_events": 12,
+        "success": true,
+        "runtime_features": [
+          "native-security"
+        ],
+        "cargo_footer": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 32.99s",
+        "timing_sha256": "ad525b2902e1822ecce5d2653729d8d52a7e1c20c995df918b823fc49032af9a"
+      },
+      {
+        "id": "05-A-warm",
+        "wall_seconds": 0.3113172,
+        "exit": 0,
+        "artifact_events": 117,
+        "fresh": 117,
+        "rebuilt": 0,
+        "build_script_events": 12,
+        "success": true,
+        "runtime_features": [
+          "native-security"
+        ],
+        "cargo_footer": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s",
+        "timing_sha256": "b9ff2098a233ebc89fbc869b084951582c7cf80cb8c5972f8a10376dc1ca4def"
+      },
+      {
+        "id": "06-B-warm",
+        "wall_seconds": 0.261073,
+        "exit": 0,
+        "artifact_events": 62,
+        "fresh": 62,
+        "rebuilt": 0,
+        "build_script_events": 9,
+        "success": true,
+        "runtime_features": [
+          "native-security"
+        ],
+        "cargo_footer": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s",
+        "timing_sha256": "7e2b0e29376ccb83d7e35c68ef380ba1514ad78630acf696f44477868d107861"
+      },
+      {
+        "id": "07-B-warm",
+        "wall_seconds": 0.2823841,
+        "exit": 0,
+        "artifact_events": 62,
+        "fresh": 62,
+        "rebuilt": 0,
+        "build_script_events": 9,
+        "success": true,
+        "runtime_features": [
+          "native-security"
+        ],
+        "cargo_footer": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.19s",
+        "timing_sha256": "403d7be4fa0396e16ff26131f9fd81aea804897abe319127cfdfb49e126b27b1"
+      },
+      {
+        "id": "08-A-warm",
+        "wall_seconds": 0.2954551,
+        "exit": 0,
+        "artifact_events": 117,
+        "fresh": 117,
+        "rebuilt": 0,
+        "build_script_events": 12,
+        "success": true,
+        "runtime_features": [
+          "native-security"
+        ],
+        "cargo_footer": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s",
+        "timing_sha256": "c495e9f986518beb050749a2046c68b65217b17e392397aa40860da6d2bca6d4"
+      },
+      {
+        "id": "09-A-warm",
+        "wall_seconds": 0.3030198,
+        "exit": 0,
+        "artifact_events": 117,
+        "fresh": 117,
+        "rebuilt": 0,
+        "build_script_events": 12,
+        "success": true,
+        "runtime_features": [
+          "native-security"
+        ],
+        "cargo_footer": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s",
+        "timing_sha256": "5c57312fd6da59e898fe999aeb8ff0949381f1550a8d12a518ff5f0c79ebe5b7"
+      },
+      {
+        "id": "10-B-warm",
+        "wall_seconds": 0.2625772,
+        "exit": 0,
+        "artifact_events": 62,
+        "fresh": 62,
+        "rebuilt": 0,
+        "build_script_events": 9,
+        "success": true,
+        "runtime_features": [
+          "native-security"
+        ],
+        "cargo_footer": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s",
+        "timing_sha256": "c49df2de1e314e9582c8e01ca70d8ea947a1870747f1355944961594bd364e82"
+      }
+    ],
+    "private_directory": "runtime-ab-20261108",
+    "raw_summary_sha256": "6c034870a88263d0db4c6bf824fbf6f8220175d7ac71e29efe600216a42409c1",
+    "limits": [
+      "Two cold-artifact pairs, not cold OS/registry cache or statistical generalization",
+      "All six unchanged replays rebuild zero artifacts; build-script-executed events do not prove rerun",
+      "No full registry/git source or MSVC linker/SDK byte attestation; locked external versions/checksums and rustc/cargo binaries bound",
+      "Whole-system cargo/rustc/link samples are not complete owned-child CPU or peak RSS accounting",
+      "No actual native execution, runtime throughput, linked build, product e2e or full workspace qualification"
+    ]
+  }
+}

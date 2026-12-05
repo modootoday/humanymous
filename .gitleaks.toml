@@ -1,0 +1,19 @@
+title = "humanymous gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Synthetic cryptographic test fixtures, public MV3 manifest key, and verified non-secret evidence/docs"
+paths = [
+  '''crates/sdk/humanymous-core/tests/(integrity|challenge)/fixtures/(request|verification|attestation)\.json$''',
+  '''crates/sdk/humanymous-runtime/tests/fixtures/audit/keys\.json$''',
+  '''test/externalinput/dom-observer/extension/manifest\.json$''',
+  '''\.spec/evidence/.*\.json$''',
+  '''\.spec/plan/20261107220000-cross-os-runners-supervisor-journal\.plan\.md$''',
+  '''\.agents/INTEGRATION\.md$''',
+  '''crates/sdk/humanymous-runtime/src/audit/KEYS-INTEGRATION\.md$''',
+  '''crates/sdk/humanymous-runtime/assets/console/console\.html$''',
+  '''internal/gate/console\.html$''',
+  '''crates/sdk/humanymous-runtime/src/authority/credentials\.rs$''',
+]

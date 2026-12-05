@@ -1,0 +1,62 @@
+{
+  "schema": "humanymous.native-ffi-surface-receipt/1",
+  "source_sha": "56a2a2dca3f15a86d1583ed1ea2825b909847e9e",
+  "abi_library_sha256": "0998665e02fcaf49446574fb1eebf8271e4aadc53956e0634b95724a37020fb4",
+  "header_sha256": "25f85d539e0e4647fb13a822fbe2fb0483d259741fce73b1775b19aa7334d086",
+  "venue": "local-windows-x64-and-docker-desktop",
+  "tier1_clean_room_passed": true,
+  "tier2a_surfaces": [
+    {
+      "id": "c-cpp",
+      "status": "passed",
+      "cases_passed": 6,
+      "cases_failed": 0,
+      "a11y_preserved": true,
+      "negative_origin_contacts": 0
+    },
+    {
+      "id": "dotnet",
+      "status": "passed",
+      "cases_passed": 6,
+      "cases_failed": 0,
+      "a11y_preserved": true,
+      "negative_origin_contacts": 0
+    },
+    {
+      "id": "go",
+      "status": "passed",
+      "cases_passed": 5,
+      "cases_failed": 0,
+      "a11y_preserved": true,
+      "negative_origin_contacts": 0
+    },
+    {
+      "id": "electron",
+      "status": "passed",
+      "cases_passed": 3,
+      "cases_failed": 0,
+      "a11y_preserved": true,
+      "negative_origin_contacts": 0
+    }
+  ],
+  "tier3_red_blue_scenarios": [
+    "positive_control_allow_and_exact_bytes",
+    "a11y_motor_free_non_blocking",
+    "envelope_and_attestation_tamper_deny",
+    "replay_and_sign_count_monotonic_deny",
+    "authority_unreachable_fail_closed"
+  ],
+  "qualified_surfaces": [
+    "c-cpp",
+    "dotnet",
+    "go",
+    "electron"
+  ],
+  "unqualified_surfaces": [
+    "android-real-device-play-integrity",
+    "ios-real-device-app-attest",
+    "unity-il2cpp-editor-build",
+    "unreal-editor-plugin-build"
+  ],
+  "full_product_qualified": false
+}
