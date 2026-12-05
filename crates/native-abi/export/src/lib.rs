@@ -265,4 +265,108 @@ mod tests {
             0
         );
     }
+
+    fn write_and_validate(owner: &ExportOwner, ctx: u64, payload: &[u8]) -> Response {
+        let alloc = owner.call(Command {
+            length: payload.len() as u64,
+            ..command(Command::ALLOCATE, ctx, 0)
+        });
+        if alloc.reply.status != 0 {
+            return alloc;
+        }
+        let buf = alloc.reply.value;
+        for (i, chunk) in payload.chunks(32).enumerate() {
+            let mut data = [0u8; 32];
+            data[..chunk.len()].copy_from_slice(chunk);
+            let w = owner.call(Command {
+                offset: (i * 32) as u64,
+                length: chunk.len() as u64,
+                data,
+                ..command(Command::WRITE, ctx, buf)
+            });
+            if w.reply.status != 0 {
+                let _ = owner.call(command(Command::FREE, ctx, buf));
+                return w;
+            }
+        }
+        let res = owner.call(command(Command::VALIDATE_ENVELOPE, ctx, buf));
+        let _ = owner.call(command(Command::FREE, ctx, buf));
+        res
+    }
+
+    #[test]
+    fn tier1_invalid_version_and_nonzero_flags_fail_closed_with_zero_payload() {
+        let owner = ExportOwner::new();
+        let mut bad_ver = command(Command::OPEN, 0, 0);
+        bad_ver.version.major = 2;
+        let r_ver = owner.call(bad_ver);
+        assert_eq!(r_ver.reply.status, Status::VERSION.0);
+        assert_eq!(r_ver.reply.value, 0);
+        assert_eq!(r_ver.data, [0; 32]);
+
+        let mut bad_flags = command(Command::OPEN, 0, 0);
+        bad_flags.flags = 1;
+        let r_flags = owner.call(bad_flags);
+        assert_eq!(r_flags.reply.status, Status::ARGUMENT.0);
+        assert_eq!(r_flags.reply.value, 0);
+        assert_eq!(r_flags.data, [0; 32]);
+    }
+
+    #[test]
+    fn tier1_truncated_invalid_utf8_and_invalid_surface_fail_closed() {
+        let owner = ExportOwner::new();
+        let ctx = owner.call(command(Command::OPEN, 0, 0)).reply.value;
+        let truncated = write_and_validate(&owner, ctx, b"version=1\nsurface=desktop\n");
+        assert_eq!(truncated.reply.status, Status::ARGUMENT.0);
+        assert_eq!(truncated.reply.value, 0);
+
+        let bad_utf8 = write_and_validate(&owner, ctx, &[0xff, 0xfe, b'\n']);
+        assert_eq!(bad_utf8.reply.status, Status::ARGUMENT.0);
+        assert_eq!(bad_utf8.reply.value, 0);
+
+        let bad_surface = write_and_validate(
+            &owner,
+            ctx,
+            b"version=1\nsurface=forged\napp_id=a.b\nnonce=n1234\nattestation=none\n",
+        );
+        assert_eq!(bad_surface.reply.status, Status::ARGUMENT.0);
+        assert_eq!(bad_surface.reply.value, 0);
+
+        assert_eq!(owner.call(command(Command::CLOSE, ctx, 0)).reply.status, 0);
+    }
+
+    #[test]
+    fn tier1_a11y_active_surface_envelope_is_accepted_without_motor_gating() {
+        let owner = ExportOwner::new();
+        let ctx = owner.call(command(Command::OPEN, 0, 0)).reply.value;
+        let payload = b"v=1\nsurface=desktop\napp_id=a11y.demo\nnonce=nonce_a11y_000001\nattest_kind=none\naccessibility_active=1\nsensor_samples=0\n";
+        let ok = write_and_validate(&owner, ctx, payload);
+        assert_eq!(ok.reply.status, Status::OK.0);
+        assert_eq!((ok.reply.value >> 8) & 0xff, 2);
+        assert_eq!((ok.reply.value >> 16) & 1, 1);
+        assert_eq!(owner.call(command(Command::CLOSE, ctx, 0)).reply.status, 0);
+    }
+
+    #[test]
+    fn tier1_concurrent_validate_and_use_after_close_stay_safe() {
+        let owner = ExportOwner::new();
+        let ctx = owner.call(command(Command::OPEN, 0, 0)).reply.value;
+        let payload = b"v=1\nsurface=game_engine\napp_id=concurrent.demo\nnonce=nonce_conc_000001\nattest_kind=none\n";
+        std::thread::scope(|scope| {
+            let mut handles = Vec::new();
+            for _ in 0..4 {
+                handles.push(scope.spawn(|| write_and_validate(&owner, ctx, payload)));
+            }
+            for h in handles {
+                let res = h.join().unwrap();
+                assert_eq!(res.reply.status, Status::OK.0);
+                assert_eq!((res.reply.value >> 8) & 0xff, 4);
+            }
+        });
+        assert_eq!(owner.call(command(Command::CLOSE, ctx, 0)).reply.status, 0);
+        assert_eq!(
+            owner.call(command(Command::ALLOCATE, ctx, 0)).reply.status,
+            Status::HANDLE.0
+        );
+    }
 }

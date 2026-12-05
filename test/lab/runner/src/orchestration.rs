@@ -66,6 +66,7 @@ mod go_fixture;
 mod go_public;
 pub(crate) mod h2_product_binding;
 mod mount_probe;
+pub(crate) mod native_ffi_surface;
 mod origin_audit;
 mod pass_recovery;
 mod public_receipts;
