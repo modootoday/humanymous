@@ -24,3 +24,7 @@
 *.dll binary
 *.so binary
 *.dylib binary
+
+# Enforce strict LF for governance, skills, rules, and spec documents.
+.agents/** text eol=lf
+.spec/** text eol=lf

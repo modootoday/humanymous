@@ -3,12 +3,12 @@ id: evidence:root/20261204234700
 title: Multi-platform FFI extension and Windows Docker Desktop pilot receipts
 status: active
 created: 2026-12-04T23:47:00Z
-updated: 2026-12-04T23:47:00Z
+updated: 2026-12-05T06:10:15Z
 rel:
   depends_on: [plan:root/20261205074600, plan:root/20261205074700, evidence:root/20261204223800, sot:root/delivery, sot:root/client-collector]
 files:
-  - {path: browser-windows.json, sha256: 46975276a343be7a67615b3c212c8ea0c7c1a6f90ca5158b278d80f5dc90caab, bytes: 6798, store: repo}
-  - {path: browser-product-windows.json, sha256: 4cc2882c44612bc77f7ca8e906251304ded4855b79ee2c7c9978711f5780f0b1, bytes: 3121, store: repo}
+  - {path: browser-windows.json, sha256: 3a30b75c476d95a7418d6eabcc36bd9530a54cb684fe798a9a441772950f21cc, bytes: 6798, store: repo}
+  - {path: browser-product-windows.json, sha256: e45fb468676f45c233f47d57339415f3ffe1b91b05c675ca5b2a3275802abcdf, bytes: 3121, store: repo}
 ---
 
 # Multi-Platform & FFI Expansion Closure Receipts
