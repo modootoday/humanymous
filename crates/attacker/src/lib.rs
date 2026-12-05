@@ -1,4 +1,5 @@
 //! Defense-only deterministic observation replay. No sockets or arbitrary targets.
+pub mod adapter_redblue;
 pub mod catalog;
 pub mod network;
 pub mod report;
