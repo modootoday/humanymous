@@ -1,5 +1,5 @@
 [package]
-name = "humanymous-node-adapter"
+name = "humanymous-adapter-node"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99.1"
@@ -15,7 +15,7 @@ default = []
 host-pilot = []
 
 [dependencies]
-humanymous-framework-adapter = { path = "../framework-adapter" }
+humanymous-adapter-framework = { path = "../framework-adapter" }
 humanymous-core.workspace = true
 humanymous-runtime = { workspace = true, features = ["authority"] }
 napi = { version = "=3.16.2", default-features = false, features = ["napi8", "dyn-symbols", "tokio_rt"] }

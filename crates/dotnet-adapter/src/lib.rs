@@ -6,10 +6,10 @@
 
 pub mod bridge;
 
-use humanymous_core::integrity::adapter::AdapterProfile;
-use humanymous_framework_adapter::{
+use humanymous_adapter_framework::{
     Admission, Configuration, Error, Observation, Pending, internal_header,
 };
+use humanymous_core::integrity::adapter::AdapterProfile;
 use humanymous_runtime::authority::client::{BoundResponse, Verdict};
 use std::sync::{Arc, Mutex};
 

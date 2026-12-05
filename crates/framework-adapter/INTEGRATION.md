@@ -60,10 +60,10 @@ receipts remain unchanged until that transaction.
 
 | Current Cargo package | Target Cargo package | Rust library/import and build artifact impact |
 | --- | --- | --- |
-| `humanymous-framework-adapter` | `humanymous-adapter-framework` | No explicit `[lib].name`: default `humanymous_framework_adapter` becomes `humanymous_adapter_framework`; rlib/test target basenames and Cargo artifact identities change. |
-| `humanymous-node-adapter` | `humanymous-adapter-node` | `[lib]` has cdylib/rlib but no explicit name: default `humanymous_node_adapter` becomes `humanymous_adapter_node`; raw Cargo DLL/SO/dylib and test target basenames change. |
-| `humanymous-python-adapter` | `humanymous-adapter-python` | Explicit `[lib].name = "humanymous_python"` must have an explicit compatibility decision; retaining it preserves the module basename and Rust library import while Cargo package selection/identity changes. |
-| `humanymous-ruby-adapter` | `humanymous-adapter-ruby` | Explicit `[lib].name = "humanymous_ruby"` likewise needs a mapped compatibility decision; retaining it preserves the native module basename and Rust library import. |
+| `humanymous-adapter-framework` | `humanymous-adapter-framework` | No explicit `[lib].name`: default `humanymous_adapter_framework` becomes `humanymous_adapter_framework`; rlib/test target basenames and Cargo artifact identities change. |
+| `humanymous-adapter-node` | `humanymous-adapter-node` | `[lib]` has cdylib/rlib but no explicit name: default `humanymous_adapter_node` becomes `humanymous_adapter_node`; raw Cargo DLL/SO/dylib and test target basenames change. |
+| `humanymous-adapter-python` | `humanymous-adapter-python` | Explicit `[lib].name = "humanymous_python"` must have an explicit compatibility decision; retaining it preserves the module basename and Rust library import while Cargo package selection/identity changes. |
+| `humanymous-adapter-ruby` | `humanymous-adapter-ruby` | Explicit `[lib].name = "humanymous_ruby"` likewise needs a mapped compatibility decision; retaining it preserves the native module basename and Rust library import. |
 
 For the coordinated graph change, update the three host crates' framework
 dependency keys and Rust imports in Node `envelope.rs`/`stream.rs`, Python
@@ -83,13 +83,13 @@ These are current facts, not recommendations to retain public language suffixes:
   Check upstream napi3.10.12 build output/provenance and genuine installed imports
   against that mapping. The auto-discovered CLI filename/target
   `humanymous-node-package` is also distinct from the Cargo package name.
-- Python's candidate distribution is `humanymous-python-adapter` in
+- Python's candidate distribution is `humanymous-adapter-python` in
   `adapters/python/pyproject.toml`; maturin's explicit `module-name`, PyO3
   `#[pymodule]`, pyclass module strings, pilot factories and wheel import all use
   `humanymous_python`/`PyInit_humanymous_python`. Cargo package taxonomy alone
   does not rename this registry candidate or Python ABI. The explicit binary
   target `humanymous-python-package` also remains separately mapped.
-- Ruby's candidate gem metadata name is `humanymous-ruby-adapter`, while
+- Ruby's candidate gem metadata name is `humanymous-adapter-ruby`, while
   `requireName`, `lib/humanymous_ruby.<DLEXT>` and Magnus's explicit
   `Init_humanymous_ruby` are the module/load ABI. Preserve or explicitly migrate
   those together; no RubyGems name availability, alias, publication or Ruby ABI
@@ -116,7 +116,7 @@ compile/link evidence only. Ordinary Rust library ABI is not a foreign ABI.
 
 | Host | Declared host entry and surface | Version/profile |
 | --- | --- | --- |
-| Shared | `humanymous_framework_adapter`, ordinary Rust; no project C exports or foreign allocator/free pair. | Workspace package version; existing Authority/Integrity contracts. |
+| Shared | `humanymous_adapter_framework`, ordinary Rust; no project C exports or foreign allocator/free pair. | Workspace package version; existing Authority/Integrity contracts. |
 | Node/Bun | Upstream napi-rs C ABI registration `napi_register_module_v1`; `express`, `createExpressServer`, `hono`, `htmlHook`, `capabilities`; `HtmlHook` object shape. N-API8/dynamic symbols. | `humanymous.adapter/0.1`; `humanymous.node`/0.1.0-experimental.1; Node raw/Fetch normalized. npm0.1.0-experimental.1 is distinct from Cargo0.1.0. |
 | Python | PyO3-generated CPython C ABI `PyInit_humanymous_python` for the declared CPython3.12-3.14 surface; module `humanymous_python` exports `Wsgi`, `Asgi`, `capabilities`, `__version__`, plus gated host-pilot factories. | Module0.1.0-experimental.1; candidate distribution0.1.0a1; ASGI/WSGI normalized. ABI3/free-threaded false. |
 | Ruby | Magnus-generated Ruby C ABI `Init_humanymous_ruby`; require `humanymous_ruby`; `Humanymous.wrap`, `Humanymous.capabilities`, `Humanymous::Rack#call`, plus gated development helpers. | `humanymous.ruby`/0.1.0-experimental.1; Rack normalized; candidate gem0.1.0.pre.1; multi-Ruby ABI/source-gem false. |
@@ -164,8 +164,8 @@ No current source or artifact has been renamed by this handoff.
 | --- | --- | --- |
 | Rust | Direct implementation crate imports | Root-owned `humanymous` facade over context-separated internal packages, not merged implementation code. |
 | npm/Node/Bun | `@humanymous/node`, N-API binaryName `humanymous-node` | Package/import/require `humanymous`; generated entries and packaged native basename use the common brand. |
-| Python | Distribution `humanymous-python-adapter`, import `humanymous_python` | Distribution/import `humanymous`; update PyO3 module, pyclass module strings, wheel/module stem, factories and `PyInit_humanymous` together. |
-| Ruby | Gem `humanymous-ruby-adapter`, require `humanymous_ruby` | Gem/require `humanymous`, `lib/humanymous.<DLEXT>`, `Init_humanymous`; Ruby constant `Humanymous` already matches case convention. |
+| Python | Distribution `humanymous-adapter-python`, import `humanymous_python` | Distribution/import `humanymous`; update PyO3 module, pyclass module strings, wheel/module stem, factories and `PyInit_humanymous` together. |
+| Ruby | Gem `humanymous-adapter-ruby`, require `humanymous_ruby` | Gem/require `humanymous`, `lib/humanymous.<DLEXT>`, `Init_humanymous`; Ruby constant `Humanymous` already matches case convention. |
 | Product/native loader | Implementation-specific basenames | Common FFI loader `humanymous-native` under the accepted ABI canon; Node/Python/Ruby extension stems remain `humanymous`, with incompatible runtime/OS/architecture/ABI variants isolated in paths and a manifest. |
 
 Host-required exceptions are functional ABI names, not language branding:

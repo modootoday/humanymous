@@ -858,7 +858,7 @@ pub fn prepare(
             "build",
             "--locked",
             "-p",
-            "humanymous-dotnet-adapter-export",
+            "humanymous-adapter-dotnet-export",
             "-p",
             "humanymous-native-abi-export",
         ],
@@ -872,7 +872,7 @@ pub fn prepare(
             "test",
             "--locked",
             "-p",
-            "humanymous-dotnet-adapter",
+            "humanymous-adapter-dotnet",
             "--test",
             "hosted",
             "--no-run",
@@ -894,7 +894,7 @@ pub fn prepare(
             "--locked",
             "--release",
             "-p",
-            "humanymous-dotnet-adapter-export",
+            "humanymous-adapter-dotnet-export",
         ],
         "900s",
     )?;
@@ -906,7 +906,7 @@ pub fn prepare(
             "test",
             "--locked",
             "-p",
-            "humanymous-dotnet-adapter",
+            "humanymous-adapter-dotnet",
             "--test",
             "package",
             "--no-run",
@@ -937,7 +937,7 @@ pub fn prepare(
     let target = target_root.join("debug");
     let release_native = target_root
         .join("release")
-        .join("libhumanymous_dotnet_adapter_export.so");
+        .join("libhumanymous_adapter_dotnet_export.so");
     let (app, build_text) = (text(&app_root)?, text(&build)?);
     // Working directory adapters/dotnet: global.json selects the pinned SDK.
     sdk.invoke(
@@ -965,7 +965,7 @@ pub fn prepare(
     )?;
     let mut hashes = json!({});
     for (label, name) in [
-        ("native_library", "libhumanymous_dotnet_adapter_export.so"),
+        ("native_library", "libhumanymous_adapter_dotnet_export.so"),
         ("generic_library", "libhumanymous_native_abi_export.so"),
     ] {
         let destination = app_root.join(name);
@@ -1183,7 +1183,7 @@ impl Prepared {
                 "native_library",
                 prepared
                     .app_root
-                    .join("libhumanymous_dotnet_adapter_export.so"),
+                    .join("libhumanymous_adapter_dotnet_export.so"),
             ),
             (
                 "managed_assembly",

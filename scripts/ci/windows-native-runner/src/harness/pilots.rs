@@ -263,7 +263,7 @@ mod tests {
     #[test]
     fn dotnet_harnesses_are_unsupported_only_on_macos() {
         let packages = Packages::fixture();
-        let hosted = json!({"package_id":"opaque-humanymous-dotnet-adapter","kind":["test"],"target":"hosted"});
+        let hosted = json!({"package_id":"opaque-humanymous-adapter-dotnet","kind":["test"],"target":"hosted"});
         let found = declared(&hosted, &packages, "macos", "aarch64").unwrap();
         assert!(found.ids.is_empty() && found.receipt_tests.is_empty() && found.jobs.is_empty());
         assert_eq!(found.unsupported_ids, ["dotnet-hosted-macos-unsupported"]);

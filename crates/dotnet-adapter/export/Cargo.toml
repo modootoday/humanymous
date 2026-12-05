@@ -1,5 +1,5 @@
 [package]
-name = "humanymous-dotnet-adapter-export"
+name = "humanymous-adapter-dotnet-export"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,7 +11,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-humanymous-dotnet-adapter = { path = ".." }
+humanymous-adapter-dotnet = { path = ".." }
 humanymous-native-abi = { path = "../../native-abi" }
 tokio.workspace = true
 

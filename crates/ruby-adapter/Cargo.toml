@@ -1,5 +1,5 @@
 [package]
-name = "humanymous-ruby-adapter"
+name = "humanymous-adapter-ruby"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,7 +18,7 @@ package-tool = ["native"]
 host-pilot = ["native"]
 
 [dependencies]
-humanymous-framework-adapter = { path = "../framework-adapter" }
+humanymous-adapter-framework = { path = "../framework-adapter" }
 humanymous-runtime = { workspace = true, features = ["authority"] }
 humanymous-core.workspace = true
 magnus = { version = "=0.9.4", features = ["bytes"], optional = true }

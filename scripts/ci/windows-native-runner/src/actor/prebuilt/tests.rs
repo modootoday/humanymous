@@ -20,7 +20,7 @@ fn input() -> Value {
         "runtime": {"root":"D:/a/sdk/sdk"},
         "provenance": {
             "managed":{"source_sha":"a".repeat(40),"required_source_sha":"a".repeat(40),"receipt_sha256":sha("Humanymous.HostPilot.dll")},
-            "native":{"source_sha":"a".repeat(40),"cargo_lock_sha256":"c".repeat(64),"receipt_sha256":sha("humanymous_dotnet_adapter_export.dll")},
+            "native":{"source_sha":"a".repeat(40),"cargo_lock_sha256":"c".repeat(64),"receipt_sha256":sha("humanymous_adapter_dotnet_export.dll")},
             "harness":{"source_sha":"a".repeat(40),"cargo_lock_sha256":"c".repeat(64),"receipt_sha256":sha("harness")},
         },
     })

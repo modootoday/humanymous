@@ -1,5 +1,5 @@
 [package]
-name = "humanymous-dotnet-adapter"
+name = "humanymous-adapter-dotnet"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,7 +10,7 @@ include = ["src/**", "Cargo.toml", "INTEGRATION.md"]
 
 [dependencies]
 humanymous-runtime = { workspace = true, features = ["authority"] }
-humanymous-framework-adapter = { path = "../framework-adapter" }
+humanymous-adapter-framework = { path = "../framework-adapter" }
 humanymous-core.workspace = true
 humanymous-native-abi = { path = "../native-abi" }
 serde.workspace = true

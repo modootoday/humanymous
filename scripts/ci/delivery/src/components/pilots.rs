@@ -858,7 +858,7 @@ mod tests {
             .as_array()
             .unwrap()
             .iter()
-            .filter(|entry| entry["package"] == "humanymous-dotnet-adapter")
+            .filter(|entry| entry["package"] == "humanymous-adapter-dotnet")
             .collect();
         let targets: Vec<_> = dotnet.iter().map(|e| e["target"].clone()).collect();
         assert_eq!(targets, [json!("hosted"), json!("package")]);

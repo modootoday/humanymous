@@ -68,7 +68,7 @@ impl Manifest {
     pub fn validate(&self) -> Result<(), &'static str> {
         crate::report::source_identity(&self.source_revision, &self.source_manifest)?;
         if self.schema != "humanymous.nginx.package/0.1"
-            || self.package != "humanymous-nginx-adapter"
+            || self.package != "humanymous-adapter-nginx"
             || self.target != TARGET
             || self.rust != "1.99.1"
             || self.nginx != "1.30.6"
@@ -160,7 +160,7 @@ pub fn artifact(path: &Path, limit: u64) -> io::Result<Artifact> {
 mod tests {
     use super::*;
     fn fixture() -> Manifest {
-        Manifest {schema:"humanymous.nginx.package/0.1".into(),package:"humanymous-nginx-adapter".into(),target:TARGET.into(),rust:"1.99.1".into(),nginx:"1.30.6".into(),nginx_source_sha256:NGINX_SOURCE_SHA256.into(),sdk_revision:SDK_REV.into(),engine_build:"nginx version: nginx/1.30.6\nconfigure arguments: --with-compat --with-threads --without-http_rewrite_module --without-http_gzip_module\n".into(),source_revision:"a".repeat(40),source_manifest:"b".repeat(64),cargo_lock_sha256:"c".repeat(64),module:Artifact{sha256:"d".repeat(64),bytes:1024},engine:Artifact{sha256:"e".repeat(64),bytes:2048},abi_load_qualified:false,signed_release:false}
+        Manifest {schema:"humanymous.nginx.package/0.1".into(),package:"humanymous-adapter-nginx".into(),target:TARGET.into(),rust:"1.99.1".into(),nginx:"1.30.6".into(),nginx_source_sha256:NGINX_SOURCE_SHA256.into(),sdk_revision:SDK_REV.into(),engine_build:"nginx version: nginx/1.30.6\nconfigure arguments: --with-compat --with-threads --without-http_rewrite_module --without-http_gzip_module\n".into(),source_revision:"a".repeat(40),source_manifest:"b".repeat(64),cargo_lock_sha256:"c".repeat(64),module:Artifact{sha256:"d".repeat(64),bytes:1024},engine:Artifact{sha256:"e".repeat(64),bytes:2048},abi_load_qualified:false,signed_release:false}
     }
     #[test]
     fn provenance_roundtrip_never_grants_load_or_release() {

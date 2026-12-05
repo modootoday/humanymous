@@ -3,7 +3,7 @@
 ## Root-coordinated adapter-family naming handoff
 
 Target convention from sot:root/structural-development is
-`humanymous-nginx-adapter` -> `humanymous-adapter-nginx`. This is a project naming
+`humanymous-adapter-nginx` -> `humanymous-adapter-nginx`. This is a project naming
 decision, not a Cargo syntax requirement or a completed rename. Keep current
 names until the single root graph/source/lock/workflow/artifact migration.
 
@@ -17,13 +17,13 @@ No registry ownership, facade implementation or publication is claimed here.
 
 | Surface | Current contract | Coordinated impact or explicit compatibility decision |
 | --- | --- | --- |
-| Cargo package / selection | `humanymous-nginx-adapter`, `publish=false` | Change package/dependency/lock identities and every `cargo -p` build/test/Clippy/registry-policy selector together. No crates.io publication or existing registry alias is implied. |
-| Rust library | No explicit `[lib].name`; default `humanymous_nginx_adapter` | Default target identifier becomes `humanymous_adapter_nginx`; update pilot/package binary imports and qualified calls. Pinning the old lib name would also retain the old Rust identifier, so it is a separate compatibility choice, not an automatic solution. |
-| Compiler native output | `libhumanymous_nginx_adapter.so` | With the new default library name the output becomes `libhumanymous_adapter_nginx.so`. Update Docker build-output/install paths atomically. |
-| Installed nginx module path (legacy) | `/opt/nginx/modules/libhumanymous_nginx_adapter.so` | Target a public humanymous basename, for example a root-approved nginx/ABI-isolated `humanymous.so`; exact destination/transition alias belongs to the common ABI canon. Map load/read/hash paths together. The old path is not the preferred public face. |
+| Cargo package / selection | `humanymous-adapter-nginx`, `publish=false` | Change package/dependency/lock identities and every `cargo -p` build/test/Clippy/registry-policy selector together. No crates.io publication or existing registry alias is implied. |
+| Rust library | No explicit `[lib].name`; default `humanymous_adapter_nginx` | Default target identifier becomes `humanymous_adapter_nginx`; update pilot/package binary imports and qualified calls. Pinning the old lib name would also retain the old Rust identifier, so it is a separate compatibility choice, not an automatic solution. |
+| Compiler native output | `libhumanymous_adapter_nginx.so` | With the new default library name the output becomes `libhumanymous_adapter_nginx.so`. Update Docker build-output/install paths atomically. |
+| Installed nginx module path (legacy) | `/opt/nginx/modules/libhumanymous_adapter_nginx.so` | Target a public humanymous basename, for example a root-approved nginx/ABI-isolated `humanymous.so`; exact destination/transition alias belongs to the common ABI canon. Map load/read/hash paths together. The old path is not the preferred public face. |
 | nginx C ABI / directive | SDK `ngx_modules!` exports unmangled `ngx_modules`, `ngx_module_names`, `ngx_module_order`; module-name entry `ngx_http_humanymous_module`; `humanymous_guard` | Preserve these host-facing tables/name/directive unless separately mapped. The descriptor static is not independently declared no_mangle in authored source. A Cargo family rename does not authorize changing the nginx ABI or directive. |
 | Explicit binaries | `humanymous-nginx-pilot`, `humanymous-nginx-package` | These `[[bin]].name` values do not automatically follow the package name. Retain until root maps binary names; any change must update Docker command/copy paths. Installed `/opt/pilot` is another explicit fixture contract. |
-| Unsigned provenance package field | Exact `humanymous-nginx-adapter` in writer, validator and tests | Map to the new package identity in all three together. Preserve historical manifests/receipts; do not make a current validator accept arbitrary legacy identities. A manifest/version compatibility policy must be explicit. |
+| Unsigned provenance package field | Exact `humanymous-adapter-nginx` in writer, validator and tests | Map to the new package identity in all three together. Preserve historical manifests/receipts; do not make a current validator accept arbitrary legacy identities. A manifest/version compatibility policy must be explicit. |
 | IPC/report/fixture identity | `humanymous.nginx`, Nginx profile, `humanymous.nginx.pilot/0.2` and package/report schemas | Preserve protocol identities and required35 IDs unless the accepted contract changes. They are not Cargo package names. Image tag family `humanymous/nginx-native` is also independently selected by CI. |
 | Source paths / consumers | `crates/nginx-adapter`, `adapters/nginx`, CI nginx runner, lab contract consumer | No directory move is approved here. Root decides paths and updates workspace membership, include paths, packaging contexts, docs/reviews associations and writer claims in the same migration. Shared authority/integrity/native-security providers are not adapter-family renames. |
 
@@ -42,9 +42,9 @@ diff from8132117 then contained only integration/README documents; this does not
 qualify the current graph. Primary sources: Cargo.toml, src/native.rs,
 src/request.rs, src/report.rs, src/package.rs, adapters/nginx/Dockerfile.native.
 
-- Legacy package humanymous-nginx-adapter has no explicit lib name. Rust default
-  is humanymous_nginx_adapter; rlib/cdylib output includes Linux
-  libhumanymous_nginx_adapter.so. Internal future package/library defaults are
+- Legacy package humanymous-adapter-nginx has no explicit lib name. Rust default
+  is humanymous_adapter_nginx; rlib/cdylib output includes Linux
+  libhumanymous_adapter_nginx.so. Internal future package/library defaults are
   humanymous-adapter-nginx / humanymous_adapter_nginx, not the public facade.
 - The pinned SDK src/lib.rs ngx_modules macro exports unmangled DATA tables
   ngx_modules, ngx_module_names, ngx_module_order. Name entry:
@@ -86,7 +86,7 @@ See hosted-813 receipts in evidence:root/20261107052501. Source-only status note
 below are historical. No future worktree, sealed-startup or full product claim.
 
 Root owns Cargo.toml/Cargo.lock/toolchain and has registered crates/nginx-adapter
-in its27-member working workspace. Package humanymous-nginx-adapter,
+in its27-member working workspace. Package humanymous-adapter-nginx,
 Rust1.99.1/edition2024, publish=false, rlib+cdylib. Inherits workspace packages
 and existing serde/json/base64/sha2/hex/getrandom/zeroize. Reuses authority,
 integrity; optional pilot uses audit/signals. Existing Tokio1.54.1 and rustix1.1.

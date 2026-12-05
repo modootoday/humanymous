@@ -23,7 +23,7 @@ pub(crate) const APP_FILES: [(&str, &str); 7] = [
     ("deps", "Humanymous.HostPilot.deps.json"),
     ("runtimeconfig", "Humanymous.HostPilot.runtimeconfig.json"),
     ("binding", "Humanymous.Native.dll"),
-    ("facade", "humanymous_dotnet_adapter_export.dll"),
+    ("facade", "humanymous_adapter_dotnet_export.dll"),
     ("generic", "humanymous_native_abi_export.dll"),
 ];
 /// Runtime closure of the pinned SDK 10.0.403 (runtime 10.0.14): hostfxr and

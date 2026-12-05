@@ -1,8 +1,8 @@
 //! Native Rack callback. Ruby callback state lives in VM-managed ivars.
-use humanymous_core::integrity::adapter::AdapterProfile;
-use humanymous_framework_adapter::{
+use humanymous_adapter_framework::{
     Admission, Configuration, Observation, Pending, body_length, internal_header,
 };
+use humanymous_core::integrity::adapter::AdapterProfile;
 use humanymous_runtime::authority::client::Verdict;
 use magnus::{Error, RClass, RHash, RString, Ruby, Value, function, method, prelude::*};
 use std::sync::Arc;
@@ -129,10 +129,10 @@ fn call(ruby: &Ruby, wrapper: Value, original: RHash) -> Result<Value, Error> {
     let thread = std::thread::Builder::new().name("humanymous-rack-decision".into()).spawn(move || {
         let result=(||{
             let rt=tokio::runtime::Builder::new_current_thread().enable_all().build()
-                .map_err(|_|humanymous_framework_adapter::Error("adapter runtime unavailable"))?;
+                .map_err(|_|humanymous_adapter_framework::Error("adapter runtime unavailable"))?;
             rt.block_on(async {tokio::select! {
                 decision=decision_pending.decide(&c,&observation,&decision_body,AdapterProfile::RubyRack)=>decision,
-                _=cancelled.changed()=>Err(humanymous_framework_adapter::Error("request cancelled")),
+                _=cancelled.changed()=>Err(humanymous_adapter_framework::Error("request cancelled")),
             }})
         })();
         let _=tx.send(result);

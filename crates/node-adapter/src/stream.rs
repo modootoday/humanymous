@@ -3,7 +3,7 @@ use crate::{
     envelope::{self, Configuration, Observation, error},
     host::*,
 };
-use humanymous_framework_adapter::Pending as RequestBudget;
+use humanymous_adapter_framework::Pending as RequestBudget;
 use humanymous_runtime::authority::client::{BoundResponse, Verdict};
 use napi::{Env, Result, bindgen_prelude::*};
 use std::{
@@ -16,7 +16,7 @@ use std::{
 };
 
 struct Pending {
-    _admission: humanymous_framework_adapter::Admission,
+    _admission: humanymous_adapter_framework::Admission,
     cancelled: Arc<AtomicBool>,
     request: Lease,
     response: Option<Lease>,
@@ -55,7 +55,7 @@ pub(crate) fn express(env: &Env, config: Configuration) -> Result<Function<'stat
         let next: Function<(), Unknown> = ctx.get(2)?;
         let run = || -> Result<()> {
             let admission =
-                humanymous_framework_adapter::Admission::acquire().map_err(|e| error(e.0))?;
+                humanymous_adapter_framework::Admission::acquire().map_err(|e| error(e.0))?;
             let budget = Arc::new(RequestBudget::new(&config).map_err(|e| error(e.0))?);
             if prop::<bool>(&req, "readableEnded")?
                 || req.has_named_property("body")?
@@ -135,7 +135,7 @@ pub(crate) fn fetch(
     let callback = env.create_function_from_closure("humanymousFetch", move |ctx| {
         let result = (|| -> Result<Unknown> {
             let admission =
-                humanymous_framework_adapter::Admission::acquire().map_err(|e| error(e.0))?;
+                humanymous_adapter_framework::Admission::acquire().map_err(|e| error(e.0))?;
             let budget = Arc::new(RequestBudget::new(&config).map_err(|e| error(e.0))?);
             let request: Object = ctx.get(0)?;
             if prop::<bool>(&request, "bodyUsed")? {

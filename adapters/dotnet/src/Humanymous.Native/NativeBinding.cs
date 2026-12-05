@@ -25,7 +25,7 @@ internal static partial class Native
         internal uint Status, Reserved;
         internal ulong Value, Data0, Data1, Data2, Data3;
     }
-    [LibraryImport("humanymous_dotnet_adapter_export", EntryPoint = "humanymous_dotnet_v1")]
+    [LibraryImport("humanymous_adapter_dotnet_export", EntryPoint = "humanymous_dotnet_v1")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial Response Invoke(Command command);
 

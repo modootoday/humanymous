@@ -1,5 +1,5 @@
 [package]
-name = "humanymous-framework-adapter"
+name = "humanymous-adapter-framework"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

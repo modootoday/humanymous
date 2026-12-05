@@ -247,7 +247,7 @@ const APP_FILES: [(&str, &str); 7] = [
     ("deps", "Humanymous.HostPilot.deps.json"),
     ("runtimeconfig", "Humanymous.HostPilot.runtimeconfig.json"),
     ("binding", "Humanymous.Native.dll"),
-    ("facade", "humanymous_dotnet_adapter_export.dll"),
+    ("facade", "humanymous_adapter_dotnet_export.dll"),
     ("generic", "humanymous_native_abi_export.dll"),
 ];
 
@@ -354,7 +354,7 @@ fn prepare(
             "build",
             "--locked",
             "-p",
-            "humanymous-dotnet-adapter-export",
+            "humanymous-adapter-dotnet-export",
             "-p",
             "humanymous-native-abi-export",
         ],
@@ -368,7 +368,7 @@ fn prepare(
             "test",
             "--locked",
             "-p",
-            "humanymous-dotnet-adapter",
+            "humanymous-adapter-dotnet",
             "--test",
             "hosted",
             "--no-run",
@@ -413,7 +413,7 @@ fn prepare(
         .unwrap_or_else(|| root.join("target"))
         .join("debug");
     for name in [
-        "humanymous_dotnet_adapter_export.dll",
+        "humanymous_adapter_dotnet_export.dll",
         "humanymous_native_abi_export.dll",
     ] {
         std::fs::copy(target.join(name), app_root.join(name)).map_err(|e| e.to_string())?;

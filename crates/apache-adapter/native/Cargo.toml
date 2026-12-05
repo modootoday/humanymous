@@ -13,20 +13,20 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = []
 httpd = [
-  "dep:humanymous-framework-adapter", "dep:humanymous-runtime",
+  "dep:humanymous-adapter-framework", "dep:humanymous-runtime",
   "dep:humanymous-core", "dep:tokio", "dep:zeroize", "dep:rustix",
   "dep:bindgen", "dep:sha2", "dep:hex", "dep:serde_json",
 ]
 pilot = [
-  "dep:humanymous-framework-adapter", "dep:humanymous-runtime",
+  "dep:humanymous-adapter-framework", "dep:humanymous-runtime",
   "dep:humanymous-core", "dep:humanymous-runtime",
   "dep:tokio", "dep:rustix", "dep:serde_json", "dep:sha2", "dep:hex", "dep:getrandom",
 ]
 pilot-probes = ["httpd"]
 
 [dependencies]
-humanymous-apache-adapter = { path = ".." }
-humanymous-framework-adapter = { path = "../../framework-adapter", optional = true }
+humanymous-adapter-apache = { path = ".." }
+humanymous-adapter-framework = { path = "../../framework-adapter", optional = true }
 humanymous-runtime = { workspace = true, features = ["audit", "authority"], optional = true }
 humanymous-core = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true }

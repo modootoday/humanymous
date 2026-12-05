@@ -216,13 +216,13 @@ fn sdk_package_and_real_host_matrix() {
         ("windows", "x86_64") => (
             "win-x64",
             "x86_64-pc-windows-msvc",
-            "humanymous_dotnet_adapter_export.dll",
+            "humanymous_adapter_dotnet_export.dll",
             "Humanymous.HostPilot.exe",
         ),
         ("linux", "x86_64") => (
             "linux-x64",
             "x86_64-unknown-linux-gnu",
-            "libhumanymous_dotnet_adapter_export.so",
+            "libhumanymous_adapter_dotnet_export.so",
             "Humanymous.HostPilot",
         ),
         _ => panic!("unqualified SDK/native tuple"),

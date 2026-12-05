@@ -64,7 +64,7 @@ mod tests {
         wrong["target"] = json!("different_lib");
         assert!(captured(&wrong, &Packages::fixture()).is_none());
         for target in ["host_process", "runtime_service_process"] {
-            assert!(captured(&json!({"package_id":"path+file:///node#humanymous-node-adapter@0.1.0","kind":["test"],"target":target}), &Packages::fixture()).is_none());
+            assert!(captured(&json!({"package_id":"path+file:///node#humanymous-adapter-node@0.1.0","kind":["test"],"target":target}), &Packages::fixture()).is_none());
         }
     }
 }

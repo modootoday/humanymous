@@ -14,7 +14,7 @@ scope, bearer/private-input and actual server peer identity (UID or Windows
 SID/ACL plus authority PID) through the protected deployment mechanism. Never
 choose a producer profile or server trust identity from incoming request fields.
 
-For Node/Bun, the authored native package is `humanymous-node-adapter`. Its
+For Node/Bun, the authored native package is `humanymous-adapter-node`. Its
 accepted API includes `express(optionsJson)`, `hono(optionsJson, app, streamModule)`,
 `htmlHook(nonce, scriptPath)` and `capabilities()`. Configure only the exact
 installed schema. Middleware must precede application parsers/effects. Node
