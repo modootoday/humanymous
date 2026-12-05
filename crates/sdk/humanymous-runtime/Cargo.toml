@@ -80,7 +80,6 @@ workspace = true
 
 [[bin]]
 name = "humanymous-runtime"
-description = "Humanymous gateway, authority, audit and capture runtime"
 path = "src/gateway/main.rs"
 required-features = ["gateway"]
 

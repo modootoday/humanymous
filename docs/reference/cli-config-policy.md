@@ -2,24 +2,23 @@
 layout: doc
 title: Command and configuration contract
 permalink: /reference/cli-config-policy.html
-reviewed: 2026-11-07
+reviewed: 2026-12-05
 ---
 # Command and configuration contract
 
 **Diátaxis quadrant:** Reference. **Audience:** operators and adapter authors.
 
-Three different executables have distinct responsibilities. None establishes
-a qualified production installation by its presence alone.
+Two primary executables cover local workflows and runtime hosting. Neither
+establishes a qualified production installation by its presence alone.
 
 | Executable | Implemented interface | Boundary |
 | --- | --- | --- |
-| `humanymous` | Provisioning `doctor`, `install`, `rollback`; separate signed `service-*` commands below | Explicit local provisioning or owned lab-service lifecycle; no elevation or full product qualification |
-| `humanymous-native` | `init --framework`, optional `--target`, `--runtime-version`, `--workspace`, `--output`, `--dry-run` or `--write`; `--help`, `--version` | Integration manifest planning, not an implemented framework SDK; `doctor` and `verify` are not current commands |
+| `humanymous` | Unified CLI: `demo`, `posture` (`schema`, `evaluate --input`), `init --framework`, provisioning (`doctor`, `install`, `rollback`), signed `service-*`, `runtime-host`, `custody-init`, `ip-intel`, `--help`, `--version` | Single entry point for local demo, 7-pillar defense-only posture checks, integration manifest planning, and owned lab-service lifecycle; no elevation or full product qualification |
 | `humanymous-runtime` | Bounded JSON startup document on inherited stdin, then one JSON readiness line on stdout | Experimental loopback HTTP/1.1; no public management listener |
 
 ## Native integration planner outcomes
 
-For `humanymous-native`, default/explicit dry-run does no workspace inspection.
+For `humanymous init`, default/explicit dry-run does no workspace inspection.
 Explicit Windows manifest writing checks path/reparse boundaries and pins
 directory handles; it does not verify workspace owner/ACL policy. It requires
 trusted, non-hostile workspace entries. Publication is no-clobber, with separate
@@ -56,12 +55,13 @@ fixture is not authenticated runtime, recovery or management qualification.
 
 ### Observed Windows final-delivery boundary
 
-At source `c57cf0c6`, one cooperative Windows parent test passed under the
-separate controller at source `24004321`. Its four subcases observed exit codes
-0, 74, 74 and 74 for normal completion, unread stdout pressure, unread stderr
-pressure and late completion. Writer entry and release of the parent's pipe
-ends were observed. The outer Windows Job controller observed the parent exit
-and an empty Job within the original cleanup deadline.
+One cooperative Windows parent test passed under the separate outer Windows Job
+controller across four subcases (normal completion, unread stdout pressure,
+unread stderr pressure, and late completion), observing exit codes 0, 74, 74,
+and 74 respectively. Writer entry and release of the parent's pipe ends were
+observed, and the outer controller observed the parent exit and an empty Job
+within the original cleanup deadline. Exact source provenance lives in
+`.spec/evidence/`.
 
 These are four subcases of one parent test. Runtime completion was simulated;
 the result does not prove a kernel-blocked write, SCM/account operations,
@@ -120,5 +120,4 @@ replace missing or malformed custody. Keep configuration, credentials and
 visitor bodies out of public examples and logs.
 
 See [installation requirements](install-requirements.md) and the
-[origin contract](gate-origin-contract.md). Existing Go flags are not a Rust
-compatibility promise.
+[origin contract](gate-origin-contract.md).

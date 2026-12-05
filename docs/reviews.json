@@ -3,7 +3,7 @@
   "reviews": [
     {
       "source": "Cargo.lock",
-      "sha256": "59d4f310b1f792ea9292fc249e73f4aec3d5b06b75fa85a6dd3cfd1a757874ce",
+      "sha256": "db8e7fcbe9e1191167a3add959a201dfc2088d4a6af3ae7533696eb17eea2bb4",
       "reviewer": "gemini agent review 2026-12-04 (Antigravity session; owner sample pending)",
       "notes": "Cargo-generated lockfile (format version 4) pinning 664 packages, including the consolidated workspace members humanymous-core, humanymous-runtime, humanymous-platform, the adapter, browser, CEF and CLI crates and their third-party dependencies. Re-reviewed 2026-11-18: the only change since the prior review adds the already-locked rustix 1.1.6 to the dependency list of humanymous-runtime-pilot (test/lab/runtime, a Unix-only target dependency for clearing close-on-exec on inherited witness pipes); the package count is unchanged and `cargo metadata --locked` resolves. It fixes resolution for --locked builds only; it is not install, OS-support or artifact qualification evidence. Re-reviewed 2026-11-18 (IP reputation feed): adds the already-locked ureq 3.5.1 to humanymous-cli's dependency list as an optional dependency of the ip-intel feature; no new package. Merge 2026-11-18 (codex/rust 4998af75 into claude/ip-reputation-feed): the merged lockfile carries both changes (ureq in humanymous-cli and rustix 1.1.6 in humanymous-runtime-pilot) and no other package change; cargo metadata --locked resolves. Re-reviewed 2026-11-18 for the PR #80 merge of codex/rust: on top of that, humanymous-attacker additionally depends on the already-locked base64 0.22.1, hex, hmac 0.12.1, sha2 0.10.9 and humanymous-runtime; no package added or version changed. Merge 2026-11-18 (codex/rust 4308ff47 into claude/ip-reputation-feed): the merged lockfile carries the ureq, rustix and humanymous-attacker dependency-list changes and no other package change. Re-reviewed 2026-11-18 for the merge of codex/rust into claude/b02-acme-issuer: the lockfile is the union of both sides and now pins 689 packages; the 25 packages beyond codex/rust are the B02 acme feature's optional instant-acme =0.8.5 (ring, hyper-rustls) and x509-parser =0.18.1 dependency trees of humanymous-runtime. cargo metadata --locked resolves and the --locked runtime builds and tests passed on this merge. Merge 2026-11-18 (codex/rust 4308ff47 into claude/b02-acme-issuer): the merged lockfile carries both branches' dependency-list changes and no other package change. Merge 2026-11-19 (PR #131 claude/b02-binary-wiring 8798db87, with stacked PR #68 and PR #69, into the merge train claude/fm11-train-2, which carries PR #74, PR #135, PR #140, PR #141, PR #143, PR #144 and PR #146 on codex/rust 6dc75989): git merged the lock file without conflict; the merged lock is the train's package set plus the B02 ACME, X.509 and their transitive packages, and cargo --locked accepts it for the runtime with all features and with acme,dev-self-signed; nothing else changed. Re-reviewed 2026-11-19 (claude/lab-tls-h2-gate, product-e2e TLS profile): humanymous-runtime-pilot (test/lab/runtime) additionally depends on the already-locked rcgen 0.14.10 and rustls 0.23.46, with the same pinned versions and features as humanymous-runtime, for the per-run lab CA minted inside the TLS Gate container and the driver's TLS client; no package added or version changed, and cargo --locked builds and tests the pilot. Re-reviewed 2026-11-25 (Dependabot #53 and #54, RustCrypto 0.11 port): the workspace moves to sha2 0.11.1 and hmac 0.13.0 with their RustCrypto 0.11 dependencies (digest 0.11, hybrid-array); hmac 0.12.1 is removed, and sha2 0.10.9 with digest 0.10.7 stays only as a dependency of the pinned meari crates. hex 0.4.3, already locked, joins the members that hash without it. cargo --locked builds the workspace. Re-reviewed 2026-11-25 (issue #190): the cef-rs git pin moves from 224a785 to bacdb41c17f30f4eca4a6f747586fbf7f280ab90, so exactly three packages change source and version: cef and cef-dll-sys 156.3.0+156.0.15 to 156.5.0+156.0.28, and download-cef 3.0.0 to 3.0.1, whose upstream fix 2c769e9 accepts a CEF builds index above the old 10 MiB JSON limit. No other package changed. Re-reviewed 2026-12-03: bumps cookie 0.18.2 to 0.18.3 (RUSTSEC-2026-0594) and url 2.5.7 to 2.5.9 with form_urlencoded 1.2.2 to 1.2.3 (RUSTSEC-2026-0592); cargo --locked resolves and tests pass. Re-reviewed 2026-12-04 (Dependabot #207 napi 3.16.2, #208 magnus 0.9.4, #209 keyring-core 1.1.0): dependency patch/minor bumps only; cargo --locked resolves and tests pass.",
       "pages": [
@@ -3854,7 +3854,7 @@
     },
     {
       "source": "crates/humanymous/Cargo.toml",
-      "sha256": "85212804285ac0e0c184040ba05a30f0e3448289936f1e0163cbfc95e3714b3b",
+      "sha256": "c3eed7cc14e51ce4ead90d00e8534ccb77c5b266c97db512c01db4e4854dc9ae",
       "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "Manifest for the humanymous facade package (description, readme ../../README.md, publish = [\"crates-io\"] in the first crates.io wave, autobins=false) whose only feature, adapter-go, optionally pulls humanymous-adapter-go from ../go-adapter with a registry version 0.1.0 beside the path; dev-dependencies are serde_json and toml =1.2.1 and lints are inherited from the workspace. Defaults are empty, so a default build does not include the Go adapter. Opening publication performs no upload.",
       "pages": [
@@ -3864,7 +3864,7 @@
     },
     {
       "source": "crates/humanymous/build-products.json",
-      "sha256": "3b215d9a1e1b3e0e157f28844069579444e3fb79c5d9f83d960bb824fd0004ce",
+      "sha256": "5cb508cf4f85ebe2e87a23bde9f8391a51cba17908c88a9e153b185d6f9fe45c",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Closed build-product manifest for the public humanymous facade (schema humanymous.build-products/1): package humanymous, lib target, profile rust-library, with allowed feature sets [] and [adapter-go] only. build_profile.rs tests that it matches the Cargo feature table. Reader page coverage is indirect.",
       "pages": [
@@ -3874,7 +3874,7 @@
     },
     {
       "source": "crates/humanymous/src/build_profile.rs",
-      "sha256": "ed459430c1919aaea62c164dd666e8d8d07ef921cd8a2edd874586c93215ab1c",
+      "sha256": "819dea9b8de077f75bb73bd097194517f08f319e44f7402215f449b5b61e7f27",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Closed admission for facade build requests. validate accepts only profile rust-library with no features or exactly [adapter-go]; unknown profiles, duplicates, combinations, empty strings and `default` fail closed. Tests pin build-products.json against Cargo.toml: two features, an empty default, adapter-go mapped to an optional dep, no dev-dependency on the Go adapter, and no bins, autobins or explicit lib. It does not intercept arbitrary Cargo invocations or prove feature closure of artifacts. Reader page coverage is indirect.",
       "pages": [
@@ -3884,12 +3884,22 @@
     },
     {
       "source": "crates/humanymous/src/lib.rs",
-      "sha256": "bbe62340da509b8cf14080af4402d966f54d21caa7082a095b0a3f2976a3a5ac",
+      "sha256": "a5672e5d363ba3cf629c309a9d78f64809809fce3d540e61d42762256d6bad51",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Public Rust library facade. It exposes build_profile and, only with feature adapter-go, re-exports the internal humanymous-adapter-go crate as humanymous::adapters::go with no automatic host initialization. The module docs say namespace availability is not host, native-provider or product qualification.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/explanation/which-piece-am-i-using.md"
+      ]
+    },
+    {
+      "source": "crates/humanymous/tests/facade.rs",
+      "sha256": "55eac392881e5a0df1c3bacd1bbff0274ece887e11c6ae835556253f9831f0de",
+      "reviewer": "gemini agent Phase 2 facade unification review 2026-12-05",
+      "notes": "Integration test verifying unified humanymous facade re-exports for core, runtime, collector, and adapters::go under --features full.",
+      "pages": [
+        "docs/start-here/developer.md",
+        "docs/reference/cli-config-policy.md"
       ]
     },
     {
@@ -7108,7 +7118,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/Cargo.toml",
-      "sha256": "82b8e21aadb802eecbcc428be1b7a0f585a4e43b9da764d4dc83df20276ad699",
+      "sha256": "fd5f481ca1508014ac7cd4761593a0cd7589b1925edaa54e3672429c6e595134",
       "reviewer": "gemini agent review 2026-12-05 (Antigravity session; owner sample pending)",
       "notes": "Runtime crate manifest declaring gateway/authority/audit/capture/network features, binaries (including loopback-only humanymous-demo), and integration tests including gateway-local-demo-e2e.",
       "pages": [

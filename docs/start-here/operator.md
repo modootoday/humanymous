@@ -12,10 +12,13 @@ The Rust `0.1.0` runtime has not completed full production deployment qualificat
 Do not expose an unqualified reference build to public traffic based on these
 preparation notes.
 
-An experimental loopback HTTP runtime, sealed audit startup and local artifact
-provisioning CLI now exist. They are bounded components, not an activated full
-Gate service. Read the [configuration profile](../reference/cli-config-policy.md)
-and [origin-credential exception](../reference/gate-origin-contract.md#experimental-loopback-runtime-exception)
+An experimental loopback HTTP runtime, sealed audit startup, and the unified
+`humanymous` CLI (`demo`, `posture`, `init`, `doctor`/`install`/`rollback`, and
+signed `service-*` commands) now exist. They are bounded components, not an
+activated full Gate service. Start locally with
+[the unified CLI quickstart](../tutorials/quickstart-monitor-mode.md), then read
+the [configuration profile](../reference/cli-config-policy.md) and
+[origin-credential exception](../reference/gate-origin-contract.md#experimental-loopback-runtime-exception)
 before choosing a fixture application.
 
 Prepare a dedicated lab with an origin that rejects direct bypass, a local
