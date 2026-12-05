@@ -124,16 +124,18 @@ pub fn check(root: &Path, base: &str, head: &str, enforce: bool) -> Result<()> {
 mod tests {
     use super::*;
     #[test]
-    fn committed_list_gates_workflows_scoring_go_and_itself() {
+    fn committed_list_gates_security_floor_and_allows_routine_auto_merge() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let config = crate::read_json(&root.join("scripts/ci/human-gated-paths.json")).unwrap();
         let changed = [
             ".github/workflows/ci.yml",
             "crates/sdk/humanymous-core/src/scoring/policy.rs",
-            "internal/foo/bar.go",
+            "crates/sdk/humanymous-runtime/src/audit/chain.rs",
+            "SECURITY.md",
             "scripts/ci/human-gated-paths.json",
             "Cargo.lock",
             "docs/how-to/x.md",
+            ".spec/sot/governance.sot.md",
             "crates/cli/src/main.rs",
             ".github/workflowsx",
         ];
@@ -142,9 +144,9 @@ mod tests {
             [
                 ".github/workflows/ci.yml",
                 "crates/sdk/humanymous-core/src/scoring/policy.rs",
-                "internal/foo/bar.go",
+                "crates/sdk/humanymous-runtime/src/audit/chain.rs",
+                "SECURITY.md",
                 "scripts/ci/human-gated-paths.json",
-                "Cargo.lock",
             ]
         );
     }
