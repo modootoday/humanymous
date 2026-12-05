@@ -1,6 +1,7 @@
 - {title: Overview, url: /}
 - title: Start here
   items:
+    - {title: Quickstart, url: /tutorials/quickstart-monitor-mode.html}
     - {title: Integrators, url: /start-here/integrator.html}
     - {title: Operators, url: /start-here/operator.html}
     - {title: Evaluators, url: /start-here/evaluator.html}

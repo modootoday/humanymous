@@ -30,4 +30,4 @@ claim is made, and unqualified surfaces remain explicitly separated below.
 - **Intentional detection ceiling**: Internally consistent real-browser automation operating at human pace cannot be reliably separated from legitimate traffic by client and network signals alone.
 - **Topology dependence**: Network fingerprints reflect the browser only when the inspection point receives the original encrypted connection; TLS-terminating intermediaries replace the browser fingerprint with their own.
 - **Component versus product qualification**: Unit tests, host-loopback runs, and single-component pilots never substitute for isolated Docker end-to-end product qualification or interactive human accessibility attestation.
-- **Machine provenance**: Exact commit SHAs, SHA-256 artifact digests, and CI run receipts are maintained in `.spec/evidence/` and `docs/reviews.json` rather than embedded in reader prose.
+- **Machine provenance**: Exact commit SHAs, SHA-256 artifact digests, and CI run receipts are maintained in `docs/reviews.json` and the repository's machine provenance ledger rather than embedded in reader prose.

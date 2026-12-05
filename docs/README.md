@@ -16,28 +16,32 @@ Apache-2.0 **Rust (1.99.1, edition 2024)** reference project (`0.1.0`). A cohere
 real browser operating at a person's pace can remain indistinguishable from
 legitimate use; no universal human or bot identification claim is made.
 
-**The `main` branch ships the pure Rust workspace (`0.1.0`).** A bounded
-loopback HTTP runtime, artifact-provisioning commands, defense-only posture
-doctor, native FFI and framework adapters, and WebAssembly browser-collection
-components are implemented. Full deployment combinations remain subject to
-explicit release qualification; source builds and component pilots are for an
-owned lab and do not constitute a production installation. See
+**The `main` branch ships the pure Rust workspace (`0.1.0`).** All local
+evaluation, website defense checks, native integration planning, runtime
+serving, and operational administration run through the single **`humanymous`**
+CLI (`crates/cli`), backed by the unified **`humanymous`** Rust library facade
+(`crates/humanymous`), WebAssembly browser collector, and native/framework
+adapters. Full deployment combinations remain subject to explicit release
+qualification; source builds and component pilots are for an owned lab and do
+not constitute a production installation. See
 [implementation status](reference/production-vs-reference.md) before evaluating
 or deploying any artifact.
 
 ## Choose a starting point
 
-| Your task | Start here |
+| Audience / task | Start here |
 | --- | --- |
-| Connect an application | [Integrator guide](start-here/integrator.md) |
-| Prepare an operating environment | [Operator guide](start-here/operator.md) |
+| Try the unified CLI locally (5 min) | [Quickstart tutorial](tutorials/quickstart-monitor-mode.md) |
+| Install in front of an existing server | [Operator guide](start-here/operator.md) |
+| Integrate into an application under development | [Integrator guide](start-here/integrator.md) |
 | Assess claims and limits | [Evaluator guide](start-here/evaluator.md) |
 | Contribute implementation evidence | [Developer guide](start-here/developer.md) |
 | Review personal-data handling | [Data-protection guide](start-here/compliance-dpo.md) |
 | Recover from a challenge | [Visitor help](help/why-am-i-seeing-this.md) |
 
-For a safe executable starting point, [inspect a native integration plan](tutorials/quickstart-monitor-mode.md).
-It prints an explicitly unqualified manifest without installing an SDK or service.
+For a safe executable starting point, follow the
+[unified CLI quickstart](tutorials/quickstart-monitor-mode.md) (`humanymous demo`,
+`humanymous check`, and `humanymous init`).
 
 ## Research and review
 

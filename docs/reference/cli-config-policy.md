@@ -61,7 +61,7 @@ unread stderr pressure, and late completion), observing exit codes 0, 74, 74,
 and 74 respectively. Writer entry and release of the parent's pipe ends were
 observed, and the outer controller observed the parent exit and an empty Job
 within the original cleanup deadline. Exact source provenance lives in
-`.spec/evidence/`.
+`docs/reviews.json` and the repository's machine provenance ledger.
 
 These are four subcases of one parent test. Runtime completion was simulated;
 the result does not prove a kernel-blocked write, SCM/account operations,
