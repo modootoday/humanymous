@@ -1,58 +1,64 @@
-//! Composition and strict argument handling for explicitly activated service commands.
+//! Composition and strict argument handling for the unified `humanymous` CLI.
 use humanymous_cli::{
+    Plan,
     release::{SignedRelease, parse_trust_key},
     service::{self, ServicePlan},
 };
 use std::{collections::BTreeMap, path::Path};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-pub(super) fn posture(arguments: Vec<String>) -> Result<()> {
+pub(super) fn check(arguments: Vec<String>) -> Result<()> {
     use humanymous_cli::posture::{SiteObservation, evaluate};
-    let mut args = arguments.into_iter();
-    match args.next().as_deref() {
-        Some("schema") if args.next().is_none() => {
+    let mut args = arguments.into_iter().peekable();
+    match args.peek().map(String::as_str) {
+        Some("--help" | "-h") | None => {
+            println!(
+                "humanymous check — defense-only 7-pillar website control evaluation\n\
+                 \n\
+                 USAGE:\n\
+                 \x20 humanymous check --input <observation.json>\n\
+                 \x20 humanymous check schema"
+            );
+            return Ok(());
+        }
+        Some("schema") => {
+            let _ = args.next();
+            if args.next().is_some() {
+                return Err("check schema takes no additional arguments".into());
+            }
             println!(
                 "{}",
                 serde_json::json!({
                     "schema_version": "humanymous.doctor.v1",
-                    "usage": "humanymous posture evaluate --input <observation.json>",
+                    "usage": "humanymous check --input <observation.json>",
                     "allowed_scopes": ["local_loopback", "owned_staging", "authorized_production"],
                     "required_fields": ["target_url", "scope", "observed_at_unix_s"]
                 })
             );
-            Ok(())
+            return Ok(());
         }
         Some("evaluate") => {
-            let mut input_path: Option<String> = None;
-            while let Some(flag) = args.next() {
-                match flag.as_str() {
-                    "--input" if input_path.is_none() => {
-                        input_path = Some(args.next().ok_or("--input requires a file path")?);
-                    }
-                    _ => return Err(format!("unknown or duplicate posture option: {flag}").into()),
-                }
-            }
-            let path = input_path.ok_or("--input <path> is required")?;
-            let raw = std::fs::read_to_string(&path)
-                .map_err(|e| format!("failed to read {path}: {e}"))?;
-            let obs: SiteObservation = serde_json::from_str(&raw)
-                .map_err(|e| format!("invalid SiteObservation JSON: {e}"))?;
-            let report = evaluate(&obs).map_err(|e| format!("evaluation failed: {e}"))?;
-            println!("{}", serde_json::to_string_pretty(&report)?);
-            Ok(())
+            let _ = args.next();
         }
-        Some("--help" | "-h") => {
-            println!(
-                "humanymous posture — Defense-only website automation-protection posture diagnostic\n\
-                 \n\
-                 USAGE:\n\
-                 \x20 humanymous posture schema\n\
-                 \x20 humanymous posture evaluate --input <observation.json>"
-            );
-            Ok(())
-        }
-        _ => Err("usage: humanymous posture schema | evaluate --input <observation.json>".into()),
+        _ => {}
     }
+
+    let mut input_path: Option<String> = None;
+    while let Some(flag) = args.next() {
+        match flag.as_str() {
+            "--input" if input_path.is_none() => {
+                input_path = Some(args.next().ok_or("--input requires a file path")?);
+            }
+            _ => return Err(format!("unknown or duplicate check option: {flag}").into()),
+        }
+    }
+    let path = input_path.ok_or("--input <path> is required")?;
+    let raw = std::fs::read_to_string(&path).map_err(|e| format!("failed to read {path}: {e}"))?;
+    let obs: SiteObservation =
+        serde_json::from_str(&raw).map_err(|e| format!("invalid SiteObservation JSON: {e}"))?;
+    let report = evaluate(&obs).map_err(|e| format!("evaluation failed: {e}"))?;
+    println!("{}", serde_json::to_string_pretty(&report)?);
+    Ok(())
 }
 
 pub(super) fn init(arguments: Vec<String>) -> Result<()> {
@@ -60,12 +66,19 @@ pub(super) fn init(arguments: Vec<String>) -> Result<()> {
         arguments::{self, Command},
         manifest, storage,
     };
-    if matches!(arguments.first().map(String::as_str), Some("--help" | "-h")) {
+    if matches!(
+        arguments.first().map(String::as_str),
+        Some("--help" | "-h") | None
+    ) {
         println!(
-            "humanymous init --framework electron|tauri|winit|dotnet|qt|flutter\n\
-             \x20 [--target TRIPLE] [--runtime-version VERSION]\n\
-             \x20 [--workspace ABSOLUTE_LOCAL_DIRECTORY] [--output humanymous-native.json]\n\
-             \x20 [--dry-run | --write]\n\
+            "humanymous init — generate deterministic native integration plan\n\
+             \n\
+             USAGE:\n\
+             \x20 humanymous init --framework electron|tauri|winit|dotnet|qt|flutter\n\
+             \x20   [--target TRIPLE] [--runtime-version VERSION]\n\
+             \x20   [--workspace ABSOLUTE_LOCAL_DIRECTORY] [--output humanymous-native.json]\n\
+             \x20   [--dry-run | --write]\n\
+             \n\
              Default: stdout dry-run, no filesystem access. --write creates one new manifest on Windows."
         );
         return Ok(());
@@ -161,7 +174,11 @@ pub(super) fn demo(arguments: Vec<String>) -> Result<()> {
             }
             "--help" | "-h" => {
                 println!(
-                    "usage: humanymous demo [--core-addr 127.0.0.1:8080] [--admin-addr 127.0.0.1:8445] [--web-dir web] [--state-dir PATH] [--node-id ID] [--print-dev-tokens]"
+                    "humanymous demo — launch loopback demo server and authenticated admin console\n\
+                     \n\
+                     USAGE:\n\
+                     \x20 humanymous demo [--core-addr 127.0.0.1:8080] [--admin-addr 127.0.0.1:8445]\n\
+                     \x20   [--web-dir web] [--state-dir PATH] [--node-id ID] [--print-dev-tokens]"
                 );
                 return Ok(());
             }
@@ -200,6 +217,328 @@ pub(super) fn demo(arguments: Vec<String>) -> Result<()> {
 }
 
 #[cfg(feature = "runtime-service")]
+pub(super) fn serve(arguments: Vec<String>) -> Result<()> {
+    match arguments.first().map(String::as_str) {
+        Some("--help" | "-h") | None => {
+            println!(
+                "humanymous serve — run Gate/Core HTTP runtime or signed runtime host\n\
+                 \n\
+                 USAGE:\n\
+                 \x20 humanymous serve --stdin [core | attestation-provision | attestation-answer]\n\
+                 \x20 humanymous serve --plan PATH --plan-sha256 DIGEST"
+            );
+            Ok(())
+        }
+        Some("--stdin") => serve_stdin(&arguments[1..]),
+        _ => runtime_host(arguments),
+    }
+}
+
+#[cfg(feature = "runtime-service")]
+fn serve_stdin(mode_args: &[String]) -> Result<()> {
+    use humanymous_runtime::gateway::{
+        attestation,
+        core_server::role::{CoreService, core_tls, read_role},
+        logging::{OperationalLogger, emit_gate_fatal, fatal_class},
+        service::{
+            CONTAINER_SECRET_CONFIG_PATH, ServiceHost, read_configuration_from_stdin_or_secret,
+        },
+        startup::inherited_witness,
+        tls::listener,
+    };
+    use std::io::{self, IsTerminal, Read, Write};
+
+    if io::stdin().is_terminal() || io::stdout().is_terminal() {
+        return Err("private inherited configuration/readiness pipes required".into());
+    }
+    match mode_args
+        .iter()
+        .map(String::as_str)
+        .collect::<Vec<_>>()
+        .as_slice()
+    {
+        [] => {}
+        [mode @ ("attestation-provision" | "attestation-answer")] => {
+            let mut request = Vec::new();
+            io::stdin()
+                .lock()
+                .take(8_193)
+                .read_to_end(&mut request)
+                .map_err(|_| "attestation request pipe")?;
+            let output = match *mode {
+                "attestation-provision" => attestation::provision(&request),
+                _ => attestation::answer(&request),
+            }
+            .map_err(|refusal| refusal.code())?;
+            let mut stdout = io::stdout().lock();
+            stdout
+                .write_all(&output)
+                .and_then(|_| stdout.write_all(b"\n"))
+                .and_then(|_| stdout.flush())
+                .map_err(|_| "attestation output pipe")?;
+            return Ok(());
+        }
+        ["core"] => {
+            let role = read_role(io::stdin().lock()).map_err(|_| "core configuration")?;
+            let mut tls = role
+                .tls
+                .as_ref()
+                .map(listener::prepare)
+                .transpose()
+                .map_err(|error| error.code())?;
+            let runtime = tokio::runtime::Builder::new_multi_thread()
+                .worker_threads(2)
+                .enable_all()
+                .build()?;
+            return runtime.block_on(async move {
+                let service = CoreService::bind(
+                    &role,
+                    tls.as_ref().map(core_tls),
+                    std::sync::Arc::new(std::time::SystemTime::now),
+                )
+                .await
+                .map_err(|_| "core startup")?;
+                let maintenance = tls
+                    .as_mut()
+                    .and_then(listener::PreparedTls::start_maintenance);
+                {
+                    let mut ready = service.readiness().clone();
+                    if let Some(tls) = &tls {
+                        ready["tls_mode"] = serde_json::Value::from(tls.mode());
+                    }
+                    let mut stdout = io::stdout().lock();
+                    serde_json::to_writer(&mut stdout, &ready)?;
+                    stdout.write_all(b"\n")?;
+                    stdout.flush()?;
+                }
+                let stopped = service.run(std::future::pending()).await;
+                if let Some(maintenance) = maintenance {
+                    maintenance.abort();
+                }
+                stopped.map_err(|_| "core stopped".into())
+            });
+        }
+        _ => {
+            return Err(
+                "usage: humanymous serve --stdin [core|attestation-provision|attestation-answer]"
+                    .into(),
+            );
+        }
+    }
+
+    let since_epoch = || {
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap_or_default()
+    };
+    let mut log: Option<std::sync::Arc<std::sync::Mutex<OperationalLogger>>> = None;
+    let run_gate = |log: &mut Option<std::sync::Arc<std::sync::Mutex<OperationalLogger>>>| -> std::result::Result<(), &'static str> {
+        let config = read_configuration_from_stdin_or_secret(
+            io::stdin().lock(),
+            Path::new(CONTAINER_SECRET_CONFIG_PATH),
+        )
+        .map_err(|_| "configuration pipe")?;
+        if let Some(logging) = &config.logging {
+            let mut logger = logging
+                .open(
+                    env!("CARGO_PKG_VERSION"),
+                    &config.audit.node_id,
+                    Box::new(io::stderr()),
+                )
+                .map_err(|refusal| refusal.code())?;
+            logging.emit_configured(&mut logger, since_epoch());
+            *log = Some(std::sync::Arc::new(std::sync::Mutex::new(logger)));
+        }
+        let mut tls = config
+            .tls
+            .as_ref()
+            .map(listener::prepare)
+            .transpose()
+            .map_err(|error| error.code())?;
+        let witness = inherited_witness(&config).map_err(|_| "witness input")?;
+        let shared_log = log.clone();
+        let runtime = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(2)
+            .enable_all()
+            .build()
+            .map_err(|_| "runtime")?;
+        runtime.block_on(async move {
+            let host = ServiceHost::bind_with_logger(
+                config,
+                witness,
+                tls.as_ref().map(listener::PreparedTls::server_config),
+                shared_log,
+            )
+            .await
+            .map_err(|_| "service startup")?;
+            let maintenance = tls
+                .as_mut()
+                .and_then(listener::PreparedTls::start_maintenance);
+            {
+                let mut stdout = io::stdout().lock();
+                match &tls {
+                    Some(tls) => {
+                        let mut ready =
+                            serde_json::to_value(host.readiness()).map_err(|_| "readiness pipe")?;
+                        ready["tls_mode"] = serde_json::Value::from(tls.mode());
+                        serde_json::to_writer(&mut stdout, &ready)
+                    }
+                    None => serde_json::to_writer(&mut stdout, host.readiness()),
+                }
+                .map_err(|_| "readiness pipe")?;
+                stdout
+                    .write_all(b"\n")
+                    .and_then(|_| stdout.flush())
+                    .map_err(|_| "readiness pipe")?;
+            }
+            let (_sender, receiver) = tokio::sync::watch::channel(None);
+            let stopped = host.run(receiver).await;
+            if let Some(maintenance) = maintenance {
+                maintenance.abort();
+            }
+            stopped.map(|_| ()).map_err(|_| "service stopped")
+        })
+    };
+
+    if let Err(error) = run_gate(&mut log) {
+        if let Some(logger) = log.as_ref() {
+            let mut guard = logger
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            emit_gate_fatal(&mut guard, since_epoch(), fatal_class(error));
+        }
+        return Err(error.into());
+    }
+    Ok(())
+}
+
+#[cfg(feature = "runtime-service")]
+pub(super) fn authority(arguments: Vec<String>) -> Result<()> {
+    use humanymous_runtime::authority::{
+        configuration::{Configuration, UnlockSource},
+        decision::{ApplicationHttp, Authority},
+        transport::Listener,
+    };
+    use std::io::{self, IsTerminal, Read, Write};
+
+    if matches!(arguments.first().map(String::as_str), Some("--help" | "-h")) {
+        println!(
+            "humanymous authority — run private-pipe local adapter authority daemon\n\
+             \n\
+             USAGE:\n\
+             \x20 humanymous authority < config.json\n\
+             \n\
+             Requires private inherited stdin/stdout pipes; takes no command-line secrets."
+        );
+        return Ok(());
+    }
+    if !arguments.is_empty() || io::stdin().is_terminal() || io::stdout().is_terminal() {
+        return Err(
+            "private inherited stdin/stdout pipes required; no command-line secrets".into(),
+        );
+    }
+    let mut input = zeroize::Zeroizing::new(Vec::new());
+    io::stdin()
+        .take(65_537)
+        .read_to_end(&mut input)
+        .map_err(|_| "configuration pipe failed")?;
+    if input.len() > 65_536 {
+        return Err("configuration budget exceeded".into());
+    }
+    let mut config: Configuration =
+        serde_json::from_slice(&input).map_err(|_| "invalid configuration JSON")?;
+    input.fill(0);
+    config.validate().map_err(|_| "invalid configuration")?;
+    let audit_source = match config.audit.keys.as_ref().map(|keys| &keys.unlock) {
+        None => "inline-component-nonproduction",
+        Some(UnlockSource::InheritedPrivatePipe { .. }) => {
+            "sealed-inherited-private-pipe-external-provenance-required"
+        }
+        Some(UnlockSource::OsServiceStore { .. }) => "sealed-os-service-store",
+    };
+    let log =
+        humanymous_runtime::authority::startup::open_audit(&mut config.audit, &config.peer, None)?;
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .max_blocking_threads(128)
+        .enable_all()
+        .build()?;
+    runtime.block_on(async move {
+        let listener = Listener::bind(&config).map_err(|_| "restricted IPC bind failed")?;
+        let (capacity, rate, timeout) =
+            (config.capacity, config.rate_per_second, config.timeout_ms);
+        let endpoint = config.endpoint.clone();
+        let profile = config.capability_manifest();
+        let authority = Authority::new(config, Default::default(), Box::new(ApplicationHttp), log)
+            .map_err(|_| "authority startup failed")?;
+        let ready = serde_json::json!({
+            "protocol": "humanymous.adapter/0.1",
+            "endpoint": endpoint,
+            "credential": authority.credential(),
+            "qualification": "experimental-local-authority",
+            "profile": profile,
+            "audit_source": audit_source,
+            "external_parent_attested": false
+        });
+        let mut stdout = io::stdout().lock();
+        serde_json::to_writer(&mut stdout, &ready)?;
+        stdout.write_all(b"\n")?;
+        stdout.flush()?;
+        drop(stdout);
+        listener
+            .serve(authority, capacity, rate, timeout)
+            .await
+            .map_err(|_| "IPC service stopped".into())
+    })
+}
+
+#[cfg(feature = "runtime-service")]
+pub(super) fn audit(arguments: Vec<String>) -> Result<()> {
+    let mut args = arguments.into_iter();
+    match args.next().as_deref() {
+        Some("--help" | "-h") | None => {
+            println!(
+                "humanymous audit — supervised tamper-evident audit services\n\
+                 \n\
+                 USAGE:\n\
+                 \x20 humanymous audit witness   Run private-pipe durable checkpoint witness\n\
+                 \x20 humanymous audit retain    Run verification-only control-anchor retainer"
+            );
+            Ok(())
+        }
+        Some("witness") if args.next().is_none() => {
+            #[cfg(any(unix, windows))]
+            {
+                humanymous_runtime::audit::checkpoint::service::serve(
+                    std::io::BufReader::new(std::io::stdin().lock()),
+                    std::io::stdout().lock(),
+                )
+                .map_err(|_| "witness service unavailable".into())
+            }
+            #[cfg(not(any(unix, windows)))]
+            {
+                Err("witness service unsupported on this platform".into())
+            }
+        }
+        Some("retain") if args.next().is_none() => {
+            #[cfg(any(unix, windows))]
+            {
+                humanymous_runtime::audit::control::retention_service::serve(
+                    std::io::BufReader::new(std::io::stdin().lock()),
+                    std::io::stdout().lock(),
+                )
+                .map_err(|_| "control retention service unavailable".into())
+            }
+            #[cfg(not(any(unix, windows)))]
+            {
+                Err("control retention service unsupported on this platform".into())
+            }
+        }
+        _ => Err("usage: humanymous audit witness | retain".into()),
+    }
+}
+
+#[cfg(feature = "runtime-service")]
 pub(super) fn runtime_host(arguments: Vec<String>) -> Result<()> {
     let mut arguments = arguments.into_iter();
     let (mut plan, mut digest) = (None, None);
@@ -221,11 +560,31 @@ pub(super) fn runtime_host(arguments: Vec<String>) -> Result<()> {
     Ok(())
 }
 
-/// `humanymous custody-init --directory PATH [--owner-sid SID]`: create
+#[cfg(feature = "runtime-service")]
+pub(super) fn keys_group(arguments: Vec<String>) -> Result<()> {
+    let mut args = arguments.into_iter();
+    match args.next().as_deref() {
+        Some("--help" | "-h") | None => {
+            println!(
+                "humanymous keys — manage sealed audit key custody\n\
+                 \n\
+                 USAGE:\n\
+                 \x20 humanymous keys init --directory PATH [--owner-sid SID]\n\
+                 \n\
+                 Creates keys.sealed once in an owner-only directory, reading the passphrase from stdin."
+            );
+            Ok(())
+        }
+        Some("init") => custody_init(args.collect()),
+        _ => Err("usage: humanymous keys init --directory PATH [--owner-sid SID]".into()),
+    }
+}
+
+/// `humanymous keys init --directory PATH [--owner-sid SID]`: create
 /// `keys.sealed` once in an owner-only directory, reading the passphrase
 /// exclusively from stdin.
 #[cfg(feature = "runtime-service")]
-pub(super) fn custody_init(arguments: Vec<String>) -> Result<()> {
+fn custody_init(arguments: Vec<String>) -> Result<()> {
     let mut arguments = arguments.into_iter();
     let mut directory = None;
     #[cfg(windows)]
@@ -239,7 +598,7 @@ pub(super) fn custody_init(arguments: Vec<String>) -> Result<()> {
             "--owner-sid" if owner_sid.is_none() => {
                 owner_sid = Some(arguments.next().ok_or("--owner-sid value required")?)
             }
-            _ => return Err("unknown or duplicate custody-init option".into()),
+            _ => return Err("unknown or duplicate keys init option".into()),
         }
     }
     let directory = directory.ok_or("--directory required")?;
@@ -255,6 +614,70 @@ pub(super) fn custody_init(arguments: Vec<String>) -> Result<()> {
     Ok(())
 }
 
+pub(super) fn artifact_group(arguments: Vec<String>) -> Result<()> {
+    let mut args = arguments.into_iter();
+    let Some(action) = args.next() else {
+        println!(
+            "humanymous artifact — manage local release artifact installation\n\
+             \n\
+             USAGE:\n\
+             \x20 humanymous artifact verify|install|rollback --artifact PATH --destination PATH --sha256 DIGEST --local-management-verified [--dry-run]"
+        );
+        return Ok(());
+    };
+    if matches!(action.as_str(), "--help" | "-h") {
+        println!(
+            "humanymous artifact — manage local release artifact installation\n\
+             \n\
+             USAGE:\n\
+             \x20 humanymous artifact verify|install|rollback --artifact PATH --destination PATH --sha256 DIGEST --local-management-verified [--dry-run]"
+        );
+        return Ok(());
+    }
+    if !["verify", "install", "rollback"].contains(&action.as_str()) {
+        return Err("usage: humanymous artifact verify|install|rollback --artifact PATH --destination PATH --sha256 DIGEST --local-management-verified [--dry-run]".into());
+    }
+    let (mut artifact, mut destination, mut digest) = (None, None, None);
+    let (mut verified, mut dry) = (false, false);
+    while let Some(flag) = args.next() {
+        match flag.as_str() {
+            "--artifact" if artifact.is_none() => {
+                artifact = Some(args.next().ok_or("artifact value required")?)
+            }
+            "--destination" if destination.is_none() => {
+                destination = Some(args.next().ok_or("destination value required")?)
+            }
+            "--sha256" if digest.is_none() => {
+                digest = Some(args.next().ok_or("digest value required")?)
+            }
+            "--local-management-verified" if !verified => verified = true,
+            "--dry-run" if !dry => dry = true,
+            _ => return Err("unsupported or duplicate provisioning option".into()),
+        }
+    }
+    println!(
+        "os={} arch={} service=none",
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    );
+    let plan = Plan::inspect(
+        Path::new(&artifact.ok_or("--artifact required")?),
+        Path::new(&destination.ok_or("--destination required")?),
+        &digest.ok_or("--sha256 required")?,
+        verified,
+    )?;
+    println!("{}", plan.describe());
+    if action == "verify" || dry {
+        println!("prerequisites passed; read-only");
+    } else if action == "install" {
+        println!("changed={}", plan.install()?);
+    } else {
+        plan.rollback()?;
+        println!("removed verified installation");
+    }
+    Ok(())
+}
+
 /// `humanymous ip-intel update|sources|inspect`: composition only; see
 /// `humanymous_cli::ip_intel` and `sot:root/ip-reputation`.
 #[cfg(feature = "ip-intel")]
@@ -266,6 +689,17 @@ pub(super) fn ip_intel(arguments: Vec<String>) -> Result<()> {
         .map_err(|_| "clock unavailable")?
         .as_secs();
     match arguments.next().as_deref() {
+        Some("--help" | "-h") | None => {
+            println!(
+                "humanymous ip-intel — manage IP intelligence snapshots\n\
+                 \n\
+                 USAGE:\n\
+                 \x20 humanymous ip-intel sources\n\
+                 \x20 humanymous ip-intel inspect PATH\n\
+                 \x20 humanymous ip-intel update --output PATH [--repository DIR] [--source NAME]... [--input NAME=PATH]... [--url NAME=URL]... [--offline] [--allow-unpinned-checkout]"
+            );
+            Ok(())
+        }
         Some("sources") if arguments.next().is_none() => {
             println!("{}", serde_json::to_string_pretty(&ip_intel::registry())?);
             Ok(())
@@ -367,19 +801,47 @@ fn options(arguments: Vec<String>) -> Result<(BTreeMap<String, String>, bool, bo
     Ok((values, activate, dry))
 }
 
-pub(super) fn service(command: &str, arguments: Vec<String>) -> Result<()> {
-    if ![
-        "service-plan",
-        "service-install",
-        "service-upgrade",
-        "service-doctor",
-        "service-rollback",
-        "service-remove",
-    ]
-    .contains(&command)
-    {
-        return Err("unknown service command".into());
+pub(super) fn service_group(arguments: Vec<String>) -> Result<()> {
+    let mut args = arguments.into_iter();
+    let Some(action) = args.next() else {
+        println!(
+            "humanymous service — manage signed OS service lifecycle\n\
+             \n\
+             USAGE:\n\
+             \x20 humanymous service plan|install|upgrade --manifest PATH --signature HEX --trust-key HEX --artifact PATH --destination PATH [--activate | --dry-run]\n\
+             \x20 humanymous service status --destination PATH --trust-key HEX\n\
+             \x20 humanymous service rollback|remove --destination PATH --trust-key HEX [--activate | --dry-run]"
+        );
+        return Ok(());
+    };
+    if matches!(action.as_str(), "--help" | "-h") {
+        println!(
+            "humanymous service — manage signed OS service lifecycle\n\
+             \n\
+             USAGE:\n\
+             \x20 humanymous service plan|install|upgrade --manifest PATH --signature HEX --trust-key HEX --artifact PATH --destination PATH [--activate | --dry-run]\n\
+             \x20 humanymous service status --destination PATH --trust-key HEX\n\
+             \x20 humanymous service rollback|remove --destination PATH --trust-key HEX [--activate | --dry-run]"
+        );
+        return Ok(());
     }
+    let internal =
+        match action.as_str() {
+            "plan" => "service-plan",
+            "install" => "service-install",
+            "upgrade" => "service-upgrade",
+            "status" => "service-doctor",
+            "rollback" => "service-rollback",
+            "remove" => "service-remove",
+            _ => return Err(
+                "unknown service subcommand (expected plan|install|upgrade|status|rollback|remove)"
+                    .into(),
+            ),
+        };
+    service(internal, args.collect())
+}
+
+fn service(command: &str, arguments: Vec<String>) -> Result<()> {
     let (mut options, activate, dry) = options(arguments)?;
     let destination = options
         .remove("--destination")
@@ -396,7 +858,7 @@ pub(super) fn service(command: &str, arguments: Vec<String>) -> Result<()> {
         }
         if command == "service-doctor" {
             if activate || dry {
-                return Err("service-doctor does not accept --activate or --dry-run".into());
+                return Err("service status does not accept --activate or --dry-run".into());
             }
             let report = service::doctor(root, key)?;
             println!("{}", serde_json::to_string(&report)?);
@@ -429,7 +891,7 @@ pub(super) fn service(command: &str, arguments: Vec<String>) -> Result<()> {
     }
     if command == "service-plan" || dry {
         if activate {
-            return Err("service-plan cannot activate".into());
+            return Err("service plan cannot activate".into());
         }
         println!("{}", plan.describe());
     } else if command == "service-install" {
@@ -490,8 +952,6 @@ mod tests {
             &["--output", "a", "--url", "x=1", "--url", "x=2"],
             &["--output", "a", "--unknown"],
             &["--output", "a", "--offline", "--offline"],
-            // A source named twice, an unknown source, and --url for a source
-            // with a fixed or pinned endpoint are refused, never ignored.
             &[
                 "--output",
                 "a",

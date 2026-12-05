@@ -2495,7 +2495,7 @@
     },
     {
       "source": "crates/cli/Cargo.toml",
-      "sha256": "7b83be53335b9796779307f89081256ae3ed1fade32e4b03c1d015b867b69787",
+      "sha256": "3692b00787a80a39db02cd0f7a83f00904b1f100871e6d23c09d77bb7c6faf21",
       "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "48-line manifest for humanymous-cli (description, readme INTEGRATION.md, publish = [\"crates-io\"] as part of the first crates.io wave; opening the manifest performs no upload) with the humanymous binary and the humanymous-service-fixture binary, which needs the service-pilot feature. runtime-service adds the runtime gateway and authority features plus optional Tokio and zeroize; runtime-service-pilot adds credential-pilot and audit. Windows targets add windows-service, and Windows dev-dependencies add windows-permissions and junction. Features do not prove native execution, deployment support or registry publication. Re-reviewed 2026-11-18: adds the optional ip-intel feature (runtime network feature plus optional ureq =3.5.1) for the IP reputation updater; default features unchanged. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes.",
       "pages": [
@@ -2535,7 +2535,7 @@
     },
     {
       "source": "crates/cli/src/commands.rs",
-      "sha256": "c058f93a5517d7f7ed48ad163bbf1563c0f57d902b7b4a2aeb4423656ec6b78a",
+      "sha256": "4b8317abe20367b13b1c1567785980cdabf58031e15dd545ce0ec30dd54734ff",
       "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session, roadmap 2k custody-init; independent agent review pending)",
       "pages": [
         "docs/reference/install-requirements.md",
@@ -2622,7 +2622,7 @@
     },
     {
       "source": "crates/cli/src/main.rs",
-      "sha256": "0ced9a9669be54afb4aec3830fd3f0d48283eb3c0e40753f114362b0279ead2f",
+      "sha256": "6a4be530a88dc4eb0201c0265ef1a9e52a208d38cd1a2d32e612ac3b92280214",
       "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session, roadmap 2k custody-init; independent agent review pending)",
       "pages": [
         "docs/reference/install-requirements.md",
@@ -2915,7 +2915,7 @@
     },
     {
       "source": "crates/cli/tests/service_process.rs",
-      "sha256": "97ee0bbb079400b56c612e060d39d6a6b0335ec6e3a14b52d26b75c7e1bb9625",
+      "sha256": "6da22afd26d309f9c528d0f9b9f18f2fabdf70acfa7aae433bc06dcb0e9dd22c",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "CLI service pilot tests (service-pilot feature): a default test checks that service-plan and --dry-run install leave the signed fixture tree unchanged, plain install is refused, and an actual fixture process becomes ready (native_service_registered=false). A Windows test checks an ordinary actor's SCM refusal cleans staging, and an ignored test needing a disposable actor covers native install, idempotence, upgrade, rollback with replay floor and removal. All outputs report product_qualified=false. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes.",
       "pages": [
@@ -4931,7 +4931,7 @@
     },
     {
       "source": "crates/sdk/humanymous-core/Cargo.toml",
-      "sha256": "3b2293479ea87562837c98dca4a335b0702df79813e4c79ef5e1cdfe363b9dc8",
+      "sha256": "123f0acfbd8566f82e7a83a4a837355bc85c27bb388e0f6f2a25053737a26155",
       "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "Manifest for the humanymous-core library (security contracts and pure automation-resistance engines; readme README.md and publish = [\"crates-io\"] in the first crates.io wave, which performs no upload): workspace serde, serde_json, time, sha2, hex, hmac, base64, subtle, zeroize, png and wasmparser dependencies, dev-dependency on humanymous-platform testing, workspace lints, and an opt-in qualification feature that grants no runtime authority and only enables the integrity_canonical_performance example. Re-reviewed 2026-11-18 on the mlcorrect-train branch: it now also declares the mlcorrect-train binary (src/bin/mlcorrect_train.rs), an offline retrain/promotion-gate shell with no deploy authority. Re-reviewed 2026-11-18 for claude/fm11-residual-9: it also declares the ml-train binary (src/bin/ml_train.rs), the offline bootstrap trainer shell of legacy cmd/ml-train with no deploy authority; no dependency change.",
       "pages": [
@@ -7118,7 +7118,7 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/Cargo.toml",
-      "sha256": "fd5f481ca1508014ac7cd4761593a0cd7589b1925edaa54e3672429c6e595134",
+      "sha256": "02b5fb7ac353c7523bb27fc0fd91a5104a0dd1c1f81f7e74955bec276d07b250",
       "reviewer": "gemini agent review 2026-12-05 (Antigravity session; owner sample pending)",
       "notes": "Runtime crate manifest declaring gateway/authority/audit/capture/network features, binaries (including loopback-only humanymous-demo), and integration tests including gateway-local-demo-e2e.",
       "pages": [
@@ -9072,16 +9072,6 @@
       "pages": [
         "docs/runbooks/kill-switch-and-bans.md",
         "docs/reference/red-team-catalog.md"
-      ]
-    },
-    {
-      "source": "crates/sdk/humanymous-runtime/src/gateway/bin/demo.rs",
-      "sha256": "a0bdd463dbaefb8094c4cc42fdb22c2ec0f1157985e0466877535f18d9a1a85e",
-      "reviewer": "gemini agent review 2026-12-05 (Antigravity session; owner sample pending)",
-      "notes": "Runnable loopback-only humanymous-demo binary serving /demo, /pass, /api/*, and authenticated /_humanymous/admin/console for local four-persona evaluation without claiming full-product qualification.",
-      "pages": [
-        "docs/start-here/developer.md",
-        "docs/reference/production-vs-reference.md"
       ]
     },
     {

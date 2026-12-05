@@ -12,8 +12,9 @@ autobins = false
 default-run = "humanymous"
 
 [features]
+default = ["runtime-service"]
 service-pilot = []
-runtime-service = ["humanymous-runtime/gateway", "humanymous-runtime/authority", "dep:tokio", "dep:zeroize"]
+runtime-service = ["humanymous-runtime/gateway", "humanymous-runtime/authority", "humanymous-runtime/audit", "dep:tokio", "dep:zeroize"]
 ip-intel = ["humanymous-runtime/network", "dep:ureq"]
 runtime-service-pilot = ["runtime-service", "humanymous-runtime/credential-pilot", "humanymous-runtime/audit"]
 

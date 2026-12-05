@@ -1,5 +1,4 @@
-//! Local provisioning command composition root.
-use humanymous_cli::Plan;
+//! Unified `humanymous` CLI composition root.
 mod commands;
 
 fn print_help() {
@@ -9,21 +8,27 @@ fn print_help() {
          USAGE:\n\
          \x20 humanymous <COMMAND> [OPTIONS]\n\
          \n\
-         COMMANDS:\n\
-         \x20 demo          Launch local loopback demo + authenticated admin console (requires runtime-service)\n\
-         \x20 posture       Evaluate website automation-protection posture (schema | evaluate --input PATH)\n\
-         \x20 init          Generate deterministic native embedding plan (--framework electron|tauri|winit|dotnet|qt|flutter)\n\
-         \x20 doctor        Inspect local release artifact prerequisites (read-only)\n\
-         \x20 install       Install verified local release artifact\n\
-         \x20 rollback      Remove verified local release installation\n\
-         \x20 service-*     Manage OS service lifecycle (service-plan|install|upgrade|doctor|rollback|remove)\n\
-         \x20 runtime-host  Run signed runtime service host plan (requires runtime-service)\n\
-         \x20 custody-init  Initialize sealed audit key custody (requires runtime-service)\n\
-         \x20 ip-intel      Manage IP intelligence snapshots (requires ip-intel)\n\
+         GETTING STARTED:\n\
+         \x20 demo        Launch local loopback demo + authenticated admin console\n\
+         \x20 check       Evaluate website defense controls (--input PATH | schema)\n\
+         \x20 init        Generate deterministic native integration plan (--framework ...)\n\
+         \n\
+         RUNTIME & DAEMONS:\n\
+         \x20 serve       Run Gate/Core HTTP runtime (--stdin | --plan PATH --plan-sha256 DIGEST)\n\
+         \x20 authority   Run private-pipe local adapter authority daemon\n\
+         \x20 audit       Run supervised audit services (witness | retain)\n\
+         \n\
+         OPERATIONS:\n\
+         \x20 service     Manage signed OS service lifecycle (plan|install|upgrade|status|rollback|remove)\n\
+         \x20 artifact    Manage local release artifact (verify|install|rollback)\n\
+         \x20 keys        Manage sealed audit key custody (init)\n\
+         \x20 ip-intel    Manage IP intelligence snapshots (sources|update|inspect)\n\
          \n\
          OPTIONS:\n\
          \x20 -h, --help     Print this help message\n\
-         \x20 -V, --version  Print version information",
+         \x20 -V, --version  Print version information\n\
+         \n\
+         Run `humanymous <COMMAND> --help` for subcommand details.",
         env!("CARGO_PKG_VERSION")
     );
 }
@@ -31,107 +36,94 @@ fn print_help() {
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let command = args.next().ok_or(
-        "usage: humanymous demo|posture|init|doctor|install|rollback|service-*|runtime-host|custody-init|ip-intel [--help]",
+        "usage: humanymous demo|check|init|serve|authority|audit|service|artifact|keys|ip-intel [--help]",
     )?;
-    if matches!(command.as_str(), "--help" | "-h" | "help") {
-        print_help();
-        return Ok(());
-    }
-    if matches!(command.as_str(), "--version" | "-V") {
-        println!("humanymous {}", env!("CARGO_PKG_VERSION"));
-        return Ok(());
-    }
-    if command == "posture" {
-        return commands::posture(args.collect());
-    }
-    if command == "init" {
-        return commands::init(args.collect());
-    }
-    if command == "demo" {
-        #[cfg(feature = "runtime-service")]
-        {
-            return commands::demo(args.collect());
+    match command.as_str() {
+        "--help" | "-h" | "help" => {
+            print_help();
+            Ok(())
         }
-        #[cfg(not(feature = "runtime-service"))]
-        {
-            return Err("runtime-service feature is required".into());
+        "--version" | "-V" => {
+            println!("humanymous {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
         }
-    }
-    if command == "runtime-host" {
-        #[cfg(feature = "runtime-service")]
-        {
-            return commands::runtime_host(args.collect());
-        }
-        #[cfg(not(feature = "runtime-service"))]
-        {
-            return Err("runtime-service feature is required".into());
-        }
-    }
-    if command == "custody-init" {
-        #[cfg(feature = "runtime-service")]
-        {
-            return commands::custody_init(args.collect());
-        }
-        #[cfg(not(feature = "runtime-service"))]
-        {
-            return Err("runtime-service feature is required".into());
-        }
-    }
-    if command == "ip-intel" {
-        #[cfg(feature = "ip-intel")]
-        {
-            return commands::ip_intel(args.collect());
-        }
-        #[cfg(not(feature = "ip-intel"))]
-        {
-            return Err("ip-intel feature is required".into());
-        }
-    }
-    if command.starts_with("service-") {
-        return commands::service(&command, args.collect());
-    }
-    if !["doctor", "install", "rollback"].contains(&command.as_str()) {
-        return Err("unknown command".into());
-    }
-    let (mut artifact, mut destination, mut digest) = (None, None, None);
-    let (mut verified, mut dry) = (false, false);
-    while let Some(flag) = args.next() {
-        match flag.as_str() {
-            "--artifact" if artifact.is_none() => {
-                artifact = Some(args.next().ok_or("artifact value required")?)
+        "demo" => {
+            #[cfg(feature = "runtime-service")]
+            {
+                commands::demo(args.collect())
             }
-            "--destination" if destination.is_none() => {
-                destination = Some(args.next().ok_or("destination value required")?)
+            #[cfg(not(feature = "runtime-service"))]
+            {
+                Err("runtime-service feature is required".into())
             }
-            "--sha256" if digest.is_none() => {
-                digest = Some(args.next().ok_or("digest value required")?)
-            }
-            "--local-management-verified" if !verified => verified = true,
-            "--dry-run" if !dry => dry = true,
-            _ => return Err("unsupported or duplicate provisioning option".into()),
         }
+        "check" => commands::check(args.collect()),
+        "init" => commands::init(args.collect()),
+        "serve" => {
+            #[cfg(feature = "runtime-service")]
+            {
+                commands::serve(args.collect())
+            }
+            #[cfg(not(feature = "runtime-service"))]
+            {
+                Err("runtime-service feature is required".into())
+            }
+        }
+        // Internal OS service-manager entrypoint kept for signed runtime-host activation.
+        "runtime-host" => {
+            #[cfg(feature = "runtime-service")]
+            {
+                commands::runtime_host(args.collect())
+            }
+            #[cfg(not(feature = "runtime-service"))]
+            {
+                Err("runtime-service feature is required".into())
+            }
+        }
+        "authority" => {
+            #[cfg(feature = "runtime-service")]
+            {
+                commands::authority(args.collect())
+            }
+            #[cfg(not(feature = "runtime-service"))]
+            {
+                Err("runtime-service feature is required".into())
+            }
+        }
+        "audit" => {
+            #[cfg(feature = "runtime-service")]
+            {
+                commands::audit(args.collect())
+            }
+            #[cfg(not(feature = "runtime-service"))]
+            {
+                Err("runtime-service feature is required".into())
+            }
+        }
+        "service" => commands::service_group(args.collect()),
+        "artifact" => commands::artifact_group(args.collect()),
+        "keys" => {
+            #[cfg(feature = "runtime-service")]
+            {
+                commands::keys_group(args.collect())
+            }
+            #[cfg(not(feature = "runtime-service"))]
+            {
+                Err("runtime-service feature is required".into())
+            }
+        }
+        "ip-intel" => {
+            #[cfg(feature = "ip-intel")]
+            {
+                commands::ip_intel(args.collect())
+            }
+            #[cfg(not(feature = "ip-intel"))]
+            {
+                Err("ip-intel feature is required".into())
+            }
+        }
+        _ => Err("unknown command (run `humanymous --help` for usage)".into()),
     }
-    println!(
-        "os={} arch={} service=none",
-        std::env::consts::OS,
-        std::env::consts::ARCH
-    );
-    let plan = Plan::inspect(
-        std::path::Path::new(&artifact.ok_or("--artifact required")?),
-        std::path::Path::new(&destination.ok_or("--destination required")?),
-        &digest.ok_or("--sha256 required")?,
-        verified,
-    )?;
-    println!("{}", plan.describe());
-    if command == "doctor" || dry {
-        println!("prerequisites passed; read-only");
-    } else if command == "install" {
-        println!("changed={}", plan.install()?);
-    } else {
-        plan.rollback()?;
-        println!("removed verified installation");
-    }
-    Ok(())
 }
 
 fn main() {

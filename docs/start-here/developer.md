@@ -35,7 +35,7 @@ browser flow, or deployment.
 | `humanymous-platform` | `crates/integrations/humanymous-platform` | Explicit testing and Windows object roles |
 | `humanymous-collector` | `crates/collector` | Browser/WASM collection (`wasm32-unknown-unknown`) |
 | `humanymous-native-abi` | `crates/native-abi` | C11/C++17/P/Invoke/cgo/Electron FFI boundary |
-| `humanymous-cli` | `crates/cli` | Unified `humanymous` CLI (`demo`, `posture`, `init`, provisioning, and OS service lifecycle) |
+| `humanymous-cli` | `crates/cli` | Unified `humanymous` CLI (`demo`, `check`, `init`, `serve`, `authority`, `audit`, `service`, `artifact`, `keys`, `ip-intel`) |
 
 Unit and component tests are separate from actual browser execution and full
 isolated Docker product qualification. Machine provenance and per-commit

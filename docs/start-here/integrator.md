@@ -10,7 +10,7 @@ reviewed: 2026-12-05
 
 The Rust reference build (`0.1.0`) is not yet a production-qualified
 installation. Begin with a topology and deployment review, and use the unified
-`humanymous` CLI (`crates/cli`) to run local posture checks (`humanymous posture`),
+`humanymous` CLI (`crates/cli`) to run local defense checks (`humanymous check`),
 loopback demos (`humanymous demo`), and deterministic integration plans
 (`humanymous init`).
 

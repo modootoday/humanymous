@@ -13,6 +13,8 @@ publish = ["crates-io"]
 default = []
 # Explicit qualification targets; this grants no runtime authority.
 qualification = []
+# Offline ML training research binaries; excluded from default user installs.
+ml-train = []
 
 [dependencies]
 serde.workspace = true
@@ -34,11 +36,13 @@ humanymous-platform = { workspace = true, features = ["testing"] }
 [[bin]]
 name = "ml-train"
 path = "src/bin/ml_train.rs"
+required-features = ["ml-train"]
 
 # Offline retrain/promotion-gate shell (legacy cmd/mlcorrect-train); no deploy authority.
 [[bin]]
 name = "mlcorrect-train"
 path = "src/bin/mlcorrect_train.rs"
+required-features = ["ml-train"]
 
 [[example]]
 name = "integrity_canonical_performance"

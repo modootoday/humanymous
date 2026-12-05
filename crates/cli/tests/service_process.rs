@@ -74,15 +74,17 @@ impl Fixture {
     fn plan(&self) -> ServicePlan {
         ServicePlan::inspect(&self.root, &self.source, self.release.clone(), self.key).unwrap()
     }
-    fn command(&self, name: &str) -> Command {
+    fn command(&self, action: &str) -> Command {
         let mut c = Command::new(env!("CARGO_BIN_EXE_humanymous"));
-        c.arg(name).args([
+        c.args([
+            "service",
+            action,
             "--destination",
             self.root.to_str().unwrap(),
             "--trust-key",
             &hex::encode(self.key),
         ]);
-        if ["service-plan", "service-install", "service-upgrade"].contains(&name) {
+        if ["plan", "install", "upgrade"].contains(&action) {
             c.args([
                 "--manifest",
                 self.manifest.to_str().unwrap(),
@@ -207,14 +209,14 @@ fn probe(address: SocketAddr, response: &str) -> bool {
 fn signed_plan_is_read_only_and_fixture_is_actual_process() {
     let fixture = Fixture::new();
     let before = snapshot(&fixture.root);
-    let output = fixture.command("service-plan").output().unwrap();
+    let output = fixture.command("plan").output().unwrap();
     assert!(
         output.status.success(),
         "{}",
         String::from_utf8_lossy(&output.stderr)
     );
     let output = fixture
-        .command("service-install")
+        .command("install")
         .arg("--dry-run")
         .output()
         .unwrap();
@@ -222,7 +224,7 @@ fn signed_plan_is_read_only_and_fixture_is_actual_process() {
     assert_eq!(before, snapshot(&fixture.root));
     assert!(
         !fixture
-            .command("service-install")
+            .command("install")
             .output()
             .unwrap()
             .status
@@ -262,7 +264,7 @@ fn scm_ordinary_actor_refusal_cleans_staging() {
     let fixture = Fixture::new();
     let before = fs::read_dir(&fixture.root).unwrap().count();
     let output = fixture
-        .command("service-install")
+        .command("install")
         .arg("--activate")
         .output()
         .unwrap();
