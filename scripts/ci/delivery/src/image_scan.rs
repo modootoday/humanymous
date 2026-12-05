@@ -5,7 +5,7 @@ use std::{collections::BTreeSet, path::Path};
 
 const DIRECTORY: &str = "target/delivery-image-scan";
 const IMAGE: &str = "humanymous-runtime-candidate:validation";
-const BINARY: &str = "usr/local/bin/humanymous-runtime";
+const BINARY: &str = "usr/local/bin/humanymous";
 
 fn identity(inspected: &Value, sha: &str, manifest: &str) -> Result<String> {
     require(
@@ -19,7 +19,8 @@ fn identity(inspected: &Value, sha: &str, manifest: &str) -> Result<String> {
             && image["Config"]["Labels"]["org.opencontainers.image.revision"] == sha
             && image["Config"]["Labels"]["org.humanymous.source-manifest-sha256"] == manifest
             && image["Config"]["User"] == "65532:65532"
-            && image["Config"]["Entrypoint"] == json!(["/usr/local/bin/humanymous-runtime"]),
+            && image["Config"]["Entrypoint"]
+                == json!(["/usr/local/bin/humanymous", "serve", "--stdin"]),
         "candidate image identity/source mismatch",
     )?;
     Ok(id.to_owned())
