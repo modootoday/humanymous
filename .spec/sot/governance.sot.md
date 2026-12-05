@@ -176,11 +176,44 @@ Canon: [[sot:root/convention-audit]], [[sot:root/common-automation-rules]]
   - Authored documentation prose is English (`C10.4`), organized by Diátaxis
     quadrants (`docs/AGENTS.md`), and bound to source SHA-256 digests in
     `docs/reviews.json` (`validate / documentation`).
-- **G3.6 Public-surface text governance (Agent vs Human)**:
-  - **Scope**: GitHub repository metadata (`description`, `homepage`, `topics`),
-    root public files (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`,
-    `CODE_OF_CONDUCT.md`, `LICENSE`, `NOTICE`), GitHub Pages (`docs/**`),
-    issue/PR templates, and release notes.
+- **G3.6 Public-surface text governance (Human-Read vs Agent-Read)**:
+  - **Two-channel audience separation**: Every document in this repository
+    serves either a **Human-Read** audience or an **Agent-Read** audience.
+    Never mix raw machine provenance into human prose, and never substitute
+    prose summaries for machine-verifiable agent records.
+  - **G3.6a Human-Read governance** (Scope: GitHub repository metadata
+    `description`/`homepage`/`topics`, root `README.md`, `CONTRIBUTING.md`,
+    `SECURITY.md`, `CODE_OF_CONDUCT.md`, `LICENSE`, `NOTICE`, GitHub Pages
+    `docs/**` reader pages, and release notes):
+    - **Product-first active stack**: Describe the active Rust 1.99.1
+      (edition 2024, `0.1.0`) system directly. Do not retain retired-stack
+      tombstones ("legacy Go", "Go retired", "historical Go", "incomplete Rust
+      migration") on human-facing surfaces; keep only legally required
+      third-party copyright notices in `NOTICE` for code actually present in
+      tree.
+    - **Zero raw machine chronicle in prose**: Do not embed raw commit SHAs,
+      GitHub Actions run IDs, internal package-count churn, internal `SoT-NN`
+      IDs, `.spec.local/` paths, or chronological CI failure play-by-play in
+      human-facing prose. State current capabilities and qualification
+      boundaries clearly; link or defer raw provenance to `.spec/evidence/`.
+    - **Layout & Diátaxis preservation**: Keep website layouts, theme pins
+      (`docs/_config.yml`), styles (`docs/_sass/`), navigation (`docs/_data/`),
+      frontmatter `layout`, `permalink`, and Diátaxis quadrant headers intact
+      during content updates unless a layout change is explicitly authorized.
+    - **Limits-first and anti-hype**: Pair every capability with its explicit
+      boundary (T4 coherent-browser ceiling, TLS-termination topology,
+      `unqualified_surfaces`, A11y non-blocking). Marketing hype and unverified
+      qualification claims are forbidden.
+  - **G3.6b Agent-Read governance** (Scope: `AGENTS.md`, `.agents/**`,
+    `.spec/sot/**`, `.spec/plan/**`, `.spec/evidence/**`, `docs/reviews.json`,
+    `scripts/ci/*.json`, and machine qualification contracts):
+    - **Source-bound machine provenance**: Exact commit SHAs, SHA-256 digests,
+      CI run IDs, `sot:root/*` links, qualification contracts, and fail-closed
+      verification commands live strictly in Agent-Read artifacts.
+    - **Deterministic & concise**: High-density, unambiguous rules and schemas
+      with zero marketing filler, verified by `spec check --no-local`,
+      `humanymous-agent-maintenance check .`, `humanymous-delivery`, and
+      `humanymous-docs-review`.
   - **Authority split (A0 / A1 / A2)**:
     - **A0 (Agent auto-merge)**: factual synchronization of `README.md`,
       `CONTRIBUTING.md`, `docs/**` (excluding `docs/standards/**` and
@@ -190,25 +223,12 @@ Canon: [[sot:root/convention-audit]], [[sot:root/common-automation-rules]]
       `.github/workflows/surface.yml`, and `scripts/ci/human-gated-paths.json`.
     - **A2 (Owner-only)**: GitHub repository metadata (`description`,
       `homepage`, `topics`), `docs/CNAME` / custom domain DNS, security
-      advisories, official release announcements, and any change to licensing
-      (`LICENSE`, `NOTICE`) or public capability/qualification claims.
-  - **Mandatory public-text invariants**:
-    - **Active-stack truth**: Public text must reflect the active shipping stack
-      (`Rust 1.99.1 / edition 2024`, `0.1.0`) and must not retain retired Go
-      build/test commands (`go build`, `go test`, `go.mod`, `cmd/*`,
-      `deployments/compose.yaml`) or stale migration-in-progress framing.
-    - **Layout preservation**: Body-text updates must not alter website layouts,
-      theme pins (`docs/_config.yml`), styles (`docs/_sass/`), navigation
-      (`docs/_data/`), or permalinks unless explicitly authorized.
-    - **Limits-first and anti-hype**: Every capability claim pairs with its
-      explicit boundary (T4 coherent-browser ceiling, TLS-termination topology,
-      `unqualified_surfaces`, A11y non-blocking). Marketing hype, unexecuted
-      qualification claims, internal `SoT-NN` IDs, and `.spec.local/` paths are
-      forbidden on reader-facing surfaces.
-    - **Required checks**: Public-surface text changes must pass `Public surface`,
-      `Secret scan`, `cargo test --locked --manifest-path docs/tooling/Cargo.toml`
-      (`humanymous-pages`), `spec check --no-local`, and a zero-legacy-stack
-      command scan.
+      advisories, official release announcements, and licensing (`LICENSE`,
+      `NOTICE`) or public qualification-claim changes.
+  - **Required checks**: Public-surface text changes must pass `Public surface`,
+    `Secret scan`, `cargo test --locked --manifest-path docs/tooling/Cargo.toml`
+    (`humanymous-pages`), `spec check --no-local`, and a zero-legacy-stack /
+    zero-raw-run-ID check on reader prose.
 
 ## G4. Architecture governance
 

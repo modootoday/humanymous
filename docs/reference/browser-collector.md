@@ -93,83 +93,17 @@ component results do not qualify later source changes or ordinary human use.
 The client source's response-body bound is 1 MiB, while the current runtime's
 origin-response bound is 64 KiB. One does not enlarge the other's support.
 Runtime source separately selects a cookie-free `browser_auth_only` profile,
-bootstrap and consumed-counter ACK owner. Its origin-request builder preserves
-application Authorization for this profile, and local/origin response paths
-insert status-bound ACK headers. Native TCP fixtures at runtime source
-`adb8e3ed` exercised the shared client/server model. They do not run browser Fetch
-or qualify collector provenance. Neither those native fixtures nor the historical
-Firefox component suite establishes a qualified browser-to-origin flow.
+bootstrap, and consumed-counter ACK owner. Its origin-request builder preserves
+application `Authorization` for this profile, and local/origin response paths
+insert status-bound ACK headers.
 
-Two subsequent hosted product attempts failed:
-[run `42378961845`](https://github.com/modootoday/humanymous/actions/runs/42378961845)
-at source `49394e3` and
-[run `42381878489`](https://github.com/modootoday/humanymous/actions/runs/42381878489)
-at source `bb763c1`. Each recorded 16 passing and two failing assertions out of
-18, nine unavailable required component checks and seven blocked product checks.
-Skipped-case counts and cleanup outcomes were not established by those summaries.
-The latter attempt's diagnostic named a DNS-finalization checkpoint. The marker
-alone does not authenticate its emitting process or establish completion of that
-operation, successful WASM execution or the failure's cause.
-Neither attempt qualifies the browser-to-origin flow.
+## Component lab and qualification boundary
 
-A later [run `42390164354`](https://github.com/modootoday/humanymous/actions/runs/42390164354)
-at source `306eedc8` also failed with 16 passing and two failing assertions out
-of 18. Its structured diagnostic reported DNS finalization succeeded, a test
-process exit of 1, and an unmatched test summary. The inventory matched 67 cases
-with one selected and 66 filtered; those counts are not 67 executed tests.
-The original private actor output was unavailable, and the source-prefix
-authentication field remained false. The result does not distinguish harness
-startup from a selected-test assertion failure or identify a Firefox, proxy,
-bootstrap or witness cause. Cleanup, ordinary-human recovery and the positive
-browser-to-origin join remain unqualified.
-
-A separate [run `42415763028`](https://github.com/modootoday/humanymous/actions/runs/42415763028)
-at source `1f87d310` also failed the Docker product job, with 16 assertions passing
-and two failing. The retained source-bound diagnostic records an HTTP 403 during
-bootstrap. The specific origin or Fetch Metadata predicate responsible remains
-unknown; the status code does not establish its cause or successful browser
-integration. This observation does not qualify the full browser-to-origin flow.
-
-A later [run `42418752735`](https://github.com/modootoday/humanymous/actions/runs/42418752735)
-at source `edc30181` again recorded 16 passing and two failing product assertions.
-Its finite diagnostic was specifically `browser_bootstrap_http_forbidden_origin`,
-identifying an Origin rejection family. The absent, null and other-Origin cases,
-and the more specific comparison branch, remain unobserved. This result does not
-establish a successful bootstrap or qualify later Runtime source `64f74c7a`.
-Further diagnostic source changes are not new browser execution evidence and do
-not authorize relaxing the rejection predicate.
-
-The later [run `42425474990`](https://github.com/modootoday/humanymous/actions/runs/42425474990)
-at source `5d68cd39` failed with 16 passing and two failing product assertions.
-Its finite diagnostic was `browser_bootstrap_origin_browser_proxy_null`, observing
-the browser-proxy Origin null class. It does not establish the Origin bytes
-received by the Gate proxy or Runtime, identify an older source's failure cause,
-or qualify a successful witness exchange. A newer source `f8aec286` run,
-`42429778301`, was queued at that checkpoint; its outcome is not part of this result.
-Local source checks and WASM compilation are separate from that browser run.
-
-## Selected actual-browser milestone
-
-Source `3137c905`, dated 2026-11-08, completed
-[run `42432665570`](https://github.com/modootoday/humanymous/actions/runs/42432665570)
-with all 49 isolated Lab assertions passing, including sensitive-document and
-browser/Gate Referer-v2 checks. The actor inventory contained 67 tests, with one
-selected and 66 filtered; the selected test passed and its process exited 0.
-These counts do not mean 67 browser tests executed. The source-prefix
-authentication flag remained false and the original private ledger was not
-recovered; the structured result is not an independent reconstruction of it.
-
-The GNU preflight passed 46 default Lab cases with one ignored, then passed the
-separately selected checkout gate with 46 filtered. Four Unix proxy cases passed
-with six filtered. Those are separate component scopes from the 49 assertions.
-
-The product owner still exited 2 with a blocked report, zero report errors and
-nine required entries unavailable. Full-product and release flags remained false,
-and the workflow failed. At this source the full assessor unconditionally refuses
-qualification; another run of the same 49 assertions cannot satisfy the missing
-requirements. Its nine labels are not canonical machine IDs or proof of completed
-owner qualification. Full collector parity, keyboard/assistive recovery and the
-remaining product gates remain open.
+Isolated Firefox/WebDriver component tests exercise real browser
+Request/Response APIs and Referer/Origin enforcement in a sandboxed container,
+but component passes do not establish full session/collector/Pass product
+qualification or ordinary human accessibility attestation. Machine-verifiable
+run receipts and source digests are recorded in `.spec/evidence/`.
 
 ```console
 cargo test --locked -p humanymous-collector

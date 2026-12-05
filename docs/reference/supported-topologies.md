@@ -162,24 +162,13 @@ The source maps both DENY and CHALLENGE to HTTP 403, and boundary failures to
 status codes. Final checks compare method, target, authority, headers and URI
 before consuming the bound ALLOW once. Callback ordering, host-pointer validity, filter behavior and origin isolation
 need evidence from the exact native host tuple; source review alone is insufficient.
-Its current pilot contract requires 45 named scenario/MPM pairs across event,
-worker and prefork, with separate failed and not-run totals and observed cleanup.
-The contract contains no executed results or qualified artifact identities.
-The coordinator and receipt validator have source-bound execution evidence.
-At source `b4000944`, [hosted run 42374566498](https://github.com/modootoday/humanymous/actions/runs/42374566498)
-passed all 45 distinct scenario/MPM pairs: event, worker and prefork each passed
-15, with zero failed or not run. Pilot and container/image cleanup were observed;
-both attach and container processes exited successfully. The pinned Apache
-2.4.70/APR 1.7.6/APR-util 1.6.6 Linux tuple built both production and opt-in probe
-modules using generated bindings. This qualifies that component tuple's plain
-HTTP/1 explicit-Content-Length boundary, shared authority/WAL and owned origin
-witness. It does not qualify later source changes, arbitrary module graphs,
-SSL/HTTP/2, Windows Desktop or the complete product.
-
-The earlier source `b5c15f0d`, [run 42373232097](https://github.com/modootoday/humanymous/actions/runs/42373232097),
-remains failed historical evidence: 35 passed and ten failed, all in prefork;
-pilot cleanup was not established despite separate container/image cleanup.
-The later successful run does not rewrite those earlier observations.
+Its pilot contract requires 45 named scenario/MPM pairs across `event`,
+`worker`, and `prefork`, with separate failed and not-run totals and observed
+container/image cleanup. Component runs on the pinned Linux Apache/APR tuple
+qualify that plain HTTP/1 explicit-Content-Length boundary, shared authority/WAL,
+and owned origin witness, without qualifying arbitrary module graphs, SSL/HTTP/2,
+Windows Desktop, or the complete product. Exact run receipts and artifact digests
+are recorded in `.spec/evidence/`.
 
 The coordinator and validator require all 45 distinct case
 IDs, recompute outcome totals and compare the expected source, image and artifact
@@ -207,28 +196,18 @@ and pidfd-based normal signals. Its isolated prefork CLI observation exited and
 reaped successfully without timeout, truncated output or forced cleanup. These
 observations do not establish general CLI or arbitrary process-tree containment.
 
-The public Rust facade at source `e696e6a5` provides the optional `adapter-go`
-feature with the `humanymous::adapters::go` namespace. Default features are empty;
-enabling this namespace reuses the existing owning integration contracts and
-does not initialize a host automatically. Namespace and consumer compilation
-checks do not qualify a Go host, framework, native producer or deployment.
-Internal package migration and CLI admission must be tied to their own accepted
-source and execution evidence.
+The public Rust facade provides the optional `adapter-go` feature with the
+`humanymous::adapters::go` namespace. Default features are empty; enabling this
+namespace reuses the existing owning integration contracts and does not
+initialize a host automatically. Namespace compilation checks do not qualify a
+Go host, framework, or deployment.
 
-For Rust Gate integration for Go HTTP origins, source `c3211e27` passed the
-bounded eight-case profile in [hosted run 42375310198](https://github.com/modootoday/humanymous/actions/runs/42375310198).
-All eight ordered cases were evaluated and passed, with 40 known assertions,
-zero failed or not-run cases and no unknown assertion counts. The owner exited
-successfully, cleanup was observed and the source inventory remained unchanged.
-The cases cover binary ALLOW, dependency failure, cancellation, incomplete body,
-forged provenance, origin bypass, upgrade refusal and response semantics. This is
-component qualification; full-product and release readiness remain false. It does
-not qualify later source changes, browser provenance or every Go framework.
-
-The earlier source `15f63fef`, [run 42369171124](https://github.com/modootoday/humanymous/actions/runs/42369171124),
-remains failed evidence. Eight actor attempts failed at writer-mount setup before
-semantic evaluation; assertion counts were unknown. The later success does not
-rewrite that failure or turn those earlier attempts into measured passing cases.
+For Rust Gate integration with Go HTTP origins, the bounded eight-case component
+profile covers binary ALLOW, dependency failure, cancellation, incomplete body,
+forged provenance, origin bypass, upgrade refusal, and response semantics. This
+remains component-scoped qualification; full-product readiness, browser
+provenance, and arbitrary Go frameworks remain separate. Exact run receipts are
+recorded in `.spec/evidence/`.
 
 The Go candidate's synthetic trusted-session cases cannot attest browser or
 human activity. Origin contact counts and observed application mutations are

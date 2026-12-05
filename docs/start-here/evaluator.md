@@ -9,8 +9,8 @@ reviewed: 2026-12-05
 **Diátaxis quadrant:** How-to. **Audience:** technical reviewers and researchers.
 
 Assess one version and topology at a time. The Rust `0.1.0` reference workspace
-has not completed a full-system production qualification report. Retired Go-era
-measurements do not establish current parity or production suitability.
+has not completed a full-system production qualification report. Component tests
+or isolated lab runs do not establish production suitability.
 
 Ask for the artifact digest, configuration revision, source revision, observed
 capabilities and complete case ledger. Count attempts, allows, challenges,

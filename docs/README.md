@@ -16,14 +16,14 @@ Apache-2.0 **Rust (1.99.1, edition 2024)** reference project (`0.1.0`). A cohere
 real browser operating at a person's pace can remain indistinguishable from
 legitimate use; no universal human or bot identification claim is made.
 
-**The `main` branch ships the pure Rust workspace (`0.1.0`).** The legacy Go
-implementation has been retired. A bounded loopback HTTP runtime,
-artifact-provisioning commands, defense-only posture doctor, native FFI and
-framework adapters, and WebAssembly browser-collection components are implemented.
-Full deployment combinations remain subject to explicit release qualification;
-source builds and component pilots are for an owned lab and do not constitute a
-production installation. See [implementation status](reference/production-vs-reference.md)
-before evaluating or deploying any artifact.
+**The `main` branch ships the pure Rust workspace (`0.1.0`).** A bounded
+loopback HTTP runtime, artifact-provisioning commands, defense-only posture
+doctor, native FFI and framework adapters, and WebAssembly browser-collection
+components are implemented. Full deployment combinations remain subject to
+explicit release qualification; source builds and component pilots are for an
+owned lab and do not constitute a production installation. See
+[implementation status](reference/production-vs-reference.md) before evaluating
+or deploying any artifact.
 
 ## Choose a starting point
 

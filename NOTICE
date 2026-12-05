@@ -15,38 +15,12 @@ CONDITIONS OF ANY KIND, either express or implied.
 Authors. The Apache License does not grant permission to use them; see TRADEMARK.md.
 
 --------------------------------------------------------------------------------
-Current Rust model RNG compatibility source:
+Third-party algorithm attribution retained in Rust source:
 
-  The Go 1.26.3 math/rand algorithms and tables are translated into Rust under
-  crates/sdk/humanymous-core/src/model/training/rng/.
+  Selected PRNG algorithms and tables in
+  crates/sdk/humanymous-core/src/model/training/rng/ are translated from the
+  BSD-3-Clause math/rand implementation:
   Copyright 2009 The Go Authors. All rights reserved. BSD-3-Clause.
-  The complete upstream notice is retained in that directory's LICENSE.
-  Frozen Go source snippets under the core model test fixtures retain the same
-  notice. This attribution does not imply execution of a Go runtime or complete
-  notice verification for a particular binary, archive or container.
+  The complete upstream license text is retained in that directory's LICENSE.
 
---------------------------------------------------------------------------------
-Historical Go engine and Gate dependency inventory (provenance only; this list
-does not describe the contents of current Rust candidate artifacts):
-
-  github.com/refraction-networking/utls   BSD-3-Clause
-  github.com/andybalholm/brotli           MIT
-  github.com/klauspost/compress           BSD-3-Clause (+ Apache-2.0 / BSD-2 vendored parts)
-  golang.org/x/crypto                     BSD-3-Clause
-  golang.org/x/net                        BSD-3-Clause
-  golang.org/x/sys                        BSD-3-Clause
-  golang.org/x/text                       BSD-3-Clause
-  The Go standard library & wasm_exec.js  BSD-3-Clause (Copyright 2009 The Go Authors)
-
-Each historical module's full license text remains in its source repository or
-original Go module cache. Current Rust distributions need exact artifact-specific
-dependency and notice verification. The Go-adapted Audit sort retains its complete
-notice in crates/audit/LICENSE-Go.txt; known-notice packaging is not a complete
-Rust dependency inventory. See THIRD_PARTY_LICENSES.md for the scope distinction.
-
---------------------------------------------------------------------------------
-Historical defensive test-harness dependency (not a Rust artifact manifest):
-
-  playwright-core                         Apache-2.0
-
-Regenerate this file's dependency list when bumping module versions.
+See THIRD_PARTY_LICENSES.md for the Rust workspace dependency license index.
