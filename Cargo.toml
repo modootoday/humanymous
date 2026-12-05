@@ -15,7 +15,7 @@ members = [
   "crates/browser", "crates/browser/native/bootstrap", "crates/browser/native/desktop",
   "crates/cli", "crates/native-cli",
   # Qualification, delivery and authoring tools.
-  "crates/attacker", "crates/defender", "docs/tooling",
+  "crates/attacker", "crates/defender", "crates/doctor", "docs/tooling",
   "scripts/ci/delivery", "skills/agent-maintenance", "test/lab/runner", "test/lab/runtime",
 ]
 resolver = "3"
