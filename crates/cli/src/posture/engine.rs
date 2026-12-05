@@ -1,9 +1,9 @@
 //! Deterministic 7-pillar website defense posture evaluation engine.
-use crate::model::{
+use super::model::{
     DoctorReport, Finding, PillarId, PillarScore, PostureGrade, ProtectionKind, Severity,
     SiteObservation,
 };
-use crate::scope::validate_scope;
+use super::scope::validate_scope;
 use std::collections::BTreeMap;
 
 /// Evaluate a `SiteObservation` against all 7 `humanymous`-equivalent defense pillars.
@@ -463,7 +463,7 @@ fn eval_a11y(obs: &SiteObservation, findings: &mut Vec<Finding>) -> PillarScore 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::TargetScope;
+    use crate::posture::model::TargetScope;
 
     #[test]
     fn hardened_humanymous_site_scores_grade_a_native() {

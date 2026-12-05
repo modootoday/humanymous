@@ -1,5 +1,5 @@
 //! Explicit single-manifest publication; no adapter installation or implicit mutation.
-use crate::arguments::Init;
+use crate::native_init::arguments::Init;
 use std::io;
 
 /// Publication and temporary-link cleanup are independent receipts.
@@ -25,12 +25,12 @@ pub fn publish(init: &Init) -> io::Result<Receipt> {
             "write not explicitly requested",
         ));
     }
-    crate::arguments::validate_output(&init.output).map_err(io::Error::other)?;
+    crate::native_init::arguments::validate_output(&init.output).map_err(io::Error::other)?;
     let root = init
         .workspace
         .as_deref()
         .ok_or_else(|| io::Error::other("explicit workspace required"))?;
-    let bytes = crate::manifest::bytes(init).map_err(io::Error::other)?;
+    let bytes = crate::native_init::manifest::bytes(init).map_err(io::Error::other)?;
     #[cfg(windows)]
     {
         windows::publish(root, &init.output, &bytes)

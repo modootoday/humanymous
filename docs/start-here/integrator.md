@@ -2,14 +2,17 @@
 layout: doc
 title: Integrator guide
 permalink: /start-here/integrator.html
-reviewed: 2026-11-07
+reviewed: 2026-12-05
 ---
 # Integrator guide
 
 **Diátaxis quadrant:** How-to. **Audience:** application and infrastructure integrators.
 
-The Rust replacement is not yet a qualified installation. Begin with a deployment
-review instead of copying commands from an earlier Go release.
+The Rust reference build (`0.1.0`) is not yet a production-qualified
+installation. Begin with a topology and deployment review, and use the unified
+`humanymous` CLI (`crates/cli`) to run local posture checks (`humanymous posture`),
+loopback demos (`humanymous demo`), and deterministic integration plans
+(`humanymous init`).
 
 1. Draw the complete client-to-origin path and identify every TLS terminator.
 2. Record where original connection facts, exact body bytes and browser hooks are available.

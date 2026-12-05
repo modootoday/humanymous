@@ -34,9 +34,8 @@ browser flow, or deployment.
 | `humanymous-runtime` | `crates/sdk/humanymous-runtime` | Gateway, authority, audit, capture, and network contexts |
 | `humanymous-platform` | `crates/integrations/humanymous-platform` | Explicit testing and Windows object roles |
 | `humanymous-collector` | `crates/collector` | Browser/WASM collection (`wasm32-unknown-unknown`) |
-| `humanymous-doctor` | `crates/doctor` | Defense-only 7-pillar posture diagnostics |
 | `humanymous-native-abi` | `crates/native-abi` | C11/C++17/P/Invoke/cgo/Electron FFI boundary |
-| `humanymous-cli` | `crates/cli/humanymous-cli` | CLI provisioning, verification, and qualification tools |
+| `humanymous-cli` | `crates/cli` | Unified `humanymous` CLI (`demo`, `posture`, `init`, provisioning, and OS service lifecycle) |
 
 Unit and component tests are separate from actual browser execution and full
 isolated Docker product qualification. Machine provenance and per-commit
@@ -60,9 +59,8 @@ Useful source-bound component commands are:
 ```console
 cargo test --locked -p humanymous-core --lib
 cargo test --locked -p humanymous-runtime
-cargo test --locked -p humanymous-cli
+cargo test --locked -p humanymous-cli --all-features
 cargo test --locked -p humanymous-runtime --no-default-features --features native-security --lib
-cargo test --locked -p humanymous-native-cli
 cargo build --locked -p humanymous-collector --target wasm32-unknown-unknown --release
 ```
 

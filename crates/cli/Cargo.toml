@@ -9,6 +9,7 @@ repository.workspace = true
 readme = "INTEGRATION.md"
 publish = ["crates-io"]
 autobins = false
+default-run = "humanymous"
 
 [features]
 service-pilot = []

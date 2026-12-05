@@ -5,7 +5,7 @@ status: active
 created: 2026-12-05T09:20:00Z
 updated: 2026-12-05T09:20:00Z
 rel:
-  governs: [crates/doctor/Cargo.toml, crates/doctor/src/lib.rs, crates/doctor/src/model.rs, crates/doctor/src/scope.rs, crates/doctor/src/engine.rs, crates/doctor/src/main.rs]
+  governs: [crates/cli/src/posture/mod.rs, crates/cli/src/posture/model.rs, crates/cli/src/posture/scope.rs, crates/cli/src/posture/engine.rs]
   depends_on: [sot:root/rust-migration, sot:root/crate-architecture]
 ---
 
