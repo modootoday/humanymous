@@ -3,5 +3,5 @@
   "package": "humanymous",
   "target": "lib",
   "profile": "rust-library",
-  "allowed_feature_sets": [[], ["adapter-go"]]
+  "allowed_feature_sets": [[], ["core"], ["runtime"], ["collector"], ["adapter-go"], ["full"]]
 }
