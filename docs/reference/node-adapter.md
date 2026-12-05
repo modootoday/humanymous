@@ -38,7 +38,7 @@ refusals and one inherited-forbid lowering refusal. This does not prove complete
 generated-expansion safety or actual host execution. The observation-selector
 stub was not adopted; a separate cooperative capture candidate is not a shipped
 capture producer. Actual capture, packaging, host/runtime and lifetime gates
-remain open. See the [staged path map](../start-here/developer.md#isolated-final-path-map).
+remain open. See the [staged path map](../start-here/developer.md#workspace-package-roles).
 
 ### API surface
 

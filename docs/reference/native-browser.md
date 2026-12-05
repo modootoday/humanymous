@@ -29,7 +29,7 @@ form a separate lock epoch; an older unchanged-lock claim does not apply.
 CEF execution, actual UI/IME/accessibility/DPI/shutdown, contract/source-pin,
 notices and host/package qualification remain required. A successful model test
 or CPU compilation does not qualify these controls. The isolated browser path
-is listed in the [staged developer map](../start-here/developer.md#isolated-final-path-map).
+is listed in the [staged developer map](../start-here/developer.md#workspace-package-roles).
 
 ## Existing native prototype boundaries
 
@@ -116,7 +116,7 @@ authorizing inspection of an arbitrary renderer-supplied PID.
 
 The process-owning prototype DLL is not the planned embeddable SDK. SDK lifecycle,
 versioned ABI, consumer ownership/unload and framework compatibility remain
-separate responsibilities. The `humanymous-native init` planner can describe a
+separate responsibilities. The `humanymous init` planner can describe a
 requested integration while reporting `not_implemented` and `qualified: false`;
 those fields are deliberate and must not be treated as successful SDK activation.
 
