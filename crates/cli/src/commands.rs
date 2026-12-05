@@ -6,6 +6,199 @@ use humanymous_cli::{
 use std::{collections::BTreeMap, path::Path};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
+pub(super) fn posture(arguments: Vec<String>) -> Result<()> {
+    use humanymous_cli::posture::{SiteObservation, evaluate};
+    let mut args = arguments.into_iter();
+    match args.next().as_deref() {
+        Some("schema") if args.next().is_none() => {
+            println!(
+                "{}",
+                serde_json::json!({
+                    "schema_version": "humanymous.doctor.v1",
+                    "usage": "humanymous posture evaluate --input <observation.json>",
+                    "allowed_scopes": ["local_loopback", "owned_staging", "authorized_production"],
+                    "required_fields": ["target_url", "scope", "observed_at_unix_s"]
+                })
+            );
+            Ok(())
+        }
+        Some("evaluate") => {
+            let mut input_path: Option<String> = None;
+            while let Some(flag) = args.next() {
+                match flag.as_str() {
+                    "--input" if input_path.is_none() => {
+                        input_path = Some(args.next().ok_or("--input requires a file path")?);
+                    }
+                    _ => return Err(format!("unknown or duplicate posture option: {flag}").into()),
+                }
+            }
+            let path = input_path.ok_or("--input <path> is required")?;
+            let raw = std::fs::read_to_string(&path)
+                .map_err(|e| format!("failed to read {path}: {e}"))?;
+            let obs: SiteObservation = serde_json::from_str(&raw)
+                .map_err(|e| format!("invalid SiteObservation JSON: {e}"))?;
+            let report = evaluate(&obs).map_err(|e| format!("evaluation failed: {e}"))?;
+            println!("{}", serde_json::to_string_pretty(&report)?);
+            Ok(())
+        }
+        Some("--help" | "-h") => {
+            println!(
+                "humanymous posture — Defense-only website automation-protection posture diagnostic\n\
+                 \n\
+                 USAGE:\n\
+                 \x20 humanymous posture schema\n\
+                 \x20 humanymous posture evaluate --input <observation.json>"
+            );
+            Ok(())
+        }
+        _ => Err("usage: humanymous posture schema | evaluate --input <observation.json>".into()),
+    }
+}
+
+pub(super) fn init(arguments: Vec<String>) -> Result<()> {
+    use humanymous_cli::native_init::{
+        arguments::{self, Command},
+        manifest, storage,
+    };
+    if matches!(arguments.first().map(String::as_str), Some("--help" | "-h")) {
+        println!(
+            "humanymous init --framework electron|tauri|winit|dotnet|qt|flutter\n\
+             \x20 [--target TRIPLE] [--runtime-version VERSION]\n\
+             \x20 [--workspace ABSOLUTE_LOCAL_DIRECTORY] [--output humanymous-native.json]\n\
+             \x20 [--dry-run | --write]\n\
+             Default: stdout dry-run, no filesystem access. --write creates one new manifest on Windows."
+        );
+        return Ok(());
+    }
+    let mut forwarded = Vec::with_capacity(arguments.len() + 1);
+    forwarded.push("init".to_owned());
+    forwarded.extend(arguments);
+    match arguments::parse(forwarded).map_err(|e| -> Box<dyn std::error::Error> { e.into() })? {
+        Command::Help => {
+            println!(
+                "humanymous init --framework electron|tauri|winit|dotnet|qt|flutter\n\
+                 \x20 [--target TRIPLE] [--runtime-version VERSION]\n\
+                 \x20 [--workspace ABSOLUTE_LOCAL_DIRECTORY] [--output humanymous-native.json]\n\
+                 \x20 [--dry-run | --write]"
+            );
+        }
+        Command::Version => println!("humanymous {}", env!("CARGO_PKG_VERSION")),
+        Command::Init(init) => {
+            let destination = init.workspace.as_ref().map(|root| root.join(&init.output));
+            let publication = if init.write {
+                eprintln!(
+                    "manifest destination: {}",
+                    destination
+                        .as_ref()
+                        .ok_or("explicit workspace required")?
+                        .display()
+                );
+                Some(storage::publish(&init)?)
+            } else {
+                None
+            };
+            let report = serde_json::json!({
+                "operation": if init.write { "manifest_written" } else { "dry_run" },
+                "output": init.output,
+                "destination": destination,
+                "manifest": manifest::build(&init),
+                "publication": publication
+            });
+            println!("{}", serde_json::to_string_pretty(&report)?);
+            if publication
+                .as_ref()
+                .is_some_and(|receipt| !receipt.cleanup_complete)
+            {
+                return Err("manifest written but staging cleanup incomplete".into());
+            }
+        }
+    }
+    Ok(())
+}
+
+#[cfg(feature = "runtime-service")]
+pub(super) fn demo(arguments: Vec<String>) -> Result<()> {
+    use humanymous_runtime::gateway::local_demo::{LocalDemo, LocalDemoConfig};
+    use std::net::SocketAddr;
+    use std::path::PathBuf;
+
+    let mut core_addr: SocketAddr = "127.0.0.1:8080".parse()?;
+    let mut admin_addr: SocketAddr = "127.0.0.1:8445".parse()?;
+    let mut web_dir = PathBuf::from("web");
+    let mut state_dir =
+        std::env::temp_dir().join(format!("humanymous-demo-{}", std::process::id()));
+    let mut node_id = "local-demo-1".to_owned();
+    let mut print_dev_tokens = false;
+
+    let mut args = arguments.into_iter();
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--core-addr" => {
+                let v = args
+                    .next()
+                    .ok_or("--core-addr requires a loopback socket address")?;
+                core_addr = v.parse().map_err(|e| format!("invalid --core-addr: {e}"))?;
+            }
+            "--admin-addr" => {
+                let v = args
+                    .next()
+                    .ok_or("--admin-addr requires a loopback socket address")?;
+                admin_addr = v
+                    .parse()
+                    .map_err(|e| format!("invalid --admin-addr: {e}"))?;
+            }
+            "--web-dir" => {
+                web_dir = PathBuf::from(args.next().ok_or("--web-dir requires a path")?);
+            }
+            "--state-dir" => {
+                state_dir = PathBuf::from(args.next().ok_or("--state-dir requires a path")?);
+            }
+            "--node-id" => {
+                node_id = args.next().ok_or("--node-id requires a value")?;
+            }
+            "--print-dev-tokens" => {
+                print_dev_tokens = true;
+            }
+            "--help" | "-h" => {
+                println!(
+                    "usage: humanymous demo [--core-addr 127.0.0.1:8080] [--admin-addr 127.0.0.1:8445] [--web-dir web] [--state-dir PATH] [--node-id ID] [--print-dev-tokens]"
+                );
+                return Ok(());
+            }
+            other => return Err(format!("unknown demo argument: {other}").into()),
+        }
+    }
+
+    let config = LocalDemoConfig {
+        core_addr,
+        admin_addr,
+        web_dir,
+        state_dir,
+        node_id,
+    };
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()?;
+    runtime.block_on(async move {
+        let demo = LocalDemo::bind(config)
+            .await
+            .map_err(|e| format!("humanymous demo refused startup: {e}"))?;
+        let readiness = demo
+            .readiness()
+            .map_err(|e| format!("humanymous demo readiness unavailable: {e}"))?;
+        println!("{}", serde_json::to_string(&readiness)?);
+        if print_dev_tokens {
+            eprintln!("operator_token={}", demo.operator_token());
+            eprintln!("approver_token={}", demo.approver_token());
+        }
+        demo.serve(std::future::pending::<()>())
+            .await
+            .map_err(|e| format!("humanymous demo stopped with error: {e}"))?;
+        Ok(())
+    })
+}
+
 #[cfg(feature = "runtime-service")]
 pub(super) fn runtime_host(arguments: Vec<String>) -> Result<()> {
     let mut arguments = arguments.into_iter();

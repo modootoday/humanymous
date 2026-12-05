@@ -1,11 +1,11 @@
 use super::*;
-use crate::test_support::Directory;
-use crate::{
+use crate::native_init::test_support::Directory;
+use crate::native_init::{
     arguments::{self, Command},
     storage,
 };
 
-fn init(root: &Path) -> crate::arguments::Init {
+fn init(root: &Path) -> crate::native_init::arguments::Init {
     let Command::Init(init) = arguments::parse(
         [
             "init",
@@ -32,7 +32,7 @@ fn complete_manifest_is_published_once_and_existing_bytes_never_change() {
     assert!(receipt.published && receipt.cleanup_complete);
     assert_eq!(root.count(), 1);
     let path = root.0.join(&init.output);
-    let expected = crate::manifest::bytes(&init).unwrap();
+    let expected = crate::native_init::manifest::bytes(&init).unwrap();
     assert_eq!(fs::read(&path).unwrap(), expected);
     assert_eq!(
         storage::publish(&init).unwrap_err().kind(),
@@ -64,7 +64,7 @@ fn competing_writers_have_exactly_one_publication_and_no_temporary_links() {
     assert_eq!(root.count(), 1);
     assert_eq!(
         fs::read(root.0.join("humanymous-native.json")).unwrap(),
-        crate::manifest::bytes(&init(&root.0)).unwrap()
+        crate::native_init::manifest::bytes(&init(&root.0)).unwrap()
     );
 }
 

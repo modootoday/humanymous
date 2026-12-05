@@ -2268,14 +2268,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "humanymous-doctor"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "humanymous-lab-runner"
 version = "0.1.0"
 dependencies = [
@@ -2299,15 +2291,6 @@ name = "humanymous-native-abi-export"
 version = "0.1.0"
 dependencies = [
  "humanymous-native-abi",
-]
-
-[[package]]
-name = "humanymous-native-cli"
-version = "0.1.0"
-dependencies = [
- "junction",
- "serde",
- "serde_json",
 ]
 
 [[package]]

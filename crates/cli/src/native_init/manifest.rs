@@ -1,5 +1,5 @@
 //! Declarative planning schema; requirements are not runtime attestation.
-use crate::arguments::{Framework, Init};
+use crate::native_init::arguments::{Framework, Init};
 
 /// The exact JSON artifact, deterministic for identical explicit options.
 #[derive(Debug, serde::Serialize)]

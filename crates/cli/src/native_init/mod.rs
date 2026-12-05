@@ -1,5 +1,4 @@
-//! Native integration planning; generated metadata does not qualify any SDK/runtime.
-#![forbid(unsafe_code)]
+//! Native integration planning (`humanymous init`); generated metadata does not qualify any SDK/runtime.
 
 pub mod arguments;
 pub mod manifest;

@@ -14,9 +14,9 @@ claim is made, and unqualified surfaces remain explicitly separated below.
 
 | Surface | Qualification state |
 | --- | --- |
-| Rust libraries (`humanymous-core`, `humanymous-doctor`) | Shared detection, integrity, audit, state, and 7-pillar defense-only posture doctor crates pass locked workspace tests and strict Clippy; unit checks remain narrower than full deployed parity |
+| Rust libraries (`humanymous-core`) | Shared detection, integrity, audit, and state crates pass locked workspace tests and strict Clippy; unit checks remain narrower than full deployed parity |
 | HTTP runtime (`humanymous-runtime`) | Bounded loopback HTTP/1.1 with complete requests, sessions, request integrity, ACME/TLS-ALPN-01 units, ClickHouse audit projection, and durable hash-chained audit; full Docker runtime qualification remains separate |
-| Artifact and service provisioning (`humanymous-cli`) | `doctor`, `install`, `rollback`, and signed `service-*` commands implement owned lab-service lifecycle with full runtime qualification tracked separately |
+| Unified CLI (`humanymous-cli`) | Single `humanymous` binary covers `demo`, `posture` (7-pillar defense-only diagnostics), `init` (deterministic native integration plans), `doctor`/`install`/`rollback`, and signed `service-*` lifecycle commands; full runtime qualification remains separate |
 | Native FFI ABI & thin demo surfaces (`humanymous-native-abi-export`, `adapters/native/demos/`) | Tier 1 ABI boundary tests, Tier 2A live C11/C++17, .NET 8 P/Invoke, Go cgo, and Electron dual-attestation demos, and cross-OS CI matrix (`ubuntu-24.04`, `macos-15`, `windows-2025`) verified; mobile hardware (`PlayIntegrity`/`AppAttest`) and Unity/Unreal editor builds remain explicitly `unqualified` |
 | Framework adapters (`adapters/*`) | Unified `humanymous-adapter-*` crates and centralized 9-adapter Red vs Blue boundary harness; each deployment tuple still requires its own platform/packaging qualification |
 | Browser collector (`humanymous-collector`) | `wasm32-unknown-unknown` release build and isolated Firefox component lab verified; full session/collector/Pass product qualification remains separate |

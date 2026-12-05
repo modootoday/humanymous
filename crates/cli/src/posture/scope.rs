@@ -1,5 +1,5 @@
 //! Fail-closed target scope and URL authorization validation.
-use crate::model::{SiteObservation, TargetScope};
+use super::model::{SiteObservation, TargetScope};
 
 /// Validate that a `SiteObservation` has a well-formed URL and complies with
 /// defense-only authorization boundaries.

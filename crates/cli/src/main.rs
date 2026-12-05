@@ -2,9 +2,61 @@
 use humanymous_cli::Plan;
 mod commands;
 
+fn print_help() {
+    println!(
+        "humanymous {} — unified operator, integrator, and runtime CLI\n\
+         \n\
+         USAGE:\n\
+         \x20 humanymous <COMMAND> [OPTIONS]\n\
+         \n\
+         COMMANDS:\n\
+         \x20 demo          Launch local loopback demo + authenticated admin console (requires runtime-service)\n\
+         \x20 posture       Evaluate website automation-protection posture (schema | evaluate --input PATH)\n\
+         \x20 init          Generate deterministic native embedding plan (--framework electron|tauri|winit|dotnet|qt|flutter)\n\
+         \x20 doctor        Inspect local release artifact prerequisites (read-only)\n\
+         \x20 install       Install verified local release artifact\n\
+         \x20 rollback      Remove verified local release installation\n\
+         \x20 service-*     Manage OS service lifecycle (service-plan|install|upgrade|doctor|rollback|remove)\n\
+         \x20 runtime-host  Run signed runtime service host plan (requires runtime-service)\n\
+         \x20 custody-init  Initialize sealed audit key custody (requires runtime-service)\n\
+         \x20 ip-intel      Manage IP intelligence snapshots (requires ip-intel)\n\
+         \n\
+         OPTIONS:\n\
+         \x20 -h, --help     Print this help message\n\
+         \x20 -V, --version  Print version information",
+        env!("CARGO_PKG_VERSION")
+    );
+}
+
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
-    let command = args.next().ok_or("usage: humanymous doctor|install|rollback --artifact PATH --destination PATH --sha256 DIGEST --local-management-verified [--dry-run]")?;
+    let command = args.next().ok_or(
+        "usage: humanymous demo|posture|init|doctor|install|rollback|service-*|runtime-host|custody-init|ip-intel [--help]",
+    )?;
+    if matches!(command.as_str(), "--help" | "-h" | "help") {
+        print_help();
+        return Ok(());
+    }
+    if matches!(command.as_str(), "--version" | "-V") {
+        println!("humanymous {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+    if command == "posture" {
+        return commands::posture(args.collect());
+    }
+    if command == "init" {
+        return commands::init(args.collect());
+    }
+    if command == "demo" {
+        #[cfg(feature = "runtime-service")]
+        {
+            return commands::demo(args.collect());
+        }
+        #[cfg(not(feature = "runtime-service"))]
+        {
+            return Err("runtime-service feature is required".into());
+        }
+    }
     if command == "runtime-host" {
         #[cfg(feature = "runtime-service")]
         {

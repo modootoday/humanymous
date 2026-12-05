@@ -1,4 +1,4 @@
-use crate::{
+use crate::native_init::{
     arguments::{self, Command},
     manifest,
 };
@@ -127,7 +127,7 @@ fn declared_runtime_and_target_are_requirements_not_observed_support() {
     let value = serde_json::to_value(manifest::build(&init)).unwrap();
     assert_eq!(value["runtime_version"], "42.0.1");
     assert_eq!(value["qualified"], false);
-    assert_eq!(value["generator"]["package"], "humanymous-native-cli");
+    assert_eq!(value["generator"]["package"], "humanymous-cli");
     assert!(
         !String::from_utf8(manifest::bytes(&init).unwrap())
             .unwrap()

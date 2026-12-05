@@ -23,7 +23,7 @@ All scoring, integrity, runtime, and CLI logic lives in `#![forbid(unsafe_code)]
 | **Core detection & scoring** | `crates/sdk/humanymous-core` | Seven-stage detection pipeline, frozen weights/thresholds, integrity verification, challenge/Pass primitives, and behavioral model |
 | **Runtime & Gate** | `crates/sdk/humanymous-runtime` | Bounded HTTP/1.1 reverse-proxy enforcement, authority plane, tamper-evident hash-chained audit trail, rate limiting, and operator console (`Ledger`) |
 | **Browser WASM collector** | `crates/collector` | `wasm32-unknown-unknown` client collector for browser and assistive-technology-safe evidence capture |
-| **CLI & Posture Doctor** | `crates/cli/humanymous-cli`, `crates/doctor` | Artifact provisioning, `doctor`/`install`/`rollback`, and defense-only 7-pillar posture diagnostics (`humanymous-doctor`) |
+| **Unified CLI** | `crates/cli` | Single `humanymous` binary for `demo`, 7-pillar defense-only `posture` diagnostics, `init` planning, `doctor`/`install`/`rollback`, and signed `service-*` lifecycle |
 | **Native ABI & Adapters** | `crates/native-abi`, `adapters/` | C11/C++17/P/Invoke/cgo/Electron FFI ABI (`humanymous-native-abi-export`), plus thin framework adapters (`nginx`, `apache`, `node`, `python`, `ruby`, `php`, `dotnet`, `go`, `native`) |
 
 Core's measurements are not Gate's measurements. Do not use a Core unit or catalog result as a claim about Gate or deployed edge topology.
@@ -84,8 +84,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --locked -p humanymous-core --lib
 cargo test --locked -p humanymous-runtime
-cargo test --locked -p humanymous-cli
-cargo test --locked -p humanymous-doctor
+cargo test --locked -p humanymous-cli --all-features
 ```
 
 Build the browser WebAssembly collector:
