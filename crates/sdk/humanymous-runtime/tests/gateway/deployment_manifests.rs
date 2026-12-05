@@ -161,7 +161,7 @@ fn manifests_run_the_rust_runtime_not_the_go_gate() {
     // The manifests name the image the release workflow actually publishes.
     assert!(has(
         RUNTIME_IMAGE,
-        "ENTRYPOINT [\"/usr/local/bin/humanymous-runtime\"]"
+        "ENTRYPOINT [\"/usr/local/bin/humanymous\", \"serve\", \"--stdin\"]"
     ));
     assert!(has(
         RELEASE,
