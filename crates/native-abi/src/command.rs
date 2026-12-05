@@ -40,6 +40,8 @@ impl Command {
     pub const WRITE: u32 = 6;
     /// Return at most32inline bytes from one buffer.
     pub const READ: u32 = 7;
+    /// Validate a canonical multi-platform surface envelope stored in `buffer`.
+    pub const VALIDATE_ENVELOPE: u32 = 8;
 
     fn execute(self, registry: &mut Registry, output: &mut [u8; 32]) -> Result<u64, Status> {
         self.version.validate()?;
@@ -99,6 +101,14 @@ impl Command {
                     )?;
                 }
                 Ok(self.length)
+            }
+            Self::VALIDATE_ENVELOPE => {
+                if self.length != 0 {
+                    return Err(Status::ARGUMENT);
+                }
+                let raw = registry.bytes(self.context, self.buffer)?;
+                let validated = crate::surface::validate_envelope(raw)?;
+                Ok(validated.to_scalar())
             }
             _ => Err(Status::ARGUMENT),
         }

@@ -1,0 +1,243 @@
+{
+  "canonical_git_tree_sha256": "6fff1eba714cafba7a05d24b4cd3de21b0b73533e4ea2339980b625a3cb89ccb",
+  "cases": [
+    {
+      "evidence": "private source-bound owning report",
+      "id": "collector-parity",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "challenge-keyboard",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "challenge-assistive",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "missing-signals-closed",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "human-control",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "coherent-browser-ceiling",
+      "status": "blocked"
+    },
+    {
+      "evidence": "private source-bound owning report",
+      "id": "documentation-examples",
+      "status": "passed"
+    }
+  ],
+  "components": [
+    {
+      "assertions": {
+        "failed": 0,
+        "other": 0,
+        "passed": 119,
+        "total": 119
+      },
+      "exit_code": 2,
+      "full_product_qualified": false,
+      "owner": "lab-runner",
+      "public_receipt": {
+        "case_statuses": [
+          {
+            "expectation_matches": null,
+            "index": 0,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 1,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 2,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 3,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 4,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 5,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 6,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 7,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 8,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": null,
+            "index": 9,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": null,
+            "index": 10,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 11,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 12,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 13,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 14,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 15,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": null,
+            "index": 16,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 17,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": null,
+            "index": 18,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 19,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": null,
+            "index": 20,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 21,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": null,
+            "index": 22,
+            "status": "unsupported"
+          },
+          {
+            "expectation_matches": true,
+            "index": 23,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 24,
+            "status": "evaluated"
+          },
+          {
+            "expectation_matches": true,
+            "index": 25,
+            "status": "evaluated"
+          }
+        ],
+        "full_product_qualified": false,
+        "raw_contents_included": false,
+        "raw_sha256": "f72a16d97fe499db329a3829572a352f5c2c92788101e8a461e24e467d8b0b2b",
+        "report_schema": "humanymous.wargame-network.v2",
+        "schema": "humanymous.lab-wargame-public/1",
+        "source_manifest_sha256": "465cf8327991db3b062cf67c912c7f46776164f2f598f98c3877fd822b207dfc",
+        "source_sha": "0b87a98ae0df64f9f0f72b81f0cb3a9b1a847ecc",
+        "verifier": {
+          "full_product_qualified": false,
+          "internally_consistent": true,
+          "mode": "owned_process_network",
+          "schema": "humanymous.wargame-verification.v1",
+          "scoped_passed": true,
+          "totals": {
+            "errors": 0,
+            "evaluated": 19,
+            "expectation_mismatches": 0,
+            "scheduled": 26,
+            "skipped": 0,
+            "unsupported": 7
+          }
+        }
+      },
+      "qualification": "component-only",
+      "required_unavailable_count": 5,
+      "safe_diagnostics": {
+        "failure_count": 0,
+        "failures": [],
+        "partial": false,
+        "schema": "humanymous.lab-safe-diagnostics/1"
+      },
+      "schema": "humanymous.product-lab/2",
+      "status": "blocked"
+    }
+  ],
+  "documentation_review_sha256": "b7f544571c1b39f752fa062cf9ef1c9720fba86a62bc001ca753fea85721f4a3",
+  "engine_venue": {
+    "qualifying_venue": true,
+    "venue": "rule-96-affinity"
+  },
+  "errors": 0,
+  "full_product_qualified": false,
+  "images": [
+    "sha256:f2d71932bf85db7311ee83cf3ed9506807f171558244cf5c0c70c2233f2795ce",
+    "sha256:cf1f9353e9c1540426c6decf023479fd265accaf54c339afa804e6cb806d403e",
+    "sha256:fc525d57857fdabf4d836d28179030937aff236e34e29992d8b64453c4270451"
+  ],
+  "isolation": "docker",
+  "kind": "browser",
+  "private_report_sha256": "21c414cb471f172c297e05419b5affbd7f4ecf142e46459099473783c1e919eb",
+  "qualification": "component-only",
+  "release_ready": false,
+  "runtime": "rust",
+  "schema": 1,
+  "skips": 8,
+  "source_changed_during_execution": false,
+  "source_manifest_sha256": "6debcef6cf7585df536182a061fd91471f69922f1c0237a8e95d18f96644797b",
+  "source_sha": "0b87a98ae0df64f9f0f72b81f0cb3a9b1a847ecc",
+  "status": "blocked"
+}
