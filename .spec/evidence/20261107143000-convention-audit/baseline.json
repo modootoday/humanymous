@@ -1,0 +1,2860 @@
+{
+  "schema": "humanymous.convention-audit.baseline/1",
+  "status": "partial independent audit; full objective active",
+  "initial_head": "bcd4a9b9a87c48d0d4047cebc84c618165dfab83",
+  "baseline_head": "d7c74125a05e0537873936b4f17541e3744939d9",
+  "tracked_tree": {
+    "records": 2560,
+    "sha256_of_lf_ls_tree_records": "80dd8e25438070098f2d2f96be4715dbff564df00bdb777abe0356e057177894",
+    "cargo_manifests": 44,
+    "rust_source_files": 654,
+    "scope": "Entire tracked Git tree at the named baseline; counts are inventory, not semantic coverage"
+  },
+  "csharp_exception_inventory": [
+    "adapters/dotnet/pilot/Program.cs",
+    "adapters/dotnet/src/Humanymous.Native/HumanymousMiddleware.cs",
+    "adapters/dotnet/src/Humanymous.Native/NativeBinding.cs"
+  ],
+  "ownership": {
+    "lane": "red-catalog",
+    "provider": "codex",
+    "session": "rust-convention-audit",
+    "mechanism": "Root-authorized temporary existing legacy compatibility loan; actual stored claim verified",
+    "implementation_or_cargo_rights": false,
+    "rust_session_mutator_qualified": false
+  },
+  "bounded_language_observations": {
+    "existing_binary_sha256": "4b38ef6a5df79e8f083661116ccf1c195e2a83ff5cf36266872ff40a7513c8e8",
+    "sot_files": 37,
+    "sot_findings": 0,
+    "rust_files_in_live_scan": 655,
+    "rust_findings": 0,
+    "rust_before_after_changed_files": 0,
+    "rust_inventory_difference_records": 0,
+    "docs_and_plan_files": 148,
+    "intentional_ime_indicators": 2,
+    "exact_preservation_rechecked": true,
+    "english_conformance_proven": false,
+    "scope": "Prior live scans, not the same inventory as the fixed tracked tree; fences/inline comments and unrecognized languages require review"
+  },
+  "findings": [
+    {
+      "id": "CA-API-01",
+      "owner": "adapter-hosts",
+      "state": "closed invariant, actual regression and committed public evidence",
+      "source": "ac7dc4a97d4154308dbdce1dd05541df6b477d4c",
+      "fixed_file_sha256": "e0a012386d84fe2d4c61be5e5f96e35247d2f3ce189a194ab64db6ae923858e3",
+      "units_passed": 6,
+      "positive_compile_cases": 1,
+      "negative_compile_cases": 1,
+      "batch_exit": 0,
+      "sdk_or_product_qualified": false,
+      "evidence_commit": "b0785cf7c214eefc07af6936b328a80d8b1b497c"
+    },
+    {
+      "id": "CA-NOTICE-01",
+      "owner": "delivery/root",
+      "state": "source and in-memory tar regression resolved; actual binary archive and final image verification OPEN",
+      "source": "d6e8e43c8ebcb47edf80b0a0aafb3f4eb56e424a",
+      "known_notice_sha256": "84ed4f9bae702363a97e52bf76c97cdb809b699254f26670c77080b71a5d7738",
+      "actual_binary_archive_verified": false,
+      "actual_image_verified": false,
+      "complete_dependency_notices_verified": false
+    },
+    {
+      "id": "CA-META-01",
+      "owner": "delivery",
+      "state": "closed",
+      "source": "d6e8e43c8ebcb47edf80b0a0aafb3f4eb56e424a",
+      "manifest_sha256": "1d4ff94c30e5ac85ebfd82fb08390c5d8e01635e1cb544365eeb5fbfc7c7f6c2",
+      "actual_standalone_check_and_strict_clippy": true
+    },
+    {
+      "id": "CA-DOC-01",
+      "owner": "root",
+      "state": "closed prose scope only",
+      "source": "66ad33a432319de05eda7236cfc034a8f709dfbe",
+      "notice_sha256": "b67c09b767a7169be8f776bf9071d32c84e414b12d7fd200e9bde803069dd234",
+      "third_party_sha256": "5bfc4ced6b4819672aebb17dc39de588490c1afa9c27a62e9df99bef2cabe1dd"
+    },
+    {
+      "id": "CA-GOV-01",
+      "owner": "M11",
+      "state": "source correction accepted; prose scope only",
+      "source": "f191ee8c6d17371fc2b1aa27c7f7546c21ffdcd7",
+      "rule_sha256": "6e2bc3438aeb404ab4bd10a2fbc4b5132cc913da433b7d6d1bec46d9d6770576"
+    },
+    {
+      "id": "CA-LF-01",
+      "owner": "browser",
+      "state": "closed worktree-only hygiene",
+      "after_matches_original_lf_blob_sha256": "c37be54a5c5e71a00257f1b9a52475edbbeda95217bec69bdfebffd36612c3f3"
+    },
+    {
+      "id": "CA-LF-02",
+      "owner": "native-windows",
+      "state": "closed worktree-only hygiene",
+      "after_matches_original_lf_blob_sha256": "a24d1ca965d724589a3a5613af38747d1d4295448173fb65e1629f640ebb44df"
+    },
+    {
+      "id": "CA-LIFETIME-01",
+      "owner": "native-windows/test-support with root coordination",
+      "state": "confirmed source contract gap; owner design, fix and actual process pilot OPEN",
+      "source_file": "crates/test-support/src/process.rs",
+      "observed_sha256": "6b1edaf2f60f300fd5025009ee44c580f438e8aa73c406e67ce751dcaeb164cb",
+      "actual_hang_observed": false,
+      "no_new_workload": true
+    },
+    {
+      "id": "CA-BRIDGE-ALLOC-01",
+      "owner": "native-windows/root",
+      "state": "closed scoped prevalidation allocation and UTF16 invariant; 3a0ba182 source/3200a5a1 actual pure-doctest re-audit; whole native provider gates OPEN",
+      "source_file": "crates/windows-object-bridge/src/create.rs",
+      "observed_sha256": "fb91e1c9c8f60a66cdf3163cc808f1cf533fa8ae175a20573b707fa77838fd85",
+      "actual_oom_observed": false
+    },
+    {
+      "id": "CA-SECRET-01",
+      "owner": "authority",
+      "state": "closed scoped encoded-field ownership; 2ca6e4fa source/actual22/check-Clippy-fmt/durable14ad4378 independently re-audited",
+      "fields": [
+        "Audit.hmac_key_hex",
+        "Audit.signing_seed_hex"
+      ],
+      "actual_disclosure_observed": false
+    },
+    {
+      "id": "CA-HISTORY-LAYOUT-01",
+      "owner": "network/root",
+      "priority": "P2",
+      "state": "closed scoped constructor layout; source correction and actual72/check-Clippy-fmt/durable306eedc8 independently re-audited",
+      "private_review_sha256": "1d3d6ec6ca1c010043e8864f59089e8c6bf856236bb77b53fe74afc851d62352",
+      "actual_large_allocation_or_panic_observed": false
+    },
+    {
+      "id": "CA-HANDOFF-01",
+      "owner": "framework-adapters/root",
+      "priority": "P1",
+      "state": "OPEN actual host/SDK qualification: sync e34cee8a, Node0a1d3123 and ASGI252ad259/2e3f5053 source accepted; historical framework9+Node4 pure passes; corrected host compilation, timely/late VM controls and fault/settlement/lifetime remain OPEN",
+      "private_review_sha256": "47839559782753f117035e93b04fdda1b915796b56572fde34bf45cbe53559cc",
+      "actual_sdk_exploit_or_test_observed": false
+    },
+    {
+      "id": "CA-SERVICE-FOOTER-01",
+      "owner": "native-windows",
+      "priority": "P2",
+      "state": "CLOSED scoped: R3 actual8 service tests including FAILED-footer/recomputed-hash and canonical run-ID regression, Native check/strictClippy0; R4c separate fmt/.NET strictClippy0 with zero repeated tests. Global lifetime/native host/product OPEN",
+      "trigger": "FAILED footer with one passed and zero failed, supplied stdout hash recomputed",
+      "actual_false_hosted_outcome_observed": false,
+      "private_review_sha256": "9433936403099bb5d7ed75cdab1f94f2b816578f385ad3f963a43e42bed69667"
+    },
+    {
+      "id": "CA-CLI-INPUT-01",
+      "owner": "cli",
+      "priority": "P1",
+      "priority_scope": "Committed build-blocking source defect, not observed runtime exploit",
+      "state": "CLOSED scoped: corrected distinct f20 run/cf64468c, actual11/15filtered plus fmt/check/strictClippy0 and7239 unchanged rows including16local manifests/434.rs/507Gitjoined local-root leaves. Old6674receipt remainsHOLD; native/service/Ready/product OPEN",
+      "source_file": "crates/cli/src/runtime_host/input.rs",
+      "private_review_sha256": "c20c9597cd58b76eafdfa49cd760a23ed319a889aed4bfdf3b12d7daaa03b4fd",
+      "actual_compilation_executed_by_auditor": false
+    },
+    {
+      "id": "CA-FACADE-GUARD-01",
+      "priority": "P2",
+      "owner": "Delivery/root",
+      "state": "CLOSED scoped: durable a19 source correction, actual focused1passed0failedignored109filtered +all-target strictClippy0+workflowpolicy0; three raw logs independently hash/read verified. Not repeat110/fulltransitive/hostedGo/product proof",
+      "trigger": "Append known facade build after correct original with only toolchain-success condition; existential witness accepted original",
+      "observed_hosted_bypass": false,
+      "release_or_green_job_bypass_claim": false,
+      "private_review_sha256": "fdd4456bc840cee14af909d0c69dd2d7c0890345dcc67bb00b42f78fcbc8d492"
+    },
+    {
+      "id": "CA-ASGI-DROP-01",
+      "priority": "P2",
+      "owner": "Framework adapters/root",
+      "state": "CLOSED scoped source-comment/SoT overclaim at8cc24ee7; executable behavior unchanged. Actual teardown/CA-HANDOFF/CA-LIFETIME gates remainOPEN",
+      "trigger": "GuardDrop states no blocking wait, but stdMutex::lock/Pythonattach and loopmethod invocation can block orpanic",
+      "actual_hang_or_shutdown_failure_observed": false,
+      "private_review_sha256": "f6eb3d45f523e8b318ab5972e30aed2130e506fb89450713242e57e33ea42893"
+    },
+    {
+      "id": "CA-NATIVE-SOURCE-01",
+      "priority": "P2",
+      "owner": "Native/root",
+      "state": "CLOSED scoped source-custody fix with actualWindows3regressions/check/strictClippy; terminalfmtfailure1 and CrossOS/fullrunner/native/product gates remainOPEN",
+      "trigger": "Native source(false) omits nested Core Cargo.toml; rs/toml/lock filter omits production include_str JSON in both modes",
+      "new_regression": "Nestedmanifest omission after Core relocation",
+      "existing_debt": "Productionunicode/registry include data omitted by extensionfilter",
+      "actual_changed_binary_observed": false,
+      "private_review_sha256": "d29b4b07d85b6e75f3126e45b2f732ac7fc15e15b0c332245b690df3f004b50d"
+    },
+    {
+      "id": "CA-ROOT-JOURNAL-01",
+      "priority": "P1",
+      "owner": "Native/root",
+      "state": "CLOSED scoped prospective contract omission at75458697: no-clobber/capacity/clock/tombstone rules now explicit; actual model/journal/auth/ancestry/native qualification remains OPEN",
+      "trigger": "Reused nonce/locator may overwrite an earlier Planned/Unknown attempt, allowing later NotCreated to erase prior cleanup custody",
+      "required_delta": "Atomic create-new unique attempt or active/Unknown slot refusal; ACK binds anchor selector nonce owner original clock pair; never overwrite/evict Unknown or resolve it from later NotCreated; collision/replay/crash model negatives",
+      "private_review_sha256": "376db7075e3d2749fc35d5890feea629b6c087756fcd870ec02401b6b158f7e2"
+    },
+    {
+      "id": "CA-CARGO-ID-01",
+      "priority": "P2",
+      "owner": "Native/Delivery/root",
+      "state": "OPEN production qualification; Native5fixture and Delivery2regressions within original1f87 actual116 independently verified; productionPackages::load and actualnativearchive remain unrun; current/moved graph separate",
+      "trigger": "Cargo package IDs are opaque; valid Platform path package uses version-only fragment and fails old name-suffix predicate",
+      "actual_false_positive_observed": false,
+      "historic_9586_cause_established": false,
+      "private_review_sha256": "04d3ef3bb00e61e607450e33cb97d64a757ad99f84121621d9330e4be24ce048"
+    },
+    {
+      "id": "CA-RUNTIME-LF-01",
+      "priority": "P2",
+      "owner": "Root",
+      "state": "CLOSED scoped worktree LF correction; old raw evidence and canonical archive representation distinction retained",
+      "trigger": "Runtime LICENSE CRLF202pairs and Native INTEGRATION mixed1pair while committed blobsLF, breaking worktreeLF convention and raw Git identity",
+      "fix": "BothcurrentiLF/wLF verified; Rootprivacyaddendum bindsrawbefore/after; no Rust behavior change or compiler rerun demanded",
+      "private_review_sha256": "ee2bfc9974a5e5b997de49c060cee892c306b5d3ed42163c69bc6bd90bdec216"
+    },
+    {
+      "id": "CA-RUNTIME-PILOT-01",
+      "priority": "P2",
+      "owner": "Root",
+      "state": "CLOSED scoped removed-package source invocation mismatch at02d8aedf with independentJSONargv/metadatajoin; actualDocker/pilot and newlypackaged correctedartifact remain OPEN",
+      "trigger": "pilots/authority/Dockerfile RUN/CMD use removed humanymous-authority package; newmetadata has authority as Runtime context/bin only",
+      "required_delta": "Correct package/features/target contract or explicit retirement; preserve authority library and allthreeintegrationroles, no globalprefixfilter that silently dropsintegration cases",
+      "actual_docker_execution": false,
+      "private_review_sha256": "0ae999ea59d0b5ee8f565760af78b20a3e6acc2d564f619a32f50b879f663256"
+    },
+    {
+      "id": "CA-RUNTIME-LAB-01",
+      "priority": "P2",
+      "owner": "Root / Lab",
+      "state": "CLOSED scoped source invocation mismatch at c3c2a6e6; actual corrected Docker image regression remains OPEN",
+      "trigger": "Immutable1f2 deployments/lab/images/product.Dockerfile selects removed humanymous-audit package for audit-witness after Runtime consolidation",
+      "required_delta": "Select exact owning Runtime audit feature/bin, preserve source-bound original failure and qualify corrected Docker image; do not infer first failing RUN from public summary",
+      "actual_docker_regression": false,
+      "private_review_sha256": "9d7d428875d58be4c3336d4d3cf1543f02cd30d0b75b83d2146378356b1d39a8",
+      "source_fix": "c3c2a6e67891b6a1ea816f712267c73fb06b4190",
+      "source_fix_review_sha256": "96f3451de30b39bf14f89a365d36c35bcce0e8700081ce41d70fd62a53a76200"
+    },
+    {
+      "id": "CA-TOOLS-FEATURE-01",
+      "priority": "P1",
+      "owner": "Root",
+      "state": "CLOSED proposal-level missing report normal dependency; actual isolated normal report compilation remains OPEN",
+      "trigger": "qualification-report=[] omits Platform/testing used outside cfg(test) by legacy report parser",
+      "required_delta": "Explicit dep:humanymous-platform plus humanymous-platform/testing only; no attacker/Gateway broadening; isolated normal-only report check",
+      "actual_normal_compile": false
+    },
+    {
+      "id": "CA-TOOLS-NATIVE-SELECTOR-01",
+      "priority": "P2",
+      "owner": "Root/Native",
+      "state": "CLOSED named source mismatch at observed cb9adcd8 adoption; actual61-selector list preserved and18raw selected results observed; full source/terminal receipt join and production/native regression remain OPEN",
+      "required": "Atomic CLI manifest/target/kind/src/profile/features/artifact rewires and native source(false) moved implementation coverage; actual new-graph controls",
+      "actual_native_failure_observed": false
+    },
+    {
+      "id": "CA-BROWSER-ROLE-CALLER-01",
+      "priority": "P2",
+      "owner": "Root/Browser",
+      "state": "Named source+component correction verified at3acfa668; actual role/contract/native qualification remainsOPEN",
+      "trigger": "After3-to1 composition, harness repeats default package build, has no sequential per-role preserved outputs, requires retired nested manifests, and protocol argv enable only native-pilot-tests while native modules require their role feature",
+      "runtime_failure_observed": false,
+      "required_fix": "Actual sequential bootstrap/desktop role features and preserve-copy/hash joins; merged snapshots; separate result schema; exact module-prefixed executed test census; required negative role controls",
+      "root_correction_assigned": true,
+      "remaining": "Actual native role Cargo ledger-to-built/copied DLL proof, contract producer/equality and v2consumer migration; no fullCEF/runtime qualification",
+      "latest_review": "browser-artifact-b1-implementation-review-006.json"
+    },
+    {
+      "id": "CA-B1-LOCAL-EXIT-01",
+      "priority": "P2",
+      "owner": "Root/Delivery",
+      "state": "Named candidate source mismatch corrected revision2; actual9fixtures/compiler observations pending",
+      "trigger": "LocalObservation::settle_current requires empty capture issues before negative validator; actual reused owner records UnsuccessfulExit for every intended Cargo101 and forwards it to CapturedDirectChild",
+      "effect": "Expected negative is refused before exact diagnostics, preventing intended finite local sequence completion",
+      "runtime_or_test_failure_observed": false,
+      "required_fix": "Case-aware outcome acceptance: positive cases0/noissues; negatives101/onlyexpectedUnsuccessfulExit, actual3/3joins and exact unsafe diagnostics; refuse all transport/deadline/panic/setup/stop issues. Preserve raw receipt/shared capture semantics.",
+      "requested_regressions": "Expected101 vs wrongexit/extraissue and retained source/firstcause behavior; no blanket issue suppression",
+      "owner_notified": true,
+      "fixed_source_sha256": "9cfaec5efee0bb1793ae1f4621f64ccd2dd44699da7213f3652f04dfa2a17e2b",
+      "actual_regression_verified": false
+    },
+    {
+      "id": "CA-LOCAL-RECEIPT-MUTABILITY-01",
+      "priority": "P2",
+      "owner": "Root/Delivery",
+      "state": "Named candidate API gap source-corrected revision3; actual sibling compile controls pending",
+      "source_sha256": "9cfaec5efee0bb1793ae1f4621f64ccd2dd44699da7213f3652f04dfa2a17e2b",
+      "trigger": "LocalObservation exposes pub records Vec and pub failures Vec while start/report gates rely on empty failures and exactly5records; caller can clear first failures/remove failed rows/edit receipt associations",
+      "effect": "Declared sticky first-cause/raw-record ownership is not enforced at module API; clear/remove enables same-case retries and loss of first attempt",
+      "scope": "Trusted local compiler-observation API contract, not a remote exploit or native authority claim",
+      "required_fix": "Private owner vectors with shared-slice read-only getters, no mutating/reset/early-extraction API; actual receipt/source associations remain internally owned",
+      "required_regression": "Sibling-to-local_compiler negative mutation/field-access controls with positive read-only API, plus sticky first-failure behavior. Tests inside descendant unit module alone do not prove privacy.",
+      "runtime_or_exploit_observed": false,
+      "owners_notified": true,
+      "fixed_source_sha256": "9a25d3bc453398b38d0ee7a13ca4c855f648d1f3bd0286be21d63062b7617583",
+      "actual_regression_verified": false
+    },
+    {
+      "id": "CA-B2-DRAIN-01",
+      "owner": "native-windows/root",
+      "severity": "P2",
+      "state": "OPEN source correction independently reviewed; actual boundary/delayedreturn regressions pending",
+      "requirement": "Effective cleanup=min(original cleanup,first loss+accepted drain cap)",
+      "observed": "State only retains original cleanup; no drain cap/effective limit",
+      "native_failure_observed": false,
+      "goal_complete": false
+    },
+    {
+      "id": "CA-AUTH-LEDGER-CLOCK-01",
+      "owner": "authority/root",
+      "severity": "P2",
+      "state": "OPEN specific source correction independently accepted; actual allocated regressions pending",
+      "native_proof_bypass_claimed": false,
+      "goal_complete": false
+    },
+    {
+      "id": "CA-AUTH-PROCESS-REPLAY-01",
+      "owner": "authority/root",
+      "severity": "P2",
+      "state": "OPEN specific source correction independently accepted; actual allocated regressions pending",
+      "native_proof_bypass_claimed": false,
+      "goal_complete": false
+    }
+  ],
+  "evidence_references": {
+    "api_public": ".spec/evidence/20261107075243-python-ruby-adapters-shared-node-compilation/summary-014.json",
+    "api_public_sha256_at_independent_review": "f7b69201c3c03dcf4d91a923efc29164ca6052cf948d5492ede27aa59f73d7e2",
+    "api_private_raw_sha256": "02f06649dd539ed99d2395aa1e04c82ad10a16038d1734507c4c22931baa9f99",
+    "delivery_public": ".spec/evidence/20261107052001-delivery-followup/distribution-notice-validation.json",
+    "delivery_raw_test_log_sha256": "918b821a0383dcdf4381f9d98a8ef24133606394d9471e62fb2790ecbc953e75",
+    "delivery_scope": "Frozen 08823f90 plus seven exact overlays; all seven committed blob hashes independently compared; later graph not retroactively qualified"
+  },
+  "full_semantic_coverage_complete": false,
+  "full_product_qualified": false,
+  "goal_complete": false,
+  "spec_validation_observation": {
+    "scoped_exit": 0,
+    "scoped_errors": 0,
+    "scoped_warnings": 0,
+    "full_shared_exit": 1,
+    "full_shared_errors": 82759,
+    "full_shared_warnings": 14,
+    "full_errors_fully_classified": false,
+    "private_raw_preserved": true
+  },
+  "followup_package_source": {
+    "source_sha": "5a64daaf278672605363041ca0fcf5eabc73c1f8",
+    "packages": 43,
+    "humanymous_prefix_all": true,
+    "standard_lib_or_main_all": true,
+    "publish_false_all": true,
+    "license_declared_all": true,
+    "private_inventory_sha256": "efc92506b94ba27aa9db9d4f224dc8c6b6e664222cbc6b807acb1fbc14072f1f",
+    "actual_cargo_or_publication_qualification": false
+  },
+  "followup_notice_verifier": {
+    "source_sha": "cba962643fd9e5c78e7994e8d44a2449da2880be",
+    "raw_tests_passed": 81,
+    "raw_tests_failed": 0,
+    "raw_tests_ignored": 0,
+    "raw_tests_filtered": 0,
+    "private_independent_review_sha256": "a1e05fed6e578df9eaaac7d5415c17d47e0a54e61ce0010c443287e602a6ba15",
+    "actual_binary_archive_verified": false,
+    "actual_image_verified": false
+  },
+  "followup_architecture": {
+    "source_sha": "3e6da8b8ac0e8a1c22d0dd80afa6e392f92b5eac",
+    "identified_source_files": 9,
+    "private_review_sha256": "a0dbf73a1a21d2aaeb9e44ff8755b92b962711818f91a63f2a1e52cd27e8ec2e",
+    "global_srp_conformance": false
+  },
+  "followup_r1_functional": {
+    "source_sha": "c4786b675f75c4d8b679cf4308e37cdbfadd4cab",
+    "library_tests": 24,
+    "integration_harness_tests": 3,
+    "example_tests": 0,
+    "request_vectors": 81,
+    "verification_vectors": 27,
+    "private_review_sha256": "6667c261c3656f2e169d0be79d45a8b170cd25a53e693314cb62247b05d081fd",
+    "actual_benchmark_main": false,
+    "actual_release_build": false,
+    "clippy_plugin_before_identity": "not observed",
+    "full_product_qualified": false
+  },
+  "followup_capture_source": {
+    "private_review_sha256": "2390f4c42a01d5ff5923e8b00203e0b681d80807f2e3387a25be770f6b60ae1c",
+    "caller_observation_clock_removed": true,
+    "source_direction_accepted": true,
+    "actual_pure_or_process_tests_observed": false,
+    "finding_closed": false
+  },
+  "followup_windows_bridge_source": {
+    "private_review_sha256": "a09a3a4ef9754dcb554bb7e8960cb728da42a603484bbcf741b0ab551ab9d550",
+    "private_descriptor_archive_proof_sha256": "a63d8515094e53ee54f6f82f0d13132df9e224540178d57b84c960e9291ea80c",
+    "private_unsafe_allowances_observed": 6,
+    "workspace_forbid_relaxed": false,
+    "descriptor_archive_matches_lock": true,
+    "descriptor_member_matches_local_source": true,
+    "initial_missing_checksum_json_error_and_message_correction_preserved": true,
+    "actual_windows_api_qualified": false,
+    "complete_supplychain_qualified": false,
+    "external_compile_fail_candidate": "proposed to owner; current roundtrip unit does not test external construction failure"
+  },
+  "followup_pass_protocol": {
+    "private_review_sha256": "f5f5d4dc1a851d4774f2ad2b7b3c5c79cec37c343a55efd6c2c24d5b4692d77c",
+    "actual_native_library_tests": 35,
+    "actual_native_integration_harness_tests": 2,
+    "pass_named_native_tests": 27,
+    "total_native_tests": 37,
+    "selected_source_entries": 718,
+    "selected_difference_records": 0,
+    "config_tools_sdk_closure_captured": false,
+    "runtime_issuance_replay_attestation_qualified": false,
+    "actual_ui_accessibility_qualified": false,
+    "independent_go_rust_golden_comparison_qualified": false,
+    "original_go_baseline_tests_passed": 16,
+    "original_go_raw_log_sha256": "4111e10e4b5df49a6a0c5bd2963862a9406be335d781edd36b1d38acb4f4fe37"
+  },
+  "followup_secret_source": {
+    "source_commit": "2ca6e4fa",
+    "zeroizing_fields_and_direct_transfer_reviewed": true,
+    "authored_regression_execution_observed": false,
+    "finding_closed": false
+  },
+  "followup_execution_review": {
+    "private_review_sha256": "45632f1ac819686bca3aabbe68fc24cdd4b1c1d43e9136902129757d1dd7bca2",
+    "bridge_source_fix": "3a0ba182",
+    "new_bridge_tests_run": false,
+    "earlier_pure_tests_observed": 14,
+    "actual_subprocess_tests_observed": 0,
+    "r1_release_and_benchmark_observed": true,
+    "r1_product_performance_qualified": false,
+    "notice_actual_archive_qualified": false
+  },
+  "followup_model_record": {
+    "private_review_sha256": "95d1fa85d30c9cc4b368dc1a8b0a64e37009ede1a6772a2aa6da117867e4048c",
+    "source_commit": "a0ebc9ae",
+    "actual_unit_tests": 13,
+    "actual_fixture_tests": 1,
+    "actual_owned_file_case": true,
+    "full_training_lifecycle_qualified": false
+  },
+  "followup_audit_facade": {
+    "private_review_sha256": "90fa2b48b52ea3eb4945e0a19e202eb18076ebdc348ab2fd08ff24467a66cba3",
+    "source_commit": "8025f735",
+    "source_direction_accepted": true,
+    "actual_new_tests_observed": false,
+    "production_recovery_qualified": false
+  },
+  "followup_network_responsibility": {
+    "private_review_sha256": "1d1508290de43a6f65d075493d41cdb60a612a7cc97d90b4db8bcfb9110b708a",
+    "reviewed_source_leaves": 9,
+    "new_temporal_fixture_execution_qualified": false,
+    "runtime_required_signal_readiness_qualified": false,
+    "model_status_reconciliation_commit": "c9d40684"
+  },
+  "followup_delta_and_unread": {
+    "private_review_sha256": "05ea527692f88312e64a3c847fe1b7acbc2f20b728b069090666f5de979d2ac0",
+    "checkpoint": "6aa87db1",
+    "new_rust_paths": 53,
+    "selected_foreign_extension_am_paths": 0,
+    "actual_unread_pipe_run_observed": false,
+    "complete_byte_or_language_conformance": false
+  },
+  "followup_native_security": {
+    "private_review_sha256": "902a2d037056bac23c28fc21cf80d51b4beb6ba1c669ee1b7f7c36412470d414",
+    "source_scope_only": true,
+    "known_partial_directory_failure_documented": true,
+    "actual_service_store_or_directory_pilot_qualified": false
+  },
+  "followup_cross_layer_batch": {
+    "private_review_sha256": {
+      "delivery-source-review-002.json": "a29133b97d95ce9f077b2d8a0d86a48f693dbe3cb9c64995b9023f6b21b6e685",
+      "workflow-contract-review-001.json": "2d193a5c8be31694d1018da5076ba9d8c5793f2b1d6b4e79531751ba8f516e69",
+      "lab-outcome-review-001.json": "d24fffbf3a026649b96ae9f8512de426464749fd990677413f66d3319ddb5da5"
+    },
+    "role_registry_read": "sot:root/structural-development",
+    "new_write_or_execution_grant_inferred": false,
+    "delivery_actual_new_run_qualified": false,
+    "ci_remote_settings_qualified": false,
+    "lab_actual_new_units_or_product_qualified": false
+  },
+  "followup_s2_contract": {
+    "private_review_sha256": "767b4e04dfb0058f32a32bd3b80f04897a1d86691901a3f90e6e38ddd1e1e161",
+    "verdict": "needs-work",
+    "implementation_or_production_grant": false
+  },
+  "followup_common_owner_and_keys": {
+    "private_review_sha256": "6d91e891bddfd5b7a3fc337a006fd5a437e687a27227666150ba349ea6c51bd0",
+    "actual_pure_passed": 9,
+    "actual_doctests_passed": 2,
+    "bridge_allocation_invariant_closed": true,
+    "whole_native_provider_qualified": false,
+    "authority_key_actual_tests_executed": 0,
+    "authority_key_first_command_exit": 101
+  },
+  "followup_key_layout_closures": {
+    "key_private_review_sha256": "9c37c602000fb553ea7bb99c83cbdc5cbfaa11f087a50c8f9cb0465ff372f342",
+    "layout_private_review_sha256": "30b88d93bbbac5ce0feabce37bdeb6c3c4f3d3d376d6c0657d1e893d8f93347e",
+    "s2_revised_contract_review_sha256": "0e0645889c1cbcc2ee7e4684cc98dfd657d578b768e295b5d32882cd30b43f5a",
+    "key_scoped_closed": true,
+    "layout_scoped_closed": true,
+    "native_or_product_qualified": false
+  },
+  "followup_model_s2_handoff_batch": {
+    "private_review_sha256": {
+      "model-standardize-functional-review-001.json": "a726bcdf58c4744d999138adb4dba3166bbd7f274f21a8b5b7e004636fbc4703",
+      "audit-s2-kernel-review-001.json": "1f2be01a212f46df0f5a41a6957d6703edc0c1fde80205a1d9fce7d3185b5d67",
+      "framework-handoff-fix-review-001.json": "76ad50e2e42ef66c88e4afdb65129dc0309785da8e86885c603fa54864a97666"
+    },
+    "model_actual_library_tests": 17,
+    "model_new_standardization_tests": 4,
+    "model_existing_fixture_tests": 1,
+    "s2_actual_new_tests_observed": 0,
+    "handoff_actual_new_host_tests_observed": 0,
+    "handoff_finding_closed": false,
+    "higher_layer_qualification": false
+  },
+  "followup_metrics_cli_compile": {
+    "private_review_sha256": {
+      "model-evaluate-source-review-001.json": "3cb84860263367203a3e157fd669b4d759d50cbc18bbe8afdf563de091408caf",
+      "cli-watchdog-compile-review-001.json": "8e80b1cc045b9582d3978ecdb26f46c5edd1c571692d7ae21743b8365011a414"
+    },
+    "evaluation_actual_new_tests_observed": 0,
+    "cli_actual_selected_pure_tests": 9,
+    "cli_zip_source_entries_independently_verified": 2710,
+    "cli_actual_watchdog_child_cases": 0,
+    "native_provider_or_product_qualified": false
+  },
+  "followup_asgi_hosted_projection": {
+    "private_review_sha256": "5d40ed8e63a3f73f2a339159c107ca754f38185d46a89d567b9cbdfbac7905df",
+    "asgi_source_direction_accepted": true,
+    "additional_setup_ownership_gap_owner_accepted": true,
+    "actual_new_host_tests_observed": 0,
+    "hosted_projection_evaluated": 19,
+    "hosted_projection_unsupported": 7,
+    "full_product_qualified": false,
+    "original_report_hash_independently_recomputed": false
+  },
+  "followup_s2_execution_asgi_retention": {
+    "private_review_sha256": "69187d2a97dad8535e26302ee68ef558b49637db0ed47a59890ce5e952c0a93d",
+    "actual_exact_l1_tests": 5,
+    "private_attachments_verified": 48,
+    "selected_source_archive_and_git_blob_comparisons": 177,
+    "asgi_retention_source_accepted": true,
+    "actual_asgi_fault_tests": 0,
+    "native_or_product_qualified": false
+  },
+  "followup_native_management_responsibility": {
+    "private_review_sha256": {
+      "native-managed-responsibility-review-002.json": "33f9380fa35b60f75eeb2019885e3a8338aaf484f1bd0a5e202e9500218f2b69",
+      "management-control-responsibility-review-001.json": "42db552f198342680eca2a439a49d8799040ebf1054bf26d0787855f6d04ef71"
+    },
+    "source_leaves_rehashed_unchanged": 20,
+    "new_confirmed_violations": 0,
+    "source_only": true,
+    "native_host_or_migration_qualified": false
+  },
+  "followup_capture_pass_recovery_contract": {
+    "private_review_sha256": {
+      "controlled-capture-source-review-002.json": "c1456fdb1397c755d3a4b625fcfad93121c1f0d7645b82d56efad8fccd7374ae",
+      "challenge-boundary-source-review-002.json": "c7ffcbd233a3a89c8c84fc4015bbc4b04f41e65bb578ff225d19eb9a781c4831",
+      "capture-delta-and-s2-gates-review-001.json": "6ce5b62750aa49157615b110ce9831bed198017a7f3cd4d9023b627c99105f4e"
+    },
+    "changed_capture_leaves_reread": 2,
+    "actual_capture_parent_tests": 0,
+    "actual_cli_watchdog_cases": 0,
+    "actual_ui_at_qualified": false,
+    "actual_recovery_type_or_native_provider_qualified": false,
+    "source_contract_only": true
+  },
+  "followup_collector_native_evidence": {
+    "private_review_sha256": {
+      "collector-resource-source-review-002.json": "d27a91efa1be8cf332fbd4d6e428967f598649e402b7aabe54d36f9fdc970b62",
+      "audit-native-resource-review-001.json": "93d44515e969629f091f20b24a8a433c676706a7b3d5ed0555da06e65e37f314",
+      "model-attachment-remediation-review-001.json": "85f96274d0d4c3d38af131509f5a84100c4a74fd21d276a77574d0f695dc593a",
+      "global-spec-summary-003.json": "09b547edc7617624ae80333df3ff3a5bc03c12bcf5274692611a0a42e29b57cf",
+      "public-spec-current-003.json": "20567ee47acd4be31c071e44f1c2b4db7931b871af3e9060252372fb21761033"
+    },
+    "collector_candidate_confirmed": false,
+    "audit_native_source_direction_accepted": true,
+    "model_source_fix_accepted": true,
+    "model_durable_commit_pending": true,
+    "corrected_public_errors": 0,
+    "global_green": false,
+    "new_runtime_workloads": 0
+  },
+  "followup_git_attachment_integrity": {
+    "private_review_sha256": {
+      "public-git-attachment-audit-001.json": "da3892c6150d6e01c152f2835ee9eb9195f244454c0567a60703691f520144c1",
+      "model-m11-canonical-closure-review-001.json": "adb1a78505bc0637150516826f423bc02e51249f31c7bb8c44ce2f65b473db16"
+    },
+    "initial_inline_rows_checked": 494,
+    "initial_mismatches": 9,
+    "model_inventory_closed": true,
+    "m11_single_mismatch_closed": true,
+    "pages_mismatches_open": 8,
+    "closure_actual_git_rows_checked": 7,
+    "public_spec_errors": 0,
+    "global_green": false
+  },
+  "followup_pages_closure_python_compile": {
+    "private_review_sha256": {
+      "pages-canonical-closure-review-001.json": "8dd9374984c342c20e43d4eececba0b2e9b3265a79f28322d1c2d25a3ec52398",
+      "python-windows-compile-review-001.json": "3f967105fb9418cd9bedd6c59aa3ec458c8d162456c81a205644036a2f2ee071"
+    },
+    "evidence02_scoped_closed": true,
+    "pages_actual_git_rows_verified": 125,
+    "python_source_archive_and_git_blob_members_verified": 2742,
+    "python_actual_tests": 0,
+    "handoff_closed": false,
+    "adapter_naming": "Target humanymous-adapter-<context>; root-coordinated graph migration only; historical evidence unchanged"
+  },
+  "followup_maintenance_http_boundaries": {
+    "private_review_sha256": {
+      "maintenance-doctor-source-review-001.json": "db0d08cd762cb7be5a61ad543535770ef148fa2ba9ed60f4d6d71b4f0bb63522",
+      "http-framing-source-review-002.json": "6b343fa1df5bdbe060d14d94c7be17ff21b15a02a766c375e3ce89f499c37953"
+    },
+    "source_leaves_rehashed_unchanged": 11,
+    "new_confirmed_violations": 0,
+    "new_actual_runtime_tests": 0,
+    "whole_module_or_migration_qualified": false
+  },
+  "followup_windows_execution_and_abi_contract": {
+    "private_review_sha256": {
+      "audit-windows-six-case-review-001.json": "82f0147e3e60949b2094e61b32ea7452362990798a6a0f48dab1c16310246732",
+      "controlled-capture-actual-five-review-001.json": "aeb05e7c17df8ee89bfe36a278c3f83d24499814f1da43e89f2e69f337cd7b54",
+      "unified-artifact-abi-critique-001.json": "ad720f6faa51864aee37c27806c033316db63c5dee1d3691e85dbefe425cbe92",
+      "unified-artifact-abi-critique-followup-002.json": "67ef06bd4e65a6838a2832faa544ca701a21eed5ebec326960d0222a53902178",
+      "audit-actual-owner-source-review-001.json": "6fea7b08468b20ce4eab20b14424b9adfc1cfcdbc86f7161436fabee1c909108"
+    },
+    "audit_frozen_windows_exact_tests": 6,
+    "capture_actual_fixed_parents": 5,
+    "capture_global_lifetime_closed": false,
+    "unified_abi_target_contract_ready": true,
+    "actual_owner_native_qualified": false,
+    "empty_report_contract_clarification_pending": true,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_empty_fix_cli_and_final_filenames": {
+    "private_review_sha256": "7e3d229bfd7940b42e13441d6f3056b6ed9bc51cd368fb2150229e69ad418980",
+    "empty_owner_P2_source_resolved": true,
+    "actual_auth_negative_tests_observed": 0,
+    "actual_cli_watchdog_cases": 0,
+    "public_filename_contract_commit": "3962278c",
+    "managed_assembly": "humanymous.dll",
+    "native_ffi_stem": "humanymous-native",
+    "actual_rename_or_host_qualified": false
+  },
+  "followup_cli_actual_and_authority_replay": {
+    "private_review_sha256": {
+      "cli-watchdog-actual-four-review-001.json": "b57337a88e8e8cda26eab413d09dffb4305a07418fef90686a67b593f031b7dc",
+      "authority-replay-source-review-002.json": "f75e894c60a7fb1cc882dda8f4d5c48420845e9e7f53febcd2a40f0390ce250a"
+    },
+    "actual_cli_parent_tests": 1,
+    "actual_ordered_cli_subcases": 4,
+    "source_zip_git_blob_members_verified": 2767,
+    "authority_source_leaves_rehashed_unchanged": 5,
+    "global_lifetime_closed": false,
+    "real_service_or_product_qualified": false,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_report_and_b3_preliminary": {
+    "private_review_sha256": "4900690b9aa14697a0c9f1a44b1ab144623cbf99e9cd27603b6740118ece077f",
+    "renderer_executable_foreign_template_found": false,
+    "b3_raw_attachments_verified": 25,
+    "b3_windows_tests": 93,
+    "b3_public_commit_binding_pending": true,
+    "gnu_wrapper_actual_pilot": false,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_b3_published_and_model_actual": {
+    "private_review_sha256": {
+      "model-reducer-actual-review-001.json": "f66eddfde27c0ed587596ec74fcdd21d3e9c9b1b73c9c13ef732ec86a24690cb",
+      "b3-archive-and-public-binding-review-001.json": "74adbbd80ec4129406ba5556626c581b011ce12d4c31820ee39352ab76876907"
+    },
+    "b3_receipt_commit": "bd91232dfa641c4cb9c6a9d92026dc3fa871cc55",
+    "b3_base_archive_git_members": 2768,
+    "b3_declared_overlay_differences": 3,
+    "b3_git_metadata_extra_records": 18,
+    "b3_public_commit_binding_pending": false,
+    "b3_gnu_actual_pilot": false,
+    "model_receipt_commit": "55fd8e6a72a6bc8c53f04cb88d2d2a8b3da30afd",
+    "model_archive_git_members": 2713,
+    "model_actual_reducer_tests": 4,
+    "model_filtered_tests": 17,
+    "model_closure_records": 1498,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_browser_runtime_watermark_lab": {
+    "private_review_sha256": {
+      "session-watermark-lab-review-001.json": "8cca2bcfaadad910406d440c99eb12b7239350bd0a3da948dd1aba3336e5b2ce",
+      "browser-continuation-source-review-001.json": "deb9108cda6f9093b390069816d345457502c641e9cf6ee5243a3968d8f25b04",
+      "runtime-retained-startup-source-review-001.json": "87129ac1cec93e6e65b402153a1628254b6ed337886e7d471b4c5f3c94ea4f5b"
+    },
+    "browser_continuation_source_commit": "7e0c7b01833aa8f5c7ce973a081f9341ec1ab183",
+    "browser_same_route_attribution_resolved": false,
+    "browser_gui_requalified": false,
+    "lab_actual_pure_tests": 28,
+    "lab_private_attachments_verified": 18,
+    "runtime_native_preparation_qualified": false,
+    "watermark_runtime_issuance_qualified": false,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_runtime_retained_historical_correction": {
+    "private_review_sha256": "3cfe146e399b666e3fdb1be93b7c3a783c2d53a8f39ce07a9044fb4bcdc4dd48",
+    "historical_actual_tests": 3,
+    "historical_filtered_tests": 61,
+    "private_attachments_verified": 18,
+    "current_source_leaves_equal": 5,
+    "latest_graph_or_native_qualified": false,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_node_watermark_integrity_interactive": {
+    "private_review_sha256": {
+      "node-original-handoff-source-review-001.json": "3faf7147b98aa68fbc7bf754069504ffa090dc21d16d1d9daeaf29a48abbf4a6",
+      "watermark-carrier-source-review-001.json": "0fdf1c8c7519c4b2e98baa9962af2e8c1a1c12c009055ebf877dadc6f4371d36",
+      "public-git-attachment-reaudit-002.json": "d5a3322093d5f5974e8e2d7247998ceb1463982088ff80899ad479c08eef1cf9",
+      "interactive-contract-review-001.json": "66356c2c94fb1670a77f846c01bd6e92a733146f6408528a22b23ea549aeb509"
+    },
+    "node_source_correction": "0a1d31231455c51d97ac126167ee310201ca462b",
+    "CA_HANDOFF_closed": false,
+    "public_git_reattest_source": "577e1940c7568b140bb640e2a50aef0730a349cb",
+    "public_spec_docs": 253,
+    "inline_git_attachment_rows": 510,
+    "attachment_mismatches": 0,
+    "interactive_contract_gaps_addressed": true,
+    "interactive_implementation_qualified": false,
+    "actual_outer_fault_cases": 0,
+    "target_collision_diagnosis_pending": true,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_outer_fault_actual_and_native_seams": {
+    "private_review_sha256": {
+      "outer-faults-actual-review-001.json": "f9f8d88ea0f1384c998682ee7408f6543e1b762ab377f48c4c3afc97a8b1deb6",
+      "audit-prerequisite-browser-geometry-source-review-001.json": "aa7bc4c3ef58e81f8120f876c4e55cb661a66aca1c58b12925723a8c19593ae2"
+    },
+    "actual_outer_negative_cases": 2,
+    "missing_grant_inner_tests": 1,
+    "live_timeout_inner_tests": 0,
+    "raw_attachments_verified": 92,
+    "preserved_executables_verified": 2,
+    "selected_archive_git_source_members": 111,
+    "global_lifetime_closed": false,
+    "audit_baseline_git_rows": 193,
+    "audit_native_fixture_executed": false,
+    "browser_UI36_actual_native_qualified": false,
+    "rule94_incident_reconciliation_accepted": true,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_node_failure_dotnet_pure_interactive_source": {
+    "private_review_sha256": {
+      "node-budget-pure-and-first-failure-review-001.json": "27ec8e5bf6ac4985b926e5801983befd2667cbf6bbf2d2fff66247d554a60528",
+      "node-dotnet-complete-archive-review-001.json": "7cdff9dcebc0e0ea4e29f10a0b3240fad4dceab0cb3c68acc7d91e25e66790b4",
+      "interactive-implementation-source-review-001.json": "3c45f1c2d8e36e8beb1bad8761efbbcd50e76b955c0c211447c67171c97d117d"
+    },
+    "node_actual_framework_tests": 9,
+    "node_actual_default_tests": 4,
+    "node_first_host_pilot_check_exit": 101,
+    "node_archive_git_members": 2804,
+    "dotnet_actual_pure_tests": 17,
+    "dotnet_base_archive_git_members": 2798,
+    "dotnet_declared_overlays": 4,
+    "dotnet_ledger_rows": 11521,
+    "interactive_source_reviewed": true,
+    "interactive_actual_tests_observed": 0,
+    "CA_HANDOFF_closed": false,
+    "global_lifetime_closed": false,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_signal_map_and_interactive_first_failure": {
+    "private_review_sha256": {
+      "signal-provenance-matrix-003.json": "8805019f15b8317fd47141e399d653724d650e1e82a56acae4a2726c833cca03",
+      "signal-frozen-go-definition-locations-001.json": "2e67426dae0867ab55b2a2b1cff5c1f50e23c43e99d0eb63a6aa9decd866abbd",
+      "frozen-policy-source-reaudit-001.json": "9558dd29b2c711ac8b6841f88c2a847eb4165101366442e897db6b605c3eb74f",
+      "interactive-first-failure-actual-review-001.json": "26a8a2378604adac91946f1b177c81ce944ab2610791bdd117899ceb25b54bb3",
+      "interactive-failure-doc-followup-001.json": "32ac2fc84b5c4107267379ef097cb826ba5fd4e599fa6a3ee80ae46911e28e04",
+      "delivery-source-and-asgi-contract-review-001.json": "b880fa7c7b1fa00479b4a5fcd141a3e136b3049d7681ba80ca552a52c34e94fa"
+    },
+    "signal_provenance_rows": 143,
+    "frozen_go_definitions_found": 143,
+    "weight_mismatches": 0,
+    "reviewed_pure_producer_rows": 21,
+    "historical_sot_recovered": false,
+    "all_signal_semantic_trace_complete": false,
+    "actual_per_ID_attribution_complete": false,
+    "interactive_actual_pure_passes": 17,
+    "interactive_strict_clippy_exit": 101,
+    "interactive_actual_child_cases": 0,
+    "CA_HANDOFF_closed": false,
+    "global_lifetime_closed": false,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_signal_map_service_footer_asgi_node": {
+    "private_review_sha256": {
+      "signal-provenance-matrix-004.json": "e435b02d737205ff40435deb34dc816fbfae2f3a908bf32e7665c3a2432e485f",
+      "signal-provenance-matrix-005.json": "33646f7bbff0c172d9c32153865809fcc13aaaa62008e262390f25b9acb897bc",
+      "signal-provenance-matrix-006.json": "bf42e709b0d9808d44b190f84f60092945a6a7ed819409fcac3c11f2c51a88b1",
+      "signal-provenance-matrix-007.json": "e22fd16a7a706c3323544e3d39389be343afb27ba6aeadf3852aada0787d9c6c",
+      "service-component-summary-source-review-001.json": "7071ee5cb977aba0977a261e0c19c5576d43fe1702974313705a1fee572f2bc4",
+      "service-component-summary-source-review-002.json": "9433936403099bb5d7ed75cdab1f94f2b816578f385ad3f963a43e42bed69667",
+      "node-check-asgi-completion-review-001.json": "bc16d00147c02a5fdb47f413ed2f2c899d350005b1b1fdcd60b612151167dfff",
+      "node-4f3283-complete-archive-review-001.json": "12c98c35ab57bc336007972810318936bab21fca7820b892577cee90c12886ee"
+    },
+    "signal_provenance_rows": 143,
+    "reviewed_pure_producer_rows": 86,
+    "new_behavior_rows": 17,
+    "authored_behavior_fixture_cases": 320,
+    "all_signal_semantic_trace_complete": false,
+    "actual_per_ID_attribution_complete": false,
+    "service_footer_source_corrected": true,
+    "service_footer_actual_regression_executed": false,
+    "python_registered_completion_source_reviewed": true,
+    "python_completion_controls_authored": 3,
+    "python_completion_controls_executed": 0,
+    "node_frozen_check_exit": 0,
+    "node_frozen_strict_clippy_exit": 101,
+    "node_archive_git_and_ledger_members": 2815,
+    "node_actual_host_cases": 0,
+    "CA_HANDOFF_closed": false,
+    "global_lifetime_closed": false,
+    "new_audit_runtime_workloads": 0
+  },
+  "followup_temporal_authorization_live_tree": {
+    "private_review_sha256": {
+      "signal-provenance-matrix-008.json": "ef89a41fa9bf86859b7810d85482e14f05e4911a78caf366d7a28282334a97ac",
+      "authority-public-authorization-source-review-001.json": "cb914bcdfdbeadb3e160184382cd0493ed2fb46b2b314c0072831bafe7b619c3",
+      "authority-public-authorization-source-review-002.json": "73e568263fbb556538c5fa658ae0a20d3425b9acca2dd86a543b7ddf2d8a945d",
+      "tracked-tree-source-policy-reaudit-001.json": "6a9ea0b3c188b46367bad3afe62bd394bf18620676a04566bd128066c98837cf"
+    },
+    "signal_registry_rows": 143,
+    "pure_signal_producer_rows_reviewed": 95,
+    "additional_identifier_only_classifiers": 2,
+    "all_signal_semantic_trace_complete": false,
+    "authority_kernel_source_reviewed": true,
+    "authority_actual_tests_executed_by_auditor": 0,
+    "authority_remainder_gate_source_corrected": true,
+    "authority_golden_vectors_fixed": false,
+    "native_authority_qualified": false,
+    "live_inventory_source": "bd2e4469922fec9f3ab4f4b348b3dee68e7779a4",
+    "live_tracked_paths": 2861,
+    "live_rust_paths": 798,
+    "live_cargo_manifests": 45,
+    "live_csharp_paths": 3,
+    "AM_paths_since_original_baseline": 462,
+    "foreign_extension_AM_paths": 0,
+    "selected_text_git_blob_CR_paths": 0,
+    "original_baseline_replaced": false,
+    "new_audit_compiler_runtime_workloads": 0
+  },
+  "followup_cli_input_and_header_profile": {
+    "private_review_sha256": {
+      "cli-authorization-input-splice-review-001.json": "eec07c81f5a5038b31b402b5c106e0eb6868ca3016e4295c5debf966f239477b",
+      "cli-authorization-input-splice-review-002.json": "c20c9597cd58b76eafdfa49cd760a23ed319a889aed4bfdf3b12d7daaa03b4fd",
+      "header-transport-and-r3-byte-profile-review-001.json": "146fadb04c2ad1721a4271850387ee2af1f17fab8ac9fd6954479f5d1eb2685f"
+    },
+    "cli_source_corrected": true,
+    "cli_actual_regression_verified": false,
+    "header_transport_test_only": true,
+    "header_transport_authored_tests": 4,
+    "header_transport_actual_tests": 0,
+    "R3_indexed_attachments": 48,
+    "R3_attachment_mismatches": 0,
+    "R3_actual_C11_exit": 0,
+    "R3_actual_CPP11_exit": 0,
+    "R3_container_exit": 137,
+    "exact_observed_public_layout_byte_profile_accepted": true,
+    "generic_AST_grammar_accepted": false,
+    "complete16file_hosted_receipt": false,
+    "dispatch_or_publication_authorized": false,
+    "native_ABI_qualified": false,
+    "new_audit_compiler_runtime_workloads": 0
+  },
+  "followup_native_dotnet_combined_actual": {
+    "private_review": "native-dotnet-combined-first-failure-review-001.json",
+    "private_review_sha256": "9c7a6262c645912f969db6c1f84bc87e15f1856ce1c309bf92704a284cafe7ce",
+    "executed_source": "d460a7ebbf9ba4777347049ec4cc514ecaa3d82b",
+    "declared_dotnet_overlays": 1,
+    "archive_regular_git_matched_members": 2858,
+    "selected_source_rows": 767,
+    "indexed_attachments": 60,
+    "attachment_mismatches": 0,
+    "preserved_binaries": 3,
+    "binary_mismatches": 0,
+    "pure_actual_tests": 35,
+    "service_summary_actual_tests": 7,
+    "FAILED_footer_regression_passed": true,
+    "runner_strict_clippy_exit": 101,
+    "dotnet_alltarget_gates": "NOT_STARTED",
+    "new_run_id_source_fix_actual_tests": 0,
+    "source_ledger_byte_equal": true,
+    "registry_entries": 622,
+    "registry_files": 32055,
+    "tool_files": 76,
+    "preparation_overbroad_scope_retained": true,
+    "actual_child_host_SCM_cases": 0,
+    "global_lifetime_closed": false,
+    "whole_product_qualified": false,
+    "new_audit_compiler_runtime_workloads": 0
+  },
+  "followup_go_authorization_and_gpu_policy": {
+    "private_review_sha256": {
+      "go8-external-receipt-review-002.json": "7cb472dca553044eed8c259639933afff83b3354e63bc1fd1f7938590d479341",
+      "authority-authorization-kernel-actual-review-001.json": "1cfcfdc0b6161e8658cb7233355750effdf866953205b6e078e8f1631a13a26b",
+      "gpu-policy-adversarial-preconditions-001.json": "e23b4d3787f64b536ff4a61c3a712167e38c58f30b9da5128e224cb7ecc4a674",
+      "gpu-policy-draft-v0-adversarial-review-002.json": "17913c3ce450ccdb9b153536ed6c7e6fe548cba750813be5deca7caf59f1bf0a",
+      "gpu-policy-draft-followup-003.json": "2f1478cfa6ebff372399b4fa0728478b7da00b10940894f510f2c457a08e8fee",
+      "native-deadline-getter-and-gpu-proposal-review-001.json": "702cb388b54467143b203936c8b055d3db502386e3e42af9c516db27e3d2c275",
+      "header-argv-source-review-001.json": "2644da714e19784996be87834df717a54db6a05b6122e8ff7aa01992b71594c5",
+      "first-public-facade-proposal-review-001.json": "c0ce05119afbd4192342cdb6c7702df657d6ba22da0effaa0b89ca771754ba68"
+    },
+    "go_official_run": 42375310198,
+    "go_source": "c3211e27ba941f3f11809e420d07d61ececad623",
+    "go_external_summary_equal": true,
+    "go_actual_cases": 8,
+    "go_actual_checks": 40,
+    "go_private_tuple_reconstructed": false,
+    "go_current_facade_qualified": false,
+    "authority_source": "a898d91a33d19d80a86d0d75444a1a9175fdcaea",
+    "authority_final_actual_tests": 37,
+    "authority_named_golden_remainder_gates_closed_scoped": true,
+    "authority_raw_attachments": 28,
+    "authority_selected_inputs_rehashed_now": 4731,
+    "authority_input_mismatches": 0,
+    "authority_after_is_derived_summary": true,
+    "authority_native_Ready_hosted_qualified": false,
+    "GPU_policy_source": "2ad0d6a7642f738a87881365495897af76eb7a41",
+    "GPU_P1_policy_deltas_resolved": 3,
+    "GPU_policy_research_ready": true,
+    "GPU_implementation_or_hardware_qualified": false,
+    "GPU_preparatory_record_limit": "Concurrent root draft publication raced initial source hash; initial001is preconditions, not completed draft review. Actual draft002and exact policy003supersede it.",
+    "new_deadline_getter_source": "35ec950dc87a6f4397b448f627ba37137eb47128",
+    "new_getter_actual_tests": 0,
+    "new_audit_compiler_runtime_GPU_workloads": 0,
+    "global_lifetime_closed": false,
+    "goal_complete": false,
+    "first_facade_proposal_ready": true,
+    "first_facade_actual_qualified": false
+  },
+  "followup_actions_native_and_facade": {
+    "private_review_sha256": {
+      "native-abi-header-29-actual-review-002.json": "da731b3b395eed533e680bfcdc76350a152b284f3352fcf36109405383f17a48",
+      "facade-candidate-and-header-frontend-source-review-001.json": "59190517ac6c0ab3f9c89529041275d29bf16fb3d8adad227f443d57c45439f0",
+      "header-config-scope-followup-002.json": "9b6af4428b466b9487ed0dfc95925e9946eb09c6bb9376a3d063a310e8a69fea",
+      "actions-annotation-35-group-audit-002.json": "49bfc82511e6272ab7be3b952a44185abf35de3e93db8feab86790df81b4b2b7",
+      "native-dotnet-targeted-r3-review-002.json": "54862740158e4c38bc2e6499cc64c2549375879e83ebd7a416f73858c228fdba",
+      "dotnet-minimal-r4c-review-001.json": "c8b98ce05362746fa9d7059d0b10f369573bf3df3dd082da0281d991ba5ead78"
+    },
+    "actions": {
+      "generic_checks": 326,
+      "checks": 1207,
+      "annotations": 1886,
+      "suites": 393,
+      "runs": 393,
+      "state": "Read-only census and current-source matrix; generic failures and git-cliff89 need run/log/source-owner proof; no new dispatch or historical deletion",
+      "exact_groups": 35,
+      "generic_buckets": 45,
+      "generic_annotations": 327,
+      "internal_join_mismatches": 0
+    },
+    "native_header": {
+      "breakdown": "16 core/6 exports/7 header",
+      "source": "394ed5498961c618f7b70ff023fa0069bc9af082",
+      "rustup_proxies": 2,
+      "scope": "Cargo.lock differs from earlier leaf only by existing Delivery dependency; not compiler/registry closure or dynamic ABI",
+      "selected_workspace_inputs": 15,
+      "actual_pure": 29
+    },
+    "native_r3": {
+      "source_leaves": 409,
+      "base_archive_members": 2875,
+      "attachments": 78,
+      "breakdown": "10 interactive/5 capture/1 direct/2 barrier/8 service/11 managed protocol",
+      "native_strict_clippy": 0,
+      "actual_host": 0,
+      "dotnet_strict_clippy": 101,
+      "actual_pure": 37
+    },
+    "dotnet_r4c": {
+      "failed_preparations_preserved": 2,
+      "tests_repeated": 0,
+      "attachments": 34,
+      "source_plan_inputs": 410,
+      "scope": "Same verified R3 base; retained.rs let-chain style and plan overlays changed; original budget retained, marker removed, PIDs absent",
+      "fmt": 0,
+      "strict_clippy": 0
+    },
+    "header_config": {
+      "state": "SOURCE CORRECTED: explicit nine checked override names, checked_overrides_present false, other_environment_overrides_measured false; broad unknown claim removed",
+      "qualification": "Pending frontend actual proof",
+      "priority": "P2"
+    },
+    "facade": "Five candidate source files reviewed, no confirmed P0/P1; authored profile/consumer tests not executed by audit, effective Cargo graph and artifact identity OPEN",
+    "original_rejected_reviews": "Header001 lock mismatch, Actions001 incorrect grouping and R3review001 missing two new overlay leaves preserved, superseded only by named later records",
+    "full_goal_complete": false
+  },
+  "followup_delivery_107_and_cli_closure_gap": {
+    "private_review_sha256": {
+      "cli-input-f20-actual-review-002.json": "a24eb9dc248ec29504541eff87fa8f6ce308bb36831c7d21a38ebec44d36d3f1",
+      "delivery-actions-107-actual-review-001.json": "eb1d90142ae6b1828c0d7c7460188eb6484db3f52acb337753696750f18a5f1c"
+    },
+    "delivery": {
+      "hosted_or_private_header_parent_qualified": false,
+      "actual_pure": 107,
+      "attachments": 40,
+      "historical_failures_closed": false,
+      "after_only_git_metadata": 27,
+      "source": "c3d81a7cb152065b6b078d55379f57e95ae213de",
+      "source_files": 2892,
+      "failed": 0,
+      "archive_and_manifest_mismatches": 0,
+      "config_paths": 20,
+      "ignored": 0,
+      "tool_files": 4,
+      "registry_files": 5128,
+      "filtered": 0,
+      "paired_and_later_retained_hash_drift": 0
+    },
+    "cli": {
+      "actual_pure": 11,
+      "paired_and_later_leaf_drift": 0,
+      "missing": "All16 reachable local package source and manifests omitted from immediate snapshots",
+      "local_source_rows": 3,
+      "source": "f20db16ed32cae78c39057fa35319a142ccc78e3",
+      "owner_and_root_notified": true,
+      "check_clippy_fmt": 0,
+      "raw_attachments": 24,
+      "snapshot_rows": 6674,
+      "receipt": "d395a30269d8678c6cf09f8f09d2224798c5c549",
+      "superseded": "Private review001 initially inferred closure too broadly before source inventory classification; preserved, review002 corrects claim",
+      "archive_parts_equal_literal_git_zip": true,
+      "filtered": 15,
+      "closure": "HOLD, no retrospective immediate snapshot fabrication; later archive/source observation must be labeled later"
+    },
+    "new_audit_workload": 0,
+    "goal_complete": false
+  },
+  "followup_runtime_authorization_and_cli_downgrade": {
+    "runtime_private_review_sha256": "cf3c63841e88c95cbfbccbedde5ab6819beb5a54a669f4f31d420ebff75665bb",
+    "runtime_review": "runtime-authorization-6-actual-review-001.json",
+    "receipt": "7bdda110907e1abc581766bd97a089ccc2f2fc76",
+    "source": "aba7934d4a00cbc4ed9581df8aff401e98e4ec91",
+    "attachments": 30,
+    "source_files": 2886,
+    "archive_and_snapshot_join_mismatches": 0,
+    "registry_files": 6576,
+    "tools_and_targetlib": 66,
+    "config": 14,
+    "environment": 14,
+    "all_before_after_bytes_equal": true,
+    "later_retained_leaf_drift": 0,
+    "actual_pure": 6,
+    "filtered": 73,
+    "library_inventory": 79,
+    "fmt_first_check_strict_clippy": 0,
+    "scope": "DATA consumer only, same owned signed Authority fixture; whole79suite/nativeproducer/Ready/product OPEN",
+    "cli_canonical_correction": "5d7104da9659b6a1d40e5cd13e730b9920ce5eea",
+    "cli_state": "Verified public HOLD/source_qualified=false; owner confirms no other immediate source snapshot; absolute target ancestor regex excluded all16localpackage trees",
+    "cli_required_next": "Future root-admitted run needs relative path exclusions and mandatory local manifests/source coverage assertion; no retrospective evidence or current allocation",
+    "complete_goal": false
+  },
+  "followup_corrected_cli_legacy_and_product_failure": {
+    "private_review_sha256": {
+      "facade-sibling-matrix-source-review-001.json": "215e6697f40b6b009869fb36a6ff521d5a1471328517c7d9ff18bfc2c2313196",
+      "legacy-process-claims-and-consumer-inventory-001.json": "c424c4bde6a6c3690acb83f179d4c88850caa3bce1f8f1f15735cd5858adc26e",
+      "browser-e70-retained-failure-review-001.json": "a13c2dbf30d702db4ee7174eb9545273b7d997464ebf145abaca83cf554b9794",
+      "cli-corrected-f20-source-closure-review-002.json": "bd7b255dd91d458fb17844863526984649b78a742d1adc1757178530d899a47d",
+      "cli-corrected-f20-durable-followup-003.json": "4f18f6a203d371af68ed9d74952251c0f195d6825ac2044418f3370be2c3e0d5"
+    },
+    "cli_receipt": "cf64468ce0d2d9ff22fc615b8ec5250d1ea3065d",
+    "cli_raw_attachments": 30,
+    "cli_raw_mismatches": 0,
+    "cli_local_root_expected_from_zip": 507,
+    "cli_missing_unexpected_archivehash_mismatches": 0,
+    "cli_actual_pure": 11,
+    "cli_filtered": 15,
+    "cli_total_unchanged_snapshot_rows": 7239,
+    "cli_cache": "Approved cache hits, not a fresh compiler run; distinct corrected workspace, newclock/lease removed",
+    "prior_cli": "6674row HOLD never retroactively repaired",
+    "legacy_docs_fix": "61b544b5be6e204451f81f6b5ef8e0cfd13a8245",
+    "legacy_doc_scope": "Opening best-effort/byte-bound claims now acknowledge blocking/unjoined work; CA-LIFETIME remainsOPEN",
+    "legacy_literal_inventory": {
+      "complete_callgraph": false,
+      "files": 15,
+      "reference_rows": 29
+    },
+    "facade_proposal": "1734b535 source-only matrix READY, no confirmedP0P1; no API wiring orSDKqualification",
+    "e70": {
+      "product": "FAILED18assertions/16passed/2failed,9requiredunavailable",
+      "assertion_or_original_private_report_verified": false,
+      "public_connector_semantic_equal": true,
+      "preflight": "Go10/Lab31/Delivery95",
+      "hash_mismatches": 0,
+      "attachments": 12,
+      "run": 42402268161,
+      "full_product_qualified": false,
+      "actor": "67inventory/1selected/66filtered"
+    },
+    "new_audit_workload": 0,
+    "goal_complete": false
+  },
+  "followup_facade_occurrence_and_declared_dag": {
+    "private_review_sha256": {
+      "facade-admission-duplicate-followup-002.json": "895be1f67ef92477548390ecd0caae9e9ab99c6b05732c87d26fa027d964da68",
+      "declared-two-lane-independent-review-002.json": "e3d3b489d5ebb68b500ec5ee2d269626bad70f0ba75bc5eece5bc35829630da9",
+      "facade-admission-duplicate-source-review-001.json": "fdd4456bc840cee14af909d0c69dd2d7c0890345dcc67bb00b42f78fcbc8d492"
+    },
+    "source": "c858b1dc40d60c2d22f10411531a8b72b70aea63",
+    "policy_gap": "Knowncommand/order per occurrence plus any(correctguard) did not reject appended weakduplicate",
+    "fix": "Every facadebuild exactmatchingadmissioncondition/order, unique admissioncommand andID; negative tests authored, not executed",
+    "dag_workflow_sha256": "12d4086ae5d2405eb71d7405a281ab36e38414d3a6584c41b5ba85cbed23c3f5",
+    "declared_top_level_jobs": 16,
+    "source_needs_mismatches": 0,
+    "declared_width": 2,
+    "proof": "Two disjoint chains cover all16 nodes; native/docker incomparable; native/images maxparallel1",
+    "limits": "Top-level declared DAG only, not reusableworkflow expansion/actual scheduling/crossworkflow concurrency/billing/success",
+    "first_checker_error": "Review001 joined-string comparison precedence incorrectly yielded16mismatches; corrected002 named strings0mismatch, original retained",
+    "new_audit_workload": 0,
+    "goal_complete": false
+  },
+  "followup_go_atomic_and_private_root_decisions": {
+    "private_review_sha256": {
+      "go-facade-c858-local-review-001.json": "aa109e74858f3c332e1c75ccc25a3ecb982ccb9dacad5e42d0d2fcf77d6949e0",
+      "user-private-root-plan-review-001.json": "0a8e81bbaac9e37e78443c2a2cd428adae8e40507f70aa7db58a194f86a71c90",
+      "facade-admission-durable-followup-003.json": "b160cea46c888b87e789b3ae6b8f15fccd0ea12500e0c6e1109fd07e7c3fb086"
+    },
+    "facade_guard_fix_commit": "a19e380218b87ea77c2f0d48d9fdd7edfa9fd8cb",
+    "go_source": "c858b1dc40d60c2d22f10411531a8b72b70aea63",
+    "go_owner_receipt": "f1aacc1306d300b981d530db33d7f5b86ad156c7",
+    "go_rawfiles": 15,
+    "go_raw_mismatches": 0,
+    "go_selected_nontarget_inputs": 87,
+    "go_separate_workflow_inputs": 2,
+    "go_git_blobs_matched": 89,
+    "go_nested_old_target_outputs": 2917,
+    "go_snapshot_records": 3004,
+    "go_before_after_byte_equal": true,
+    "go_actual_footers": "Leaf10+deployment1/default2+disabledconsumer0/enabled2+consumer2/Delivery110; all0failedignoredfiltered",
+    "go_scope": "Selected Windows workinginput and Git binding, not fulltransitive/toolclosure/Unixactor/actualhost/product; newa19policy does not inherit110",
+    "private_root_proposal": "5a94910e",
+    "private_root_decision": "NEEDS WORK before implementation: exact per-level ACE/mask/flags, ancestryanchor/share/read-only eligibility evidence, cleanupclose/remove/absence retainedUnknown algorithm",
+    "private_root_new_P0_P1": [],
+    "private_root_actual": 0,
+    "new_audit_workload": 0,
+    "goal_complete": false
+  },
+  "followup_facade_guard_actual_and_frozen_sources": {
+    "private_review_sha256": {
+      "scoring-signals-baseline-followup-001.json": "30e536b3f30319fa181fb1e23386557f20913b4ad7265d31051620547d6668eb",
+      "facade-guard-focused-actual-review-001.json": "57424cd3d5155d1a6cce022f297f038ffc205e5d96250ab47ba7cbf14e5ccb38"
+    },
+    "policy_source": "a19e380218b87ea77c2f0d48d9fdd7edfa9fd8cb",
+    "policy_sha256": "7704d0c3882744e0c3cc4feb8946c68f31c8688d5130ce8cec5fb8ee5237c954",
+    "actual": "Focused1pass109filtered, alltargetstrictClippy0/workflowpolicy0",
+    "root_handle": "20636 reported TERMINAL0 with exactpolicybeforeafter",
+    "independent": "Three registered raw logs hashes and content, literalcurrentGitpolicy identity; no saved fulltransitiveclosure asserted",
+    "scoring_signals": {
+      "scope": "Two exact source areas only, not allupstream/runtimefreeze conformance",
+      "baseline": "d7c74125a05e0537873936b4f17541e3744939d9",
+      "tracked_files": 54,
+      "scoped_gitstatus_empty": true,
+      "diff_exit": 0
+    },
+    "hosted_go": "42406688473 newly in progress perRoot; Goowner solemonitor, no duplicatewatch/dispatch by audit; LinuxGo8/annotationabsence pending",
+    "new_audit_workload": 0,
+    "goal_complete": false
+  },
+  "followup_pass_and_private_root_binary_review": {
+    "private_review_sha256": {
+      "pass-a11y-integration-boundary-review-001.json": "667426109b8b02d19ec0b286bc02170a08cd3ab89f7ca55d1b6b962e7c83a0b2",
+      "private-root-layout-followup-002.json": "958d369db13d12cc47b78550c4048a758e09e54484e1256b3620dea7b75d373d"
+    },
+    "pass": "Four source modules/tests against accepted source-reconstructedSoT, no new defect; no motor/speed input, exact3offset/future-age20/legacywrapping/publicsolution boundaries truthful",
+    "pass_open": [
+      "Independent seed/challengegolden vectors",
+      "Runtime authenticatedissuance/singleuse/replay/eventattestation composition",
+      "ActualDocker keyboard/assistive/slowsolver product"
+    ],
+    "pass_consumer_scan": "Bounded Runtime/Collector/lab directnamespace search shows RuntimeCargoedge but no Passcompositioncall; not exhaustivealias/cfgcallgraph",
+    "private_root_plan_commit": "0b87d8d8d519bb2d093a264ac9c342015fcf3d63",
+    "private_root_layout_sha256": "6d8dbb8c6c44db39acc9982b8aa79ce63719ebb212071d99c38b514547e2ab35",
+    "private_root_binary_descriptors": 3,
+    "private_root_aces": 17,
+    "private_root_binary_record_mismatches": 0,
+    "private_root_decision": "ObservedfullchainUnsupported, noactualordinaryTokenUser/heldbridge/provider eligibility; anchoring/share/reopen/supervisorcustody/cleanup choices stillpending",
+    "a19_owner_receipt": "94d6249fce7a75cd0525b349f21b76d015c09071",
+    "new_audit_workload": 0,
+    "goal_complete": false
+  },
+  "followup_abi_role_consolidation": {
+    "private_review": "abi-consolidation-boundary-review-001.json",
+    "private_review_sha256": "46b65607cc8271d1da8699b92a3cfb694d2b225894206b47032aff1a3c110713",
+    "reviewed_source_files": 8,
+    "new_confirmed_defects": [],
+    "scope": "Safe registry/boundary/command/wire and tinyexport owner source; registry/command testfixtures not exhaustively rereviewed",
+    "responsibility": "Pure ownership foundation vs C export/nativeartifact boundary; no authority/OSsupervisor",
+    "preserve": [
+      "one serialized library-lifetime registry and unique ABI symbol perlinkimage",
+      "monotonic processnamespace/contextbufferownership/zeroizingdrop/rangebounds/errorzeroing",
+      "sticky unwind poison/revoke; noreset, noabort/nativefault containment claim",
+      "forbidunsafe safe module plus exactno_mangle-onlyexportexception"
+    ],
+    "root_decisions": "Final package/module/features/targets/artifact graph and accepted migration ownership remain Root-owned; no automaticcrate-count rewrite",
+    "remaining": "Newgraph/typeidentity/features/artifact and dynamicload/wrongABI/unload/OSarchitecture/C++ qualification, fresh receipts, no old29inheritance",
+    "new_audit_workload": 0,
+    "goal_complete": false
+  },
+  "followup_delivery_archive_boundaries": {
+    "private_review": "delivery-archive-boundary-review-001.json",
+    "private_review_sha256": "96f78ffa0e8cc2431e65f15cb1aee3b2454f747957ceaa9360adf594d7c182f5",
+    "scope": "Selected graph/safefiles/nativearchive/receipt/member/notice/hostedadmission sections of6files; not full6file/test coverage",
+    "new_confirmed_defects": [],
+    "source_invariants": "Knownmembers missing/duplicate/nonregular/size/hash refuse, knownnoticeexactbound, gzipfooterdrained, exact2Cargoexecutableidentity/sourcewindow, Linuxx64 hostedarchive gate",
+    "false_positive_candidates": "All normal/build/dev pathdependencies are deliberate stricterpublicationpolicy; extensionless paths are Linuxscope, not Windows support",
+    "limits": "Firsttar/gzipstream only, explicitdenylist not universal secret detection, unbound preview buildsourcefalse/fullproductfalse/releasereadyfalse",
+    "remaining": "CA-NOTICE-01 actualbinaryarchive/finalimage verification and consolidatedgraph selectors/receiptpaths/packageIDs/notices/sourcewindow, no inheritedproof",
+    "new_audit_workload": 0,
+    "goal_complete": false
+  },
+  "followup_a19_hosted_go_facade_external": {
+    "private_review": "go-a19-hosted-external-review-001.json",
+    "private_review_sha256": "f784433068701a50d1f5e0bebde6d4246ef2bfb46aeb574265de08025f12aaf7",
+    "owner_commit": "17d6c08ef35652fc2b9b3a082d4488b146b0830e",
+    "source": "a19e380218b87ea77c2f0d48d9fdd7edfa9fd8cb",
+    "run": 42406688473,
+    "attempt": 1,
+    "external_run": "Fresh connectedGitHub GET push/completed/success exactsource/path; freshrunjobs exactly2success",
+    "preflight_job": 128505794191,
+    "product_job": 128506646728,
+    "private_indexed_raw_files": 8,
+    "raw_mismatches": 0,
+    "fresh_saved_log_string_equal": true,
+    "decoded_log_characters": [
+      104676,
+      50829
+    ],
+    "each_log_leading_UFEFF": true,
+    "fresh_saved_public_typed_summary_semantic_equal": true,
+    "preflight": "Leaf10/deployment1/facadeDefault2/enabled2/consumer2/Lab34/Delivery110 each0failedignoredfiltered, Unixactor andstrictgatespassed",
+    "product": "8cases/40checks with4,5,6,6,5,5,5,4 assertions;0failed/notrun/unknown,owner0,receiptvalid,cleanupobserved,sourceunchanged",
+    "exact_run_annotations": [
+      0,
+      0
+    ],
+    "annotation_observation": "Unsupportedconnectorendpoint then paginatedreadonlyghapi0/0 exit0; historical35groups/generic327 unchanged",
+    "private_ledger_sha256": "fb609b3e6720b13b6e9050216d5a72b474c4a4b552e18cea28d13d6af9de8d9e",
+    "scope": "BoundedLinuxDocker nethttp/publicfacade only, not private tuple reconstruction/originalZIPbytes/fulltransitiveclosure/futureconsolidatedgraph/fullproduct/release",
+    "new_audit_watch_dispatch_retry_or_workload": 0,
+    "goal_complete": false
+  },
+  "followup_asgi_drop_contract_and_topology_gate": {
+    "private_review": "asgi-drop-contract-review-001.json",
+    "private_review_sha256": "f6eb3d45f523e8b318ab5972e30aed2130e506fb89450713242e57e33ea42893",
+    "primary_source": "https://docs.rs/pyo3/0.30.1/pyo3/marker/struct.Python.html#method.attach",
+    "source_fact": "GuardDrop uses stdMutexlock thenPythonattach/GIL and loopcall; absence of explicitjoin does not prove nonblocking cleanup",
+    "minimum_correction": "Truthful source/SoT scope only; independent originalbudget/supervision/retaineduncertainty design remains separate, no blind tryattach substitution",
+    "future_controls": "ContendedGIL/interpretershutdown/stoppedloop/failedschedule actualteardown, not existingDone/Future3 controls",
+    "user_confirmation_gate": "Root relayed explicit userconfirmation required before package/path restructuring and allbranchsync; proposed graph unaccepted, no adoption by audit",
+    "inflight_structure_or_ref_mutations": 0,
+    "new_unsafe_deps_shim_or_SDKrun": 0,
+    "goal_complete": false
+  },
+  "followup_asgi_drop_prose_correction": {
+    "private_review": "asgi-drop-prose-followup-002.json",
+    "private_review_sha256": "7b133275183269b969784a02bc221785e6d0326a35e71730fdac30a6ec40335a",
+    "owner_commit": "8cc24ee7616a60b521d8b7276a4151cffa30ed0f",
+    "source_statement_change": "Comment before StateMutexlock now explicitlybest-effort, mutex/GILmayblock, unsupportedinterpreterstatesmaypanic, loopmethodPython/schedulingfailure, not terminalsettlement",
+    "executable_change": false,
+    "scope": "Sourcecomment+SoT+Integration truthfulness only, no lifecycle/runtime implementation qualification",
+    "future_controls": [
+      "asgi_drop_contended_state_mutex",
+      "asgi_drop_contended_gil",
+      "asgi_drop_interpreter_shutdown",
+      "asgi_drop_gc_traversal",
+      "asgi_drop_stopped_loop",
+      "asgi_drop_schedule_failure"
+    ],
+    "actual_future_controls": "NOT_RUN; independentbudget/supervisor/retainedownerpermit exactdesign and admittedSDK required",
+    "existing_three_future_controls_do_not_test_guard_drop": true,
+    "topology_gate_honored": true,
+    "new_audit_workload": 0,
+    "goal_complete": false
+  },
+  "followup_unaccepted_role_projection_and_visibility": {
+    "private_review_sha256": {
+      "proposed-role-privacy-review-002.json": "a5fdfd11a0d3e9b1d9900b97f36d4271dabcae84a0121d0cbda84fc0c5f6821d",
+      "proposed-role-dependency-projection-001.json": "9c346c11ea31bc46a95c15a8fbc2a1d0ff3dbff56b4c788804526b9bf1b22078"
+    },
+    "proposal_accepted": false,
+    "current_workspace_members": 41,
+    "mapped_roles": 8,
+    "declared_local_dependency_rows": 105,
+    "normal_build_projected_cycles": 0,
+    "lexical_unsupported_forms": 0,
+    "projection": "browser/core/platform -> collector/runtime -> adapters -> sdk -> cli dependencyfirst",
+    "scope": "Currentmanifest lexical declarations incloptional/target, dev keptseparate; not resolvedCargo/features/SDK/registry graph or authorization",
+    "custody_example": "ErasurePermit::issued pubcrate must not broaden fromAudit into newlymergedRuntime sibling scope; exactcontextrestriction/negative sibling compiler proof beforemove",
+    "test_scope": "Externalrustdoc compilefail alone cannot detect pubcrate widening inside samecrate",
+    "cli_default_example": "Runtimepilot normal facade adaptergo edge creates cli→sdk; requiredfeatures binsetting not optionaldependencies",
+    "manifest_later_drift": 0,
+    "old_metadata": "40member historical metadata not used as41resolvedproof",
+    "current_confirmed_defects": [],
+    "structural_path_package_ref_or_compiler_mutations": 0,
+    "goal_complete": false
+  },
+  "followup_watermark_carrier_source": {
+    "private_review": "watermark-carrier-boundary-review-001.json",
+    "private_review_sha256": "4d7068ae3a4ae11b15fcdaa810c68fe58997b6089bba24769f8b153ebc68fa6d",
+    "source": "2eb2069a7851324b90311d54ffe663d8eb9f75cf",
+    "production_files": 6,
+    "source_changed_from_component_checkpoint": false,
+    "prior_ledger_payload_review_not_recounted": true,
+    "read_scope": "Frame/codec/MIME/base32/text/opaque production bodies and selectednegative tests, not wholetestcorpus",
+    "new_confirmed_defects": [],
+    "source_contract": "Bounded input/encodingoutput/candidates, sharedcandidatebudget, distinctcarriersambiguous, CRCnotauth, explicitopaque/unknownMIMErefusal, grammar/issuance ownership separate",
+    "remaining": "Realresourcegrammar/semantics, independentcarrierresourcecorpora, PNG/standardsWASM, actualresource/HTTP/operatorauth/audit/retention/dualcontrol gates",
+    "prior29execution": "Retains historical source/closure scope; no repeat or currentwholegraph inference",
+    "new_audit_workload_or_structure_ref_action": 0,
+    "goal_complete": false
+  },
+  "followup_accepted_core_live_review": {
+    "private_review": "core-consolidation-live-review-001.json",
+    "private_review_sha256": "afd774680dec29fc81ad0baa064c4323d22550f3e5716c31c71ec6e7103ef6e4",
+    "accepted_baseline": "Eight public packages confirmed by human; Root owns atomic relocation",
+    "map_sha256": "3db1499f1205d69fee9c1172e50e5b109a3160355e5b2371569f966d49997824",
+    "map_rows": 142,
+    "live_snapshot_files": 143,
+    "fixture_checks": 24,
+    "fixture_mismatches": 0,
+    "old_integration_sources": 15,
+    "linked_modules": 15,
+    "new_entrypoints": 6,
+    "new_confirmed_blockers": [],
+    "qualification": "Live source review only; frozen map, same-crate sibling negative compiler proof, test inventory, resolved feature/target graph and consumers remain pending",
+    "pinned_hash_audit": {
+      "private_review": "pinned-review-hash-audit-001.json",
+      "sha256": "f0e2b8dfb22167a79b3c063ae5577b605151cfa5a9c648dfa0f7f9cdeedb5ac3",
+      "references": 134,
+      "distinct_files": 130,
+      "mismatch": 0,
+      "scope": "Named and scalar private-review hashes in previous baseline; not every raw bundle or source hash"
+    },
+    "audit_compiler_or_implementation_mutations": 0,
+    "goal_complete": false
+  },
+  "followup_core_attested_negative_and_component": {
+    "private_review": "core-attested-negative-and-component-review-001.json",
+    "private_review_sha256": "c9fe511b65c44d1cc2e5cac644473e003afb2162c2353c92612ebbb60096d177",
+    "raw_hash_bound_files": 33,
+    "rustc": "1.99.1 / edition2024",
+    "same_crate_positive": 1,
+    "same_crate_negative": 6,
+    "selected_inputs": 154,
+    "input_before_after_byte_equal": true,
+    "current_input_drift": 0,
+    "negative_scope": "Actual unrelated-sibling reachability denied; scoring private parent modules, watermark/integrity restricted items",
+    "whole_toolchain_closure": false,
+    "actual_core_tests": 162,
+    "unit": 145,
+    "integration": 17,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 0,
+    "unique_successes": 162,
+    "model_rng": 12,
+    "current_source_records": 143,
+    "current_source_drift": 0,
+    "strict_clippy": "Root actual alltarget/allfeatures command exit0, raw Finished footer independently read; fulltool/inputclosure not claimed",
+    "dependency_scope": "Saved normalbuild graph33nodes,Core solelocal; Windowsdefault/WASMallfeature tree text onlyCorelocal",
+    "private_count_correction": "Live review001 count10 direct means9normal+1dev, not10normal",
+    "remaining": "Finalfrozen atomicmap/consumers/CI/lock, prepost testidentity, fullworkspace, cleanpackage, actualbrowser/native/fullDocker",
+    "audit_new_workloads": 0,
+    "goal_complete": false,
+    "durable_root_receipt": {
+      "path": ".spec/evidence/20261107202053-program-status-core-consolidation/summary.json",
+      "sha256": "df8b7e0f45293179190487504f228ccee854a897fe59681d89189e01efd0f989",
+      "retained_artifacts": 13,
+      "artifact_hash_and_size_mismatch": 0,
+      "input_hashes": 143,
+      "current_source_drift": 0,
+      "later_root_commit": "c67d07c0114bd04793410f82f7182de7bfa6df2c",
+      "core_tracked_files": 143,
+      "qualification": "Root receipt explicitly leaves fullworkspace/extractedpackage/CrossOS/actualbrowser/Docker/native/main integration false",
+      "receipt_observation": "Final canonical LF attachment28407bytes; initial87d hash was authoredsummary CRLF worktree representation, not fixture/input drift. Only finaldf8 attachment accepted.",
+      "attachment_commit": "1e2b4b38c3778eeefd6424ca1b43f1deb4b0209f"
+    }
+  },
+  "followup_native_source_inventory_regression": {
+    "private_review": "native-source-inventory-regression-review-001.json",
+    "private_review_sha256": "d29b4b07d85b6e75f3126e45b2f732ac7fc15e15b0c332245b690df3f004b50d",
+    "source": "evidence.rs1a9575257d4ed4fe30773098fce79e3fea1acbc4a366486d6f6f505026ab1484",
+    "required_inputs": [
+      "crates/sdk/humanymous-core/Cargo.toml",
+      "crates/sdk/humanymous-core/src/signals/wire/unicode.json",
+      "crates/sdk/humanymous-core/src/signals/observation/registry.json"
+    ],
+    "required_controls": "Independent mutations must alter snapshot/refuse oldsnapshot in false/workspace modes; missingroots/files failclosed",
+    "owner_and_root_notified": true,
+    "current_Core143_proof_not_invalidated": true,
+    "audit_workloads": 0,
+    "goal_complete": false
+  },
+  "followup_core_consumer_package_and_native_fix": {
+    "private_review": "core-consumer-package-and-native-fix-review-001.json",
+    "private_review_sha256": "8481857ecb65da140dfb42bfd19d206635b14f7f0e5f5392d8cfcb06743aecb2",
+    "root_summary_sha256": "c41b7bcb59bbb2466db7979c1d7286c8df89cd3dba8d2a9f5dd824ccf08dbf27",
+    "raw_artifacts": 19,
+    "artifact_hash_size_mismatch": 0,
+    "actual_collector": 26,
+    "actual_network": 72,
+    "total_passed": 98,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 0,
+    "selected_inputs": 264,
+    "before_after_byte_equal": true,
+    "source_archive_unique_files": 150,
+    "missing_duplicate_nonregular_or_hash_mismatch": 0,
+    "extracted_before_after_byte_equal": true,
+    "isolated_consumer": "All seven contexts/default library success only",
+    "full_package": "FAILED101 test-support missingoffline; source-only noverify/excludelock success not registryreadiness",
+    "notice": "Project/GoBSD/license/provenance present in sourcearchive; binary/finalimage/dependency notice inventory remainOPEN",
+    "native_fix": "f05906da9e25a6fdd6b6304006c2a14bb74f600d source-ready requiredkeycoverage also prevents loadedsnapshot omission",
+    "native_actual_tests": "NOT_RUN per owner",
+    "audit_workloads": 0,
+    "goal_complete": false
+  },
+  "followup_platform_two_context_preparation": {
+    "private_review": "platform-two-context-preparation-review-001.json",
+    "private_review_sha256": "ea1f174a70eff3df5e2462a6eb557243e00d1159599fa9a94467de8e4e80395d",
+    "scope": "Bounded current source and proposed plan review; no move or compiler qualification",
+    "reviewed_files": 13,
+    "confirmed_new_blockers": [],
+    "unsafe_allow_scopes": 6,
+    "worker_owner_scope_occurrences": 9,
+    "crate_json_paths": 2,
+    "concrete_seams": "Exactcontextvisibility/unsafe6-only/testingforbid; independentlyisolated4featureclosures; controlled/harness executable+selector+grant/package/target6parents atomicremap",
+    "remaining": "Rootfreezefinalmap/ownerhandoff, positive/negativeAPIfeaturecompiler, newsourceboundnativeprocesspilots",
+    "legacy_lifetime_open": true,
+    "audit_workloads": 0,
+    "implementation_moves": 0,
+    "goal_complete": false
+  },
+  "followup_native_source_guard_actual_closure": {
+    "private_review": "native-source-guard-actual-closure-review-001.json",
+    "private_review_sha256": "9d85b1590a1d451a06c13a3685207466fb59f78df8e0bf35db495b9437ef25cb",
+    "durable_owner_receipt": "a248ee5c85e96da7e80283adfca66b1412763f7d",
+    "summary_sha256": "2b2b012891372ec95a049cbc56bdcc3b9593d60b71ae8441a049d67a5a803a75",
+    "raw_attachments": 34,
+    "hash_size_mismatch": 0,
+    "actual_passed": 3,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 55,
+    "alltargetcheck_exit": 0,
+    "strict_clippy_exit": 0,
+    "source_selected": 81,
+    "registry_selected": 2079,
+    "before_after_byte_equal": true,
+    "current_hash_drift": 0,
+    "actual_binary_hash_size_match": true,
+    "source_identity": "1e8c5af plus foreignreceipt a24d1ca9, not puref059 candidate",
+    "terminal_exit": 1,
+    "fmt_exit": 1,
+    "firstfailure_reruns": 0,
+    "cleanup": "Original390/450 clock; originalmetadata leasefalse retained; sameclockaddendum ownmarkerremoved59.36s, no newpair; perfixtureabsence notinstrumented",
+    "scope": "CA-NATIVE-SOURCE-01 only; noCrossOS/fullrunner/actualnative/provider/SCM/Job/GUI/browser/Docker/globalLifetimeclosure",
+    "audit_workloads": 0,
+    "goal_complete": false
+  },
+  "followup_runtime_critical_context_preparation": {
+    "private_review": "runtime-critical-context-preparation-review-001.json",
+    "private_review_sha256": "d4028b5dcec0a27adf155fcdf886bf1d7b621a922f2b36caee608c843b680492",
+    "selected_files": 9,
+    "new_current_defects": [],
+    "review": "AuditErasurePermit/Authorizationmustrestrict exactcontext; NativeProofemptyenum+privateOwner preserved; samecrate siblingnegative explicitlyrequired byownerplan",
+    "implementation_moved": false,
+    "actual_constructor_ready_native_qualification": false,
+    "goal_complete": false
+  },
+  "followup_browser_9586_independent_failure": {
+    "private_review": "browser-9586-independent-failure-review-001.json",
+    "private_review_sha256": "15da2928a1d4afc140602b705cd78f50f9ee006883a451959bb27ce543712c43",
+    "run": 42407744891,
+    "job": 128516030159,
+    "source": "9586f7e488e4a0570d4fa7a1f89dfb4c2c05a56b",
+    "fresh_decoded_log": "browser-9586-product-fresh-decoded.log",
+    "decoded_sha256": "fa488e686ed942e785fa4ef80df1aca6c598dd5e2848b5b9ad31b44a9ffd29e3",
+    "chars": 51176,
+    "utf8_bytes": 51178,
+    "saved_decoded_exact_equal": true,
+    "fresh_steps_shared_fields_equal": true,
+    "step_count": 6,
+    "step_scope": "name/number/status/conclusion; wrapper omits timestamps, not fullmetadataequality",
+    "typed_browser_receipt_semantic_equal": true,
+    "assertions_passed": 16,
+    "assertions_failed": 2,
+    "required_unavailable": 9,
+    "actor_inventory": 67,
+    "selected": 1,
+    "filtered": 66,
+    "actor_source_authenticated": false,
+    "diagnostic": "Actual bootstrap error, underlying operation/status unknown",
+    "original_private_ledger_or_actor_stream_recovered": false,
+    "image_roles_independently_mapped": false,
+    "full_product_qualified": false,
+    "new_watch_retry_or_workload": 0,
+    "goal_complete": false
+  },
+  "followup_bootstrap_finite_diagnostics_source": {
+    "private_review": "bootstrap-finite-diagnostics-source-review-001.json",
+    "private_review_sha256": "c302c36271113d14fd5b26777f9945b7fa4d8978f70bc1d9204aba659640f903",
+    "collector_source": "16e1c26b",
+    "parser_source": "d5c46903",
+    "selected_source_files": 9,
+    "raw_artifacts": 7,
+    "raw_hash_size_mismatch": 0,
+    "private_field_free_variants": 19,
+    "public_error_generic": true,
+    "selected_local_inputs": 207,
+    "before_after_byte_equal": true,
+    "actual_wasm_check_exit": 0,
+    "actual_wasm_strict_clippy_exit": 0,
+    "wasm_tests_executed": 0,
+    "actual_docker_executed": false,
+    "new_confirmed_defects": [],
+    "remaining": "Newsource actualisolatedbrowser andDockerproduct; underlying9586/bootstrapfailurecause and e70cause notretroqualified",
+    "audit_workloads": 0,
+    "goal_complete": false
+  },
+  "followup_lab36_delivery114_actual": {
+    "private_review": "lab36-delivery114-actual-review-001.json",
+    "private_review_sha256": "cb5a4ab28b93ab9204d96c076ccff1aaff87185d32c9c3f38c516c1600ee292b",
+    "lab_public_sha256": "bd9e5902a807296ab54c31abff1b3d6608eea54df2e994efb2ee167d71ea9a9f",
+    "delivery_public_sha256": "61af15a02b74e595fe7b3402113f298faa8f09f4e5a8f22b8a0a8834704c0127",
+    "lab_raw_files": 19,
+    "delivery_raw_files": 22,
+    "artifact_hash_size_mismatches": 0,
+    "lab_actual_inventory_unique_successes": 36,
+    "delivery_actual_inventory_unique_successes": 114,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 0,
+    "check_clippy_fmt_exit": 0,
+    "lab_selected_inputs": 7908,
+    "lab_scope": "7572registry+336workspace,92package superset; frozenliveRoot notd5Git-only",
+    "delivery_source_files": 2114,
+    "delivery_registry_archives": 1122,
+    "delivery_tools": 4,
+    "delivery_configs": 7,
+    "delivery_environment": 11,
+    "before_after_byte_equal": true,
+    "delivery_normal_policy_binary_matches": true,
+    "lab_marker": "retained admittedtargetJSON statusreleased+RELEASED timestamp, original390/450 unchanged",
+    "limits": "NoWASM/browser/Docker/hosted/Headeractualproducer/fullproduct; no completecompiler/readclosure; Deliveryregistryextractedsource unmeasured",
+    "new_confirmed_defects": [],
+    "audit_workloads": 0,
+    "goal_complete": false
+  },
+  "followup_platform_live_boundaries_and_components": {
+    "private_review": "platform-live-boundary-and-component-review-002.json",
+    "private_review_sha256": "7c43d5fec6bc3d4880998de59990633f25c6adf4dcd11c8cafcd4901c30afd7b",
+    "copied_private_raw_files": 27,
+    "old_map_files": 28,
+    "missing_destinations": 0,
+    "scope": "EvolvingRootPlatformslice, not atomiccandidate qualification",
+    "actual_harness_features": [
+      "default",
+      "testing"
+    ],
+    "inventory": 55,
+    "pure_passed": 41,
+    "failed": 0,
+    "ignored": 0,
+    "filtered": 14,
+    "filtered_scope": "7controlledcapture/barrier+6legacyprocessparents+1subprocessentry",
+    "bridge_tests_in_harness": 0,
+    "core_newgraph_passed": 162,
+    "core_failed_ignored_filtered": 0,
+    "selected_inputs": 179,
+    "before_after_byte_equal": true,
+    "boundaries": "defaultempty/windowscfgoptional/testingforbid/exact6unsafeallows/Worker9contextscopes verified",
+    "cef_source_todo": "Fixed5a3ac4b2f0f568d241d649f7bcf975bb28d69559 exact2snapshotroots; noCEFpilot qualification",
+    "prior_observation_correction": "001staleTODOtext racedwith5a3; preserved,002currentcorrectedstatus",
+    "initial_joint_tree": "Unexpectedargument invocation preserved separate from correctedjointtree",
+    "remaining": "Finalsource/isolatedfeatureAPInegative/bridgepositive/docs and sourceboundactualprocess/native/provider/package/wholegraph gates",
+    "audit_workloads": 0,
+    "goal_complete": false
+  },
+  "followup_platform_privacy_docs_and_api_package": {
+    "private_review_sha256": {
+      "platform-privacy-and-windows-doc-review-001.json": "a28b0080497084217a51cfeb00a0a95bc21ab77a19802c1e28eda5dce32205fe",
+      "platform-feature-api-and-package-review-001.json": "f121f39121e9a169728550034cfd3f7266efd0afb408d11df3735bf77cc812c1"
+    },
+    "copied_privacy_raw_files": 25,
+    "copied_api_package_raw_files": 76,
+    "samecrate_control_exit": 0,
+    "observation_exit": 1,
+    "observation_error": "E0451 threeprivatefields",
+    "worker_exit": 1,
+    "worker_error": "E0603 privatecapture_attempt parent, not isolatedmodifierproof",
+    "selected_privacy_inputs": 36,
+    "before_after_byte_equal": true,
+    "current_selected_drift": 0,
+    "windows_doc_positive": 1,
+    "windows_doc_compilefail": 1,
+    "native_queries_executed": 0,
+    "bridge_query_create_tests_premove_hash_equal": true,
+    "api_isolated_cases": 9,
+    "positive_controls": 4,
+    "negative_exit101_e0432": 5,
+    "all_locked_offline_defaultfeaturesfalse": true,
+    "wasm_scope": "Crosscompileonly withpositiveplatformtypecheck, noOSruntime",
+    "package_archive_sha256": "164bf1a4320f1baa83b1e0fac08d439728d9510569e7472ac5f00ace62d85166",
+    "package_archive_bytes": 51592,
+    "package_unique_regular_files": 33,
+    "package_verified": "Actual defaultlibrary normalCargo package verified; not allfeatures/profiles/tests/registrypublication",
+    "first_privacy_attempt": "PrecompilerPSunwrappedcollection error preservedseparate; no sourcechange",
+    "earlier_partial_review_remaining_requirement": "These9specificAPIabsence/control cases were later executed; earlier partial record kepthistorical",
+    "remaining": "Finalatomiccandidate/nativeprocess/provider/packagingprofiles/wholegraph andfullproduct gates",
+    "audit_workloads": 0,
+    "goal_complete": false
+  },
+  "followup_priority_contracts_opaque_ids_and_hosted_failures": {
+    "private_reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\priority-data-native-root-critique-001.json",
+        "sha256": "376db7075e3d2749fc35d5890feea629b6c087756fcd870ec02401b6b158f7e2",
+        "bytes": 6020
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\opaque-cargo-id-source-correction-review-001.json",
+        "sha256": "04d3ef3bb00e61e607450e33cb97d64a757ad99f84121621d9330e4be24ce048",
+        "bytes": 3566
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\9586-windows-node-independent-failure-review-001.json",
+        "sha256": "6cd26103c48dd3ed180211f89ad3e2ffc4f11b3a2abab179ad5f3dd7ed59f96c",
+        "bytes": 1809
+      }
+    ],
+    "root_decision": "Root accepted mandatory Native unique-attempt/no-clobber amendment; pure model/test proposal only. No durable ACK/native factory grant.",
+    "data": "Pure DATA parser source reviewed at2e9934fe; no concrete P0/P1. All27 legacy behaviors remain required. be9eec6d strengthens map-only rejection test controls; actual receipt not independently reviewed here.",
+    "native": "CA-ROOT-JOURNAL-01 P1 remains OPEN until canonical amendment and qualification. Existing owner/ancestor mutation admission remains conditional; current venue Unsupported.",
+    "cargo": "Root-origin opaque Cargo ID mismatch confirmed against actual Platform metadata;9fcc013d/057befe3 source corrections reviewed. Owner reports five Native fixture passes; actual receipt not independently audited and production loader not run.",
+    "hosted": "9586 Windows/Node fresh decoded logs match saved bytes,19/12 shared step fields,23/3 typed reports. Windows CEF succeeds; later workspace actor reaches40m timeout. Node host-tests exit1; missing downstream receipt is secondary. Original assertions unrecovered; no causal attribution to lifetime/handoff or later opaque-ID issue.",
+    "census": "Root corrected census:34 workspace plus4 standalone manifests=38 total current; initial41 workspace plus4=45 total. Four standalone tools route to CLI qualification; target8 unchanged. These are Root-reported counts, not an independent full census.",
+    "goal_complete": false
+  },
+  "followup_data_archive_census_and_no_clobber_amendment": {
+    "private_reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\public-role-actual-raw-review-001.json",
+        "sha256": "dc9d345fcd3be587ad580b55777961884dfa1a2341c1fc34c50440cb65321e17",
+        "bytes": 8542
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\public-role-archive-source-join-001.json",
+        "sha256": "d69167b76e72d6a3172db4096e63057cfffc83ddb089824863b05f4efb2c2662",
+        "bytes": 547
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\current-manifest-census-001.json",
+        "sha256": "a83dd47136f0109d7b097804312b85d9fe5ed795bc9d69b1f3484d55b74b1a82",
+        "bytes": 1392
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\native-no-clobber-amendment-review-001.json",
+        "sha256": "2926044e246532887e669215081d8cc8dbd3ecb6969904834fa2e8b429d9ca03",
+        "bytes": 994
+      }
+    ],
+    "actual_data": "2e9934fe exact19 pass/79filtered;31 raw verified;3036 archive blobs match Git, manifest and frozen snapshot; no promotion to be9 strengthened test source",
+    "census": "Independently current34workspace+4standalone=38package manifests,39 Cargo.toml including virtual root",
+    "native": "Original A/B loss addressed by9c17705f design; capacity-saturation conservation delta remains OPEN, no implementation grant",
+    "spec": "281documents/0errors/0warnings --no-local after Root86e9240e registers branch-sync",
+    "goal_complete": false,
+    "final_spec_validation": "282documents/0errors/0warnings --no-local; concurrent document count increased from prior281"
+  },
+  "followup_journal_contract_closure_and_native_id_fixtures": {
+    "reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\native-no-clobber-amendment-review-002.json",
+        "sha256": "401ed5cce3963d953ab632e06cdea99da8220d7ff2f7af11e496ff76cc1659cc",
+        "bytes": 1036
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\native-opaque-id-actual-review-001.json",
+        "sha256": "f4e03b584d4c818c8fbbd18b9bf1356b9478a62dab435ff09768229114cf0a23",
+        "bytes": 2722
+      }
+    ],
+    "journal": "75458697 closes scoped prospective contract omission, all actual journal/native gates remain open; twelve proposed tests NOT_RUN",
+    "native_id": "50rawattachments match/copies; five actual fixtures exactinventory;105currentselectedhashes match; binary matchesd6d7db44; productionPackages::load NOT_RUN; Delivery actual not reviewed",
+    "goal_complete": false
+  },
+  "followup_collector_403_finite_source": {
+    "private_review": ".spec.local/root/evidence/20261107143000-convention-audit/collector-403-finite-source-review-001.json",
+    "sha256": "6bb3d8fa1e3740d4bc1cddf02e1da10f2e33345f6361f9d644dff6b7c017a630",
+    "source": "889eb6f8",
+    "verdict": "source-only ready; no additional P0/P1; actual WASM/browser qualification remains pending",
+    "goal_complete": false
+  },
+  "followup_exact_positional_actual_and_cli_lint_contract": {
+    "private_reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\public-role-be9-actual-source-review-001.json",
+        "sha256": "1da20302d199b1eaae6104852ebd966d66a5b7f6925b25c99d3dee6b37a49d31",
+        "bytes": 2871
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\cli-qualification-lint-isolation-review-001.json",
+        "sha256": "37e28f126088e281bdbaa407b7107ee5a6c3ee64c1d673390db9c871f4d50cc9",
+        "bytes": 962
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\cli-qualification-lint-isolation-review-002.json",
+        "sha256": "87fbf549e78cfe4fa1941e023244e48f5272ae4677b0aa98508aad88b104f4c6",
+        "bytes": 900
+      }
+    ],
+    "positional": "be9eec6d exact1pass/97filtered;31rawmatch;3039fullarchiveGitblob+manifest+frozensnapshot0issues; actual55.69seconds/ownedcleanup; notfull19/98",
+    "cli_lint": "50cd391e addresses d45 P2 verification omissions in DESIGN only; alltargetroots/approvedunsafeoperationinventory/linkage/finalfeaturesartifact/native role negatives required; implementation not qualified",
+    "goal_complete": false
+  },
+  "followup_audit_runtime_freeze_and_lab_forbidden_source": {
+    "private_reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\audit-runtime-source-freeze-review-001.json",
+        "sha256": "60b4620c0130e058d173d3d30b4128b12e3c0700567beeed82438ce9227658a6",
+        "bytes": 498
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\lab-forbidden-reason-source-review-001.json",
+        "sha256": "477aea9b1eb1a0664ce6d33eea69712e84f69425d177513d093770241ef3493e",
+        "bytes": 1356
+      }
+    ],
+    "audit": "106Git/currentdisk/frozenmanifest0issues,2ancillary+7fixtures verified; pre-relocation only",
+    "lab": "edc30181 bounded source diagnostic-only ready/noP0P1; actual parser inventory37 expected not executed; no log-auth or historical403cause claim",
+    "goal_complete": false
+  },
+  "followup_lab37_native12_collector_compile_source_bound": {
+    "private_reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\lab37-actual-review-001.json",
+        "sha256": "e25a8e3afeac785a236a6ce08829cbb28f6807a3025e251ebe5f7b6d4c6855a5",
+        "bytes": 4279
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\lab37-archive-source-join-001.json",
+        "sha256": "5cceaa438855a97d3feeb1525d91b1b764e712c43d9734863ade4fed7c56a710",
+        "bytes": 596
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\native-journal-model-actual-source-review-001.json",
+        "sha256": "62c356845bdbc9f1a5277c24ce5d1f83a02ec0be7a96063702879231a737205c",
+        "bytes": 3197
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\collector-889-compile-source-review-001.json",
+        "sha256": "7f408d2954648c12363f18482cf03d09a2883ee5db7859bbf4cd605ecd758fd8",
+        "bytes": 2399
+      }
+    ],
+    "lab": "edc30181 exact37actual/inventory;22rawverified;3048ZIPmembersGit/manifest/snapshot0issues;10620inputsequal; pure parser only",
+    "native": "49d60cf6 exact12actual/inventory15filtered;35rawverified;3055tarGit/manifest/snapshot0issues;3081source1442registrybeforeafterequal; exactbinarymatch; private model only",
+    "collector": "889eb6f8 25rawverified;3042tarGit/manifest/snapshot0issues;WASM32runtimepilotalltargetcheck/strictClippy0; no tests/mocks/browser",
+    "current_source": "Root Runtime relocation in progress; frozen sources above remain historical immutable checkpoints, no candidate qualification",
+    "goal_complete": false,
+    "spec_observation": "During concurrent Root Runtime relocation: --no-local284documents/4foreignRuntimeindexregistrationerrors/9historicalmoved-governswarnings. Owners notified; not a clean candidate check."
+  },
+  "followup_1f87_original_logs_and_terminal_custody_source": {
+    "private_reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\1f87-independent-completed-jobs-review-001.json",
+        "sha256": "9b3fdf7b6808e189b36e7f2c6e84ec8322023e1e83cba72c16d623ddb1e0ecc9",
+        "bytes": 2979
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\delivery-terminal-custody-source-review-001.json",
+        "sha256": "6a188dc4570db3afc09383338b643e9593c9d106e40f103d406239fb3db3d854",
+        "bytes": 857
+      }
+    ],
+    "completed_run": "42415763028 attempt1/browserdiagnostic source1f87; product128534175499/preflight128533382957; not CI siblingrun42415763189",
+    "logs": "Fresh decodedlogs51083/103781B equal cachedofficialjoblogs and originalZIP53f08545 members;6commonstepfields and1producttypedreportmatch;commandmetric separate",
+    "product": "18assert16pass2fail,actor67inventory1selected66filtered; generic403only, originalcauseunknown; privateledger/image-role provenance unverified",
+    "delivery": "Actualpreflight116 includes2opaqueIDregressions; no nativearchive/loader/current844custodyqualification",
+    "custody": "844cfce source-onlyready,3newregressionsauthorednotactual",
+    "spec": "Prior4Runtimeindexerrorsresolved after5a52dfab; current284/0errors/9historicalmovedgovernswarnings, not clean completed candidate",
+    "goal_complete": false,
+    "final_spec_observation": "285documents/0errors/9historicalmovedgovernswarnings --no-local"
+  },
+  "followup_runtime_live_contract_data_preparation": {
+    "private_review": ".spec.local/root/evidence/20261107143000-convention-audit/runtime-live-contract-and-data-preparation-001.json",
+    "sha256": "df565323ed4cad9c21c783f998bbd9d3637a6118a628216aa71b69d079ffe108",
+    "scope": "Working candidate read-only preparation only, not frozen/immutable candidate qualification",
+    "data": "279mapped records=6manifests+273files;22data/docs21byteequal, qualificationcontract rewritten explicitly",
+    "contract": "v0.2 retains98common andUnixextra names aftergatewayprefix normalization, platformcounts/ignored0/fullproductfalse; contextfilter requires fullinventory selectednamesexact; integrationzero filtered",
+    "visibility": "AcceptedAudit table spotchecks context/keys/control scopes correct; no full inventory or negative compile proof",
+    "remaining": "Frozenmap, source-bound final inventory, compiler privacy/feature/normalpackage/extracted/native/helper/all366Runtime/wholegraph/product",
+    "goal_complete": false
+  },
+  "followup_runtime64_frozen_source_privacy_and_lf": {
+    "source": "64f74c7ac64a8f5380172504bf73a8d03b961afc",
+    "reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-component-actual-review-001.json",
+        "sha256": "d8780f19407b20a2420028ea3a8fcff65c6a3a9fac425c7a66f647a4fcf2b05b",
+        "bytes": 8501
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-source-map-join-001.json",
+        "sha256": "618caf44c0a4c8ae4bf6fdf29e480263a885ff4934c3569438faf3a14fd83ded",
+        "bytes": 110276
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-lf-review-001.json",
+        "sha256": "cdb8a688fcb33b430e004272e697832bc673cf313f51e828f6a6ce61207dbdbe",
+        "bytes": 1799
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-lf-review-002.json",
+        "sha256": "ee2bfc9974a5e5b997de49c060cee892c306b5d3ed42163c69bc6bd90bdec216",
+        "bytes": 1107
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-visibility-actual-review-001.json",
+        "sha256": "b9dfe91bea45ac92919d769fa16113e02a4fefb02479b8e0871e7e787c30b3b9",
+        "bytes": 6224
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-canonical-fixture-review-001.json",
+        "sha256": "706cd27d4c13158e708aef257d1200e91a92bec01a1fd56b486db22faaa7c6ea",
+        "bytes": 1909
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-feature-role-source-review-001.json",
+        "sha256": "907c83d3abc7c659923aa30e932024836a8bb2974d9c3f10003dd160f3d886e0",
+        "bytes": 7074
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-namespace-triage-001.json",
+        "sha256": "9591243d5dad45387423b4c11573bb6723d0a6a39226ca2adb1a5ba7799af537",
+        "bytes": 89565
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-residual-diffs-001\\index.json",
+        "sha256": "8a613180e37b3b4078216b382c5f16d6c9b86ac2ffbe11b7609bdc0ea12cc020",
+        "bytes": 32820
+      }
+    ],
+    "actual": "366inventory;177unique actual=8selectedgroups,27rawcopies,binary9ee59e6c matches;280historicalbeforeafter0differences,notfullclosure",
+    "map": "279preimages278exact+1NativeINTEGRATIONcanonicalLF/rawmixeddifference;273destinationsallpresent105unchanged168transformed",
+    "privacy": "53rawcopies;11source/argvrecords28extern exactmetadataartifactjoins;310beforeafterequal,current308plus2declaredpostprobeLFdocs;1positive0+10expectedprivacyerrorsonly",
+    "lf": "CA-RUNTIME-LF-01 CLOSED scopedworktreeLFfixed,bothGitblobsalreadyLF,oldrawpreserved",
+    "replicas": "Twoexact49dproducerGitblobs/sha256/sizes/provenanceverified;CoreworktreeCRLFnotreplicabasis",
+    "roles": "Static4bin17integrationroles/6contextfeaturesreviewed; actualfeaturecombinations/extracted/native/librarywhole366 remainopen",
+    "semantic": "250Rust83rawsame;183namespace/scope/whitespaceTRIAGEequalNOTproof;67residualdiffs1941linesmanualreviewpending",
+    "census": "29workspace+4standalone=33maintained,8target",
+    "goal_complete": false
+  },
+  "followup_runtime64_rust_manual_and_authority_pilot": {
+    "private_reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-rust-residual-manual-review-001.json",
+        "sha256": "d43aabee25f360df3d9078b34e79ba99d08bdb6f2e19267f9031a28392f76505",
+        "bytes": 26281
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-authority-pilot-review-001.json",
+        "sha256": "0ae999ea59d0b5ee8f565760af78b20a3e6acc2d564f619a32f50b879f663256",
+        "bytes": 864
+      }
+    ],
+    "manual": "All67residualdiffs1941lines and6whitespace-onlyfiles read;250mappedRust177namespace/scope-exact(includes83rawsame)+67manual+6format-only",
+    "verdict": "No new production predicate/scoring/dualcontrol/a11y behavior delta confirmed in mappedRust review; no blanket semantic proof from whitespace triage",
+    "new_finding": "CA-RUNTIME-PILOT-01 P2 OPEN: movedAuthorityDockerfile still cargo test -p humanymous-authority, no suchpackage innewmetadata",
+    "remaining": "Rootpilotfix/disposition and preserved library+3integrationobligations; extracted/consumer/feature/native/full366/CrossOS/Docker gates separate",
+    "goal_complete": false
+  },
+  "followup_runtime_extracted522_and_pilot_source_fix": {
+    "private_reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-extracted-archive-review-001.json",
+        "sha256": "72ae57df23f9c8e8df313b93a403a2c6683d20fb3411895c20ec983edadb6b2d",
+        "bytes": 1354
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime64-extracted-readscope-review-001.json",
+        "sha256": "6a275700171cdfa2edf0d635658badd8db7655ed884461c7beff920f2e80b576",
+        "bytes": 2595
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime-authority-pilot-fix-review-002.json",
+        "sha256": "8c1823760af7d50b9569138b5549755c69bacb848ab6bb8f8356795d18388371",
+        "bytes": 2580
+      }
+    ],
+    "archives": "23raw+4archives hashverified/copied;150+32+282+58=522unique regularfiles exactmanifest/currentextract, beforeafterfinalidentical",
+    "compile": "Boundedalltarget/allfeaturecheck0/strictClippy0/pureconsumer0; finalonlysizeof/APIreferences, initialwarningretained; noRuntime tests/native/product",
+    "resolution": "Generatedexcludedlock154externalrecords differsinSyn2.0.119 vsRoot64 2.0.117;Syn3.0.9 common, notsamelockedworkspaceproof",
+    "source_identity": "ArchiveVCSbd16668 for4;Runtime dirtytrue, identitybyexactarchivehashes notcleansourcecommitclaim",
+    "pilot": "02d8aedf exactRuntime/authority/lib+3integrationJSONargv metadatajoinverified; scopedsourcefixed, Dockerunrun, old77e8archive notpromoted",
+    "goal_complete": false
+  },
+  "followup_cli848_full_source_join_and_optional_design": {
+    "private_reviews": [
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\cli848-actual-review-001.json",
+        "sha256": "1fbc0ea030dd3656ac0c4427bf44585499f2c02685aadeb87a12f20f427d1587",
+        "bytes": 9368
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\cli848-source-archive-join-001.json",
+        "sha256": "6758f43a422aff4e41a2e4ab875cf7f82d316afb0b6eb52eb41cb64f72bddc23",
+        "bytes": 937
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\cli848-readscope-review-001.json",
+        "sha256": "6fa2fc31ec96e3ea1952d476d7a5f0cc86414d024d318e06aff3e2544dc4f159",
+        "bytes": 2282
+      },
+      {
+        "path": ".spec.local\\root\\evidence\\20261107143000-convention-audit\\runtime-optional-deps-contract-critique-001.json",
+        "sha256": "5b61b796fd9ccf13c37f5de1cc3ee25703dfa923b9aff0c495157643cb7a6e26",
+        "bytes": 1614
+      }
+    ],
+    "cli": "34rawverified/copied;3partsrejoined9b95archive3089members exact8e51Git;546selectedlocal/rootfiles471Rust exactallsource/canonical/before/currentfrozenjoin",
+    "actual": "11selectedhistoricalnames=inventory=actual/15filtered;8phases0;7278beforeafter+17envbyteequal;108.189swork128.766scleanupwithinoriginalpair",
+    "scope": "Native-security-onlyRuntimefeature/noGatewayAPI; unconditionalnormaldeps stillincludeirrelevantTLS/Tokio untiloptionalization. No service/native/product orfullOS/config/loaderreadclaim; old6674HOLD retained",
+    "optionalization": "abad5c83 source/plancritique noP0P1 found; conditionalreadyboundeddesign, P2requireexplicitdev-isolatednormalconsumer/APIabsence/featurekeyrows so devunificationcannotmaskoptionalnormaledges",
+    "goal_complete": false
+  },
+  "edc_lab40_independent_review": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/edc-completed-jobs-review-001.json",
+        "sha256": "738684257802b479e0796813c114c6cc9bdb3fd628c80cefc954b5ea4eb47b3a",
+        "bytes": 4861
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/lab40-actual-review-001.json",
+        "sha256": "271a33c0e9b598ee8c94a22df92b07452f591ce514ef2f5c62f855e5747870d8",
+        "bytes": 10804
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/lab40-archive-source-join-001.json",
+        "sha256": "34560e32c6f69d8bc601e479ba0575fcf6e700a6e809f0ea3637120e08c48cc5",
+        "bytes": 242
+      }
+    ],
+    "browser": "DistinctedcOriginfiniteclassification; failed16/18 Docker, no rawheader/ledger/image-role proof; no old1f87retroclassification",
+    "lab40": "40exactinventory/actual;24rawhashsize;14913snapshotsbyteequal;3107ZIP/Git/snapshotexact;WindowsMSVC only, GNU3NOTRUN",
+    "environment": "Versionstringsequal; aftertoolsomitsenv, fullreadclosureunproven",
+    "goal_complete": false
+  },
+  "gnu_journal_review": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/gnu1f2-actual-review-001.json",
+        "sha256": "d75cb716eabc1b0267740534154f52516c6a01d58542b15c17dce559b483194a",
+        "bytes": 2076
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/journal-protocol-codec-critique-001.json",
+        "sha256": "e9e97d8b735ee62356b201bbb23a741f9b27fda5225ff7a05bf0e890de6ea0ad",
+        "bytes": 3088
+      }
+    ],
+    "gnu": "Source1f2completedpreflight3pureproducerpassed/6filtered;fresh102412Blogbyteequalofficial;Lab40Delivery121separate",
+    "journal": "Sourceonly3plansarithmeticconsistent; conditionaldesign noP0P1 identified; P2closedtransitiongrammarrequestedbeforecode; actualnative/API/installerunqualified",
+    "goal_complete": false
+  },
+  "canonical_git_metadata_review": {
+    "source": "a9cbbdf0f805321f94b396e3e5500f6c245d7555",
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/delivery-encoding-git-view-review-001.json",
+        "sha256": "6db48efed5c2976d3d3a02972f7dd2ccda5047f8cd9529c5810cdb5cb7652b86",
+        "bytes": 1087
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/delivery-encoding-git-view-review-002.json",
+        "sha256": "a9d136d99ea4e50b778de105809aa73d4985e74f14a3f7886316d623230708d9",
+        "bytes": 513
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/selected-public-git-envelope-review-002.json",
+        "sha256": "26b49b8c712779ad6c62df6009f4f5e0af601c7cd5069ddc997b6027b523e4c2",
+        "bytes": 757
+      }
+    ],
+    "delivery": "80retained/original/currentviewsverified;20historicaldifferences;79JSONGitbodiesunchanged;82finalGitattachmentsreproduce",
+    "index": "Manifestrowisoriginalnormalizedindex exception;finalindexseparatelyverified; initialcomparisonandclassificationbothretained",
+    "selected": "Runtime7CLI1Lab52=60Gitattachments0mismatch; own4e4d77ad9rawGit/worktreeequalandbaselineenvelopereproduces",
+    "goal_complete": false
+  },
+  "journal_grammar_source_closure": {
+    "source": "5bdbd0c99071820b88bb4de43fdf472a37758d12",
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/journal-grammar-source-closure-002.json",
+    "sha256": "184c779d60e5cf9585ee5f4ace8fbfd18158ee860ed873da86058035cc7cf207",
+    "bytes": 1452,
+    "state": "P2source-designrefinementCLOSED;codeand12testsNOT_RUN;nativeandproductOPEN",
+    "goal_complete": false
+  },
+  "native_selector_actual_review": {
+    "source": "e7969a870a5a65e5db63204c2b30a8f90510cc52",
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/native-selector-actual-review-001.json",
+        "sha256": "4d8ce57ed6317c7d297de4ebd06aac100038c379e483c27392925c41fdf28476",
+        "bytes": 5765
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/native-selector-archive-source-join-001.json",
+        "sha256": "d10e128825a3094749c038ceaad01a804e392cf7ae44d7c0c1e3ad7edbc482ff",
+        "bytes": 177
+      }
+    ],
+    "actual": "Exactselected1passed/60filtered;44rawhashsize;8phase0;binaryfd2864matches",
+    "source_join": "3117tar/Git/before/currentextracted0issues;3143sourceclosureincludes26nonSource;5594registry+9envsnapshotsbyteequal",
+    "scope": "Runnerfmt/checkClippy +Platformalltargetallfeaturecheck only; noPlatformfmtClippy/nativefixture/Trivy/full61/productclaim",
+    "goal_complete": false
+  },
+  "tools_identity_contract_review": {
+    "source": "d9d072cb8211d7263c19eff7d5d9cff2ef535fb7",
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-identity-contract-review-001.json",
+    "sha256": "b5dbf22b134f6735587e89dd2c5e74b874c9cff99069b0a28410c185953a027f",
+    "bytes": 2922,
+    "state": "P2 pre-freeze cross-proposal reconciliation OPEN:12/29 versus10/27 pending Root real-filesystem-case ownership decision",
+    "verified": "33oldkeys exact0.1;33newidentitiesunique;8sourcehashsize/functions match;23integration+10realfilesystem cases conditional",
+    "goal_complete": false
+  },
+  "browser_1f2_terminal_build_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/1f2-completed-build-review-001.json",
+    "sha256": "9d7d428875d58be4c3336d4d3cf1543f02cd30d0b75b83d2146378356b1d39a8",
+    "bytes": 4696,
+    "actual": "Fresh57360Blog+originalZIP exact; source1f2/projectionexact; Gatebuildfailed2of3pass;actornotobserved",
+    "causal_limit": "ObsoleteAuditpackageselectorconfirmed, exactfirstDockerRUNunknown; currentdirtypatchnotcommitted/regressionproof",
+    "tools": "CLI2c947acknowledges;Rootchooses10integration/27compiled;ownedmap/profile/inventoryreconciliationstillOPEN",
+    "goal_complete": false
+  },
+  "tools_identity_source_closure": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-reconciliation-review-002.json",
+    "sha256": "96f3451de30b39bf14f89a365d36c35bcce0e8700081ce41d70fd62a53a76200",
+    "bytes": 4065,
+    "state": "Cross-proposal P2 DESIGN CLOSED;33case identities exact;27roots/10integrations;complete input/unit inventories still OPEN",
+    "goal_complete": false
+  },
+  "runtime_optional_dependency_review": {
+    "source": "5d68cd39f1d44b30d0df2804675d83cd28025d7e",
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/runtime-optional-actual-review-001.json",
+        "sha256": "e4330dea902c6da07dcdad60ebd43828eceba9b2b3f4780cac7d369bf9edb43e",
+        "bytes": 83606
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/runtime-optional-source-join-001.json",
+        "sha256": "37c7cfd0ce68aa893454fa046a502635eb7be9f70512c05bce4dde061583c0a3",
+        "bytes": 209
+      }
+    ],
+    "normal": "17isolatedchecks;12contextclosures+pilot/default/all;9featurekeys;external tuples equal mainlock; native graph excludes Core/Platform/Tokio/TLS/HPACK",
+    "negative": "6intendedE0432only withpositivecontrols",
+    "regression": "177unique/366inventory;all8exactprefixsubsets;280Runtime Git/current/snapshots0diff",
+    "invocation": "Development flags supported by explicit retrospective Root tool-transcript ledger, not contemporaneous/authenticated OS argv record; limitation preserved",
+    "limits": "Windows bounded dependency/selected-regression evidence; full compiler read closure, Unix/native/Docker/product/performance unqualified",
+    "goal_complete": false,
+    "invocation_public_erratum": "57c3bb12; exact retained retrospective ledger hash/size matches; original attachment unchanged"
+  },
+  "sgd_preimplementation_review": {
+    "sources": [
+      "a8672ff2871184c5c030c5cece7fb377b5d74212",
+      "90d3af4424abfe7a1fe450a11a2c0fda41be7c57"
+    ],
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/sgd-design-critique-001.json",
+        "sha256": "627de8441a1cb232c5a2cde58ddb7143769cb742adfb95ae8f262623be6576a5",
+        "bytes": 4286
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/sgd-design-fix-review-002.json",
+        "sha256": "b3a75d828af3f3ce5810eaae8cc7f4b8ba70abcdd8713e0f8ced4e96a7bf1e0f",
+        "bytes": 1626
+      }
+    ],
+    "state": "Two P2 design ambiguities CLOSED at90d3; noP0P1 identified in bounded private offline scope; implementation/execution NOT qualified",
+    "residuals": "Warm stats/Cal nofunctioncontinuity; shuffle infallible allocation; actual pinnedGoFMA/bitparity unproven",
+    "goal_complete": false
+  },
+  "tools_unit_and_input_map_review": {
+    "sources": [
+      "58a80c39dfe4a330fd7aa58b0f51b66dfb3e8cca",
+      "9cb6e4353c73b95b54a5511acc5bae0df384ceab"
+    ],
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-unit-input-review-001.json",
+        "sha256": "52e0589b009f92714778572534405b86972bc14f570e9c9e6aaa9b1618ab76e7",
+        "bytes": 5268
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-input-canonical-pin-review-001.json",
+        "sha256": "83d04f4a3823776e322388b28cb2c8fd4273edd2e95cf52f61798a33edeeaa60",
+        "bytes": 138
+      }
+    ],
+    "unit": "446oldsource-target/440physical;143sourcehashes+446locations0issues;15bins;528newcollection candidates0selectorcollision;actualperOSsemanticlist unqualified",
+    "inputs": "35rows/34paths exactqueue;35Gitpins+78readerhashes0issues; genericownershipdecisionRESOLVED",
+    "remaining": "Final per-reader/caller/role-feature/unsafe/release/native identity/extracted closure and actualold/new inventories; newRoot279filemapreview pending",
+    "goal_complete": false
+  },
+  "tools_root_proposal_review": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-root-feature-review-001.json",
+        "sha256": "3748f9394cda33948f1c111ac2fbbb0c7f309682198a5923066bb054a912a695",
+        "bytes": 3119
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/origin-root-referrer-design-review-001.json",
+        "sha256": "996ecfd877a4a6023fa7e5e28dab4d0984a5615bfd601b0f5fb350ffebdb5218",
+        "bytes": 2241
+      }
+    ],
+    "files": "279trackedexact; sourcehash/bytes/Gitobject/modesmatch; onlyintentionalmanifest/ignoremerges; noRustdestinationcollision",
+    "features": "P1reportPlatform/testingomissioncorrectedproposalonly;17keys; finalnormal/profile/unsafe/releaseproofOPEN",
+    "origin": "Conditionalroot-onlyRefererprivacyamendment;strictserverandalltransportconstraintsretained; actualbrowsercausality/successunproven",
+    "goal_complete": false
+  },
+  "sgd_and_origin_source_followup": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/sgd-source-review-001.json",
+        "sha256": "ca1b7dfedd9f105bfe987c887896e37c74dcea1ee6de338ab8333a5522660476",
+        "bytes": 2668
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/collector-origin-root-source-review-002.json",
+        "sha256": "694f7de6ba5907469bbba6961a2f65f79689f1ee50dfc5ae0203468a56aea8d5",
+        "bytes": 1032
+      }
+    ],
+    "sgd": "c9ba source-only noP0P1; temporary narrow expect conditionalRootexception; P2 ownership/explicitcleanup/errorcategories/boundaries requested; actual NOT qualified",
+    "origin": "fc9source/privacy/testmeaning reviewed; actualbrowser/mock/type/wire/causality NOT qualified",
+    "goal_complete": false
+  },
+  "old6lib_and_sgd_fix_review": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/old6lib-actual-review-001.json",
+        "sha256": "6ec2ad4da6cb77fb7356229345630d6acb29bb0d8990bf8a6bb3cfa6a0b6ba4c",
+        "bytes": 48419
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/old6lib-source-join-001.json",
+        "sha256": "702e51554381dbe45a27da6bf1067a21dda18b650f435b5e563201f93be55d95",
+        "bytes": 158
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/sgd-ownership-source-fix-review-002.json",
+        "sha256": "695e756c798ba2f75619ea9cac2f9a8e2f8e67754b63a50edfd0eb82cae01c6b",
+        "bytes": 1525
+      }
+    ],
+    "old_libs": "Source5d68 actual186Windowsnames exact;6lists/0tests;63rawhashsize;3128Git/current/snapshot0issues;9510+17beforeafterequal",
+    "clock": "Actual allunder90s; recordeddeadline windows90.039..90.316 rounding provenance requested, no measured overrun; no hardOS containment claim",
+    "sgd": "2e69P2sourceownership/finish/collision/error/boundaries CLOSED;15authored notactualqualified",
+    "remaining": "New BIN semantic lists/effects, updated279 privatecomposition map, actualSGD/Core and full product/native/package gates",
+    "goal_complete": false
+  },
+  "lab_source_binding_review": {
+    "evidence": {
+      "path": ".spec.local/root/evidence/20261107143000-convention-audit/lab-source-binding-review-001.json",
+      "sha256": "a5c2589c2a5c3a02ed83a6292563937da0d1db7873105a533d26e0e616c86ee3",
+      "bytes": 1483
+    },
+    "source": "8379 binding coherent within explicit trusted-checkout scope; source only",
+    "correction": "Original P1 double-delete panic claim withdrawn after examining Snapshot basename guard;3332881d ownership clarification source reviewed",
+    "actual_qualified": false,
+    "goal_complete": false
+  },
+  "sgd_actual_review": {
+    "evidence": {
+      "path": ".spec.local/root/evidence/20261107143000-convention-audit/sgd-actual-review-001.json",
+      "sha256": "27649d85d3fe06d1d8c0785f4a49e9701c82e6410a48f6e7b67ab935ea9f3431",
+      "bytes": 1770
+    },
+    "source": "42ecee7d86c74579ba590ac6e60b7aab9b1bb31f",
+    "actual": "15SGD incl3actual-file subset of177Core; fmt/check/strictClippy pass",
+    "binding": "45raw hashes/3archive hashes/14step joins/3153frozen sources to Git all0issues",
+    "limits": "No exact OS starts; registry POSTONLY; no Go/production/bootstrap/product closure",
+    "goal_complete": false
+  },
+  "runtime_ab_actual_review": {
+    "evidence": {
+      "path": ".spec.local/root/evidence/20261107143000-convention-audit/runtime-ab-actual-review-001.json",
+      "sha256": "84c2ed07661c4f83e600fedb24217c65b87981fef0be4303fb0dcc568e7fa87e",
+      "bytes": 17621
+    },
+    "commands": 10,
+    "raw_files": 104,
+    "issues": 0,
+    "source": "A/B3128 unchanged;Bexact5d68;AonlyRuntimeCargo manifest difference",
+    "result": "Two cold-artifact paired reductions45.39/46.46percent;warm0rebuilt",
+    "scope": "ExactCLIcheck only; no OS-cold/statistical/link/runtime/product claim",
+    "goal_complete": false
+  },
+  "tools_composition_v2_review": {
+    "evidence": {
+      "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-composition-v2-review-001.json",
+      "sha256": "c77eb44589537e8fe5927bf94b1605458ce56e53849ab8d395b5f39a7439899d",
+      "bytes": 3709
+    },
+    "joins": "282rows/15roles/14newroots;232implementation+446legacycase destination joins0issues;528unique collection candidates",
+    "cargo": "27targets/17features;rolepaths0issues;reportfix retained;notcompiled",
+    "remaining": "4Labpinsrefresh,currentinventorydelta,actualnewgraph/feature/privacy/product qualification",
+    "clock": "Six raw command hashes and integerMathMin rounding reproduced;allactualunder90;nohard90claim",
+    "goal_complete": false
+  },
+  "browser_5d68_actual_review": {
+    "evidence": {
+      "path": ".spec.local/root/evidence/20261107143000-convention-audit/browser-5d68-actual-review-001.json",
+      "sha256": "c1061ae4f10d792276f3c0f56157af84bcf8d3114c51ed1831d521c60e2446db",
+      "bytes": 7015
+    },
+    "fresh_logs": "Product51081B/preflight105317B exactcached+ZIP;17ownerrawhashsize0issues",
+    "source": "GitSCOPES SHA8ababbd9 independently reproduced",
+    "result": "Preflightsuccess;product16pass2fail/18;actor67/select1/filter66/DNSsuccess;Bnullcode;9requiredunavailable",
+    "limits": "No original private ledger/image custody/receivedRuntimeheaderauth/historicalcause;fullproductfalse",
+    "goal_complete": false
+  },
+  "lab_source_pin_actual_review": {
+    "evidence": {
+      "path": ".spec.local/root/evidence/20261107143000-convention-audit/lab-source-pin-actual-review-001.json",
+      "sha256": "dc58a5c06c00914ead7cb761d923effc679489e220717214e32122053b7cb9f8",
+      "bytes": 2323
+    },
+    "source": "f8aec28651919e97ef924afa8d633e3c4df38805",
+    "actual": "45inventory;44defaultpass1ignored;separateexactignored1pass44filtered;fmt/check/Clippy0",
+    "binding": "55raw;14964savedinputs;3158ZIP/input/Git0issues;175opaqueIDs+11806registryroots+10toolrecords0issues",
+    "clock": "Recordedoriginal390/450epoch;continuation362187ms/terminal385515ms;nonewslot",
+    "limits": "Initialtoolhashesabsent;noUnixsymlink/OS/Docker/browser/newTools/productqualification",
+    "goal_complete": false
+  },
+  "adapters_role_design_review": {
+    "evidence": {
+      "path": ".spec.local/root/evidence/20261107143000-convention-audit/adapters-role-design-review-001.json",
+      "sha256": "dc3839f0312e042f582a959676df15d1aaea145e1c5e94091e0fb22e2126c585",
+      "bytes": 2319
+    },
+    "scope": "Design/sourceonly;sevenexclusiveexportroles;oneRLIB",
+    "pins": "12manifest+25restricted+4unsafe sourcehashes0issues;81lexicalsites79lines exact",
+    "remaining": "Actual role/feature/artifact/privacy/unsafe/native/product gates unqualified",
+    "goal_complete": false
+  },
+  "tools_new_reader_and_native_contract_review": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-source-pin-reader-delta-review-001.json",
+        "sha256": "c892388443c0e471199222dfd92ef1682e1eb612064d7c2c96f90e86f32c7bfc",
+        "bytes": 1929
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/native-cli-contract-review-001.json",
+        "sha256": "f834bdb99555f761b3f9e78a9b9b0141e9a5645a4b9f459a2ed715eb201104a6",
+        "bytes": 808
+      }
+    ],
+    "reader_delta": "Two new Lab DATA includes require exact mapped-path rewrites; current source is qualified, relocation notperformed",
+    "native": "61cases exactlyjoin33de source map; actualartifactroles/features/profiletest/productionloader remain NOT_RUN",
+    "goal_complete": false
+  },
+  "nginx_replica_and_lab_case_delta_review": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/nginx-contract-replica-source-review-001.json",
+        "sha256": "9cdb319cd36070909699fe64aa80e4738d5666de051b6d25e026c9a2aa7f59b6",
+        "bytes": 3419
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/lab-current-case-delta-review-001.json",
+        "sha256": "1bebf811c0fa770cff22c5e615b215ef92f46b7f018b0470bec961f6eed8470e",
+        "bytes": 5682
+      }
+    ],
+    "nginx": "34622280sourceonly2includechanges;4030BexactDATA/provenance;gate/compile/extracted/nativeOPEN",
+    "Lab": "5d68Linux40vsf8Windows45:38common7added2replaced;Unix46sourcecandidateonly",
+    "goal_complete": false
+  },
+  "collector_f8_actual_and_referer_contract_review": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/collector-f8-wasm-actual-review-001.json",
+        "sha256": "89775f2d7d6272fa083ec8a8d4033481b68a1743e65583230764fe2fbe013bbf",
+        "bytes": 1115
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/browser-f8-actual-review-001.json",
+        "sha256": "b696b31b988dce06898eb5204e5ade38077a2d5b9a4805c69b852ca1219f522e",
+        "bytes": 4688
+      }
+    ],
+    "wasm": "10raw/3158saved+Git/archive0issues;checkandstrictClippylogged0;3rustupshimscopeonly",
+    "hosted": "Freshcompletedf8logs/projectionexact;GNU46Labregistered45+separate1pass;selectedbrowser1pass;41of43assertions2fail",
+    "finding": "CA-REFERER-WIRE-01 P2 Root/Lab OPEN;exactrootprivacywireproof absent;no blindwaiver",
+    "goal_complete": false
+  },
+  "browser_f8_sealed_receipt_followup": {
+    "evidence": {
+      "path": ".spec.local/root/evidence/20261107143000-convention-audit/browser-f8-sealed-receipt-review-002.json",
+      "sha256": "f6269647ba259c8eac65daf54605a040498f109a33178d3d42f6a69bf2be6f03",
+      "bytes": 564
+    },
+    "owner_commit": "273695e7",
+    "raw": "17hashsize0issues;31ZIPentries;product/preflightbyteexactfresh",
+    "result": "Samefailure;no additional test/product qualification",
+    "goal_complete": false
+  },
+  "referer_v2_source_review": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/referer-v2-source-review-001.json",
+        "sha256": "31d0679830081548c1e931cf7bfd11705ebff15b741599b15fd7f067135ecec6",
+        "bytes": 3011
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/referer-duplicate-guard-prefixed-baseline-001.json",
+        "sha256": "3ec9f1ccc4e5ec8c280bdc645102bfc05145d8dde1d1b4efad4f1d38e6072037",
+        "bytes": 2139
+      }
+    ],
+    "source": "5e8c855876409cbac9a18395a311cfaa5f807927",
+    "source_predicate": "CLOSED scoped repair;exactrootorabsence partition withzeroother/all4required",
+    "actual": "Owner5Windowspassesnotindependentlyrawverified;0Windowsproducerselectedisnotproof",
+    "remaining": "Unixproducer/sensitiveactualbrowser/sourcepins/newDocker;findingwholeOPEN",
+    "goal_complete": false
+  },
+  "sensitive_document_and_data_source_review": {
+    "evidence": {
+      "path": ".spec.local/root/evidence/20261107143000-convention-audit/sensitive-document-and-data-source-review-001.json",
+      "sha256": "c733e6cd8e1cb0a4bcca2662bb7d2c575c2f3d0ef2698cc47911b8019d9e301a",
+      "bytes": 6931
+    },
+    "source": "3137sensitivehistory+6571B/33pin exact;no newsourceblocker",
+    "DATA": "5f43eightreplicas exactcanonicalGit;6Core rawworkingCRLFdifferences retained",
+    "actual": "Notindependentlyrawqualified;privacywholeOPEN;zeroexactselectionnotcoverage",
+    "goal_complete": false
+  },
+  "delivery_tools_source_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/delivery-tools-source-review-001.json",
+    "sha256": "8c49777ea6ee64ae09f1b3bb3b3fd95720b1d4916690b7f793da32075aa9e947",
+    "bytes": 1886,
+    "data_open": "Source repair only; actual FIFO refusal NOT_RUN",
+    "tools_roots": "26 safe forbid and one Native Runner deny in retained mutable observation",
+    "maintenance": "1765 historical before/after files; no current-tree or runtime qualification",
+    "goal_complete": false
+  },
+  "native_and_transformation_followup": {
+    "tools": "274 v2 original archive rows exact; 32 later mutable differences; no current seal or semantic equivalence claim",
+    "native": "a728 three modules source-reviewed; 9 upstream hashes exact; no new confirmed violation; D1-D6 actual qualification open",
+    "goal_complete": false,
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/native-observer-a728-source-review-001.json",
+        "sha256": "7d10498fc458f0ebe9b6ea90ef6e52492ea2c29394ce5ea6ac3bc23580e1dd23",
+        "bytes": 1324
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-transformation-v2-review-001.json",
+        "sha256": "3b5811a1b182f2dd5df9537e6618b65f4a1b82a4029b3c874e374d3d7869d185",
+        "bytes": 753
+      }
+    ]
+  },
+  "maintenance_composition_and_case_followup": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-case-list-review-001.json",
+        "sha256": "8bff1095650f4809882dcbd12621cd9b3918ec8e9e6313c7142d29641a3f9129",
+        "bytes": 1490
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/maintenance-candidate03-review-001.json",
+        "sha256": "f2b4049f337c8a8759bbc3d6b14fc6fd59b4e4c60a7dde4792889e34ae6be366",
+        "bytes": 1347
+      }
+    ],
+    "goal_complete": false,
+    "case_list": "15 exact default CLI names before/after; runtime30 listed, not executed",
+    "candidate03": "23 manifest files exact; 8 changed test-module suffixes byte-identical; actual full76 census pending",
+    "lifetime": "CA-LIFETIME-01 extends to candidate stage Command::output; after-output size check is not bounded capture"
+  },
+  "browser_3137_actual_review": {
+    "goal_complete": false,
+    "actual": "Unix4pass; sensitive-browser1pass/66filtered; Docker49/49 assertions; required-unavailable9",
+    "sha256": "f85547d39b622f85d2b477e7aa2cb75224a9adca7f094c61e9fcd63ea330d706",
+    "scope": "Meaningful Referer component regression; product job failure, fullfalse and releasefalse",
+    "bytes": 2636,
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/browser-3137-actual-review-001.json",
+    "private_ledger_recovered": false,
+    "run": 42432665570
+  },
+  "tools_all_role_strict_and_census_review": {
+    "goal_complete": false,
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-all-role-strict-review-001.json",
+    "census": "All76 original maintenance exact names present plus7reader+10ownedFS=93listed",
+    "source": "1781 before/after exact; current recorded-path drift0",
+    "external_input_closure_proven": false,
+    "actual": "Windows all-target/all-feature CLI strictClippy exit0, warm0.27s; no tests",
+    "sha256": "4f9a1abacd803fa7a5461ab9ac27398c761ed50aa4638251d78847b37b7fad84",
+    "bytes": 2915
+  },
+  "tools_format_and_unsafe_freeze_review": {
+    "format": "41 CLI files changed; no outside changes; after equals strict02 before",
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-format-unsafe-review-001.json",
+    "goal_complete": false,
+    "unsafe": "actor exact original after2path rewrites; SCMbyteidentical;26forbid/1deny",
+    "strict02": "1781 equal before/after; recorded current hashes equal; exit0/7.28s; no tests",
+    "sha256": "465a523a6fbabbc04e1260724b4ec8b5109b3b093fe47daec5dd1151f43389e2",
+    "bytes": 3083,
+    "negative_compile_probes": "NOT_RUN"
+  },
+  "closed_invariant_consolidation_reaudit": {
+    "sha256": "dfb600bcbea96c63e12575af4fc67231493bf8fc151308d13059ada448650e4c",
+    "result": "API/history/bridge exact prior fixed bytes; Authority only namespace/test formatting changes; no new execution",
+    "goal_complete": false,
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/closed-invariant-consolidation-review-001.json",
+    "bytes": 3070,
+    "handoff": "Stale summary corrected to distinguish accepted source from missing actual host qualification"
+  },
+  "tools_workflow_candidate_review": {
+    "actual_hosted_or_policy_qualified": false,
+    "result": "10YAMLfiles/215oldsteps preserved;66run+5envchanges/2finiteguards;10hashes exact",
+    "identity": "Historical manifestfcceb05a differs from currentb7db8e40; owner retains both views and final freeze/rejoin pending",
+    "sha256": "2c2f415a0e75ea66c42b26baad9880d9df4152ef5c41f1f509675c438590218b",
+    "bytes": 1748,
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-workflow-candidate-review-001.json",
+    "revision": 2,
+    "goal_complete": false
+  },
+  "tools_formal_seal_and_negative_frontier": {
+    "formal_seal": "18attachments exact; reconstructed5051834B ZIP/1781regular files exact,43directories separate",
+    "goal_complete": false,
+    "data_negatives": "3candidatefiles exact;4realGit controls/3probe modes uncompiled/unexecuted; outer process-tree runner pending",
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-formal-seal-review-001.json",
+        "sha256": "e78b0276fb3d0e78aea4d0b73024a61ee12e4c0127a1f431dc1a15c4abf2df8e",
+        "bytes": 1093
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/data-negative-candidate-review-001.json",
+        "sha256": "d11d0269b6c833a47f3c493df83cb4d48b2b78ff6f922a897996a6a6d1379514",
+        "bytes": 1334
+      }
+    ],
+    "unsafe_negatives": "Accepted safe-root/linkage controls still require implementation/allocation; Root notified"
+  },
+  "detection_freeze_consolidation_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/detection-freeze-consolidation-review-001.json",
+    "source": "14scoring leaves +4signalregistry/data/vocabulary;9exactbytes and9namespace/visibility/format changes",
+    "baseline": "d7c74125a05e0537873936b4f17541e3744939d9",
+    "transitive_actual_equivalence_proven": false,
+    "sha256": "841b90c9fa8f29925018ffeca173c423d7c4098b1626ff3d038791d120e76398",
+    "goal_complete": false,
+    "scoring_rule_change_observed": false,
+    "bytes": 9248
+  },
+  "detection_transitive_source_review": {
+    "bytes": 5065,
+    "goal_complete": false,
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/detection-transitive-source-review-001.json",
+    "result": "9behavior/inference/wire leaves;5byteidentical/4pathrewires;0worktreeGitdrift",
+    "sha256": "ecab6626df7a26eeac536d6f95d1335e9296bfef3bb98a7b27b7c1c4da2e2f6b",
+    "scope": "Static source preservation, not complete report/config/feature/artifact/output equivalence"
+  },
+  "signals_consolidation_complete_delta_review": {
+    "goal_complete": false,
+    "result": "18signal leaves/data;11byteidentical/7namespace and serde formatting changes;0workingGitdrift",
+    "final_actual_equivalence_proven": false,
+    "combined_distinct_named_scope": 39,
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/signals-consolidation-review-001.json",
+    "bytes": 8937,
+    "sha256": "ff51dd1ef872687f005d792d5b23ca91a425c5b17d7ab81d2f4451dd1906f366"
+  },
+  "tools_native_selector_source_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-native-selector-review-001.json",
+    "sha256": "7b2e508cb4c7b2edec42c04bd818415a5742f0b574c7d2f38efdfb01173ef54c",
+    "goal_complete": false,
+    "bytes": 2779,
+    "candidate": "cb9adcd8 nine declared hashes exact; preliminary source direction only",
+    "correction": "Legacy dirs exist: native source omission confirmed, immediate missing-dir failure not observed"
+  },
+  "tools_native_selector_followup": {
+    "source": "9currentfiles equal candidate; named selector/source correction observed",
+    "case_map": "61old IDs/newprefixes and actual61list exact;18existing changed-file test names retained",
+    "sha256": "4e3e0ccf8ce0598ab9e84f5833a16ad875877df465c1c9a48526f36f559a0ab5",
+    "native_actor_and_loader_executed": false,
+    "raw_logs": "18unique exact1pass/60filtered logs hashed/read; full source-terminal closure pending",
+    "goal_complete": false,
+    "bytes": 8303,
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-native-selector-followup-002.json"
+  },
+  "maintenance_candidate04_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/maintenance-candidate04-review-001.json",
+    "sha256": "6b98c659cb1f035e76a70d3cec4f2de01ec5fc4b13633a5a653e53491ebab084",
+    "pins": "All56pin occurrences exact in isolatedGitview; liveLICENSE differsby202CR bytes in bothrequests",
+    "source": "19attachments exact; finite selected staging direction reviewed only",
+    "actual97_census_or_hosted_boundary": "NOT_RUN by audit",
+    "goal_complete": false,
+    "bytes": 2013
+  },
+  "watchdog_artifact_source_review": {
+    "goal_complete": false,
+    "scope": "Artifact construction and prefix source checks; watchdog body/native launcher/containment NOTRUN",
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/watchdog-artifact-source-review-001.json",
+    "bytes": 2510,
+    "metadata": "OpaqueID/member/target/src joins older actual metadata only",
+    "sha256": "f4d7081a9681b0f6391b0b81c888c6fe47b9c557f3a861f0e2e46b1f94a5f063",
+    "actual": "One test/profiletrue compiler artifact, build-finished success, actual1581056B/SHA8c98f09b matches"
+  },
+  "offline_model_and_current_staging_followup": {
+    "maintenance": "97actualregistered/old93retained;4selected pass raw; firstinvalidbinrefusal preserved",
+    "strict": "1783beforeafter0diff/5.65s; laterCLI manifestdrift1, no transfer",
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/offline-model-candidate-review-001.json",
+        "sha256": "7ef0cce7c4e5f760fec4a7db16dd3e4839d8dcf90f928e299a65d33a68171da7",
+        "bytes": 1343
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/maintenance-candidate04-observation-002.json",
+        "sha256": "d03d542f2353da453b763daca6f8af2d969805de889bdc104bb5986be31bb778",
+        "bytes": 1708
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-candidate04-strict-review-001.json",
+        "sha256": "68cb60dbb8af3521a6324a1c0c97c457658dc2fa4f5a936490724d7c431bda90",
+        "bytes": 2071
+      }
+    ],
+    "full_source_process_runtime_qualification": false,
+    "goal_complete": false,
+    "model": "5candidatehashes exact; named guards reviewed, no integration/execution/activation"
+  },
+  "offline_model_lifecycle_followup": {
+    "remaining": "Drop takesChild then eprintln before registry transfer: stderrpanic can interrupt retention; Root notified",
+    "fault_execution": "NOT_RUN",
+    "bytes": 1443,
+    "sha256": "c3ffcf7fa43b9572cc1d5b6f08b254ea10c088faf7b59b242ee275ca2b662fea",
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/offline-model-lifecycle-followup-002.json",
+    "goal_complete": false,
+    "source": "4645pre-spawnclock/retainedChild/cooperativepolling repairs accepted as source direction only",
+    "current_disposition": "Prior4645 remaining diagnostic-order gap source-corrected in219db9a7; actual fault/cleanup and global CA-LIFETIME remain OPEN"
+  },
+  "formatted_tools_and_offline_execution_followup": {
+    "evidence": [
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/cli-package-literal-review-001.json",
+        "sha256": "7860a12f5717196bbf448100bebcd8a22f8ff954e60cd74591916df07a6d0d39",
+        "bytes": 3125
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/tools-formatted1791-review-001.json",
+        "sha256": "373d9782859737b071f6b1cdbecf8fa27b087d49a9ea984de64f5df4ec6abb15",
+        "bytes": 1670
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/offline-integrated-execution-review-003.json",
+        "sha256": "34d72bf4018ba6dbf350d774cd9e22ac9717b80fd6f88d4cddb217699540d5c6",
+        "bytes": 3265
+      },
+      {
+        "path": ".spec.local/root/evidence/20261107143000-convention-audit/coordinator-and-pilot-source-followup-003.json",
+        "sha256": "0513763e346a7ce00f12e301477c4ff0f6010fb482b7ce212a2b4309917461c2",
+        "bytes": 1974
+      }
+    ],
+    "seal": "evidence:root/20261108024914:14attachments/1791regularZIPfiles exact; strict0, selected8+4pass, actual101list/old97retained",
+    "offline": "1790beforeafter0diff binds focusedCore5/CLI2; fullCore165 retains160library cases, no17integration rerun",
+    "package": "Historical322listed/116literal closure exact; firststderr is warning, not proven Cargo failure; archive/legal/native still open",
+    "source_fixes": "219db9a7 fixes prior4645 Drop diagnostic ordering; later coordinator native-spelling repair source reviewed, scope0.33s lint only",
+    "goal_complete": false
+  },
+  "offline_process_target_compile_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/offline-process-target-compile-review-004.json",
+    "sha256": "cda8eb653367c4ec9d0a1e486511a339ca29ecd50a0d258e5e5cc67919efeaa4",
+    "bytes": 3503,
+    "scope": "One actual no-run test artifact matches current file; actual2list/ignoredsource;28declaredtargets; no test-body execution",
+    "goal_complete": false
+  },
+  "browser_src_layout_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/browser-src-layout-followup-001.json",
+    "sha256": "8e72cd834ab86f5f57e86c577eacd8945d933ae2414cb82c6c62b21609140ca0",
+    "bytes": 1958,
+    "source": "47candidate+parent/7caller hashes exact;42byteidentical,5exactpathtransforms;10literal targets/0issues;0RustoutsideSrc/1scheme",
+    "goal_complete": false
+  },
+  "browser_caller_integration_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/browser-caller-integration-review-002.json",
+    "sha256": "7d98f93796474e48657460f969164b673e8e56d18b8587204e41323f5283f3d1",
+    "bytes": 5577,
+    "scope": "Actualdefault32/strict0.87s;634external tuples exact;19savedmembers; caller source defect remainsOPEN",
+    "goal_complete": false
+  },
+  "browser_default1793_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/browser-default1793-review-003.json",
+    "sha256": "b70e8d324b6f64220dcaf2b77f0cec9c0b50710c703b1dd2b8b3c6d9b277cbd2",
+    "bytes": 2889,
+    "scope": "Fresh1793beforeafter0diff binds32pass/defaultstrict0.21s;currentselected1793matchonly",
+    "goal_complete": false
+  },
+  "b1_boundary_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b1-boundary-review-001.json",
+    "sha256": "a9e28333b1fb618cbb14bd0d519b090ff27bb4614f3132c2551b46d75d213f46",
+    "bytes": 8348,
+    "scope": "Root-requested bounded proposal review, not acceptance/source/executor grant",
+    "recommendation": "Conditional low-level non-authority primitive only; memory/ownership/feature-canon amendments before implementation, provider manufacture/namespace remainsUnsupported",
+    "Root_decision": "CONDITIONALLY_ACCEPTED exact low-level implementation direction by6aea9fcc; evidence-only candidate authoring, no actual integration/execute grant",
+    "source_or_native_execution": false,
+    "goal_complete": false,
+    "current_disposition": "Isolated pure/doc/positive control followed by actual feature-doc role matrix: named default module/API absence observed at1795SHA9e4eb247; exactunsafe/linkage/native4/provider gatesOPEN",
+    "historical_review_decision": "Original7e341dcb review/private report wasPENDING beforeRoot6aea9fcc; retained immutable"
+  },
+  "browser_role_caller_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/browser-role-caller-followup-004.json",
+    "sha256": "6c102e639500986c38b68c666f349739a89686b7b74d8d5bddafb88d7e67bba3",
+    "bytes": 6547,
+    "goal_complete": false
+  },
+  "cef_regressions_b1_decision_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/cef-regressions-b1-decision-followup-005.json",
+    "sha256": "b574aa5ef7d7482f96a60a8f1a5d683f7ec5f62d40c24b3ab4bc5b8db6a4b2f6",
+    "bytes": 4365,
+    "goal_complete": false
+  },
+  "b2_preliminary_boundary_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b2-preliminary-boundary-review-001.json",
+    "sha256": "2f48afbc4acc12e135735c4ee9f002c4ab052df4ce66ab8414c158bf591b650c",
+    "bytes": 3732,
+    "scope": "Unapproved B2 proposal/body acceptance conditions and console/stdio completeness gap; no runtime finding or execution",
+    "goal_complete": false,
+    "current_disposition": "dc276288 corrected B1status prose; detached-profile and B2P directions reviewed; B2stillunapproved, no actualbackend/outermanufacturer/native proof"
+  },
+  "b2_b2p_bounded_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b2-b2p-bounded-review-002.json",
+    "sha256": "642a30c585e22ca0ec4f904f5f0c1d7d13cd032ddf0fa018e8606bc422e46b2d",
+    "bytes": 7217,
+    "scope": "Root-requested ten-operation/body conditions + qualification-only helper assessment; no source/unsafe/execution approval",
+    "Root_console_direction": "Proposed DETACHED_PROCESS fixed console helper, initialized no-stdio startup; actual fixtures pending",
+    "goal_complete": false
+  },
+  "browser_artifact_b1_implementation_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/browser-artifact-b1-implementation-review-006.json",
+    "sha256": "14cc451ee15ab88cb9230f7e28365c7cb42346bc00e4669f984e5b1e83a9c612",
+    "bytes": 8908,
+    "goal_complete": false
+  },
+  "b1_positive_b2_profile_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b1-positive-b2-profile-followup-007.json",
+    "sha256": "66acf12a52355d2f12558725f1ea0df2949789e79ad4428bdd69d903af1fdc1c",
+    "bytes": 3087,
+    "goal_complete": false
+  },
+  "adapter_candidate_b1_feature_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/adapter-candidate-b1-feature-review-008.json",
+    "sha256": "0c87401063db186dfd90c308bade4038e5faef13813d735b56502f16fecc0d5c",
+    "bytes": 6110,
+    "goal_complete": false
+  },
+  "adapter_declarations_b2_status_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/adapter-declarations-b2-status-review-009.json",
+    "sha256": "dbc2264c846bb392c8dc1efecfd020417c2fb077c2f12142ac27ebf90d4fd616",
+    "bytes": 2835,
+    "goal_complete": false
+  },
+  "localcompiler_exit_summary_binding_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/localcompiler-exit-summary-binding-review-010.json",
+    "sha256": "b1dfc7bb80ac76e7064a47a9e408d470fc2e1d0d36461858437fea07568ec697",
+    "bytes": 4031,
+    "goal_complete": false
+  },
+  "localcompiler_exit_fix_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/localcompiler-exit-fix-review-011.json",
+    "sha256": "d204751e990cbd5b4576b697a9da5dbdf519c59b532771203ac8ef8ac42c1116",
+    "bytes": 1726,
+    "goal_complete": false
+  },
+  "localcompiler_receipt_mutability_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/localcompiler-receipt-mutability-review-012.json",
+    "sha256": "eaee10387bdf09646caddf097c405a3882f197c5893141b62e6a5aced0a6260a",
+    "bytes": 1945,
+    "goal_complete": false
+  },
+  "localcompiler_receipt_owner_fix_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/localcompiler-receipt-owner-fix-review-013.json",
+    "sha256": "265b7ade31361b639e6c51158391c343f40643b52e258d76f9d4b608e290ee73",
+    "bytes": 2658,
+    "goal_complete": false
+  },
+  "eight_package_stage_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/eight-package-stage-review-014.json",
+    "sha256": "31c0c3d423ce81b265236d9b046d8d1e4a8526455cf31d464af6cfef78b9ee11",
+    "bytes": 9558,
+    "goal_complete": false
+  },
+  "export_compiler_followup_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/export-compiler-followup-review-015.json",
+    "sha256": "d2be95fa0234246db5a8a41b976a95d6daaba7c37af82b34f2bf12f402edd1f7",
+    "bytes": 4908,
+    "goal_complete": false
+  },
+  "privacy_regression_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/privacy-regression-review-016.json",
+    "sha256": "632bb5f9bc414e217d8a1b5a59ff17c1ce6076265d590631b009654861311321",
+    "bytes": 2335,
+    "goal_complete": false
+  },
+  "node_macro_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/node-macro-review-017.json",
+    "sha256": "147f18ef2ab178d543d02dd0af6612a419c566982c1e380de808a32066ba9edb",
+    "bytes": 4285,
+    "goal_complete": false
+  },
+  "node_boundary_matrix_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/node-boundary-matrix-review-018.json",
+    "sha256": "30eeb813ada92deabd2b73bfc3d896bf666738537ba0e0e5995f0b44a7470d2d",
+    "bytes": 7029,
+    "goal_complete": false
+  },
+  "meari_cpu_candidate_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/meari-cpu-review-019.json",
+    "sha256": "e9586dae9c64a93a23c7b569fd513adf04114fc28452625c2f6504693ae47e19",
+    "bytes": 1564,
+    "goal_complete": false
+  },
+  "meari_sealed_epoch_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/meari-epoch-review-020.json",
+    "sha256": "08132dd3fe5b19f57780089db5df832370ddfc776e3cf75b3f4225c36cde8ae6",
+    "bytes": 2274,
+    "goal_complete": false
+  },
+  "current_indicator_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/current-indicator-review-021.json",
+    "sha256": "106cc7488654a917791464d62cafacbcfbcf97953a4866ae07e9ef0c642806da",
+    "bytes": 4717,
+    "goal_complete": false
+  },
+  "adapters_package_input_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/adapters-package-input-review-022.json",
+    "sha256": "61ab79b6cf360e45846f1172f5e7372f44bd40002de65edcf53cca3f09ed5dbe",
+    "bytes": 2199,
+    "goal_complete": false
+  },
+  "node_capture_preliminary": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/node-capture-preliminary-review-023.json",
+    "sha256": "73ee79a659e320a99aefba2fd0e3c3321811ea092c9f680e3346f8b540fd510d",
+    "bytes": 1007,
+    "goal_complete": false
+  },
+  "node_capture_source_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/node-capture-source-review-024.json",
+    "sha256": "98ca63e2fdfc821cb8a0b9848761d91d25032a0494d8019e379919d9cf4cc47c",
+    "bytes": 2260,
+    "goal_complete": false
+  },
+  "script_invocation_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/script-invocation-review-025.json",
+    "sha256": "53e64ef23e6536ca2923c6276e450c38ded0ddfb66a25856609253eefb9710fe",
+    "bytes": 1324,
+    "goal_complete": false
+  },
+  "branch_custody_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/branch-custody-review-026.json",
+    "sha256": "327609ddc930627e9f6863a61204b614a75826c3b2c1c13a2226b391fddf1707",
+    "bytes": 1788,
+    "goal_complete": false
+  },
+  "b2_body_preliminary": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b2-body-preliminary-review-027.json",
+    "sha256": "f2ecec5c73dfcb39639f1076ea3292638e0b2a9bce53df8f185b5cdc36f6bbce",
+    "bytes": 1863,
+    "goal_complete": false
+  },
+  "b2_native_scope_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b2-native-scope-review-028.json",
+    "sha256": "27f4351f7aaf050149bd14ddcb74d72acab04c2d7fd616007c1bd5c1b4af6c49",
+    "bytes": 1363,
+    "goal_complete": false
+  },
+  "node_capture_regression_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/node-capture-regression-review-029.json",
+    "sha256": "e8833e33dc7e8375b8a95851545e563dda7b59242004d38d46e8c4e4c5eeddca",
+    "bytes": 2002,
+    "goal_complete": false
+  },
+  "b2_fixture_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b2-fixture-review-030.json",
+    "sha256": "3816b264e1cb16b9d01c88b1415b075cd702243f97f64b7828b4d2415d843e3e",
+    "bytes": 1039,
+    "goal_complete": false
+  },
+  "b2_drain_gap": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b2-drain-gap-review-031.json",
+    "sha256": "e4a355b98c28501b263c2168911ec3a903febcd3913dabe74038cf2099036b00",
+    "bytes": 1976,
+    "goal_complete": false
+  },
+  "b2_drain_correction_progress": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b2-drain-correction-progress-032.json",
+    "sha256": "6f2a45caba91a5f754d515133eccec75b903eab529adee006f9f29d96fbf8203",
+    "bytes": 916,
+    "goal_complete": false
+  },
+  "b2_delayed_nonzero_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b2-delayed-nonzero-review-033.json",
+    "sha256": "96ab7f560c13aac83354f1738702dcbfa099e7a228be26a82310d2567968f1a1",
+    "bytes": 1463,
+    "goal_complete": false
+  },
+  "b2_drain_source_fix": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b2-drain-source-fix-review-034.json",
+    "sha256": "b4b5e67acc598642e71d5a3275195f658e7b72fd92b03601c66c2d77cd285689",
+    "bytes": 1343,
+    "goal_complete": false
+  },
+  "authority_policy_gap_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/authority-policy-gap-review-035.json",
+    "sha256": "29c49e0a3e74c00193e8ba7547361b4724820215f57d84a31c35bc91d5ba1707",
+    "bytes": 3272,
+    "goal_complete": false
+  },
+  "authority_policy_source_fix": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/authority-source-fix-review-036.json",
+    "sha256": "6c537537b26f6b592bcc095a52e620f5e683be0053d11f529f2f50d2b1018917",
+    "bytes": 2097,
+    "owner_commit": "f6a4ad91c87831ca851dd1bd3c5525d4f5abcac5",
+    "goal_complete": false
+  },
+  "localcompiler_rev4_source_review": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/localcompiler-rev4-review-037.json",
+    "sha256": "339562984878e1e56c07d443f2264dc033c495ff15bdaa94cf45a70660353772",
+    "bytes": 1955,
+    "goal_complete": false
+  },
+  "b2_frozen_delivery_followup": {
+    "path": ".spec.local/root/evidence/20261107143000-convention-audit/b2-frozen-review-038.json",
+    "sha256": "453829801f9c23fe62d0f0122efe51b3103ab5425f4ef791a0d048dc04d1f24e",
+    "bytes": 1193,
+    "goal_complete": false
+  }
+}

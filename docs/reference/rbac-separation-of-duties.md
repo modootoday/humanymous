@@ -1,162 +1,96 @@
 ---
-title: role-based access control, Separation-of-Duties & Dual-Control Reference
-description: "humanymous Gate admin-plane role-based access control and separation of duties: four roles (Auditor, Operator, Approver, data protection officer), capability-resolution rules, and dual-control that bars self-commit."
-keywords: ["role-based access control separation of duties","dual-control admin plane","humanymous Gate admin roles","Auditor Operator Approver data protection officer","capability-resolution rules","right-to-erasure crypto-shred","node-local kill switch","deny-by-default 404 admin","server-derived actor identity","least privilege bot detection"]
+layout: doc
+title: Administrative roles and dual control
+permalink: /reference/rbac-separation-of-duties.html
+reviewed: 2026-11-07
 ---
+# Administrative roles and dual control
 
-# role-based access control, separation-of-duties and dual-control reference
+**Diátaxis quadrant:** Reference. **Audience:** service owners and security reviewers.
 
-**Diátaxis quadrant:** Reference. **Audience:** DPOs, security auditors, and IT-governance reviewers verifying who can do what on the admin plane of humanymous Gate.
+Administration must use a local, authenticated channel distinct from public
+traffic and adapter decision transport. Locality alone does not authorize an
+operation. Forwarded client headers cannot establish administrative trust.
 
-This page is the authoritative lookup for the admin-plane access model in the reference build of humanymous Gate ("Gate" after first mention): the four roles, the capability each role carries, the exact capability-resolution rules, and which actions require a distinct second identity (dual-control). It is descriptive, not a walkthrough. For the admin API surface each capability maps onto, see the [CLI, config & per-route policy reference](./cli-config-policy.md). For the operational procedures these controls gate, see the [Kill-switch and bans runbook](../runbooks/kill-switch-and-bans.md) and the [Right-to-erasure (crypto-shred) runbook](../runbooks/erasure-crypto-shred.md).
+Give service identities only the permissions needed for their role. Keep
+read-only investigation separate from policy changes and destructive actions.
+Erasure, kill-switch changes and permanent bans require independent authorized
+approval. Record the request, approvals and outcome without leaking credentials.
 
-> **Note:** This repository is a reference implementation, not a production-hardened build. The role model, capability rules, and dual-control constraints below are enforced by the reference binary. Transport auth defaults to dev bearer tokens (see [Authentication and trust boundary](#authentication-and-trust-boundary)); **client mutual Transport Layer Security** is available via `-admin-mtls-ca` (still bearer + mutual Transport Layer Security together). External IdP/SSO remains a production responsibility.
+The Rust management implementation still needs real unauthorized-peer, replay,
+restart and dual-control pilots. See [destructive-action preparation](../runbooks/kill-switch-and-bans.md).
 
-Gate is the reverse-proxy enforcement layer. Its admin plane is served on a separate authenticated admin listener (`-admin-addr`, default `127.0.0.1:8445` (loopback)), cross-origin to the public edge. The public edge does not serve `/__hmn/admin/*` — it 404s that prefix.
+## Typed approval consumption boundary
 
----
+The audit library exposes a signed proposal/approval policy and durable control
+authority separately from runtime execution. `ApprovalRequest` carries the exact
+proposal, independent signatures and trusted observer time. `authorize_action`
+consumes approval through that authority before returning an `ActionPermit`.
+The permit cannot be cloned or deserialized through this API.
 
-## Roles and capabilities
+`ActionPermit::execute` consumes the permit and checks the exact installation/node
+scope, action, target commitment and validity window before invoking its callback.
+The callback still owns durable runtime state and outcome audit. A consumption
+receipt proves neither that the action completed nor that a failed callback had
+no effects. Do not present this primitive as an installed administrative router,
+exactly-once business operation or complete crash-recovery service. Trusted time,
+independent administrator provisioning, external latest anchors and actual runtime
+peer/restart/dual-control pilots remain separate consumer responsibilities.
 
-The reference defines four roles (`internal/gate/adminauth.go`). Each role carries a fixed set of named capabilities. Capabilities are the primitives; roles are bundles of them.
+## Policy and durable ledger scope
 
-| Role | `canRead` | `canOperate` | `canApprove` | `canApproveErasure` |
-|----------|:---------:|:------------:|:------------:|:-------------------:|
-| Auditor | yes | — | — | — |
-| Operator | yes | yes | — | — |
-| Approver | yes | — | yes | — |
-| data protection officer | yes | yes | yes | yes |
+### Retained intent is separate from effect completion
 
-- **Auditor** — read-only. Can read every admin view; cannot request, approve, or commit any action.
-- **Operator** — read plus operate. Can request bans and erasure, lift bans, and cancel an erasure during its hold window.
-- **Approver** — read plus approve. Can commit (approve) a pending ban or kill-switch action initiated by someone else.
-- **data protection officer** — read, operate, approve, and approve-erasure. The only role that can commit a right-to-erasure.
+Working source adds `ControlAuthority::retained_action_state`, returning a
+read-only `RetainedControlState` after reauthenticating stored state and comparing
+the exact independently retained latest anchor, scope and authority identity.
+Missing, pending or rolled-back state is an error. A matching consumed proposal
+remains consumed after its approval expires; the query neither reissues a permit
+nor acknowledges that its effect completed. The result also exposes other
+consumed targets for the queried action so a consumer can refuse an unknown
+target schema instead of treating it as a healthy reset.
 
-### What each capability grants
+The caller must serialize this query with startup, admission and control issuance.
+Its authenticated absence result is a snapshot, not a distributed freshness lease
+or reusable admission capability. Current runtime source provides a separate
+[kill intent/effect assessment](../runbooks/kill-switch-and-bans.md#source-only-kill-state-assessment);
+these new paths still need current compilation and native execution evidence.
 
-| Capability | Grants |
-|------------|--------|
-| `canRead` | Read access to all admin GET views (bans, integrity, audit, incidents, policy, approvals, erasures, whoami). |
-| `canOperate` | Request a ban or erasure, lift a ban, cancel an erasure during its hold window. |
-| `canApprove` | Commit a pending dual-control action — a permanent/CIDR ban or the kill switch. |
-| `canApproveErasure` | Commit a right-to-erasure. Held by the data protection officer role only. |
+For independently retained approval, `authorize_retained_action` first checks
+the retainer's exact scope, public identity and latest anchor, consumes approval
+locally, then retains and validates the signed successor before returning a
+`RetainedActionPermit`. This type is distinct from the local `ActionPermit`.
+A failure after consumption leaves the nonce spent and issues no grant; it does
+not authorize reissuing approval or retrying a possibly ambiguous effect.
+The consuming callback still owns durable audit-before-apply and operational
+recovery. See [control-anchor retention](security-audit.md#control-anchor-retention-boundary)
+for the private service and independence assumptions.
 
----
+The current policy provisions 2–128 distinct administrator identities with
+separate nonweak Ed25519 keys. Aliases sharing a key cannot form quorum. Every
+supplied approval is checked; an unknown, duplicate or invalid extra is not
+ignored after two valid signatures. Distinct provisioned keys do not by
+themselves establish two independent human operators or organizations.
 
-## Capability-resolution rules
+Signatures bind the exact installation/node, action, target commitment, operation
+ID and issued/expiry times. The configured lifetime is bounded to one day and
+may be shorter. Trusted UTC seconds are required here; do not substitute request
+claims or the millisecond time units of another protocol. Target bytes and any
+object/generation schema remain the consuming operation's responsibility.
 
-The reference resolves each capability from the caller's role exactly as follows. These are the precise rules — do not infer capability from role name alone.
+The signed consumed-operation ledger has an explicit finite capacity and does
+not evict spent IDs to accept new destructive operations. Existing-state reopen
+requires the exact independently retained latest anchor; a signed local file
+alone does not establish freshness against directory rollback. Preserve the new
+anchor outside that local state before acknowledging the operational effect.
+Storage failure can leave an ambiguous committed or staged transition; it does
+not authorize resetting the ledger or replaying an operation blindly.
 
-| Capability | Held by |
-|------------|---------|
-| `canRead` | Auditor **or** Operator **or** Approver **or** data protection officer (every role) |
-| `canOperate` | Operator **or** data protection officer |
-| `canApprove` | Approver **or** data protection officer |
-| `canApproveErasure` | data protection officer **only** |
-
-Consequences worth stating explicitly:
-
-- A **data protection officer** is the only single role that holds `canOperate`, `canApprove`, and `canApproveErasure` at once. Even so, a data protection officer cannot self-commit a dual-control action — see [Dual-control](#dual-control-distinct-committer).
-- An **Approver** holds `canApprove` but **not** `canApproveErasure`. A generic Approver therefore cannot commit an erasure.
-- An **Operator** holds `canOperate` but neither `canApprove` nor `canApproveErasure`. An Operator can request but cannot commit any dual-control action.
-
----
-
-## Dual-control (distinct committer)
-
-Some actions require two distinct identities: one to request and a different one to commit. Dual-control means the committing identity must not be the requesting identity, and must hold the correct approving capability for that action class.
-
-The two-principal flow — request, pending, distinct commit — resolves like this:
-
-```mermaid
-sequenceDiagram
-  participant R as "Requester (Operator or data protection officer)"
-  participant G as "Gate admin plane"
-  participant C as "Committer (distinct identity)"
-  R->>G: "request action (canOperate)"
-  G->>G: "record pending action"
-  G-->>R: "pending: approvalId, needsRole"
-  Note over G: "requester cannot self-commit"
-  C->>G: "commit approvalId"
-  G->>G: "check distinct identity AND approving capability"
-  alt "permanent / CIDR ban or kill switch"
-    Note over C: "needs approval capability"
-    G-->>C: "committed"
-  else "right-to-erasure"
-    Note over C: "erasure approval: data protection officer only"
-    G-->>C: "committed"
-  else "same identity as requester"
-    G-->>C: "denied — self-commit barred"
-  end
-```
-
-| Action | Requesting capability | Committing role (distinct identity) | Single- or dual-control |
-|--------|-----------------------|-------------------------------------|-------------------------|
-| Temporary ban (add) | `canOperate` (Operator or data protection officer) | — | Single-control |
-| Ban lift | `canOperate` (Operator or data protection officer) | — | Single-control |
-| Permanent / CIDR ban | `canOperate` (Operator or data protection officer) | distinct **Approver** (`canApprove`) | Dual-control |
-| Kill switch (node-local) | `canOperate` (Operator or data protection officer) | distinct **Approver** (`canApprove`) | Dual-control |
-| Right-to-erasure (crypto-shred) | `canOperate` (Operator or data protection officer) | distinct **data protection officer** (`canApproveErasure`) | Dual-control |
-
-Key constraints:
-
-- **A generic Approver cannot commit an erasure.** Erasure commit requires `canApproveErasure`, which only the data protection officer role holds. An Approver approving a ban or the kill switch is not sufficient for an erasure.
-- **The requester cannot approve their own action.** The committer must be a distinct identity, even when a single data protection officer would technically hold both the requesting and committing capabilities.
-- **Temporary bans and ban lifts are single Operator actions** — no second identity is required. Bulk ban is temporary-only; permanent and CIDR bans are rejected from the bulk path and must go through the dual-control single-ban path.
-
-> **Warning:** The kill switch is node-local and applies to every route on that process. It is a dual-control action committed by a distinct Approver. A fleet must coordinate the state externally.
-
-> **Warning:** Cryptographic erasure (crypto-shred — destroying the per-subject linkage key) is irreversible once committed. It is data protection officer-gated and dual-control: the committer must be a distinct data protection officer. See the [Right-to-erasure (crypto-shred) runbook](../runbooks/erasure-crypto-shred.md).
-
----
-
-## Authentication and trust boundary
-
-The controls below back the role model. Each maps to a separation-of-duties (SoD) principle in the [next section](#how-each-control-maps-to-an-sod-principle).
-
-- **Server-derived actor identity.** The acting identity is derived by the server from the presented token. Request-body actor fields are ignored — a caller cannot name themselves someone else in a request body.
-- **Constant-time bearer compare.** Authentication is bearer (`Authorization: Bearer <token>`). Tokens are compared in constant time, so a comparison does not leak token bytes through timing.
-- **Deny-by-default (404).** A missing or invalid token returns 404, not 401/403 — the admin surface is non-discoverable to an unauthenticated caller. `/__hmn/admin/*` is not served on the public edge at all.
-- **Meta-audited access.** Every authenticated admin access is recorded to the audit log as `admin.access` **before** the request is served. Reads and actions alike are logged, so the audit trail shows who looked at what, not only who changed what.
-
-> **Note:** The reference authenticates admin callers with dev bearer tokens (`HMN_ADMIN_TOKENS`, or random per-boot tokens printed at startup). Optional **client mutual Transport Layer Security** is enabled with `-admin-mtls-ca` (required *in addition* to the bearer token). External IdP/SSO fronting is still a production responsibility.
-
----
-
-## How each control maps to an SoD principle
-
-| Control | Separation-of-duties principle it satisfies |
-|---------|---------------------------------------------|
-| Four capability-scoped roles (Auditor / Operator / Approver / data protection officer) | **Least privilege** — a role carries only the capabilities its function needs; read-only Auditors cannot act. |
-| `canApproveErasure` held by data protection officer only | **Segregation of a sensitive function** — the most consequential, irreversible action (crypto-shred) is confined to one accountable role. |
-| Requester ≠ committer on permanent/CIDR bans, kill switch, erasure | **Two-person control** — no single identity can both initiate and commit a high-impact action. |
-| Server-derived actor identity (body actor fields ignored) | **Non-repudiation / accountability** — the recorded actor cannot be spoofed by the caller. |
-| Constant-time bearer compare | **Credential-handling hygiene** — authentication does not leak secret material through timing side channels. |
-| Deny-by-default 404 on missing/invalid token | **Deny-by-default / non-discoverability** — the admin surface is closed unless a valid credential opens it. |
-| `admin.access` meta-audit before serving | **Complete, tamper-evident audit trail** — every access, read or write, is attributable and logged before it takes effect. |
-
----
-
-## Worked authorization outcomes
-
-The table reads a few concrete request/role combinations against the rules above.
-
-| Caller role | Action | Outcome | Why |
-|-------------|--------|---------|-----|
-| Auditor | Read `/__hmn/admin/audit` | Allowed | `canRead` held by every role. |
-| Auditor | Request a temporary ban | Denied | Auditor lacks `canOperate`. |
-| Operator | Request a permanent ban | Accepted as a request; not committed | Requires a distinct Approver to commit. |
-| Operator | Commit their own permanent-ban request | Denied | Operator lacks `canApprove`, and self-commit is barred. |
-| Approver | Commit an Operator's permanent-ban request | Committed | Distinct identity with `canApprove`. |
-| Approver | Commit an erasure | Denied | Erasure commit requires `canApproveErasure` (data protection officer only). |
-| data protection officer | Commit another identity's erasure request | Committed | Distinct data protection officer holds `canApproveErasure`. |
-| data protection officer | Commit their own erasure request | Denied | Committer must be a distinct identity. |
-
----
-
-## Related
-
-- [CLI, config & per-route policy reference](./cli-config-policy.md) — the admin API endpoints, initiating roles, and dual-control columns each capability maps onto.
-- [Kill-switch and bans runbook](../runbooks/kill-switch-and-bans.md) — the procedures for bans and the node-local kill switch.
-- [Right-to-erasure (crypto-shred) runbook](../runbooks/erasure-crypto-shred.md) — the data protection officer-gated, dual-control erasure procedure.
-- [enforcement rules, verdicts and signal reference](./hard-rules-verdicts.md) — what the enforcement actions these roles govern actually do.
+Clock regression poisons the current issuer. Successful consumption records its
+time durably, while rejected observations do not independently advance a durable
+trusted clock. Provisioning across restart and latest-anchor delivery still need
+operational evidence. Explicit erasure recovery is limited to the same consumed
+proposal and subject, with valid approval signatures and time window checked
+again; it cannot approve a new subject or bypass expiry. A blocked recovery is
+an incident to resolve under the owning policy, not permission to discard spent
+state, widen scope or fabricate approval.

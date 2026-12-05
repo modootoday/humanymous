@@ -1,0 +1,167 @@
+{
+  "scope": "runtime-operational-followthrough-source-checkpoints",
+  "implemented_source": [
+    "explicit-browser-profile",
+    "cookie-free-same-origin-session",
+    "shared-browser-RIT",
+    "shared-counter-ACK",
+    "server-bound-empty-report-sessionId",
+    "origin-reserved-header-stripping",
+    "ServiceHost-private-input-readiness",
+    "observed-stop-origin-checks",
+    "bounded-async-drain-audit-flush",
+    "pinned-external-witness-injection",
+    "strict-managed-stop-budget",
+    "separate-observer-native-management",
+    "joined-listener-drain-before-flush",
+    "bounded-complete-response-chunk-decoding",
+    "authenticated-session-resource-window",
+    "explicit-native-bounded-streaming",
+    "native-witnessed-settings-store-and-committed-apply",
+    "shared-full-readiness-builder",
+    "tls-h1-joined-ingress-consumer-WIP",
+    "native-resource-operator-serialized-CAS-WIP",
+    "stable-kill-target-and-typed-intent-effect-assessment-WIP-no-effect"
+  ],
+  "authored_native_fixture_test_functions": 2,
+  "current_source_executed_tests": 1,
+  "current_source_test_count_semantics": "Immutablebe9eec6d exact positional-array isolation refinement:1case,97filtered,98inventory. Original2e99319pass remains historical; no full19 rerun.",
+  "current_source_tests": "Exact1passed0failed0ignored97filtered; valid derived wire root/scope/binding array controls accepted and public parser rejected them.",
+  "current_source_clippy": "Immutablebe9eec6d fmtFIRST/check/strictClippy0;3039source/6576registry/69tools/18config/14env unchanged.",
+  "actual_browser_join": "not_run",
+  "actual_tls_serving": "six actual ordinary loopback TLS cases passed; allow-to-origin remains unqualified",
+  "actual_unix_management_operator": "passed scoped ordinary-user native component, not independent deployment",
+  "actual_docker_product": "not_run",
+  "human_keyboard_AT": "not_run",
+  "intermediate_production_check": "passed-before-final-edits-not-attributed-to-current-source",
+  "formatter": "passed",
+  "public_spec": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "required_collector": "422-unqualified",
+  "raw_tls_h2": "TLS/H1 actual component subset qualified, no ALLOW-to-origin/browser/ServiceHost qualification; plaintext rawTLS and all required H2 remain422",
+  "native_0_1_binding": "unchanged",
+  "scoring_changed": false,
+  "product_qualified": false,
+  "remaining": "plan:root/20261107061820-R01-R17",
+  "validation_policy": "program-roadmap-and-delivery-single-canon",
+  "private_history": "evidence:root/20261107061820",
+  "new_pure_budget_management_framing_fixture_functions": 6,
+  "new_hosted_only_unix_lifecycle_fixture_functions": 2,
+  "new_pure_stream_profile_fixture_functions": 5,
+  "new_hosted_only_stream_and_quota_tcp_fixture_functions": 2,
+  "fixture_count_note": "Legacy category counts are historical; qualification-contract.json owns exact current target/case inventories, not executed coverage",
+  "native_adb8e3ed": {
+    "summary": "native-adb8e3ed-validation-summary.json",
+    "windows_library_passed": 46,
+    "windows_native_process_passed": 1,
+    "unix_library_passed": 50,
+    "unix_native_process_passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "filtered_out": 0,
+    "per_gate_source_files": 476,
+    "source_drift": 0,
+    "full_product_qualified": false
+  },
+  "local_adb8e3ed": {
+    "summary": "local-adb8e3ed-validation-summary.json",
+    "windows_all_features_all_targets_locked_no_run": "passed",
+    "windows_all_targets_clippy_deny_warnings": "passed",
+    "reviewed_pure_passed": 31,
+    "failed": 0,
+    "ignored": 0,
+    "filtered_case_occurrences": 613,
+    "full_library_contract_executed": false,
+    "runtime_and_checked_dependency_library_sources_unchanged": true,
+    "whole_workspace_source_snapshot_unchanged": false,
+    "actual_native_process_socket_ipc_tls_browser": "not_run"
+  },
+  "historical_hosted_8132117": {
+    "run_id": 42355168729,
+    "run_conclusion": "failure",
+    "msrv_job_id": 128359709010,
+    "msrv_job_conclusion": "success",
+    "runtime_library_passed": 41,
+    "native_process_passed": 1,
+    "failed": 0,
+    "ignored": 0,
+    "filtered_out": 0,
+    "scope": "Historical Ubuntu actual native components; workspace default feature graph, not current TLS/operator/control assessment or browser/full product qualification",
+    "summary": "hosted-42355168729-runtime-summary.json"
+  },
+  "historical_local_709b0e2": {
+    "runtime_commit": "709b0e23036011fb3a58d25a3d67c38e28e603a6",
+    "checkout_head_at_start": "bfab3fd77d688dcd7d9ba439cbe7162f1b110e96",
+    "all_features_all_targets_locked_no_run": "passed",
+    "all_features_all_targets_clippy_deny_warnings": "passed",
+    "approved_pure_tests_passed": 27,
+    "failed": 0,
+    "ignored": 0,
+    "recursive_source_manifest_files": 454,
+    "source_closure_unchanged": true,
+    "actual_native_process_socket_ipc_browser_tests": "not_run",
+    "qualification": "Windows compile and scoped pure only; not current TLS WIP"
+  },
+  "tls_1646c482": {
+    "passed": 6,
+    "summary": "tls-1646c482-validation-summary.json",
+    "allow_to_origin_qualified": false,
+    "filtered": 46,
+    "full_r13_qualified": false
+  },
+  "gate_30d85855": {
+    "production_observer_qualified": false,
+    "filtered": 52,
+    "summary": "gate-30d85855-validation-summary.json",
+    "passed": 7
+  },
+  "http_f8e04e33": {
+    "actual_browser_qualified": false,
+    "filtered": 59,
+    "summary": "http-f8e04e33-validation-summary.json",
+    "passed": 2
+  },
+  "retained_6c02bd22": {
+    "summary": "retained-6c02bd22-validation-summary.json",
+    "filtered": 61,
+    "passed": 3,
+    "production_cleanup_join_qualified": false
+  },
+  "temporal_corrected": {
+    "production_activation": false,
+    "summary": "temporal-corrected-validation-summary.json",
+    "filtered": 64,
+    "passed": 9
+  },
+  "auth_data_aba7934d": {
+    "source": "aba7934d4a00cbc4ed9581df8aff401e98e4ec91",
+    "summary": "auth-data-aba7934d-validation-summary.json",
+    "passed": 6,
+    "filtered": 73,
+    "production_activation": false
+  },
+  "public_role_2e9934fe": {
+    "source": "2e9934fe7c7333559c87d8395a40c40dd787024e",
+    "summary": "public-role-2e9934fe-validation-summary.json",
+    "passed": 19,
+    "filtered": 79,
+    "production_activation": false
+  },
+  "public_role_be9eec6d": {
+    "source": "be9eec6d6b8e4b7a50b74cae043172af6f47fc9d",
+    "summary": "public-role-be9eec6d-validation-summary.json",
+    "passed": 1,
+    "filtered": 97,
+    "production_activation": false
+  },
+  "collector_889eb6f8_compile": {
+    "source": "889eb6f844e2e8fa6663af6c3b25410127f466b3",
+    "summary": "collector-889eb6f8-compile-summary.json",
+    "check_exit": 0,
+    "strict_clippy_exit": 0,
+    "test_execution": false,
+    "bootstrap_403_cause_observed": false
+  }
+}

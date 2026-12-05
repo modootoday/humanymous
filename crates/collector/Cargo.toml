@@ -1,0 +1,35 @@
+[package]
+name = "humanymous-collector"
+description = "Humanymous browser signal collector compiled to WebAssembly"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "INTEGRATION.md"
+publish = ["crates-io"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+# Requires the separate, namespace-isolated owned runtime lab; never default.
+runtime-pilot = []
+
+[dependencies]
+serde_json.workspace = true
+serde.workspace = true
+base64.workspace = true
+zeroize.workspace = true
+humanymous-core.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.130"
+wasm-bindgen-futures = "=0.4.80"
+js-sys = { version = "=0.3.107", default-features = false, features = ["std"] }
+
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+wasm-bindgen-test = "=0.3.80"
+
+[lints]
+workspace = true

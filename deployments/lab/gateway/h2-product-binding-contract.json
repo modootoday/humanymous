@@ -1,0 +1,114 @@
+{
+  "schema": "humanymous.lab-h2-product-binding-cap-pilot-contract/1",
+  "id": "w2-h2-product-binding-cap",
+  "status": "hosted_venue_cap_exit0_component_n06_owner_join_open",
+  "unlock": "B",
+  "gap": "G1",
+  "wake": "W2",
+  "cli_selector": "--w2-h2-product-binding",
+  "pilot_command": "cargo run --locked -p humanymous-lab-runner -- run --evidence BUNDLE --w2-h2-product-binding",
+  "pilot_command_note": "Code-defined lab-runner Cap CLI. Desktop Cap topology is TLS listen+client measure (loopback under network_mode=none). original_h2_measured may be true from Desktop lab receipt; that is NOT hosted product / NOT N06 owner join. Distinct from capture native-component observe_h2 (run 42479169280).",
+  "forbidden_as_product_binding": [
+    "cargo run --locked -p humanymous-delivery -- native-component capture",
+    "lab-runner --browser-product|--collector|controls|topology|a11y --require-full without new structural delta",
+    "reburn --authority-node-ipc --require-full without new structural delta"
+  ],
+  "cap_topology": [
+    "deployments/lab/compose.h2-product-binding.yaml",
+    "build/rust/h2-product-binding-lab.Dockerfile",
+    "build/rust/h2-product-binding-lab.Dockerfile.dockerignore"
+  ],
+  "compose": "deployments/lab/compose.h2-product-binding.yaml",
+  "dockerfile": "build/rust/h2-product-binding-lab.Dockerfile",
+  "profile": "h2-product-binding",
+  "service": "h2-product-binding-pilot",
+  "network_mode": "none",
+  "measure": {
+    "binary": "humanymous-h2-product-binding-measure",
+    "receipt_schema": "humanymous.lab-h2-product-binding-measure-receipt/1",
+    "venue": "desktop_lab_loopback",
+    "desktop_as_hosted": "forbidden",
+    "required_original_h2": true,
+    "listen_client": "loopback TLS/H2"
+  },
+  "freeze_preimages_sha256": {
+    "crates/sdk/humanymous-runtime/src/gateway/tls/h2.rs": "90a44014ac814c01e7e37194b3a903ddee8cf030d6fb8855b69b14f851199843",
+    "crates/sdk/humanymous-runtime/src/gateway/tls.rs": "7008fd3e94173c1fbd9e2d23d72635f10f15a7f623fb34625c10b67148390365",
+    "crates/sdk/humanymous-runtime/src/gateway/application/tls.rs": "2db651b3eea25ccf8f3eb917369738ee0f3e8658712787bb1c8f80e7621bb03f",
+    "crates/sdk/humanymous-runtime/src/gateway/application.rs": "1b8e741bc18e2aeccd6b87464a9f93af63c9b260b34dd286ea23477a228e6d42"
+  },
+  "already_landed_not_product": {
+    "r14_serving": "5ce40904",
+    "hosted_capture_observe_h2_run": 42479169280,
+    "counts_as": "pass_component_hosted"
+  },
+  "cap1_recipe": {
+    "jobs": 1,
+    "incremental": 0,
+    "locked": true,
+    "steps": [
+      "preimage_rehash_abort_on_drift",
+      "code_defined_cap_cli_w2_h2_product_binding",
+      "compose_config_build_up_measure",
+      "require_measure_receipt_before_original_h2_measured",
+      "honest_receipt_write"
+    ]
+  },
+  "composition_cap_limits": {
+    "network_mode": "none",
+    "desktop_as_hosted": "forbidden",
+    "reason": "loopback TLS measure under network_mode=none is Desktop lab component only; never hosted product"
+  },
+  "desktop_measure_landed": {
+    "evidence": ".spec.local/root/evidence/20261109004100-cursor-w2-h2-measure-topology/",
+    "original_h2_measured": true,
+    "counts_as": "pass_component_desktop_measure",
+    "not": ["pass_component_hosted", "pass_product_clean_room", "desktop_as_hosted", "n06_owner_join"]
+  },
+  "hosted_venue_cap_topology": [
+    "deployments/lab/compose.h2-hosted-venue.yaml",
+    "build/rust/h2-hosted-venue-lab.Dockerfile",
+    "build/rust/h2-hosted-venue-lab.Dockerfile.dockerignore"
+  ],
+  "hosted_venue_cap_cli": "--w2-h2-hosted-venue",
+  "hosted_venue_pilot_command": "cargo run --locked -p humanymous-lab-runner -- run --evidence BUNDLE --w2-h2-hosted-venue",
+  "n06_owner_join_receipt_schema": "humanymous.lab-h2-n06-owner-join-readiness/1",
+  "n06_owner_join_cap_cli": "--n06-owner-join-readiness",
+  "n06_owner_join_pilot_command": "cargo run --locked -p humanymous-lab-runner -- run --evidence BUNDLE --n06-owner-join-readiness",
+  "hosted_venue_cap_exit0": {
+    "run_id": 42500919761,
+    "head": "d483c40f",
+    "counts_as": "pass_component_hosted_measure",
+    "product": 0,
+    "n06_owner_join": false,
+    "evidence": ".spec.local/root/evidence/20261109013400-cursor-n06-hosted-venue-cap-realloc/CAP1-EXIT0.json"
+  },
+  "missing_for_n06_product_lift": [
+    "Owner-integration readiness join authorization after hosted measured binding (SoT N06 / R14-D6)",
+    "Root auth handoff / exact path release for N06 join (never invent Root ownership tokens)",
+    "Matrix G1 / pass_product_clean_room admission by Root after hosted measure + owner join"
+  ],
+  "n06_owner_join_root_ask_paths": [
+    "crates/sdk/humanymous-runtime/src/gateway/configuration.rs",
+    "crates/sdk/humanymous-runtime/src/gateway/service/readiness.rs",
+    "crates/sdk/humanymous-runtime/src/gateway/application.rs",
+    ".spec/sot/network-capture.sot.md",
+    ".spec/plan/20261108210000-r14-h2-serving-consumer.plan.md"
+  ],
+  "honesty": {
+    "product": 0,
+    "pass_product_clean_room": 0,
+    "component_green_is_not_product": true,
+    "hosted_cap_component_green_is_not_product": true,
+    "desktop_lab_measured_is_not_hosted_product": true,
+    "never_invent_readiness_original_h2": true,
+    "n06_join_requires_measured_binding_and_owner_integration": true,
+    "n06_owner_join_still_open_after_hosted_cap_exit0": true,
+    "detection_freeze": true,
+    "authority_cap_reburn_forbidden": true,
+    "w2_desktop_measure_reburn_forbidden_without_structural_delta": true,
+    "hosted_venue_cap_reburn_forbidden_without_structural_delta": true,
+    "original_h2_measured_requires_measure_receipt": true,
+    "cap_free_after_hosted_exit0_for_unlock_a": true
+  }
+}

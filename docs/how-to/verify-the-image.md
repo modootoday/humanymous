@@ -1,112 +1,75 @@
 ---
-title: Verify a Released Image (cosign signature, SBOM, SLSA provenance)
-description: "Before you run a pulled humanymous image, prove it: verify the keyless cosign signature against the release workflow identity, fetch and inspect its SPDX SBOM, and verify its SLSA provenance attestation — all pinned by digest."
-keywords: ["cosign verify","keyless signing","OIDC issuer","certificate-identity-regexp","SLSA provenance attestation","SPDX SBOM","cosign download sbom","docker buildx imagetools inspect","pin by digest","ghcr.io humanymous-core humanymous-gate","supply-chain verification","sigstore","adopter image verification"]
+layout: doc
+title: Review a candidate runtime image
+permalink: /how-to/verify-the-image.html
+reviewed: 2026-11-07
 ---
+# Review a candidate runtime image
 
-# Verify a released image
+**Diátaxis quadrant:** How-to. **Audience:** artifact reviewers.
 
-**Diátaxis quadrant:** How-to. **Audience:** operators and integrators pulling the published `humanymous-core` / `humanymous-gate` images before running them.
+No final Rust runtime image is qualified here. For a future candidate, obtain
+its immutable digest, source revision, provenance and same-commit validation
+report through the release's documented verification mechanism.
 
-The [release workflow](cut-a-release.md) does not just publish images to `ghcr.io` — it **cryptographically attests** them. Every image the `release.yml` pipeline pushes is:
+Check that the image contains the intended Rust runtime and excludes attack
+tools, private evidence and credentials. Confirm startup, non-root permissions,
+management isolation and shutdown in the owned lab. Signature verification
+establishes artifact identity under a trust policy, not functional correctness.
+See [release status](../reference/production-vs-reference.md).
 
-- **keyless-signed with [cosign](https://docs.sigstore.dev/)** (Sigstore), where the signing identity is the release workflow itself (OIDC, no long-lived key to steal or leak);
-- shipped with an **SPDX Software Bill of Materials (SBOM)** attestation listing what is inside it;
-- shipped with a **[SLSA](https://slsa.dev/) provenance** attestation (`mode=max`) recording how and from what it was built.
+A separate Rust runtime image recipe declares a scratch final stage with copies
+of the runtime executable and license. Its startup expects supervisor-owned private
+configuration pipes and state/custody; the recipe declares no default listener
+or public configuration argument. The candidate catalog still records empty
+qualified platforms and unverified source-build, non-root runtime and CVE-scan
+gates. It is not a replacement for the existing shipping core/gate images.
+Its non-root USER and source-revision label do not prove mount/peer isolation,
+external witness availability or that the labelled source produced the binary.
+Preserve the actual build/run identity and executed startup/shutdown evidence.
 
-This page gives you the exact adopter commands to check all three **before** you run the image, and explains what each one proves. Verification is the point: a pull alone tells you *what tag you got*, not *who built it or from what*. These checks tell you the rest.
+The experimental nginx component image is explicitly a laboratory artifact. Its
+final stage includes the nginx engine/module, the pilot runner and an authority
+executable, and starts the pilot. Do not mistake it for a minimal production
+runtime image. The Compose declaration requests non-root, network isolation,
+read-only root, dropped capabilities, no new privileges and bounded temporary
+storage/processes/memory. Inspect the actual container and test outcomes before
+claiming those controls were effective; configuration text alone is insufficient.
+See the [nginx component boundary](../reference/supported-topologies.md#experimental-native-nginx-component)
+for historical versus current-source qualification and synthetic ALLOW limits.
 
-> **Important:** cosign is **required tooling and is not bundled** with the images or this repo. Install it first — see the [Sigstore cosign install guide](https://docs.sigstore.dev/system_config/installation/). `docker buildx` (bundled with modern Docker) is used to read the SBOM + provenance attestations in steps (b) and (c).
+Identify the fixture before interpreting a container result:
 
----
-
-## The identity you are verifying against
-
-Keyless signatures do not verify against a public key you hold — they verify against an **identity** (who signed) and an **issuer** (which OIDC provider vouched for that identity). For humanymous releases those are fixed:
-
-| What | Value |
+| Fixture declaration | Review boundary |
 | --- | --- |
-| **Registry / images** | `ghcr.io/modootoday/humanymous-core`, `ghcr.io/modootoday/humanymous-gate` |
-| **Certificate identity** (the signer) | the release workflow ref: `https://github.com/modootoday/humanymous/.github/workflows/release.yml@refs/tags/<tag>` |
-| **Certificate OIDC issuer** | `https://token.actions.githubusercontent.com` |
+| Authority lab | Rust authority with a historical Node harness/adapter; not the new native Node-API package or full browser flow |
+| Authority Rust test candidate | Separate pinned Rust compiler image with `cargo test --no-run` at build time and offline authority tests at startup. It retains build/test tools, declares no USER in that recipe and is not a minimal authority service or a qualified non-root deployment |
+| Custody check | Compiled audit/authority unit and subprocess tests; the default entrypoint runs only the audit unit binary, so inventory every actually invoked test |
+| Collector browser | Firefox WASM component tests with historical read-only differential oracles; Firefox is not the product's native UI engine |
+| Product browser | Runtime-pilot browser driver plus a selected collector WASM test artifact. A compiled test module or headless Firefox launch does not prove all tests, human controls or native UI behavior ran; this is separate from Pages keyboard validation |
+| Apache native candidate | Pinned upstream httpd/APR build with selected generated bindings, normal and test-probe modules, and a separate pilot stage. It is a laboratory candidate, not an installed or qualified server tuple |
+| Runtime pilot | Real runtime/CLI process harness; separate from the full isolated product deployment and human/assistive controls |
+| Historical lab clients | Python fixture controls; not a newly implemented Rust client or authenticated browser collector |
 
-Because releases are cut from tags (`v*.*.*`), the identity is matched with a **regexp** that pins the workflow file and the `refs/tags/` ref while allowing any tag. Pinning both the identity **and** the issuer is what stops a different repository, a pull-request build, or any other workflow from producing a signature your check would accept.
+A pinned image or checksum identifies selected inputs under a trust policy;
+it does not prove all upstream packages are immutable or current-source execution
+passed. Source context exclusions, final image contents and runtime isolation
+are different checks. Keep test-only foreign-language oracles and old fixture
+results separate from current Rust implementation claims. Neither a built test
+binary nor an image entrypoint establishes the full suite actually ran.
 
----
+The Apache candidate recipe disables upstream SSL and HTTP/2 and selects event
+as its default MPM while building shared MPM choices. That does not qualify every
+MPM, original-client TLS/H2 capture, pool cleanup or graceful reload. Record the
+actual configured headers, loaded compiler/libclang and built module/image
+identities; archive/header pins alone do not establish the configured ABI.
+Its non-root image user and private configuration expectations do not prove
+effective network or origin isolation.
 
-## Always pin by digest, not by tag
-
-A tag such as `:latest` or `:0.2.0` is a **movable pointer** — it can be re-pushed to point at different bytes. A digest (`sha256:…`) names the exact image content and cannot be re-pointed. Resolve the tag to a digest once, then verify **and run** that digest.
-
-```bash
-# Resolve the tag you intend to run to an immutable digest.
-docker pull ghcr.io/modootoday/humanymous-gate:latest
-DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' ghcr.io/modootoday/humanymous-gate:latest)
-echo "$DIGEST"     # e.g. ghcr.io/modootoday/humanymous-gate@sha256:abc123…
-```
-
-Use `$DIGEST` (the `name@sha256:…` form) in every command below. Verifying a tag and then running whatever that tag later points at defeats the whole exercise.
-
----
-
-## a) Verify the cosign signature
-
-```bash
-cosign verify \
-  --certificate-identity-regexp 'https://github.com/modootoday/humanymous/.github/workflows/release.yml@refs/tags/.*' \
-  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
-  "$DIGEST"
-```
-
-**What this proves.** The image content at that digest was signed by **this repository's release workflow, run on a tag**, as vouched for by GitHub's OIDC issuer — and cosign confirmed the signature is logged in the Sigstore transparency log. If the signature is missing, was produced by any other identity or issuer, or the image bytes differ from what was signed, the command **exits non-zero** — treat that as "do not run this image." On success cosign prints the verified certificate subject and issuer; confirm they read as the workflow ref and `token.actions.githubusercontent.com` above.
-
-> **Note:** Both `--certificate-identity-regexp` and `--certificate-oidc-issuer` are **required** for a keyless verify. Omitting the issuer, or loosening the identity regexp so it matches other workflows/repos, weakens the check to the point of being decorative.
-
----
-
-## b) Fetch and inspect the SBOM
-
-The release attaches an **SPDX SBOM** describing the image's contents. Read it with docker buildx — the reliable path for a BuildKit-attached attestation:
-
-```bash
-docker buildx imagetools inspect "$DIGEST" --format '{{json .SBOM}}'
-```
-
-> **Note:** the SBOM and provenance are **BuildKit attestations** (attached to the image index as an `attestation-manifest`), not `cosign attest` predicates. `cosign download sbom` is deprecated and may not resolve a BuildKit-attached SBOM, so the `docker buildx imagetools` command above is the recommended retrieval. Only the attestation *retrieval* differs — the image **signature** in (a) is still cosign.
-
-**What this proves / is for.** The SBOM is the ingredients list. Pipe it into your own tooling to answer supply-chain questions — "is package *X* at a vulnerable version in this exact image?", diffing the SBOM between two releases, or feeding it to a vulnerability scanner. It is inventory, not a verdict: pair it with the signature check in (a) (proves *who* produced this inventory) and CI's own scanning — the pipeline already gates on `govulncheck` and a Trivy HIGH/CRITICAL (fixable) scan before an image is published.
-
----
-
-## c) Inspect the SLSA provenance
-
-The release attaches **SLSA provenance** (`mode=max`, a BuildKit attestation) recording how the image was built. Read it with docker buildx:
-
-```bash
-docker buildx imagetools inspect "$DIGEST" --format '{{json .Provenance}}'
-```
-
-**What this proves.** The provenance is a record of **how the image was built** — the builder (GitHub Actions), the source repository and tag, and the build parameters (`buildDefinition`). Confirm its `buildDefinition` source/ref is the release you expected and the builder is GitHub Actions. Because it is a BuildKit attestation (not a `cosign attest` predicate), its authenticity rests on the image-index signature you already verified in (a): (a) proves the release workflow signed this exact index — which *includes* the attestation manifest — and (c) reads the signed-over provenance content. (`cosign verify-attestation --type slsaprovenance …` may also work if your cosign build resolves OCI referrers, but the buildx command is the reliable retrieval.)
-
----
-
-## Put it together (adopter checklist)
-
-Run these in order and stop on the first failure:
-
-1. Resolve the tag to a **digest** and use only the digest afterwards.
-2. `cosign verify …` — right signer, right issuer, signature valid. *(a)*
-3. `docker buildx imagetools inspect --format '{{json .Provenance}}' …` — provenance `buildDefinition` source/ref as expected. *(c)*
-4. `docker buildx imagetools inspect --format '{{json .SBOM}}' …` — capture the SBOM and feed it to your scanner / inventory. *(b)*
-5. Deploy the **digest** you verified — never re-resolve the tag between verifying and running.
-
-A failure at step 2 or 3 means the image is not authentically a humanymous release (or has been altered) — do not run it, and report it via [`SECURITY.md`](../../SECURITY.md).
-
----
-
-## Related pages
-
-- [Cut a release](cut-a-release.md) — the maintainer side: what a tag triggers, and where the signing/SBOM/provenance steps live in `release.yml`.
-- [Security policy](../../SECURITY.md) — how to report a supply-chain or verification concern.
-- [Security & code audit report](../reference/security-audit.md) — the supply-chain posture (govulncheck, CodeQL, Trivy, Dependabot) this verification complements.
-- [HTTPS / TLS certificates](https-tls-certificates.md) — securing the edge once you trust the image, including admin-plane mutual Transport Layer Security.
+The product-browser recipe pins a geckodriver archive digest, but installs other
+browser/system packages through its declared package manager. Capture the actual
+browser/tool versions and immutable built image rather than treating the base
+image pin as a complete dependency closure. Its build context includes Pages
+tooling for workspace resolution, not the rendered documentation site. Neither
+that context nor a product-browser result supplies a current Pages build or
+keyboard/assistive-technology report.

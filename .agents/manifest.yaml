@@ -1,5 +1,27 @@
 # Multi-provider agent layout inventory (canon).
-version: 4
+version: 6
+
+shared_worktree:
+  root: 'C:\workspaces\humanymous'
+  branch: codex/rust
+  actual_branch_check_before_every_write: true
+  create_or_switch_branches: false
+  create_worktrees: false
+  recreate_deleted_validation_refs: false
+  owner_push_or_delete_refs: false
+  root_isolated_source: read-only-to-other-owners
+  candidate_writes: claimed-evidence-paths-only
+  generated_policy_projection: direct-canonical-AGENTS-entrypoint
+
+authored_source_exceptions:
+  - decision: .spec/sot/rust-migration.sot.md#explicit-managed-host-exception-aspnet-core
+    language: CSharp
+    paths:
+      - adapters/dotnet/src/Humanymous.Native/NativeBinding.cs
+      - adapters/dotnet/src/Humanymous.Native/HumanymousMiddleware.cs
+      - adapters/dotnet/pilot/Program.cs
+    scope: ABI-binding-middleware-host-pilot-only
+    runtime_qualified: false
 
 canon:
   project_rules: AGENTS.md
@@ -11,41 +33,52 @@ canon:
     - web/AGENTS.md
   rules_root: .agents/rules
   skills_root: .agents/skills
-  personas_root: .agents/personas
+  agents_root: .agents/agents
   workflows_root: .agents/workflows
   evals:
     dataset: .agents/evals/trigger-queries.json
     deterministic_rules: .agents/evals/trigger-rules.json
-    runner: scripts/agents/eval-skill-triggers.mjs
+    runner: skills/agent-maintenance
+    product_suite: .agents/evals/product
   hooks_canon: .agents/hooks
   workflow_runtime: scripts/agents/workflow-runner.mjs
   workflow_schema: .agents/workflows/workflow.schema.json
   run_schema: .agents/workflows/run.schema.json
 
 adapters:
+  cursor:
+    project_rules: [AGENTS.md]
+    rules: [.agents/rules/95-cursor-collaboration.md]
+    entrypoint: .cursor/rules/humanymous-collaboration.mdc
+    discovery_qualified: false
+    git_identity: actual-registered-model-provider
   claude:
-    project_rules: [CLAUDE.md]
-    skills: .claude/skills
-    rules: .claude/rules
-    agents: .claude/agents
+    project_rules: [AGENTS.md]
+    skills: .agents/skills
+    rules: .agents/rules
+    agents: .agents/agents
+    discovery_qualified: false
     settings: .claude/settings.json
   grok:
     project_rules: [AGENTS.md]
-    skills: [.agents/skills, .grok/skills]
-    rules: .grok/rules
+    skills: .agents/skills
+    rules: .agents/rules
+    discovery_qualified: false
     hooks: .grok/hooks/project-safety.json
   codex:
     project_rules: [AGENTS.md]
-    skills: .codex/skills
+    skills: .agents/skills
+    discovery_qualified: false
     hooks: .codex/hooks.json
   gemini:
     project_rules: [AGENTS.md]
     settings: .gemini/settings.json
-    skills: [.agents/skills, .gemini/skills]
+    skills: .agents/skills
+    discovery_qualified: false
 
 rules:
   - 00-safety.md
-  - 10-go-conventions.md
+  - 10-rust-conventions.md
   - 20-detection-freeze.md
   - 30-docs-diataxis.md
   - 40-ambiguity-ask.md
@@ -58,6 +91,10 @@ rules:
   - 91-git-contention.md
   - 92-git-commit-attribution.md
   - 93-release-and-ci.md
+  - 94-chat-coordination.md
+  - 95-cursor-collaboration.md
+  - 96-docker-engine-affinity.md
+  - 97-github-coordination.md
 
 sessions:
   protocol: .agents/sessions/PROTOCOL.md
@@ -87,7 +124,7 @@ skills:
   - survey-provider-history
   - coordinate-sessions
 
-personas:
+agents:
   - blue-architect
   - red-attacker
   - sre-ops
@@ -106,3 +143,12 @@ research_basis:
   - https://agentskills.io/skill-creation/optimizing-descriptions
   - nested AGENTS progressive disclosure / monorepo patterns
   - L0 hooks for deterministic safety (Claude settings + Grok hooks)
+
+transition:
+  policy: .agents/retirement/README.md
+  manifest: .agents/retirement/manifest.json
+  user_skills: external-read-only
+  generated_mirror_deletion: root-owned-cleanup-candidate
+  regenerate_mirrors: false
+  provider_discovery: pending-source-bound-evaluation
+  authored_toolchain: Rust-1.99.1-edition-2024

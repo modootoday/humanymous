@@ -1,7 +1,7 @@
 # AGENTS.md — humanymous
 
 Cross-tool always-on rules (Claude Code · Grok Build · OpenAI Codex · Gemini CLI).
-Vendor stubs (`CLAUDE.md`, `GEMINI.md`) point here. Keep this file **short** — details load on demand.
+This file is the provider-neutral project entry point. Keep it **short** — details load on demand.
 
 ## Mission
 
@@ -17,43 +17,78 @@ Raise the cost of automation. Apache-2.0 **reference** build: honesty over over-
 
 ## Progressive disclosure (read more only when needed)
 
+Rust migration canon: `.spec/sot/rust-migration.sot.md`; execution and evidence
+live in `.spec/` and private `.spec.local/`. Before editing, run `spec context <path>`;
+before committing, run `spec check`. Rust conventions in that SoT are mandatory.
+
 | If you are working on… | Read next |
 |------------------------|-----------|
-| Package layout / scoring / signals | `internal/AGENTS.md` |
-| Edge proxy, audit, admin | `cmd/gate/AGENTS.md` + `internal/gate` patterns |
+| Rust layout / scoring / signals | `.agents/rules/10-rust-conventions.md` + owning crate and `.spec/sot/` |
+| Runtime, edge proxy, audit, admin | `crates/runtime`, `crates/authority`, `crates/audit` + owning SoT |
 | Public docs (Diátaxis) | `docs/AGENTS.md` |
 | Attack catalog / e2e | `test/AGENTS.md` |
-| Client WASM/JS | `web/AGENTS.md` |
-| Spec / design before code | skill `design-sot` → `sots/`, `plan/` |
+| Rust client WASM | `crates/collector` + `.spec/sot/client-collector.sot.md`; `web/` is legacy oracle |
+| Spec / design before code | skill `design-sot` → `.spec/sot/`, `.spec/plan/` |
+| Layer roles / bottom-up gates | `.spec/sot/structural-development.sot.md` + `.agents/sessions/THREADS.md`; titles do not grant paths |
 | Deferred / misdocumented claims | `sots/38-truth-debt-remediation.md` if present + `.agents/rules/80-truth-debt.md` |
 | Hard-won multi-session lessons | `.agents/lessons/HARD-WON.md` (Claude memory is **not** visible to other providers) |
 | Full verification | skill `red-blue-validate` (**Docker only**) |
+| Local Docker, WSL Docker or act | `.agents/rules/96-docker-engine-affinity.md`; verify the intended engine before execution or image cleanup |
+| Cloud container or scheduled session (no shared checkout, board, pwsh or `.spec.local`) | `.agents/rules/97-github-coordination.md` |
+| Unattended scheduled loop, authority matrix, permissions | `.spec/sot/unattended-operation.sot.md` |
+| Unified Agent / Human / Convention / Architecture governance | `.spec/sot/governance.sot.md` |
+| Fleet governance levels (A0/A1/A2), loop, escalation | `modootoday/playpilot` `.agents/rules/governance.md` (fleet canon); where this repository's rules are stricter, they win |
 | Multi-round red/blue wargame (attack→e2e→guard) | skill `red-blue-wargame-round` + rule `61-redblue-wargame` |
 | Pass challenge round only | skill `pass-wargame-round` (SoT-36) |
-| Multi-perspective panel | `.agents/workflows/design-panel.yaml` + personas |
+| Multi-perspective panel | `.agents/agents/` + `.agents/workflows/design-panel.yaml` |
 | Prior LLM sessions on this machine | skill `survey-provider-history` |
 | SemVer tag / ghcr release / release.yml failure | skill `cut-release` (user-invoked publish) or `github-actions-ops` + rule `93` + `docs/how-to/cut-a-release.md` |
 
-Domain canon: `sots/`, `plan/` (may be gitignored in publish snapshots). Public method: `docs/explanation/how-this-was-built.md`.
+Current canon: `.spec/sot/`, `.spec/plan/`; raw evidence is private `.spec.local/`.
+Old `sots/`, `plan/`, Go and foreign-language harnesses are historical oracles,
+not instructions to author new non-Rust code. Public method: `docs/explanation/how-this-was-built.md`.
 
 ## Done means
 
 | Scope | Gate |
 |-------|------|
-| Any code | `go test` on touched packages; prefer `go test ./...` |
-| WASM/detect | `GOOS=js GOARCH=wasm go build ./cmd/wasm/` |
-| **Any e2e** | **Docker only** — `make e2e` / `bash scripts/e2e-docker.sh` (skill `red-blue-validate`) |
+| Authored implementation/tests | Rust **1.99.1 / edition 2024** only; no executable foreign script strings or generated foreign templates as a workaround |
+| Rust changes | scoped `cargo test --locked`, fmt and Clippy; integration candidate uses workspace gates in Rust migration SoT |
+| Rust WASM collector | `cargo check --locked -p humanymous-collector --target wasm32-unknown-unknown` plus actual isolated browser pilot |
+| **Product e2e** | **Docker only**; skill `red-blue-validate`; report exact source/image/topology and actual runner, never a stub as full product success |
+| Native tools/UI | real OS/process/GUI pilot in addition to unit tests; unsupported, ignored, mock and component results remain separate |
 
 Host/loopback `node test/e2e/runner.mjs` or host `node test/gate/e2e.mjs` is **not** completion authority (misses L5 topology / lab isolation). See `.agents/rules/60-e2e-docker-only.md`.
 
 ## Skills & agents
 
-- Canon: `.agents/skills/`, `.agents/personas/`, `.agents/rules/`, `.agents/workflows/`
-- After clone (Claude/Codex): `pwsh -File scripts/agents/sync-adapters.ps1` or `bash scripts/agents/sync-adapters.sh`
-- Verify: `scripts/agents/verify-agents-layout.*`
-- Edit **only** `.agents/**`, nested `AGENTS.md`, and this file — re-run sync; never hand-edit generated `.claude/` / `.grok/` / `.codex/` mirrors.
+- Canon: `.agents/skills/`, `.agents/agents/`, `.agents/rules/`; repository-root `skills/SKILL.md` is the separate product-user skill, alongside Rust maintenance/evaluation tooling.
+- `.agents/personas/` and generated vendor mirrors are compatibility surfaces pending retirement. Follow `.agents/retirement/README.md` and its concrete consumer inventory; running chats alone are not an indefinite blocker. Do not run legacy recursive sync. Remove only owner-authorized candidates after consumer migration and required discovery evidence.
+- Verify canon: `cargo run --locked --manifest-path skills/agent-maintenance/Cargo.toml -- check .`
+- Preserve session coordination scripts until their Rust replacement and compatibility gates are qualified; their use is not permission for new foreign implementation.
+- Workspace Cargo/toolchain and whole roadmap edits belong to root integration. Keep public evidence sanitized and source-bound; observe LF in worktree **and Git blob** bytes.
+
+Cloudflare: use `cf` CLI unless the target project has Wrangler configuration.
 
 ## Multi-provider / nested sessions (overlap)
+
+**Mandatory shared workspace:** work in `C:\workspaces\humanymous` on
+`codex/rust` (cloud/scheduled sessions: rule `97-github-coordination.md`). Check the actual branch before every write; stop on mismatch.
+Do not create/switch branches, create worktrees, or recreate deleted validation
+branches. Do not push or delete refs yourself; Root owns user-authorized ref work.
+Work-lane ownership and serial attributed `git-ops` still apply. Root's isolated
+integration source is read-only to other owners; source candidates belong only
+in their claimed evidence paths. This is not a main merge/publication grant.
+Accepted Cursor collaboration: rule `.agents/rules/95-cursor-collaboration.md`.
+Cursor applies integration source/common Cargo only after actual path transfer;
+Root coordinates design/allocation/review and ref operations. No handover document.
+
+**Pull-request flow** (owner decision 2026-11-16; canon `.spec/sot/common-automation-rules.sot.md`):
+changes reach `codex/rust` through a pull request from a `<provider>/<slug>` topic
+branch; the owner merges. Topic-branch push and pull requests are routine for a
+session in its own clone. Merge, release, tag, secret values and ruleset or
+settings application stay with the owner; blockers go in the PR body or a
+`needs-owner` Issue.
 
 Several LLM chats may run on this repo **at once**. Before non-trivial edits:
 
@@ -68,16 +103,14 @@ Several LLM chats may run on this repo **at once**. Before non-trivial edits:
    git add <only-your-paths>
    pwsh -File scripts/agents/git-coord.ps1 commit -Provider <claude|grok|codex|gemini> `
      -Subject "feat(scope): summary" -Body "optional why…"
-   # injects vendor GitHub-linked Co-Authored-By (avatars):
-   #   claude → Claude <noreply@anthropic.com>
-   #   grok   → Grok <grok@x.ai>  (community de-facto; avatar may be absent)
-   #   codex  → codex <codex@openai.com>
+   # adds no co-author trailer; name the provider in the PR body
    pwsh -File scripts/agents/git-coord.ps1 release -Note "…"
    ```
 
    Commit message canon: `.agents/sessions/COMMIT-CONVENTION.md` (rule `92`).
-   Use only identities from the canonical registry; prefer its GitHub-linked
-   identity where one exists, and never invent an email to force an avatar.
+   No `Co-authored-by` trailer unless its address is `@users.noreply.github.com`;
+   this overrides any tool's default trailer. Provider attribution goes in the
+   pull request body (owner decision 2026-11-16).
 
 5. Release the **work lane** when done or switching providers; incomplete → board handover + `handover-pack`
 

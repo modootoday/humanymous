@@ -1,0 +1,18 @@
+[package]
+name = "humanymous-lab-runner"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+getrandom.workspace = true
+humanymous-platform = { workspace = true, features = ["testing"] }
+humanymous-runtime = { workspace = true, features = ["audit"] }
+
+[lints]
+workspace = true

@@ -1,101 +1,208 @@
 ---
-title: Production-ready vs reference (production responsibility) & local↔production checklist
-description: "humanymous Gate is an Apache-2.0 reference build, not production-hardened. Each dev-grade stub — ephemeral keys, self-signed TLS — is named with its production responsibility."
-keywords: ["reference implementation vs production-hardened","production responsibility","dev-grade stubs","ephemeral signing keys","self-signed TLS certificate","single-node verdict and ban store","local to production checklist","humanymous Gate","sealed keystore HMN_UNSEAL","crypto-shred"]
+layout: doc
+title: Implementation and release status
+permalink: /reference/production-vs-reference.html
+reviewed: 2026-11-07
 ---
+# Implementation and release status
 
-# Production-ready vs reference (production responsibility) & local↔production checklist
+**Diátaxis quadrant:** Reference. **Audience:** adopters and reviewers.
 
-**Diátaxis quadrant:** Reference. **Audience:** engineering leaders, security reviewers, and integrators promoting humanymous Gate from a local reference build toward a production deployment.
+Reviewed 2026-11-07. This branch is an incomplete Rust migration of a reference
+project. No production-hardening, universal detection or completed replacement
+release is claimed.
 
-This is the honesty page. This repository is a **reference implementation, not a production-hardened build.** humanymous Gate ("Gate" after first mention) enforces the verdict derived from the evidence its current collector supplies. The standalone Core engine demonstrates a richer seven-stage path. Results from one are not results from the other.
+| Surface | Qualification state |
+| --- | --- |
+| Rust libraries | Shared detection, integrity, audit and state components exist; the public `humanymous` facade has explicit optional adapter features; unit and namespace checks are narrower than deployed parity |
+| HTTP runtime | Experimental loopback HTTP/1.1 with bounded complete requests, sessions, request integrity and durable audit before origin dispatch |
+| Artifact and service provisioning | Original `doctor`, `install`, `rollback` manage an explicit artifact; separate signed `service-*` commands implement owned lab-service lifecycle with full runtime qualification still false |
+| Native integration CLI | `humanymous-native init` emits an unqualified framework plan; explicit manifest writing currently requires Windows |
+| Browser collector | A selected actual-browser transport test passed at source `3137c905`; full session/collector parity, human recovery and product qualification remain incomplete |
+| Laboratory browser | Windows Meari/CEF prototype has actual native rendering and window controls; full browser readiness, external navigation and SDK qualification remain separate |
+| Node/Bun and nginx adapters | Rust Node-API and Linux nginx implementations exist with bounded historical pilots; changed-source platform, packaging and deployment qualification remain separate |
+| Cross-platform packages | Source-bound native component runs exist; they do not qualify every service, browser or framework on those operating systems |
+| Documentation | Fixed-source pinned-theme builds, rendered-link checks, archive round trips and representative browser observations exist; complete source review and accessibility qualification remain separate |
+| Standards Draft v0 | Independent developing proposal; no external submission or adoption |
 
-The reference build demonstrates every mechanism end-to-end so you can evaluate it, but several components ship as dev-grade stubs that are safe on a laptop and unsafe in production. This page names each one — what the reference ships versus what a production deployment must supply (the "production responsibility") — and then gives a checklist for the local→production promotion.
+At source `3137c905`, dated 2026-11-08, the isolated Docker Lab recorded all
+49 assertions passing and a successful selected actual-browser test.
+Sensitive-document and browser/Gate Referer-v2 checks passed. This is a bounded milestone:
+the report remained blocked with nine required entries unavailable, owner exit 2,
+full-product qualification false and release readiness false. The workflow
+conclusion was failure, not a green CI result. At that source, the full assessor
+always refuses qualification; repeating the same 49 assertions cannot clear it.
+The unavailable labels are not canonical machine requirement identifiers.
 
-For a component-level inventory of flags and presets, see [CLI, config & policy reference](./cli-config-policy.md). For key handling specifics, see the [Key management guide](../how-to/key-management.md). For install prerequisites, see [Install requirements](./install-requirements.md). For version-to-version moves, see the [Upgrade & migration guide](../how-to/upgrade-migration.md).
+Core consolidation at `c67d07c0`, Platform consolidation at `89715c04` and Runtime
+consolidation at `64f74c7a` reduce the workspace from 41 packages to 29. Four
+standalone qualification-tool packages are separate from that workspace count:
+the maintained-package total changes from 45 to 33. The accepted target is eight public package
+roles; consolidation remains in progress and does not establish registry
+publication or supported deployment tuples. The current package paths are
+`crates/sdk/humanymous-core` and `crates/integrations/humanymous-platform`.
+Platform defaults are empty; `testing` and `windows-object` are independent
+optional features, with the object API additionally restricted to Windows.
+Testing support cannot mint provider authority or readiness.
 
-> **Warning:** Nothing that is dev-only in the reference build should reach production. That specifically means ephemeral in-memory keys, the self-signed in-memory TLS certificate, the printed bearer dev tokens, and the default in-process (single-node) verdict and ban stores. Each has a production replacement listed below; shipping the dev-grade version is a security and availability risk, not a shortcut. (An **experimental, off-by-default** `-redis` shared-state backend for verdicts/bans/rate-limits now exists — treat Redis as a trusted, network-isolated component; see [CLI flags](cli-config-policy.md).)
+Runtime's six contexts now share `crates/sdk/humanymous-runtime`: `gateway`
+(the default feature), `authority`, `audit`, `capture`, `network` and
+`native-security`. Four role executables and 17 explicitly declared integration
+targets remain distinct. The bounded Windows checkpoint records all-target,
+all-feature check, strict Clippy and formatting success, plus 177 selected pure
+cases passing with none failed or ignored from a 366-case inventory. It is not
+a full 366-case run, native execution, Docker product result or actual browser
+qualification. A separate browser run on older source cannot qualify this source.
 
----
+The follow-up receipt `8e51e558` records one positive import and ten expected
+private-access compiler refusals placed inside the actual sibling modules.
+It also records checks of four source-only crate archives: 522 extracted files
+were unchanged, Runtime and a temporary consumer passed all-target/all-feature
+check and strict Clippy, and the default consumer's separate pure run succeeded. The
+normal/build dependency tree did not enable Platform's `testing` feature.
+These archives omitted lock files and skipped Cargo package verification;
+they are not normal `cargo package` verification, registry availability,
+native execution or a full library test result.
 
-## Component-by-component: reference vs production responsibility
+At source `42ecee7d`, the Core component result includes 160 library tests and
+17 integration tests, with 15 SGD tests including three file cases. Formatting,
+check and strict Clippy passed; independent review is retained at `b71f2f00`.
+This does not establish unchanged-Go bit parity, bootstrap deployment, model
+activation or live detection performance.
 
-Each row states what the reference binary ships and what a production deployment is responsible for adding or replacing. "production responsibility" means the item is deliberately out of scope for the reference and is a production responsibility.
+An isolated Tools assembly now implements a Core offline-training API and an
+explicitly enabled CLI training route. It accepts reviewed aggregate data with
+temporal separation and cohort support, and produces only unsigned model and
+receipt data. Caller review and cohort labels are not authenticated human
+provenance. It does not sign, install, promote or activate a model, or change
+inference and scoring. This is not a live CLI cutover or registry availability.
 
-| Component | What the reference ships | Production responsibility (production responsibility) |
-|-----------|--------------------------|----------------------------------------|
-| **TLS certificate** | A self-signed certificate minted in memory at boot. Fine for `localhost`, rejected by real clients. | Real certificates via ACME or bring-your-own, backed by a real KMS/HSM for key custody. |
-| **Node signing / HMAC / vault keys** | Ephemeral by default: a restart mints a **new** Ed25519 signing key (verifier public key changes) and a **new** vault (all pseudonym linkage lost ≈ accidental mass crypto-shred). A sealed keystore (`-keystore` + `HMN_UNSEAL`) makes them persistent. | Always run with `-keystore` + `HMN_UNSEAL` for a stable identity; back up the passphrase out-of-band. See [Key management](../how-to/key-management.md). |
-| **Automated key rotation** | Not implemented for the signing/HMAC keys. (The verdict-token epoch key rotates every 15 min in-process; that is separate.) Rotation would require re-anchoring the chain. | An operational rotation procedure with re-anchoring. production responsibility. |
-| **Admin authentication** | Bearer role-based access control tokens over the separate admin listener, constant-time compared (random per boot unless set via `HMN_ADMIN_TOKENS`), **plus optional mutual Transport Layer Security** on the admin listener via `-admin-mtls-ca`: when set, a client certificate signed by your CA is required in addition to the bearer token. | SSO for the admin plane (front it with an authenticating reverse proxy). production responsibility. |
-| **Verdict store & bans (fleet state)** | In-process, single node. Verdict trust tokens and IP/fingerprint bans live in memory on one Gate instance. | A shared store (for example Redis) so verdicts and bans are consistent across a fleet. production responsibility. |
-| **TLS fingerprint capture (JA4) — Core engine** | The Core (`cmd/server`) **does** capture the raw ClientHello + H2 on its own accept loop, so JA3/JA4/H2 and their cross-checks fire when the Core is the direct TLS terminator. | Same mechanism, hardened; requires no re-terminating CDN/application-layer load balancer in front (see [Supported topologies](./supported-topologies.md)). |
-| **TLS fingerprint capture (JA4) — Gate proxy** | The Gate (`cmd/gate`) does **NOT** extract the ClientHello: JA3/JA4/H2 and their cross-checks (browser and network-engine mismatch rule/request-integrity failure plus protocol mismatch rule/datacenter-network browser rule/in-session protocol-fingerprint rotation rule) do **not** fire at the gate. Detection there is client + headers + behavior + IP-intel only. | Wire raw ClientHello + H2 capture into the gate accept loop (the `captureListener` pattern exists in `cmd/server`), or deploy the Core as the terminator. production responsibility. |
-| **Datacenter-ASN signal (`l5.ip.datacenter_asn`)** | **Fails open** — no CIDR dataset ships, so the signal fires for no one. (An earlier stub flagged every public IP and mass-CHALLENGEd real users via datacenter-network browser rule; that is fixed.) | Wire a real cloud/ASN CIDR feed via `SetDatacenterCIDRs` if datacenter egress is in your threat model. production responsibility. |
-| **Audit-log verification** | Live Integrity / `SelfVerify` (HMAC + STH + witness). Public keys published via boot log and `GET /__hmn/admin/keys`; library `Verify` can run with HMAC nil (`hmac-unchecked`). Empty chain fails (`empty-chain`). | A packaged standalone offline verifier **binary** in `cmd/` remains production responsibility. See [Verify the audit log](../how-to/verify-audit-log.md). |
-| **Retention retirement** | HOT / WARM / COLD labels are **declared only** (`Tier(age)` has no production enforcer; write-ahead log unbounded with `-audit-wal`, RAM-only without). | Operator retention schedule, archival, and optional WORM. production responsibility. |
-| **Live console updates** | The Ledger refreshes/polls; a manual refresh button re-verifies the chain on demand. | SSE live-push for real-time console updates. production responsibility. |
-| **False-positive triage UI** | No dedicated false positive/appeal-queue view. Triage is done from the Overview feed plus Sessions drill-down. | A dedicated false positive/appeal-queue view. production responsibility. |
-| **Challenge / proof of work interstitial** | A minimal accessible interstitial (HTTP 401, `no-store`, `lang="en"`, a plain-language message, loads the control-plane proof of work loader). The code states production self-hosts the WCAG UI. | A full self-hosted WCAG 2.2 AA-conformant challenge experience. production responsibility. See [Challenge accessibility](../help/challenge-accessibility.md). |
-| **Observability export** | The audit stream (`GET /audit` with filters + cursor), the Integrity view/endpoint, the Overview KPIs, a Prometheus text-exposition `GET /__hmn/admin/metrics` gauge snapshot on the admin plane (uptime, chain size, active bans, kill-switch/monitor state, goroutines/heap), and `GET /__hmn/healthz` (liveness) + `GET /__hmn/readyz` (readiness — 503s during a graceful drain) answered by Gate itself. | SIEM log shipping of the audit stream, and wiring the metrics/health probes into your platform. production responsibility. See [Observability & SIEM](../how-to/observability-siem.md). |
-| **Graceful shutdown & ingress caps** | On SIGINT/SIGTERM Gate drains both listeners (bounded by `-shutdown-grace`, readiness flips to draining first) then seals the keystore; an optional `-max-body` caps proxied request bodies (413 over the limit); add-only OWASP security response headers ship, with HSTS opt-in via `-hsts`. | Tune `-shutdown-grace` to your orchestrator's termination grace and set `-max-body`/`-hsts` for your traffic. Already shipped — no production responsibility. |
+That isolated checkpoint passed five new Core offline units and the full
+165-case Core library regression, plus two CLI parser units with one other case
+filtered and targeted strict checks. A later isolated Tools checkpoint passed
+12 pure maintenance selection/materializer/result-parser units and full CLI
+strict Clippy. Subsequent coordinator native-path spelling changes have only
+scoped lint evidence and do not inherit the earlier source seal. No actual CLI
+process, unchanged-Go/FMA parity, model promotion or Runtime qualification is
+established by these component checks.
 
-> **Note:** The `/health` route is an origin app path mapped to the `off` preset (a bypass), not a Gate probe. For Gate's **own** health, use `GET /__hmn/healthz` (liveness) and `GET /__hmn/readyz` (readiness — it returns 503 once a graceful shutdown starts, so a load balancer drains the node first). Both are answered by Gate and carry no data.
+The matched Runtime dependency experiment at source `5d68cd39`, retained at
+`cc4758` and independently reviewed at `90b125d2`, measured two cold-artifact
+CLI `cargo check` pairs. Wall time fell by 45.385% and 46.455%, with artifact
+events falling from 117 to 62; six warm checks rebuilt no artifacts. These are
+bounded check measurements, not full-build or Runtime latency improvements.
 
----
+Lab source `f8aec286` passed 44 default Windows cases and the separately selected
+checkout case that is ignored by default. The corrected canonical source-root
+environment passed after an initial failure, which remains in the record.
+Formatting, check and strict Clippy passed, but complete tool prehash and hostile
+custody are not established. The separate WASM check and strict Clippy success
+on unchanged source inputs also does not execute a browser or qualify deployment.
 
-## Local → production checklist
+The isolated assembly now resolves eight package members after adopting the
+12-context Adapters composition. The live workspace still has 29 members plus
+four standalone tools; no live source/package cutover has occurred. Eight members
+in the isolated assembly do not mean eight production-qualified packages.
 
-Work through this before any deployment that faces real traffic. Each item removes one dev-only behavior described above.
+In that isolated assembly, the safe-context profiles `apache`, `dotnet`,
+`framework`, `go`, `native-abi` and `nginx` passed strict all-target Clippy and
+73 library units. Separately, four facade Go alias/profile tests and strict
+checks passed. These are Rust component results, not actual Go/framework hosts,
+native export/loader qualification or registry availability. Facade and collector
+now occupy their intended paths in the isolated assembly, as shown in the
+[developer path map](../start-here/developer.md#isolated-final-path-map).
+Live cutover, host exports/loaders, header-v2 and Node/Python packaging remain
+unfinished, as do native, cross-OS, CEF, assistive-technology and product gates.
+Draft inventories are not executed-test denominators; unchanged external lock
+identities do not prove package verification or dependency-read closure.
 
-### Identity and keys
+The isolated Node export profile now builds its host test binary without running
+it and passes strict library Clippy after the retained macro-boundary failure
+was corrected. Separate compiler controls cover six safe positive baselines,
+six expected unsafe-code refusals and one inherited-forbid refusal. These are
+compile-only results, not actual Node host, loader, capture or complete expansion
+qualification. The separate Meari 0.3 CPU candidate passed checks, strict Clippy
+and 32 default model tests; it has not replaced the primary pin or passed actual
+UI, IME, accessibility, DPI, shutdown or CEF validation.
 
-- [ ] **Run with a sealed keystore.** Set `-keystore <path>` and `HMN_UNSEAL` so the signing key, per-record HMAC key, and pseudonym vault persist across restarts. Without this, keys are ephemeral and a restart is an accidental mass crypto-shred (cryptographic erasure) — the verifier public key changes and all pseudonym linkage is lost.
-- [ ] **Back up `HMN_UNSEAL` out-of-band.** Losing the passphrase means the sealed identity cannot be opened (you lose chain-signing continuity and vault linkage ≈ mass crypto-shred). Store it separately from the keystore file. See [Key management](../how-to/key-management.md).
-- [ ] **Plan key rotation as an operational procedure.** Automated rotation of the signing/HMAC keys is not implemented and requires re-anchoring; decide who rotates, when, and how the chain is re-anchored.
+A first pure public-role data parser is implemented at source `2e9934fe`.
+Its scoped Windows component run passed 19 parser tests, with 79 other library
+tests filtered out, retained at `e8f71220`;
+later test-only stronger array controls are not covered by that run.
+A separate source `be9eec6d` run passed the one selected stronger-array-control
+test, with 97 library tests filtered out, retained at `8c8fc504`; formatting,
+check and strict Clippy also passed. This closes that test-isolation gap, not a
+rerun of all 19 parser cases or all 98 library cases.
+It describes bounded caller-supplied data rather than a
+public listener, native preparation, provider availability or a Ready producer.
+No public endpoint or registry-ready API is promised by that acceptance. Existing
+private-loopback startup configuration remains a separate implemented interface.
 
-### Transport and origin trust
+Historical Go behavior is a migration comparison baseline, not evidence that the
+new runtime is ready. A future release must name exact supported tuples,
+capabilities, artifact digests and completed checks. Until then, use an isolated
+evaluation environment and retain your existing production controls.
 
-- [ ] **Replace the self-signed dev certificate** with real certificates (ACME or bring-your-own) backed by a real KMS/HSM. The in-memory self-signed cert is for `localhost` only.
-- [ ] **Set a real `-origin-key`.** Provide a stable origin-cloaking HMAC key so the origin can validate `X-Hmny-Origin-Auth`. If left unset the key is random and ephemeral, and the origin cannot reliably distinguish Gate-forwarded traffic from a direct hit.
+Workspace inventories and component test counts belong to their exact source
+checkpoints. Neither a workspace member count nor a passing component suite is
+a supported-platform matrix or proof of full-product parity. Native browser
+process tests and framework deployment pilots need their own execution evidence;
+a documentation preview does not exercise them.
 
-### State and fleet
+At source `e696e6a5`, the public Rust crate `humanymous` has no default adapter
+features. Explicitly enabling `adapter-go` exposes `humanymous::adapters::go`
+by re-exporting the existing owning Go-origin integration types and modules.
+This is a Rust API surface for external Go HTTP origins, not a Go-language SDK
+or evidence of execution inside a Go host. Internal namespace migration,
+laboratory imports and CLI admission need their own accepted source checkpoint.
 
-- [ ] **Externalize fleet state.** The reference keeps verdict trust tokens and IP/fingerprint bans in-process on a single node. For more than one Gate instance, move them to a shared store (for example Redis) so verdicts and bans are consistent node-local.
+CI source `c3d81a7c`, with results retained at `86d8d68c`, pins Node 24 action
+families and Ubuntu 24.04 runners and corrects release-note newline handling.
+Its recorded local validation passed 107 pure tests, check, strict Clippy,
+formatting, delivery policy and actionlint. These checks do not execute the
+hosted actions or prove that historical annotations and owning job failures
+have disappeared. A successful workflow syntax check is not a release or
+production Pages deployment.
 
-### Admin plane
+The pure Pass challenge implementation at source `ae57c13` has a recorded
+Windows component run with 37 passing Rust tests: 35 library tests, including
+27 Pass tests, and two existing attestation/proof-of-work vector tests.
+Separately, all 16 unchanged Go baseline tests passed at source `981d25c`.
+These results do not supply independent Pass seed/challenge vectors or qualify
+runtime issuance, authenticated instances, single use, replay protection or
+assistive-technology behavior. The public alignment puzzle is deliberately
+derivable; solving it is not proof of humanity and requires no motor-speed test.
 
-- [ ] **Harden admin auth beyond bearer dev tokens.** Do not carry the printed dev tokens (or a static `HMN_ADMIN_TOKENS` value) into production. Enable **mutual Transport Layer Security** on the admin listener with `-admin-mtls-ca <pem>` so a client certificate signed by your CA is required in addition to the bearer token; put SSO in front with an authenticating reverse proxy. Preserve the role-based access control role separation — Auditor, Operator, Approver, data protection officer — and keep dual-control intact (a distinct Approver commits a permanent/CIDR ban or the kill switch; a distinct data protection officer commits an erasure). See [role-based access control & separation of duties](./rbac-separation-of-duties.md).
+Hosted [run `42355168729`](https://github.com/modootoday/humanymous/actions/runs/42355168729)
+targets source `8132117`, which precedes that local integration checkpoint.
+It completed with failure: five of 19 jobs succeeded, including both-baseurl
+Pages builds; source-review inventory and native/product gates still failed.
+These separate outcomes cannot qualify later source changes.
 
-### Verification, observability, and challenge UX
+At documentation source `269607366e4b2e37b47a974595b406b66642caae`, both the
+site root and `/humanymous` builds produced 88 pages and 165 public files.
+Rendered checks and two separate archive restorations passed for each build.
+The restored files were then served on literal loopback addresses and inspected
+in the in-app browser: representative desktop and 390-pixel mobile layouts,
+navigation menus and keyboard skip-to-content behavior were observed.
+The security-disclosure file matched its archived bytes over HTTP.
+These observations apply to that source, not later edits. They are not a full
+browser-page corpus, assistive-technology review, WCAG conformance result or
+production deployment. Complete source-review reconciliation remains pending.
 
-- [ ] **Provide an offline audit verifier package** if your compliance posture requires a separate binary off-box. The library path (`internal/audit.Verify` + published keys) already supports public-key-only checks; packaging it under `cmd/` is still a production responsibility.
-- [ ] **Add observability integration.** The reference now ships a Prometheus `GET /__hmn/admin/metrics` (admin plane) plus `/__hmn/healthz` (liveness) and `/__hmn/readyz` (readiness) probes — point your orchestrator's probes at them and set a `stop_grace_period`/`terminationGracePeriodSeconds` ≥ `-shutdown-grace`. Wire the audit stream into your SIEM for the decision record. See [Observability & SIEM](../how-to/observability-siem.md).
-- [ ] **Self-host the full WCAG challenge UI.** The reference serves only a minimal accessible interstitial. Any accessibility conformance statement applies to the deployed challenge you host, not to the reference page. See [Challenge accessibility](../help/challenge-accessibility.md).
-- [ ] **Plan for retention retirement.** The reference declares tier labels but does not prune, compress, or WORM-retire the audit chain; implement an operator schedule if your policy requires it.
-
-> **Warning:** Cryptographic erasure (crypto-shred) is irreversible — it destroys the per-subject linkage key while the hash chain and Merkle anchors stay intact. Running with ephemeral keys turns every restart into an unintended node-local erasure of pseudonym linkage. Confirm the keystore checklist items above before production.
-
----
-
-## What is *not* a production responsibility
-
-Some limitations are design boundaries, not stubs a production build removes:
-
-- **The coherent browser or human-assisted automation ceiling.** Anti-detect tooling combined with real-human click-farms (tier coherent browser or human-assisted automation) is an explicit design boundary, not something a production deployment "fixes." It is mitigated only by rate and reputation controls, never eliminated.
-- **The unanchored in-window residual.** The audit log is **tamper-evident**, not tamper-proof: records after the last signed checkpoint remain re-writable by the writer until the next checkpoint (every 32 records). This is an honestly-scoped property, not a gap a production build closes.
-- **Fail-open on safe-method GET/HEAD (non-strict routes).** This is a documented accepted residual covered by fingerprint/subnet rate metering, chosen deliberately — not a stub.
-
-For the reasoning behind these boundaries, see [What Gate is](../explanation/what-gate-is.md) and [enforcement rules & verdicts](./hard-rules-verdicts.md).
-
----
-
-## Related pages
-
-- [Key management](../how-to/key-management.md) — sealed keystore, `HMN_UNSEAL`, rotation as an operational concern.
-- [Install requirements](./install-requirements.md) — prerequisites and build.
-- [Upgrade & migration](../how-to/upgrade-migration.md) — moving between versions.
-- [CLI, config & policy reference](./cli-config-policy.md) — every flag, preset, and default.
-- [role-based access control & separation of duties](./rbac-separation-of-duties.md) — admin roles and dual-control.
-- [Verify the audit log](../how-to/verify-audit-log.md) — live and offline verification.
-- [Observability & SIEM](../how-to/observability-siem.md) — audit stream, metrics, log shipping.
+The standalone HTTP runtime uses plaintext loopback HTTP/1.1. Library source
+also exposes `ServiceHost::bind_tls` with installation-owned TLS configuration
+and a same-connection captured request owner. This optional TLS/H1 path accepts
+only buffered native routes and HTTP/1.1 ALPN; it rejects browser profiles and
+does not enable HTTP/2 capture. Six selected Windows TLS cases at runtime source
+`1646c4821a5da2208a65d349656a10ec657ebeb5` passed, with 46 other library cases
+filtered out. Both recorded identity cases returned CHALLENGE/403 and did not
+invoke the origin. This establishes neither TLS ALLOW-to-origin behavior nor
+complete ingress, browser or product qualification.
+A readiness declaration is not deployment evidence,
+and CDN re-termination still hides the original client's TLS handshake.
+Browser recovery, public administration and arbitrary streaming proxy
+compatibility remain unavailable. Routes requiring unavailable capture or a
+qualified collector stay unready.
+See [runtime configuration](cli-config-policy.md), [collector API](browser-collector.md)
+and [native browser boundaries](native-browser.md) for the exact implemented scope.

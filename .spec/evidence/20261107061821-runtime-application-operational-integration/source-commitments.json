@@ -1,0 +1,404 @@
+[
+  {
+    "path": "crates/runtime/Cargo.toml",
+    "bytes": 993,
+    "sha256": "52127fac053b7aa686c75242cc07864086af07b568fd7bbd063b265df126183f",
+    "git_blob": "eb2d2c10cfe72ff8a77fa882b780389d5f23e8e6"
+  },
+  {
+    "path": "crates/runtime/INTEGRATION.md",
+    "bytes": 36740,
+    "sha256": "89d56da2df5f31133809ac4ef80ac18e80bddeca719e9bda38405fc2d2ed2893",
+    "git_blob": "b8b9dc38446ffc0ee3b5fb8cdddf47b6489968dc"
+  },
+  {
+    "path": "crates/runtime/browser-http-contract.json",
+    "bytes": 2655,
+    "sha256": "d0ff620b7ed65d77858dd14484845413ca1072ffb36838dee0e12c3326a2d7cc",
+    "git_blob": "27e64ce072d51ec04a44f2650798dd00b36281c6"
+  },
+  {
+    "path": "crates/runtime/qualification-contract.json",
+    "bytes": 10630,
+    "sha256": "b47500cba412070d638b1159cec8b7adb215f3458e6cfc64f899c621e8a7738d",
+    "git_blob": "88c2a3a1d9eb558852d4a258ed92de668fb646ab"
+  },
+  {
+    "path": "crates/runtime/src/application.rs",
+    "bytes": 25216,
+    "sha256": "9f3b3f04927dae8137d2d13580d26dfec2a882aabd6243bbdd09aeaf19e001bf",
+    "git_blob": "e91555972b26e68f7182918c5559e08192009aa0"
+  },
+  {
+    "path": "crates/runtime/src/application/settings.rs",
+    "bytes": 5494,
+    "sha256": "edb04ba524f26f78af29071f6e658e4a17a578d3a9a3b043804e31cfc54bee61",
+    "git_blob": "19794fe1634699c6f731fcc4da4c2501511f7da8"
+  },
+  {
+    "path": "crates/runtime/src/application/temporal.rs",
+    "bytes": 3026,
+    "sha256": "00233744c82aa75130e180f83a062a53234ff92c64fc0174b38e3395cc02a797",
+    "git_blob": "000bc4da74b93bccabfc69bd10ca0fe982e8d736"
+  },
+  {
+    "path": "crates/runtime/src/application/temporal/operations.rs",
+    "bytes": 4201,
+    "sha256": "7f059b2f80c458d8919413187276cff9b61b3087de4ac90ebdecddf71787d165",
+    "git_blob": "7d6b86ef48c90aa10deedc9c754ccff1d4c46cf7"
+  },
+  {
+    "path": "crates/runtime/src/application/temporal/progress.rs",
+    "bytes": 6012,
+    "sha256": "ca2be76059fa1bb3125c3882c040cced76fee83d89737c363f143a27871b4138",
+    "git_blob": "0e7bb10aca5b9a5198abe07b4eec26968fa367c9"
+  },
+  {
+    "path": "crates/runtime/src/application/temporal/tests.rs",
+    "bytes": 547,
+    "sha256": "ba9b66237c77e77e2919457790b9839e2a0b28754918204c4005eaadfb58db5c",
+    "git_blob": "3e9a81af5d71e112669b8493e7203e52e4831e03"
+  },
+  {
+    "path": "crates/runtime/src/application/temporal/tests/categories.rs",
+    "bytes": 5838,
+    "sha256": "0493838ef6f7fa852a79f6447e8ea24dd810d593088d8ef5ca01294d845a6166",
+    "git_blob": "b933667b51a7bd8cc553644ff871ca67a25b2b63"
+  },
+  {
+    "path": "crates/runtime/src/application/temporal/tests/continuity.rs",
+    "bytes": 4503,
+    "sha256": "38492b2e74240a11a07306c5b5e83ebf5fbdbff209c0c12bc6e38373147a7029",
+    "git_blob": "c78042395169c20df0c7b150e70a053fa199d0fc"
+  },
+  {
+    "path": "crates/runtime/src/application/tls.rs",
+    "bytes": 7989,
+    "sha256": "141c2eb27eb33c90a8724296a878ae8d9eda8b15c956fedb13d7e16618bdd1f6",
+    "git_blob": "94808d6387c397105a5ebd60b215729fc5fc3556"
+  },
+  {
+    "path": "crates/runtime/src/browser.rs",
+    "bytes": 4269,
+    "sha256": "9cc32a76b1aec49c01dbdea13f8266d737effdc68572d3050daad11806076e6d",
+    "git_blob": "862feecc531436b5186b10e0e8baffad42d01a98"
+  },
+  {
+    "path": "crates/runtime/src/configuration.rs",
+    "bytes": 7857,
+    "sha256": "8c5c3f1b8502a74e759d5da0e2e4a6bf570faaa39957a2e258f4285f4e09178e",
+    "git_blob": "1f111eb7ba6de9b321a3fdb1483fd6527d463aa0"
+  },
+  {
+    "path": "crates/runtime/src/configuration/audit.rs",
+    "bytes": 1826,
+    "sha256": "9cfac44efdbf9544e62b12d77e280bfd2d9b7c01b8e0de874d656f07382c523f",
+    "git_blob": "e8629587e9420d73e09acb7a57d9bc974f7fd50f"
+  },
+  {
+    "path": "crates/runtime/src/configuration/operational.rs",
+    "bytes": 2147,
+    "sha256": "aa0a21fda1ed2bb760f34ecda727516e76220a630cff16c5bb116af5d92e7650",
+    "git_blob": "5e993aea928c076d61327bebfd9ec17eb0f197e1"
+  },
+  {
+    "path": "crates/runtime/src/control.rs",
+    "bytes": 3656,
+    "sha256": "09450b115e81ef97e33c97b4705f474e631f54080b8261e52a0fde2547b9bcbc",
+    "git_blob": "a3c6f52c1b8118cf09088f40167811aef748f310"
+  },
+  {
+    "path": "crates/runtime/src/control/state.rs",
+    "bytes": 5763,
+    "sha256": "f681fdaa2a898a92e5da58eb53a17a7660f4d841596ab8046fde82072944925e",
+    "git_blob": "1fde8b8d0eda89bf7103f7697d7b1858201c3554"
+  },
+  {
+    "path": "crates/runtime/src/http.rs",
+    "bytes": 9926,
+    "sha256": "c69c60bdc3c33072d10175b0e315db636e0d985958744ab7e09de57065a69da6",
+    "git_blob": "b156b85c4e02a4cf98b67bbf07bb63e678dab0be"
+  },
+  {
+    "path": "crates/runtime/src/http/origin_response.rs",
+    "bytes": 11184,
+    "sha256": "1d3f37c0fae56dc4cbf433f3a540c654278fb6386f8c4d2323b196d109adbb39",
+    "git_blob": "2dcb53efdda1dd4ced35dd31d5a8c13d3359dc81"
+  },
+  {
+    "path": "crates/runtime/src/http/stream.rs",
+    "bytes": 11417,
+    "sha256": "02444bb5a9212b3976d3a60eb7dc03eb0802e902a889f252017e41e278dac56b",
+    "git_blob": "ca8555cc085ab89d9af082b53d9ef6d8b3557ae0"
+  },
+  {
+    "path": "crates/runtime/src/lib.rs",
+    "bytes": 367,
+    "sha256": "54fb6bb5814f6e5fd1846df0408c93222f573403589d4c921f207c0cd3734928",
+    "git_blob": "00af7c63305ea83b7e1587bef454acb1be140097"
+  },
+  {
+    "path": "crates/runtime/src/main.rs",
+    "bytes": 1606,
+    "sha256": "ce657a2bd2758ffb3a712626359c43e2bdefe19817accad3173ce209fc746797",
+    "git_blob": "5c666019319e3ad890f8f0b2df7171c171414c26"
+  },
+  {
+    "path": "crates/runtime/src/management/mod.rs",
+    "bytes": 5394,
+    "sha256": "054ad50e3f93f2dd00a87438820b8ef324845485a1c910740486058a44c2aaeb",
+    "git_blob": "4d9e086c7e8bb8c879385706c72644ef2b8d0e2f"
+  },
+  {
+    "path": "crates/runtime/src/management/operator.rs",
+    "bytes": 3588,
+    "sha256": "f12a6e61bd02ced0706b5995f2124a200dfbe376903b998b4b082fdeb93d7fd0",
+    "git_blob": "ff07f9e36551ba796494d34ca23604a6699767f5"
+  },
+  {
+    "path": "crates/runtime/src/management/policy.rs",
+    "bytes": 3494,
+    "sha256": "a30577eaea0bef9f118c74ac0b4dd5b3741ef0dd120bda7e858084e2d2616dc9",
+    "git_blob": "5e5610710fbcab3f85ee4c96838d38839bf3920c"
+  },
+  {
+    "path": "crates/runtime/src/management/tests.rs",
+    "bytes": 6284,
+    "sha256": "f4ace8af102cd7936cf459620cf0cc230ad3f052cacb7d8b22b05e3bb225a7ea",
+    "git_blob": "3c58e6ff0766a486000a37c1e6c0bafcd85bfd07"
+  },
+  {
+    "path": "crates/runtime/src/service.rs",
+    "bytes": 13755,
+    "sha256": "227755d6a91b2e758b7473ca891449b6eec3aa7b6ca0a251f5bc2045ef75cd13",
+    "git_blob": "b4861eec4875a76caed9233030b7e38ee00c6721"
+  },
+  {
+    "path": "crates/runtime/src/service/authorization.rs",
+    "bytes": 2926,
+    "sha256": "e4c0f7e255e00a1cab76fb10271991761207aab77437cb77ab6ab059dff94085",
+    "git_blob": "e23f35e54dbd67a71c3ee57452dd1c334a380775"
+  },
+  {
+    "path": "crates/runtime/src/service/authorization/tests.rs",
+    "bytes": 6492,
+    "sha256": "7837748f7fb6573df6efbd6cae300805d3eae7b68b8610f0e76b2b9aa4c8aa3f",
+    "git_blob": "2256e91ed8abf9eb8f32158da9274591101418d7"
+  },
+  {
+    "path": "crates/runtime/src/service/epoch.rs",
+    "bytes": 4973,
+    "sha256": "c48d012e6ae7fd08f9c2339cf648e18047661b15b8055a94616d34f11c341270",
+    "git_blob": "aeb9974d2b99fb433890362a1e30e896dda41d2d"
+  },
+  {
+    "path": "crates/runtime/src/service/epoch/tests.rs",
+    "bytes": 5612,
+    "sha256": "ae15666482403ccbea4861630a1021696d123f8b3ba8fa7cdd6920bc2ed689c9",
+    "git_blob": "22c7a17909b22b29623832c792daee7e22b30af2"
+  },
+  {
+    "path": "crates/runtime/src/service/lifecycle.rs",
+    "bytes": 2259,
+    "sha256": "978db8db5889e2a8d65064a691fbad53544ce9ea8561c98b0364dfda91fd062c",
+    "git_blob": "ee3c4f0cc4a703694acb0519865df71d93473b1e"
+  },
+  {
+    "path": "crates/runtime/src/service/observed.rs",
+    "bytes": 2786,
+    "sha256": "70ae58ce40e59fdfe217562c144b380bc6097ce1a63228f1f5d072e7c33d7bda",
+    "git_blob": "611ebbb9c315d723af402d6f0d877d5d9c13195c"
+  },
+  {
+    "path": "crates/runtime/src/service/observed/retained.rs",
+    "bytes": 1508,
+    "sha256": "33dd4d61fd6a65bfababcdc62db6a34bf9de0de6adf055bb04beefce41f3b985",
+    "git_blob": "c4c14d52093cb406c2d3296cb15b9b6a985d0a2d"
+  },
+  {
+    "path": "crates/runtime/src/service/observed/retained/tests.rs",
+    "bytes": 2312,
+    "sha256": "0def4c79158292e5c6092ad6e703063d6df3fde3a54dba8bd67eaea03c213224",
+    "git_blob": "a36e5a8dc6df755fb4c47f4cead71f4f4a0ff83e"
+  },
+  {
+    "path": "crates/runtime/src/service/outcome.rs",
+    "bytes": 3279,
+    "sha256": "6418a93d8cdf3fcf199096eb08bd810d2c6dc519df654ba35bc7d5c6273c3569",
+    "git_blob": "5d1ea3cb2cdf2eff5157d5892949a895c62b3be9"
+  },
+  {
+    "path": "crates/runtime/src/service/readiness.rs",
+    "bytes": 3297,
+    "sha256": "588e2973865ad469d46a9bb9faeab13c5f95b2d9cb989e1022977d27ccb40fc5",
+    "git_blob": "2700713c48f65fb98ed8d9eb76bd96b644e438db"
+  },
+  {
+    "path": "crates/runtime/src/service/shutdown.rs",
+    "bytes": 3054,
+    "sha256": "283a1c2aa47756baf927211b9dec7667ed410445b926f421fc24a5194eb194fb",
+    "git_blob": "9287cc229c1e61cab580eb5f359c530066468aa7"
+  },
+  {
+    "path": "crates/runtime/src/session.rs",
+    "bytes": 14413,
+    "sha256": "9fffceb4998bd3aca68620b0a4201fcb4b9ffac7cb2d7774bc3c3af62249fca4",
+    "git_blob": "71f3b0d37891bfa22d56e41150b3f5e52e916800"
+  },
+  {
+    "path": "crates/runtime/src/session/admission.rs",
+    "bytes": 1850,
+    "sha256": "275f5162e56e490dc9889b1091935e3185c4a7f78cc3281bde0af1ba84f0263e",
+    "git_blob": "66255bfa47d45e4962821acdf477794519d2e595"
+  },
+  {
+    "path": "crates/runtime/src/settings.rs",
+    "bytes": 5545,
+    "sha256": "3e04120155988ae12fb7bcdbfcbd571519e039f2aec15c0c6f879fadf4abe2fa",
+    "git_blob": "64efb8f941d7807cb16eb6d8dc9f7b4c77e59d46"
+  },
+  {
+    "path": "crates/runtime/src/settings/store.rs",
+    "bytes": 13659,
+    "sha256": "830555f62462d5f50b27f21f0e792b79fae63c812974ddeb48f8e03c5a8e75e6",
+    "git_blob": "a36049a166d543314c980e5dcbaa821e8989d92f"
+  },
+  {
+    "path": "crates/runtime/src/settings/store/journal.rs",
+    "bytes": 3445,
+    "sha256": "64a1341091cca0e3009e0486f705e54296b45b18bb99612f88cfb568bc38c672",
+    "git_blob": "ce17cf64073b3a06b5d3513c3aedec23898e61fc"
+  },
+  {
+    "path": "crates/runtime/src/shipping.rs",
+    "bytes": 3518,
+    "sha256": "b4cda834adcf0fa4983521f58b58fab0823aac53cecd8b576320432a8abbfe5c",
+    "git_blob": "7d74470a490a799e81ad2c9443064ef42bfdf9e8"
+  },
+  {
+    "path": "crates/runtime/src/shipping/binding.rs",
+    "bytes": 1789,
+    "sha256": "05097e0ae6560946af9725cccb32e86a1382d97e5b95a4d7bcb93ea043f64e6e",
+    "git_blob": "d95c9d9ff3ee89852a35f4c82bdeafc48a72f7a6"
+  },
+  {
+    "path": "crates/runtime/src/shipping/scope.rs",
+    "bytes": 1920,
+    "sha256": "7fc02698d5ca5a16a4f636334c4a2cab091da3d5b8c87799e63b99dff5714094",
+    "git_blob": "706bb56010ed61bf9469ed4d6243e7c3b957cce8"
+  },
+  {
+    "path": "crates/runtime/src/shipping/tests.rs",
+    "bytes": 1251,
+    "sha256": "6b2f5182ab1b4061862d5147e91a0cba8b0ea1e44c35d79aeb1966d1b5d5aa53",
+    "git_blob": "246e20636ffa14b92b619a9a1700a6bb1d1af263"
+  },
+  {
+    "path": "crates/runtime/src/shipping/tests/bounds.rs",
+    "bytes": 3440,
+    "sha256": "6fde5b8a4f91931d028ec1709a27b5e64284d49f029c6564d01b0f978ce2e2d9",
+    "git_blob": "361a3fd803551dcade69c6ef9490e3e8021a3397"
+  },
+  {
+    "path": "crates/runtime/src/shipping/tests/envelope.rs",
+    "bytes": 7885,
+    "sha256": "6dd87a2f5faeaee2e575487d9a6b37f5a69c7857c1614b27ea9ed3dd3a09c894",
+    "git_blob": "522d4919c6904bde8ca9d3ad013a6b98198d2668"
+  },
+  {
+    "path": "crates/runtime/src/shipping/tests/providers.rs",
+    "bytes": 3420,
+    "sha256": "e8c07914816e47b9ce5db8990f1914708c124a196af90570bcb9b3709550c7ef",
+    "git_blob": "b87361d5195c6a9ea9f18e05c4b37d1d69ce893f"
+  },
+  {
+    "path": "crates/runtime/src/shipping/wire.rs",
+    "bytes": 4096,
+    "sha256": "928d1d4a9b704f161b5570639c21ee2b56d211d7c8f2dcaed932e3a3af237630",
+    "git_blob": "e0af4fcaff33a705963ae923efe67a20ec401df1"
+  },
+  {
+    "path": "crates/runtime/src/startup.rs",
+    "bytes": 6204,
+    "sha256": "2d09999d62983f02cb6b7b1ab7ba3a737aca548896c5fea4e8f206c2fa2b59db",
+    "git_blob": "05a7055a4c38d886c192e88d17840d7629b156cd"
+  },
+  {
+    "path": "crates/runtime/src/tests.rs",
+    "bytes": 23875,
+    "sha256": "d6aa7fe4a5d6e3865c27380ee026947ba300ec49d09b8fcf71f02515aece9181",
+    "git_blob": "e50e3eb15809bb84754acf6f200ad57afd1f01aa"
+  },
+  {
+    "path": "crates/runtime/src/tests/browser.rs",
+    "bytes": 16281,
+    "sha256": "42ff2a8c3e8915a46c325ff4eb48797495de9d6be814f661717bea1b8f40624c",
+    "git_blob": "620bf41835be87c790fb05cb03eb0624dd056a9f"
+  },
+  {
+    "path": "crates/runtime/src/tests/browser/contract.rs",
+    "bytes": 3686,
+    "sha256": "f40d22522c6b1ae4bb1d0df184fd5ed294c9984a9ae7b59781e1b130ad849fe2",
+    "git_blob": "43ef25813e5248ea01d9a66a1ffc45a3ee65c4dc"
+  },
+  {
+    "path": "crates/runtime/src/tests/browser/contract/harness.rs",
+    "bytes": 7790,
+    "sha256": "a29c5c03ad5c1a608fe6727f68a53fe4e81c5624562c6d9c9ee214befecb3079",
+    "git_blob": "0d6bcf91a3d5bf560640cbf5794aac85d2e3b1e8"
+  },
+  {
+    "path": "crates/runtime/src/tests/service.rs",
+    "bytes": 11146,
+    "sha256": "14d47a12e7c8e80267cbb5290581547f457c6e45c5f36c43e6e367e4287a0b0a",
+    "git_blob": "5a77999c22eec73ad94a22caa60b229f752f0db8"
+  },
+  {
+    "path": "crates/runtime/src/tests/service/settings_operator.rs",
+    "bytes": 6694,
+    "sha256": "6ee62d985cb6c143937ced883b06b2c0934f492c3a8eb8853e83d71254520f70",
+    "git_blob": "f3a8d70500edba60083fd49280d2076cce1c49a5"
+  },
+  {
+    "path": "crates/runtime/src/tests/settings.rs",
+    "bytes": 3159,
+    "sha256": "2173b20cbb7df576f732ff04b0e222ffc99321b63bdf9a15c159329402cccb60",
+    "git_blob": "7b867d75d5018fa908f09cec6ffce20d913e876d"
+  },
+  {
+    "path": "crates/runtime/src/tests/stream.rs",
+    "bytes": 2902,
+    "sha256": "1768559c0ce1f6704efc038ba779436d6329be97b41ba74bb4a174b1d354e346",
+    "git_blob": "ed742bccefb5718d47f3f6e8c207ab10725f3079"
+  },
+  {
+    "path": "crates/runtime/src/tests/tls.rs",
+    "bytes": 5299,
+    "sha256": "154a9b4a43f21673d5c69f4d6c93fe0e1c338f0ffa3ede0244096519207c3065",
+    "git_blob": "b647e00310275ff696353203dd75085d0ff95084"
+  },
+  {
+    "path": "crates/runtime/src/tests/tls/dispatch.rs",
+    "bytes": 5692,
+    "sha256": "42a335960ce0245f3e3374408d1b686be1be98239c074210abf16ff0b3c97b2d",
+    "git_blob": "55a285ec950d3a22137f0ee1cb81f8f27993355d"
+  },
+  {
+    "path": "crates/runtime/src/tests/tls/observation.rs",
+    "bytes": 1449,
+    "sha256": "f1f4639f63df149ae850282e89c6bd731c20f14c05eaddbe6805535791a281ff",
+    "git_blob": "d499286bf1d1abc70ae13e0e1e06d8af7bd181f4"
+  },
+  {
+    "path": "crates/runtime/src/tls.rs",
+    "bytes": 6623,
+    "sha256": "dd888f72318390c30cf01c77565b01555a965348d586c767ccc255d10a9c84db",
+    "git_blob": "d972b23d12f6b6e33918824fd1cc408e8d4b4c81"
+  },
+  {
+    "path": "crates/runtime/tests/native_process.rs",
+    "bytes": 11801,
+    "sha256": "205eb6559c66cc88107192ffaaa33a37e4609f25eb09239d104a69cf8a52bfd4",
+    "git_blob": "5fe84b010c4796c548e390777a0168e0935d103f"
+  }
+]

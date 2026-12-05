@@ -1,0 +1,50 @@
+[package]
+name = "humanymous-cli"
+description = "Humanymous command-line interface"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "INTEGRATION.md"
+publish = ["crates-io"]
+autobins = false
+
+[features]
+service-pilot = []
+runtime-service = ["humanymous-runtime/gateway", "humanymous-runtime/authority", "dep:tokio", "dep:zeroize"]
+ip-intel = ["humanymous-runtime/network", "dep:ureq"]
+runtime-service-pilot = ["runtime-service", "humanymous-runtime/credential-pilot", "humanymous-runtime/audit"]
+
+[[bin]]
+name = "humanymous"
+path = "src/main.rs"
+
+[[bin]]
+name = "humanymous-service-fixture"
+path = "src/bin/service_fixture.rs"
+required-features = ["service-pilot"]
+
+[dependencies]
+sha2.workspace = true
+humanymous-runtime = { workspace = true, features = ["native-security"] }
+ed25519-dalek.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "net", "sync", "time", "signal"], optional = true }
+zeroize = { workspace = true, optional = true }
+ureq = { version = "=3.5.2", optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-service = "=0.8.1"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+humanymous-platform = { workspace = true, features = ["testing"] }
+
+[target.'cfg(windows)'.dev-dependencies]
+windows-permissions = "=0.2.4"
+junction = { version = "=2.1.0", default-features = false }

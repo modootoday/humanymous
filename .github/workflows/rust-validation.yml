@@ -1,0 +1,546 @@
+# Authored workflow; canon: .spec/sot/delivery.sot.md
+name: CI / Rust
+'on':
+  workflow_call: null
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  CARGO_BUILD_JOBS: '1'
+  CARGO_INCREMENTAL: '0'
+  DOCKER_BUILD_RECORD_UPLOAD: 'false'
+  HUMANYMOUS_CARGO_TIMINGS: '1'
+# Only checksum-verified public .crate archives may use the bounded cache pilot.
+# Compiled artifacts, Cargo index/Git state and all raw evidence remain excluded.
+# Two heavy lanes after policy. Failed checks remain failed while their lane
+# continues collecting independent results; cancellation stops both lanes.
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - name: Restore public crate archives (optional)
+      id: public_crates_restore
+      if: ${{ github.repository == 'modootoday/humanymous' && hashFiles('Cargo.lock') != '' }}
+      continue-on-error: true
+      uses: actions/cache/restore@9255dc7a253b0ccc959486e2bca901246202afeb
+      with:
+        path: ~/.cargo/registry/cache/index.crates.io-*/*.crate
+        key: public-crates-v1-${{ runner.os }}-${{ runner.arch }}-rust1.99.1-${{ hashFiles('Cargo.lock') }}
+        enableCrossOsArchive: false
+        fail-on-cache-miss: false
+        lookup-only: false
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo test --locked --manifest-path scripts/ci/delivery/Cargo.toml
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- policy
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- action-pins
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - run: 'go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.11
+
+        "$(go env GOPATH)/bin/actionlint" -shellcheck=""'
+    - name: Verify public archive checksums and free quota
+      id: public_crates_plan
+      run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- archive-cache
+      env:
+        GH_TOKEN: ${{ github.token }}
+        HUMANYMOUS_ARCHIVE_CACHE_HIT: ${{ steps.public_crates_restore.outputs.cache-hit }}
+    - name: Save verified public crate archives (optional)
+      id: public_crates_save
+      if: ${{ success() && github.repository == 'modootoday/humanymous' && github.event_name == 'push' && (github.ref == 'refs/heads/codex/rust' || github.ref == 'refs/heads/main') && steps.public_crates_plan.outputs.save_allowed == 'true' && steps.public_crates_restore.outputs.cache-hit != 'true' }}
+      continue-on-error: true
+      uses: actions/cache/save@9255dc7a253b0ccc959486e2bca901246202afeb
+      with:
+        path: ${{ steps.public_crates_plan.outputs.archive_paths }}
+        key: public-crates-v1-${{ runner.os }}-${{ runner.arch }}-rust1.99.1-${{ hashFiles('Cargo.lock') }}
+        enableCrossOsArchive: false
+  native:
+    needs: policy
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - name: Configure Windows native build tools
+      if: runner.os == 'Windows'
+      run: cargo run --manifest-path scripts/ci/cef-pilot/Cargo.toml --locked -- --configure-toolchain
+    - id: native_build
+      run: cargo build --workspace --all-targets --locked
+    - name: Execute maintenance process and storage component tests
+      if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+      run: cargo run --locked -p humanymous-delivery -- component maintenance
+    - name: Execute independent runtime library and process harnesses
+      if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+      run: cargo run --locked -p humanymous-delivery -- component runtime
+    - name: Execute five owned TLS and H2 capture cases
+      if: ${{ !cancelled() && steps.native_build.outcome == 'success' && runner.os == 'Linux' }}
+      run: cargo run --locked -p humanymous-delivery -- component capture
+    - name: Verify generated C11 and C++11 header layouts
+      if: ${{ !cancelled() && steps.native_build.outcome == 'success' && runner.os == 'Linux' }}
+      run: cargo run --locked -p humanymous-delivery -- component header
+    - name: Execute provisioned Windows CEF component cases
+      if: ${{ !cancelled() && steps.native_build.outcome == 'success' && runner.os == 'Windows' }}
+      run: cargo run --locked --manifest-path scripts/ci/cef-pilot/Cargo.toml -- target/cef-native-evidence
+    - name: Execute declared ignored native pilots
+      if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+      run: cargo run --locked -p humanymous-delivery -- component pilots
+    - name: Execute every workspace harness through the native Rust actor
+      if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
+      run: cargo run --locked -p humanymous-delivery -- probe ${{ matrix.os == 'windows-2025' && 'windows' || matrix.os == 'macos-15' && 'macos' || 'linux' }} ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+    - name: Preserve native workspace accounting
+      if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.native_build.outcome == 'success' }}
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: native-workspace-${{ matrix.os }}-${{ github.sha }}
+        path: target/runner-probe/report.json
+        if-no-files-found: error
+        retention-days: 1
+    - run: cargo build --workspace --bins --release --locked
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- pilot native
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- native-artifacts
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: startsWith(github.ref, 'refs/tags/v')
+      with:
+        name: native-binaries-${{ matrix.os }}-${{ github.sha }}
+        path: target/delivery-artifacts/
+        if-no-files-found: error
+        retention-days: 1
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: native-${{ matrix.os }}-${{ github.sha }}
+        retention-days: 1
+        path: target/delivery-evidence/
+        if-no-files-found: error
+      if: always() && startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        os:
+        - ubuntu-24.04
+        - macos-15
+        - windows-2025
+  msrv:
+    needs: policy
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo build --workspace --all-targets --locked
+    - run: cargo test --workspace --all-targets --locked
+    - name: Project audit records into the digest-pinned ClickHouse server in Docker
+      run: cargo test --locked -p humanymous-runtime --features audit --test audit-clickhouse-live -- --ignored
+    - name: Execute B02 certificate source, ACME issuer and development certificate units
+      run: cargo test --locked -p humanymous-runtime --features acme,dev-self-signed --lib gateway::tls
+    - name: Issue a certificate from the pinned Pebble test CA over TLS-ALPN-01
+      run: cargo test --locked -p humanymous-runtime --features acme --test gateway-acme-pebble -- --ignored --test-threads=1
+    - run: cargo test --manifest-path scripts/ci/docs-review/Cargo.toml --locked
+    - run: cargo test --manifest-path scripts/ci/delivery/Cargo.toml --locked
+  quality:
+    needs: [policy, msrv]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+        components: rustfmt, clippy
+    - run: cargo fmt --all -- --check
+    - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+    - name: Lint the live ClickHouse projection test target
+      run: cargo clippy --locked -p humanymous-runtime --features audit --test audit-clickhouse-live -- -D warnings
+    - name: Lint the B02 ACME issuer and development certificate features
+      run: cargo clippy --locked -p humanymous-runtime --features acme,dev-self-signed --all-targets -- -D warnings
+    - run: cargo fmt --manifest-path scripts/ci/docs-review/Cargo.toml -- --check
+    - run: cargo clippy --manifest-path scripts/ci/docs-review/Cargo.toml --all-targets --locked -- -D
+        warnings
+    - run: cargo test --manifest-path scripts/ci/docs-review/Cargo.toml --locked
+    - run: cargo fmt --manifest-path scripts/ci/delivery/Cargo.toml -- --check
+    - run: cargo clippy --manifest-path scripts/ci/delivery/Cargo.toml --all-targets --locked -- -D warnings
+  browser:
+    needs: [policy, docker]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      merge-signal: ${{ steps.merge_signal.outputs.signal }}
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+        targets: wasm32-unknown-unknown
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - run: cargo build --locked --target wasm32-unknown-unknown -p humanymous-collector --release
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- pilot browser
+    - name: Classify the browser pilot for merge readiness
+      id: merge_signal
+      if: always()
+      run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- merge-signal browser
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: browser-linux-${{ github.sha }}
+        retention-days: 1
+        path: target/delivery-evidence/
+        if-no-files-found: error
+      if: always() && startsWith(github.ref, 'refs/tags/v')
+  docker:
+    needs: policy
+    runs-on: ubuntu-24.04
+    outputs:
+      merge-signal: ${{ steps.merge_signal.outputs.signal }}
+    timeout-minutes: 75
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      with:
+        cache-binary: false
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- pilot docker
+    - name: Classify the docker pilot for merge readiness
+      id: merge_signal
+      if: always()
+      run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- merge-signal docker
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: docker-linux-${{ github.sha }}
+        retention-days: 1
+        path: target/delivery-evidence/
+        if-no-files-found: error
+      if: always() && startsWith(github.ref, 'refs/tags/v')
+  browser-product:
+    needs: [policy, browser]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- pilot browser-product
+  nginx:
+    needs: [policy, browser-product]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- nginx
+  rust-images:
+    needs: [policy, nginx]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      with:
+        cache-binary: false
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- image-candidates
+    - id: runtime_scan_prepare
+      run: cargo run --locked -p humanymous-delivery -- image-scan prepare
+    - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+      id: runtime_image_build
+      with:
+        context: .
+        file: build/rust/runtime-candidate.Dockerfile
+        build-args: |
+          HUMANYMOUS_SOURCE_REV=${{ github.sha }}
+          HUMANYMOUS_SOURCE_MANIFEST=${{ steps.runtime_scan_prepare.outputs.source-manifest-sha256 }}
+        push: false
+        load: true
+        tags: humanymous-runtime-candidate:validation
+    - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+      id: runtime_image_scan
+      with:
+        cache: 'false'
+        image-ref: humanymous-runtime-candidate:validation
+        version: v0.70.0
+        format: json
+        output: target/delivery-image-scan/trivy.json
+        list-all-pkgs: 'true'
+        scanners: vuln
+        exit-code: '1'
+        severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+        ignore-unfixed: false
+    - name: Verify nonempty binary inventory and exact image scan
+      if: ${{ !cancelled() && steps.runtime_image_build.outcome == 'success' }}
+      run: cargo run --locked -p humanymous-delivery -- image-scan verify
+      env:
+        HUMANYMOUS_TRIVY_OUTCOME: ${{ steps.runtime_image_scan.outcome }}
+  images:
+    needs: [policy, rust-images]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    # Shipping guard only. The Rust runtime candidate is built and Trivy-scanned
+    # by rust-images; the retired Go core/gate builders no longer exist here.
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- image-sources
+  packages:
+    needs: [policy, images]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- package
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: startsWith(github.ref, 'refs/tags/v')
+      with:
+        name: validated-crates-${{ github.sha }}
+        retention-days: 1
+        path: |
+          target/package/*.crate
+          target/delivery-crates/validated-archives.json
+        if-no-files-found: error
+  node:
+    needs: [policy, packages]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+      with:
+        node-version: '24'
+        package-manager-cache: false
+    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+      with:
+        bun-version: 1.3.14
+        no-cache: true
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - name: Execute actual Node and Bun host component groups
+      run: cargo run --locked -p humanymous-delivery -- component node-host
+    - name: Produce same-run native qualification receipt
+      run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- node-qualification
+    - name: Verify native package qualification and archive
+      if: ${{ !cancelled() }}
+      run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- node
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      if: always() && startsWith(github.ref, 'refs/tags/v')
+      with:
+        name: node-native-${{ github.sha }}
+        retention-days: 1
+        path: |
+          target/node-native/
+          target/delivery-node/
+          adapters/node/native/provenance.json
+        if-no-files-found: error
+  dotnet:
+    needs: [policy]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - name: Fetch the SHA-512-pinned .NET SDK and execute the hosted provider in a transient systemd scope
+      if: runner.os == 'Linux'
+      run: cargo run --locked -p humanymous-delivery -- component dotnet-host
+    - name: Fetch the SHA-512-pinned .NET SDK and execute the .NET package matrix (JIT and NativeAOT, source and packed) in a transient systemd scope
+      if: runner.os == 'Linux'
+      run: cargo run --locked -p humanymous-delivery -- component dotnet-package
+    - name: Prove secondary-logon std-handle delivery to the NoProfile standard-user actor (SoT N1)
+      if: runner.os == 'Windows'
+      run: cargo run --locked -p humanymous-delivery -- component dotnet-stdio
+    - name: Fetch the SHA-512-pinned win-x64 .NET SDK and execute the hosted provider through the NoProfile standard-user actor runner child (SoT N3/N4)
+      if: runner.os == 'Windows'
+      run: cargo run --locked -p humanymous-delivery -- component dotnet-host
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+        - ubuntu-24.04
+        - windows-2025
+  advisories:
+    needs: [policy, node]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo install cargo-audit --version 0.22.2 --locked
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- audit-closure
+    - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+      with:
+        cache: 'false'
+        scan-type: fs
+        scan-ref: .
+        exit-code: '1'
+        severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+        ignore-unfixed: false
+        skip-dirs: .git,.spec.local,target,scripts/ci/docs-review/target
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: advisories-${{ github.sha }}
+        retention-days: 1
+        path: target/delivery-evidence/
+        if-no-files-found: error
+      if: always() && startsWith(github.ref, 'refs/tags/v')
+  documentation:
+    needs: [policy, quality]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo run --locked --manifest-path scripts/ci/docs-review/Cargo.toml -- .
+  pages:
+    needs: [policy, documentation]
+    if: ${{ !cancelled() && needs.policy.result == 'success' }}
+    uses: ./.github/workflows/pages-build.yml
+  # Merge readiness (issue #16 option 1): the required check for pull requests.
+  # Release readiness stays with `ready` below.
+  merge-ready:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- merge-ready
+      env:
+        NEEDS_JSON: ${{ toJSON(needs) }}
+    if: always()
+    needs:
+    - policy
+    - native
+    - msrv
+    - quality
+    - nginx
+    - images
+    - packages
+    - node
+    - dotnet
+    - advisories
+    - documentation
+    - docker
+    - browser
+  ready:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        persist-credentials: false
+        fetch-depth: 1
+    - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+      with:
+        toolchain: 1.99.1
+    - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- jobs
+      env:
+        NEEDS_JSON: ${{ toJSON(needs) }}
+    if: always()
+    needs:
+    - policy
+    - native
+    - msrv
+    - quality
+    - browser
+    - browser-product
+    - nginx
+    - rust-images
+    - docker
+    - images
+    - packages
+    - node
+    - dotnet
+    - advisories
+    - documentation
+    - pages

@@ -1,0 +1,29 @@
+{
+  "schema": "humanymous.native-mobile-binding-contract/1",
+  "abiEntrypoint": "humanymous_native_abi_v1",
+  "abiVersion": {
+    "major": 1,
+    "minor": 0,
+    "structSize": 16
+  },
+  "commandBytes": 88,
+  "responseBytes": 48,
+  "validateEnvelopeOp": 8,
+  "targets": [
+    {
+      "id": "android-jni",
+      "surface": "mobile",
+      "attestation": "play_integrity",
+      "a11yNonBlockingRequired": true,
+      "realDeviceQualified": false
+    },
+    {
+      "id": "ios-xcframework",
+      "surface": "mobile",
+      "attestation": "app_attest",
+      "monotonicSignCountRequired": true,
+      "a11yNonBlockingRequired": true,
+      "realDeviceQualified": false
+    }
+  ]
+}

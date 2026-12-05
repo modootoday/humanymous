@@ -1,0 +1,14 @@
+[
+  {
+    "path": ".spec/plan/20261107002014-browser-ui.plan.md",
+    "line_sha256": "2b45eeed32d1a67bf668df7647bf6bcbd04a2cd1fadf465447cdd67f64afd5cf",
+    "category": "multilingual-fixture",
+    "reason": "Browser owner confirmed this English evidence prose contains literal Korean IME input/readback fixture values; preserve the exact recorded bytes."
+  },
+  {
+    "path": ".spec/plan/20261107002014-browser-ui.plan.md",
+    "line_sha256": "9b8de9053380ed1f112cd484966873423758f8ac48fa772ab5266cff29a20e1d",
+    "category": "multilingual-fixture",
+    "reason": "Browser owner confirmed this English evidence prose contains literal Korean IME input/readback fixture values; preserve the exact recorded bytes."
+  }
+]

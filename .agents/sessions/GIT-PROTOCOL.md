@@ -40,12 +40,29 @@ not for the whole coding session. Typical pattern:
 2. `git status -sb` — understand *all* dirty files (other sessions may have written).
 3. Stage **only** paths belonging to your work (or explicitly agreed multi-lane batch).
 4. Do not stage secrets (`.env`, keys, provider OAuth, MCP tokens).
-5. Message: Conventional Commits (`feat:`, `fix:`, `docs:`, …) **plus mandatory**
-   `Co-Authored-By` provider trailer — see **`COMMIT-CONVENTION.md`**.
-6. Create the commit via `git-coord commit -Provider <…> -Subject "…"` (not bare
-   `git commit -m` without trailers).
+5. Message: Conventional Commits (`feat:`, `fix:`, `docs:`, …) with **no** vendor
+   `Co-authored-by` trailer — see **`COMMIT-CONVENTION.md`**.
+6. Create the commit via `git-coord commit -Provider <…> -Subject "…"`; it checks
+   the subject and adds no trailer.
 7. Prefer **one logical commit per lane batch**; avoid mega-commits that mix `docs` +
    detection freeze breaks.
+
+When another lane already has staged entries, never commit the whole shared
+index or unstage its work. After claiming git-ops, stage only your paths and use
+the attributed wrapper's path-scoped commit (invoke in PowerShell so the array
+is preserved):
+
+```powershell
+& ./scripts/agents/git-coord.ps1 commit -Provider codex `
+  -Subject 'refactor(audit): preserve canonical hashes' `
+  -OnlyPaths @('crates/audit', 'Cargo.toml', 'Cargo.lock')
+```
+
+OnlyPaths accepts repository-relative literal file/directory paths, uses
+`git commit --only`, and leaves other staged paths intact. It does not waive the
+global mutex, ownership checks or required attribution. Without OnlyPaths the
+wrapper keeps its original whole-index behavior; use that only when every
+staged path belongs to the same agreed transaction.
 
 ## Pre-push checklist
 
@@ -53,6 +70,9 @@ not for the whole coding session. Typical pattern:
 2. `git fetch` then if behind: rebase/merge **under git-ops** (never parallel).
 3. Push once; on rejection, stop — re-fetch, do not force.
 4. Release `git-ops` immediately after success or failure (leave note on failure).
+5. Pull-request flow (`sot:root/common-automation-rules` C1): push a
+   `<provider>/<slug>` topic branch and open a pull request into `codex/rust`.
+   Do not push `codex/rust` or `main` directly; the owner merges.
 
 ## Parallel coding vs serial git
 

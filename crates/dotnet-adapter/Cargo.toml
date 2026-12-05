@@ -1,0 +1,28 @@
+[package]
+name = "humanymous-adapter-dotnet"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+include = ["src/**", "Cargo.toml", "INTEGRATION.md"]
+
+[dependencies]
+humanymous-runtime = { workspace = true, features = ["authority"] }
+humanymous-adapter-framework = { path = "../framework-adapter" }
+humanymous-core.workspace = true
+humanymous-native-abi = { path = "../native-abi" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+humanymous-runtime = { workspace = true, features = ["audit", "native-security", "test-authority"] }
+humanymous-core.workspace = true
+humanymous-platform = { workspace = true, features = ["testing", "windows-object"] }
+sha2.workspace = true
+hex.workspace = true
+
+[lints]
+workspace = true

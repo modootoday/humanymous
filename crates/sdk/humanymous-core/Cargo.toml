@@ -1,0 +1,49 @@
+[package]
+name = "humanymous-core"
+description = "Humanymous security contracts and pure automation-resistance engines"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+readme = "README.md"
+publish = ["crates-io"]
+
+[features]
+default = []
+# Explicit qualification targets; this grants no runtime authority.
+qualification = []
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+time.workspace = true
+sha2.workspace = true
+hex.workspace = true
+hmac.workspace = true
+base64.workspace = true
+subtle.workspace = true
+zeroize.workspace = true
+png.workspace = true
+wasmparser.workspace = true
+
+[dev-dependencies]
+humanymous-platform = { workspace = true, features = ["testing"] }
+
+# Offline bootstrap trainer shell (legacy cmd/ml-train); no deploy authority.
+[[bin]]
+name = "ml-train"
+path = "src/bin/ml_train.rs"
+
+# Offline retrain/promotion-gate shell (legacy cmd/mlcorrect-train); no deploy authority.
+[[bin]]
+name = "mlcorrect-train"
+path = "src/bin/mlcorrect_train.rs"
+
+[[example]]
+name = "integrity_canonical_performance"
+path = "examples/integrity_canonical_performance.rs"
+required-features = ["qualification"]
+
+[lints]
+workspace = true
