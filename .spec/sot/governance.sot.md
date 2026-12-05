@@ -107,12 +107,16 @@ Canon: [[sot:root/unattended-operation]] (U3, U9),
     `scripts/ci/human-gated-paths.json`. Merged automatically once required
     checks pass (`Public surface`, `Secret scan`, `validate / policy`,
     `validate / quality`, `validate / msrv`).
-  - **A1 (Human-gated PR — `needs-human`)**: any PR touching a path listed in
-    `scripts/ci/human-gated-paths.json` (workflows, rulesets, settings, labels,
-    Dependabot, CODEOWNERS, `Cargo.lock`, toolchain, Go sources, scoring/signals,
-    audit/gateway control, standards docs, `SECURITY.md`, hooks, and governance
-    SoTs). The `Merge gate` workflow disables auto-merge and adds `needs-human`;
-    the owner reviews and merges.
+  - **A1 (Human-gated PR — `needs-human`)**: any PR touching the minimal
+    security floor in `scripts/ci/human-gated-paths.json` (`.github/workflows/`,
+    `.github/rulesets/`, `.github/settings/`, `.github/CODEOWNERS`,
+    `crates/sdk/humanymous-core/src/{scoring,signals}/`,
+    `crates/sdk/humanymous-runtime/src/{audit,gateway/control}/`,
+    `scripts/agents/hooks/`, `SECURITY.md`, `human-gated-paths.json`, and
+    `merge_gate.rs`). The `Merge gate` workflow disables auto-merge and adds
+    `needs-human`; the owner reviews and merges. All other PRs (routine Rust
+    implementation, adapters, `Cargo.lock`, docs, SoTs) auto-merge once the
+    five required CI checks pass.
   - **A2 (Owner-only — `needs-owner`)**: detection-freeze/scoring changes,
     applying GitHub rulesets/settings/labels/secrets/environments, external
     registry ownership and OIDC Trusted Publisher bootstrap (Issue #62), real
