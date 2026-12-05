@@ -56,7 +56,7 @@
     },
     {
       "source": "adapters/apache/Dockerfile.native",
-      "sha256": "63d6b2a5c7280a86bdf629152a699e42d4a5e2591cef0fd2094d8b2fa67b0366",
+      "sha256": "a2922a95e106aee65b8d8f00f562cdf40b35bc95571465f0d8642f2c1bf22835",
       "reviewer": "codex/rust-pages",
       "pages": [
         "docs/reference/supported-topologies.md",

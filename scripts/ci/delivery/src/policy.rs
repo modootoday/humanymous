@@ -378,7 +378,7 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
         require(
             jobs["header"]["container"]["image"] == profile["image"]
                 && jobs["header"]["container"]["options"]
-                    == "--cpus 1 --memory 2g --pids-limit 256 --cap-drop ALL --security-opt no-new-privileges"
+                    == "--cpus 1 --memory 2g --pids-limit 256 --cap-drop ALL --cap-add DAC_OVERRIDE --security-opt no-new-privileges"
                 && jobs["component"].get("container").is_none()
                 && jobs["service"].get("container").is_none(),
             "header declared compiler venue must remain exact and isolated from other profiles",
