@@ -26,6 +26,7 @@ pub mod http;
 pub mod inject;
 #[cfg(feature = "hosted-pilot")]
 pub mod lab_h2_measure;
+pub mod local_demo;
 pub mod logging;
 pub mod management;
 pub mod model_admission;
