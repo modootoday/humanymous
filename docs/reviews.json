@@ -2,6 +2,16 @@
   "schema": 1,
   "reviews": [
     {
+      "source": ".github/workflows/component-validation.yml",
+      "sha256": "0d50aaa6760b670d5ceb638c6307553d0f4dc644632917b7c31179a083b5e26c",
+      "reviewer": "gemini agent review 2026-12-05 (Antigravity session; owner sample pending)",
+      "notes": "Closed Native FFI 3-Tier surface gate (humanymous-delivery -- native-surface) validating adapters/native/pilot-contract.json, Tier 1 ABI tests, release cdylib digest, and Tier 3 receipt verifier.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
+      ]
+    },
+    {
       "source": "adapters/apache/.env.example",
       "sha256": "7a160c236e80601cd6447ba06106758402ba4aebf0ed0dc39eda32e07057436a",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
@@ -12636,6 +12646,46 @@
       "pages": [
         "docs/concepts/how-gate-sees-a-request.md",
         "docs/explanation/detection-engine-internals.md"
+      ]
+    },
+    {
+      "source": "scripts/ci/delivery/src/main.rs",
+      "sha256": "312aae57aa2b0c3fb8508d6a8a1a23dc0ab736f78e0a4f47f68f0405b26301db",
+      "reviewer": "gemini agent review 2026-12-05 (Antigravity session; owner sample pending)",
+      "notes": "Closed Native FFI 3-Tier surface gate (humanymous-delivery -- native-surface) validating adapters/native/pilot-contract.json, Tier 1 ABI tests, release cdylib digest, and Tier 3 receipt verifier.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
+      ]
+    },
+    {
+      "source": "scripts/ci/delivery/src/native_surface.rs",
+      "sha256": "489d025e9ac08bd4645592c2dc9ee34d7f6f84bbe1f0eef853e7a08bfdfa7f30",
+      "reviewer": "gemini agent review 2026-12-05 (Antigravity session; owner sample pending)",
+      "notes": "Closed Native FFI 3-Tier surface gate (humanymous-delivery -- native-surface) validating adapters/native/pilot-contract.json, Tier 1 ABI tests, release cdylib digest, and Tier 3 receipt verifier.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
+      ]
+    },
+    {
+      "source": "scripts/ci/delivery/src/policy.rs",
+      "sha256": "d1991c0462b1ce02c7d83105dc267b901f993004a51357bf30f7a6b5e0a87547",
+      "reviewer": "gemini agent review 2026-12-05 (Antigravity session; owner sample pending)",
+      "notes": "Closed Native FFI 3-Tier surface gate (humanymous-delivery -- native-surface) validating adapters/native/pilot-contract.json, Tier 1 ABI tests, release cdylib digest, and Tier 3 receipt verifier.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
+      ]
+    },
+    {
+      "source": "scripts/ci/workflows.json",
+      "sha256": "c9b687235711d8cb7c129e61415f8a5159464e63af31dba376e719dc389c40e3",
+      "reviewer": "gemini agent review 2026-12-05 (Antigravity session; owner sample pending)",
+      "notes": "Closed Native FFI 3-Tier surface gate (humanymous-delivery -- native-surface) validating adapters/native/pilot-contract.json, Tier 1 ABI tests, release cdylib digest, and Tier 3 receipt verifier.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
       ]
     },
     {

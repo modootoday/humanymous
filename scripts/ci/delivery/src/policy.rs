@@ -311,16 +311,33 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
                 && input["type"] == "choice"
                 && input["default"] == "capture"
                 && input["required"] == true
-                && input["options"] == json!(["capture", "header", "archive", "service"])
-                && jobs.len() == 4
+                && input["options"]
+                    == json!(["capture", "header", "archive", "service", "native-surface"])
+                && jobs.len() == 5
                 && jobs["component"]["needs"] == "preflight"
                 && jobs["component"]["if"]
-                    == "${{ inputs.component != 'service' && inputs.component != 'header' && (github.event_name != 'push' || (github.ref != 'refs/heads/codex/service-component-validation' && github.ref != 'refs/heads/codex/header-component-validation')) }}"
+                    == "${{ inputs.component != 'service' && inputs.component != 'header' && inputs.component != 'native-surface' && (github.event_name != 'push' || (github.ref != 'refs/heads/codex/service-component-validation' && github.ref != 'refs/heads/codex/header-component-validation')) }}"
                 && jobs["component"].get("continue-on-error").is_none()
                 && jobs["preflight"]["timeout-minutes"] == 25
                 && jobs["component"]["timeout-minutes"] == 35
                 && jobs["component"]["env"]["HUMANYMOUS_NATIVE_COMPONENT"]
-                    == "${{ inputs.component || (github.ref == 'refs/heads/codex/native-artifact-validation' && 'archive') || 'capture' }}",
+                    == "${{ inputs.component || (github.ref == 'refs/heads/codex/native-artifact-validation' && 'archive') || 'capture' }}"
+                && jobs["native-surface"]["needs"] == "preflight"
+                && jobs["native-surface"]["if"] == "${{ inputs.component == 'native-surface' }}"
+                && jobs["native-surface"]["timeout-minutes"] == 35
+                && jobs["native-surface"]["strategy"]["fail-fast"] == false
+                && jobs["native-surface"]["strategy"]["matrix"]["os"]
+                    == json!(["ubuntu-24.04", "windows-2025", "macos-15"])
+                && jobs["native-surface"]["steps"]
+                    .as_array()
+                    .is_some_and(|steps| {
+                        steps.iter().any(|step| {
+                            step["run"]
+                                == "cargo run --locked -p humanymous-delivery -- native-surface"
+                                && step.get("if").is_none()
+                                && step.get("continue-on-error").is_none()
+                        })
+                    }),
             "native caller must retain closed targets and bounded preflight",
         )?;
         for job in ["preflight", "component", "service", "header"] {

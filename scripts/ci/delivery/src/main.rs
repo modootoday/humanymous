@@ -17,6 +17,7 @@ mod merge_gate;
 mod merge_ready;
 mod metrics;
 mod mount_probe;
+mod native_surface;
 mod nginx;
 mod notices;
 mod package;
@@ -116,6 +117,7 @@ fn run() -> Result<()> {
         "facade-profile" => facade_profile::check(&args[1..]),
         "component" => components::run(&root, argument(1)?),
         "native-component" => components::native(&root, argument(1)?),
+        "native-surface" => native_surface::run(&root),
         "dotnet-host-local" => components::dotnet_host::local(&root, &args[1..]),
         "action-pins" => policy::pins(&root),
         "commit-trailers" => trailers::check(&root, argument(1)?),
