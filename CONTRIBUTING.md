@@ -1,109 +1,77 @@
 # Contributing to humanymous
 
-Thanks for your interest in improving humanymous — a defensive, reference-build
-bot-detection engine and reverse-proxy enforcement layer (Gate). This guide covers
-how to build and test locally, what a pull request must pass, our commit convention,
-and the one policy that surprises most first-time contributors: **detection weights and
-thresholds are frozen upstream**.
+Thanks for your interest in improving humanymous — a defensive, Apache-2.0 Rust reference implementation for browser-automation detection, reverse-proxy enforcement (Gate), native FFI/framework adapters, and tamper-evident audit. This guide covers how to build and test locally, what a pull request must pass, our commit convention, and one policy that surprises most first-time contributors: **detection weights and thresholds are frozen upstream**.
 
 By participating you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md).
-Security vulnerabilities must **not** be filed as normal issues or PRs — follow
-[SECURITY.md](SECURITY.md) instead (private disclosure).
+Security vulnerabilities must **not** be filed as normal issues or PRs — follow [SECURITY.md](SECURITY.md) instead (private disclosure).
 
 ---
 
 ## Prerequisites
 
-- **Go 1.25+** (the module targets `go 1.25`; CI builds on `1.25`).
-- **Docker** with the Compose plugin (`docker compose`) — for the local detector-vs-bots
-  lab and the Gate conformance suite.
-- **Git Bash** if you are on Windows: the `Makefile` uses POSIX syntax and forward
-  slashes. `make` is not required — every target maps to a plain command you can run
-  directly (shown below).
+- **Rust 1.99.1 (edition 2024)** with `rustfmt`, `clippy`, and the `wasm32-unknown-unknown` target (`rustup target add wasm32-unknown-unknown`).
+- **Docker** (Docker Engine or Docker Desktop) — required for authoritative isolated end-to-end, browser-component, and adapter validation.
 
 ---
 
 ## Build and test locally
 
-Clone, then build and test the whole module:
+Clone the repository and run the locked Rust checks:
 
 ```bash
 git clone https://github.com/modootoday/humanymous.git
 cd humanymous
 
-# 1. Build everything (server, Gate, report, and packages)
-go build ./...
+# 1. Format and lint the workspace
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
 
-# 2. Run the unit tests (all packages)
-go test ./...
-#   with the race detector:
-go test -race ./...
+# 2. Run scoped or full workspace unit tests
+cargo test --workspace --all-targets --locked
 
-# 3. Build the browser (WASM) detection engine — only compiles under GOOS=js,
-#    so a plain `go build ./...` will NOT catch a break here. Always run it.
-GOOS=js GOARCH=wasm go build -o web/detector.wasm ./cmd/wasm/
+# 3. Build the browser WebAssembly collector (wasm32-unknown-unknown)
+cargo build --locked -p humanymous-collector --target wasm32-unknown-unknown --release
 
-# 4. Bring up the Docker detector-vs-bots lab (engine + origin + Gate)
-docker compose -f deployments/compose.yaml up -d --build core origin gate
+# 4. Run delivery policy and documentation review gates
+cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- policy
+cargo test --locked --manifest-path scripts/ci/delivery/Cargo.toml
+cargo test --locked --manifest-path scripts/ci/docs-review/Cargo.toml
 ```
 
-Equivalent `make` targets (run under Git Bash): `make build`, `make test`, `make race`,
-`make wasm`, `make up`.
+### Authoritative Docker validation
 
-### Local validation targets
-
-Before opening a PR, run the same checks CI runs, locally:
+Network-layer detection (TLS/HTTP-2 fingerprinting, cross-subnet correlation, origin isolation) and real-browser collector execution cannot be proven over host loopback. Run the isolated Docker pilots via the Rust delivery runner:
 
 | Target | Command | What it validates |
 |---|---|---|
-| `make attack` | `docker compose -f deployments/compose.yaml run --rm bots` | The automation catalog (bots) is run against the engine — all must be blocked, no false positives. |
-| `make gate-e2e` | `docker compose -f deployments/compose.yaml run --rm gate-e2e` | The Gate reverse-proxy conformance suite (**34 checks**). |
-| `make swarm` | `docker compose -f deployments/compose.yaml --profile swarm up --build --abort-on-container-exit bot-swarm-a bot-swarm-b bot-swarm-c` | Multi-subnet cross-session correlation (one fingerprint over three real subnets) fires `l5.correlation.proxy_rotation`. |
+| Docker lab pilot | `cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- pilot docker` | Isolated multi-subnet lab, origin isolation, Gate enforcement, and attack catalog against an owned local deployment. |
+| Browser lab pilot | `cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- pilot browser` | Real browser collector execution and accessibility-preserving challenge checks. |
+| Native FFI surface gate | `cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- native-surface` | Tier 1 ABI boundary tests, release `cdylib` digest, and Tier 3 surface receipts. |
 
-The network-layer detection (TLS/HTTP-2 fingerprinting, cross-subnet correlation)
-**cannot** be exercised over loopback — it only fires across a real network boundary,
-which is why these run in Docker.
+All tests and red-team profiles target only your owned, isolated local deployment. Never aim bundled tools at third-party systems.
 
 ---
 
 ## What a pull request must pass
 
-Every PR runs two workflows. All checks must be green before review:
+Required checks on `main`:
 
-**`ci.yml`**
-- `go build ./...`
-- `go vet ./cmd/... ./internal/...`
-- `go test ./...`
-- **licence-index drift check** (`scripts/check-licenses.sh`) — every module compiled into
-  the shipped binaries must appear in the third-party licence index.
-- **WASM build + vet** under `GOOS=js GOARCH=wasm` (`./cmd/wasm/`, `./internal/detect/`).
-- **govulncheck** — reachability-aware scan for known-vulnerable dependencies.
-- **git-cliff changelog-config check** — validates `cliff.toml` (release notes are
-  generated from it).
-- **Docker `detector-vs-bots` integration gate** — builds the images (with Trivy
-  HIGH/CRITICAL image scans), runs the automated profiles against Core and asserts all are blocked
-  with no human-baseline denial, runs the Gate 34-check conformance, asserts the multi-subnet swarm emits
-  `proxy_rotation`, and stands up the feature overlays.
+- **`Public surface`** — scans landing ranges for prohibited terms and private artifact leakage.
+- **`Secret scan`** — runs checksum-verified `gitleaks` against the PR commit range.
+- **`validate / policy`** — verifies workflow authorization, LF line endings, and repository policy invariants.
+- **`validate / msrv`** — builds and tests the full Rust 1.99.1 workspace (`--locked`), ClickHouse live audit projection, ACME/Pebble TLS-ALPN-01 units, `humanymous-docs-review`, and `humanymous-delivery`.
+- **`validate / quality`** — enforces `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets --locked -- -D warnings` across the workspace, `docs-review`, and `delivery`.
 
-**`codeql.yml`**
-- **CodeQL** static analysis (SAST) for Go.
-
-Please make sure `go build ./...`, `go test ./...`, and the WASM build all pass locally
-before you push — they are the fastest checks and the most common cause of a red PR.
+Additional CI checks include **CodeQL (`analyze (rust)`)**, cross-OS native/adapter matrices (`ubuntu-24.04`, `macos-15`, `windows-2025`), and `firefox-component`.
 
 ---
 
 ## Commit and PR conventions
 
-- **Conventional Commits.** Commit subjects must follow the
-  [Conventional Commits](https://www.conventionalcommits.org/) format
-  (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, …). Release notes and the
-  changelog are **generated automatically** by git-cliff from these subjects, so a
-  non-conforming subject line degrades the changelog. Use a scope where it helps, e.g.
-  `feat(gate): …`, `fix(pass): …`.
-- **Keep PRs focused.** One logical change per PR. Update any docs affected by the change
-  in the same PR.
-- Fill in the pull-request template checklist.
+- **Conventional Commits.** Commit subjects must follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`, …) and stay at or under 72 characters.
+- **Attribution.** Do not add `Co-authored-by` trailers unless the email address uses `@users.noreply.github.com`.
+- **LF line endings.** Keep tracked source, docs, and manifest files in LF (never CRLF).
+- **Keep PRs focused.** One logical change per PR. Update affected documentation and `docs/reviews.json` digests when changing governed source files.
 
 ---
 
@@ -112,31 +80,10 @@ before you push — they are the fastest checks and the most common cause of a r
 > [!IMPORTANT]
 > **Detection weights, enforcement-rule thresholds, and verdict cut-offs are FROZEN upstream.** Do not change them in a PR — it will not be merged. Tune detection in a **fork**, or propose a **new signal** instead of re-weighting an existing one.
 
-The detection posture (signal weights, enforcement-rule thresholds, and verdict cut-offs) is
-**FROZEN upstream**. This is deliberate: the reference build's low-false-positive profile
-and the full bots-vs-engine catalog are validated against these exact values, and changing
-them silently would invalidate that evidence and the compliance documentation that cites
-the design.
+The detection posture in `crates/sdk/humanymous-core/src/scoring/` and `crates/sdk/humanymous-core/src/signals/` is frozen upstream so that evaluation evidence and accessibility/false-positive bounds remain reproducible.
 
-What this means for a contribution:
+## Accessibility and fail-closed invariants
 
-- **Do not** modify existing detection weights, thresholds, or verdict cut-offs in a PR to
-  this repository. Such PRs will not be merged.
-- **To tune detection for your own deployment, extend in a fork.** The weights and route
-  strictness are configuration/policy seams precisely so an operator can adjust them
-  without touching upstream — do that in your own build.
-- **To contribute detection improvements, propose a NEW signal** rather than re-weighting
-  an existing one. Open an issue describing the new signal (what it detects, its
-  false-positive profile, and which named detection stage owns it) so it can be discussed
-  and validated against the catalog before any code lands. New signals are welcome;
-  re-weighting the frozen ones is not.
-
-Bug fixes, new tests, documentation, tooling, performance work, and new signals that keep
-the existing catalog passing are all welcome. When in doubt, open an issue first.
-
----
-
-## Reporting security issues
-
-> [!CAUTION]
-> **Do not open a public issue or PR for a security vulnerability.** Follow the private disclosure process in [SECURITY.md](SECURITY.md).
+- **Never** gate Pass or Challenge flows on motor richness, pointer velocity, or interaction speed (`accessibility_active=1` and `MotorEvidence::Off` must remain non-blocking).
+- **Fail closed** whenever required security signals, credentials, or verification inputs are missing or malformed.
+- Keep security decisions in shared Rust authority crates; adapters translate lifecycle events without duplicating scoring or policy logic.

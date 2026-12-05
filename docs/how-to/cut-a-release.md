@@ -2,14 +2,15 @@
 layout: doc
 title: Review release readiness
 permalink: /how-to/cut-a-release.html
-reviewed: 2026-11-07
+reviewed: 2026-12-05
 ---
 # Review release readiness
 
 **Diátaxis quadrant:** How-to. **Audience:** release maintainers.
 
-The Rust replacement is not ready for final release. Do not publish a partial
-migration as the completed replacement or deploy these draft docs as that release.
+Before cutting a Rust release (starting from `0.1.0`), verify all shipping
+prerequisites. Do not publish an unqualified build or incomplete registry
+binding as a completed production release.
 
 Require exact-version locked builds and native pilots, full isolated Docker
 evaluation, browser/WASM checks, fresh dependency scans, package-content review

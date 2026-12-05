@@ -3,7 +3,7 @@ layout: doc
 title: humanymous documentation
 description: Scope, limits and implementation status of the humanymous reference project.
 permalink: /
-reviewed: 2026-11-07
+reviewed: 2026-12-05
 ---
 
 # humanymous documentation
@@ -12,17 +12,18 @@ reviewed: 2026-11-07
 
 humanymous explores how to raise the cost of automation using observations,
 request integrity, accessible challenges and accountable enforcement. It is an
-Apache-2.0 reference project. A coherent real browser operating at a person's
-pace can remain indistinguishable from legitimate use; no universal human or
-bot identification claim is made.
+Apache-2.0 **Rust (1.99.1, edition 2024)** reference project (`0.1.0`). A coherent
+real browser operating at a person's pace can remain indistinguishable from
+legitimate use; no universal human or bot identification claim is made.
 
-**This branch is undergoing a Rust migration.** A bounded loopback HTTP runtime,
-artifact-provisioning commands, native integration planning and browser-collection
-components are implemented. Full deployment combinations have not completed
-release qualification. Source builds and component pilots are available for an
-owned lab; they do not constitute a production installation.
-See [implementation status](reference/production-vs-reference.md) before using
-an old release or evaluating a new artifact.
+**The `main` branch ships the pure Rust workspace (`0.1.0`).** The legacy Go
+implementation has been retired. A bounded loopback HTTP runtime,
+artifact-provisioning commands, defense-only posture doctor, native FFI and
+framework adapters, and WebAssembly browser-collection components are implemented.
+Full deployment combinations remain subject to explicit release qualification;
+source builds and component pilots are for an owned lab and do not constitute a
+production installation. See [implementation status](reference/production-vs-reference.md)
+before evaluating or deploying any artifact.
 
 ## Choose a starting point
 

@@ -2,14 +2,14 @@
 layout: doc
 title: Reference directory
 permalink: /reference/
-reviewed: 2026-11-07
+reviewed: 2026-12-05
 ---
 # Reference directory
 
 **Diátaxis quadrant:** Reference. **Audience:** adopters and reviewers.
 
 Read [implementation status](production-vs-reference.md) before using any
-candidate artifact. The Rust system remains under migration.
+candidate artifact from the Rust `0.1.0` workspace.
 
 | Subject | Pages |
 | --- | --- |

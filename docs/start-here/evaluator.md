@@ -2,15 +2,15 @@
 layout: doc
 title: Evaluator guide
 permalink: /start-here/evaluator.html
-reviewed: 2026-11-07
+reviewed: 2026-12-05
 ---
 # Evaluator guide
 
 **Diátaxis quadrant:** How-to. **Audience:** technical reviewers and researchers.
 
-Assess one version and topology at a time. The Rust migration has no completed
-full-system qualification report. Historical Go measurements do not establish
-Rust parity or production suitability.
+Assess one version and topology at a time. The Rust `0.1.0` reference workspace
+has not completed a full-system production qualification report. Retired Go-era
+measurements do not establish current parity or production suitability.
 
 Ask for the artifact digest, configuration revision, source revision, observed
 capabilities and complete case ledger. Count attempts, allows, challenges,

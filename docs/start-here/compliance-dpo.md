@@ -2,14 +2,14 @@
 layout: doc
 title: Data-protection review guide
 permalink: /start-here/compliance-dpo.html
-reviewed: 2026-11-07
+reviewed: 2026-12-05
 ---
 # Data-protection review guide
 
 **Diátaxis quadrant:** How-to. **Audience:** privacy reviewers and service owners.
 
-A reference implementation is not a compliance certification. The Rust migration
-has not completed operational privacy or erasure qualification.
+A reference implementation is not a compliance certification. The Rust `0.1.0`
+reference workspace has not completed operational privacy or erasure qualification.
 
 Map each observation to its purpose, collection point, retention period, access
 role and deletion behavior. Distinguish durable security audit from optional
