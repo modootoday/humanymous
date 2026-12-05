@@ -1769,7 +1769,7 @@
     },
     {
       "source": "crates/attacker/src/lib.rs",
-      "sha256": "1a1f17012b85d5218d0a9ebe4c1f67499b2b9cf3f70076b80898db97d825546f",
+      "sha256": "6bf7a2af8b23cf87540c882530ad855f1df61830764997dad5481dc0012d6783",
       "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
       "notes": "Read complete composition and deterministic engine replay test. All scheduled catalog cases pass through the existing defender; seed changes row order only. Public catalog separates pure simulation from network execution, synthetic participant labels and actual runtime qualification. No policy or scoring modification and no execution claimed. Re-reviewed 2026-11-18 for PR #80: also exports the defense-only wire module.",
       "pages": [
