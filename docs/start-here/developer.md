@@ -12,48 +12,35 @@ The `main` branch ships the pure **Rust 1.99.1 (edition 2024)** workspace (`0.1.
 while preserving frozen detection contracts. Building an individual crate does not
 qualify the complete Gate, browser flow or activated service installation.
 
-The accepted design consolidates the workspace into eight public package roles.
-At the Runtime integration checkpoint `64f74c7a`, 29 workspace packages and four
-standalone qualification-tool packages remain: 33 maintained packages in total.
-The planned CLI consolidation includes nine workspace packages and those four
-standalone tools, accounting for 13 existing package responsibilities.
-The eight-package migration is not complete and registry availability is not
-claimed. Core now lives at `crates/sdk/humanymous-core`, with signals, behavior,
-model, scoring, integrity, challenge and watermark as contextual modules.
-Platform lives at `crates/integrations/humanymous-platform`; its optional
-`testing` and `windows-object` features are separate and disabled by default.
-The Windows object API additionally requires Windows. Neither feature grants
-provider authority or makes a fixture into a production observation.
+The workspace organizes core detection, runtime, platform, browser collection,
+adapters, CLI, and posture diagnostics into focused Rust crates. Core lives at
+`crates/sdk/humanymous-core` (signals, behavior, model, scoring, integrity,
+challenge, and watermark). Platform lives at
+`crates/integrations/humanymous-platform` with optional `testing` and
+`windows-object` features disabled by default; neither feature grants provider
+authority or turns a fixture into a production observation.
 
-Runtime now lives at `crates/sdk/humanymous-runtime`. Its contextual features are
-`gateway` (enabled by default), `authority`, `audit`, `capture`, `network` and
-`native-security`; select the role explicitly for a narrow component build.
-Features can enable required sibling contexts. Selecting a role does not qualify
-its native service, browser flow or deployment.
+Runtime lives at `crates/sdk/humanymous-runtime` with contextual features
+`gateway` (enabled by default), `authority`, `audit`, `capture`, `network`, and
+`native-security`. Selecting a feature role does not qualify its native service,
+browser flow, or deployment.
 
-## Isolated final-path map
+## Workspace package roles
 
-The isolated assembly has reached the following eight physical package paths.
-This map describes staged source ownership, not a live checkout cutover,
-registry publication or supported deployment matrix. Existing live-checkout
-commands below retain their own package and source scope.
-
-| Package | Isolated path | Responsibility |
+| Package | Path | Responsibility |
 | --- | --- | --- |
-| `humanymous` | `crates/sdk/humanymous` | Curated facade and build profiles |
-| `humanymous-core` | `crates/sdk/humanymous-core` | Shared safe detection, integrity and model contexts |
-| `humanymous-runtime` | `crates/sdk/humanymous-runtime` | Gateway, authority, audit, capture and network contexts |
+| `humanymous` | `crates/humanymous` | Curated facade and build profiles |
+| `humanymous-core` | `crates/sdk/humanymous-core` | Shared safe detection, integrity, and model contexts |
+| `humanymous-runtime` | `crates/sdk/humanymous-runtime` | Gateway, authority, audit, capture, and network contexts |
 | `humanymous-platform` | `crates/integrations/humanymous-platform` | Explicit testing and Windows object roles |
-| `humanymous-collector` | `crates/integrations/humanymous-collector` | Browser/WASM collection |
-| `humanymous-adapters` | `crates/integrations/humanymous-adapters` | Safe adapter contexts and separate host export roles |
-| `humanymous-cli` | `crates/apps/humanymous-cli` | Applications and qualification tools |
-| `humanymous-browser` | `crates/apps/humanymous-browser` | Native browser model, bootstrap and desktop roles |
+| `humanymous-collector` | `crates/collector` | Browser/WASM collection (`wasm32-unknown-unknown`) |
+| `humanymous-doctor` | `crates/doctor` | Defense-only 7-pillar posture diagnostics |
+| `humanymous-native-abi` | `crates/native-abi` | C11/C++17/P/Invoke/cgo/Electron FFI boundary |
+| `humanymous-cli` | `crates/cli/humanymous-cli` | CLI provisioning, verification, and qualification tools |
 
-The isolated facade passed four selected profile tests and strict Clippy after
-its move. The isolated collector passed 26 library cases and one fixture contract,
-plus WASM checks and strict Clippy. Selected source-pin and panic-classifier
-consumer checks are separate from actual browser execution. Earlier snapshot
-gaps are not repaired retroactively by a later unchanged-input observation.
+Unit and component tests are separate from actual browser execution and full
+isolated Docker product qualification. Machine provenance and per-commit
+receipts live in `.spec/evidence/` and `docs/reviews.json`.
 
 ## Contributing and checking a component
 
