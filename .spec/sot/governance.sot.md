@@ -3,7 +3,7 @@ id: sot:root/governance
 title: Unified agent, human, convention, and architecture governance
 status: active
 created: 2026-12-04T02:50:00Z
-updated: 2026-12-04T02:50:00Z
+updated: 2026-12-05T07:45:00Z
 verify:
   - spec check --no-local
   - cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- policy
@@ -156,7 +156,7 @@ Canon: [[sot:root/convention-audit]], [[sot:root/common-automation-rules]]
   - Subjects follow Conventional Commits (`<= 72` characters).
   - Topic branches stay linear with no merge commits, `WIP`, `fixup!`,
     `squash!`, or empty commits (`H3`).
-  - Commits after cutoff `7e986a5` use the owner's GitHub noreply identity
+  - Commits after `main` Rust-promotion cutoff `b7083a1e` use the owner's GitHub noreply identity
     (`<id>+<login>@users.noreply.github.com`) for both author and committer
     (except GitHub `web-flow` merge commits).
   - No `Co-authored-by` trailers (unless `@users.noreply.github.com`) and no
@@ -176,6 +176,39 @@ Canon: [[sot:root/convention-audit]], [[sot:root/common-automation-rules]]
   - Authored documentation prose is English (`C10.4`), organized by Diátaxis
     quadrants (`docs/AGENTS.md`), and bound to source SHA-256 digests in
     `docs/reviews.json` (`validate / documentation`).
+- **G3.6 Public-surface text governance (Agent vs Human)**:
+  - **Scope**: GitHub repository metadata (`description`, `homepage`, `topics`),
+    root public files (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`,
+    `CODE_OF_CONDUCT.md`, `LICENSE`, `NOTICE`), GitHub Pages (`docs/**`),
+    issue/PR templates, and release notes.
+  - **Authority split (A0 / A1 / A2)**:
+    - **A0 (Agent auto-merge)**: factual synchronization of `README.md`,
+      `CONTRIBUTING.md`, `docs/**` (excluding `docs/standards/**` and
+      `docs/CNAME`), and `docs/reviews.json` digests after green CI.
+    - **A1 (Human-gated PR — `needs-human`)**: `docs/standards/**`,
+      `SECURITY.md`, `.spec/sot/governance.sot.md`,
+      `.github/workflows/surface.yml`, and `scripts/ci/human-gated-paths.json`.
+    - **A2 (Owner-only)**: GitHub repository metadata (`description`,
+      `homepage`, `topics`), `docs/CNAME` / custom domain DNS, security
+      advisories, official release announcements, and any change to licensing
+      (`LICENSE`, `NOTICE`) or public capability/qualification claims.
+  - **Mandatory public-text invariants**:
+    - **Active-stack truth**: Public text must reflect the active shipping stack
+      (`Rust 1.99.1 / edition 2024`, `0.1.0`) and must not retain retired Go
+      build/test commands (`go build`, `go test`, `go.mod`, `cmd/*`,
+      `deployments/compose.yaml`) or stale migration-in-progress framing.
+    - **Layout preservation**: Body-text updates must not alter website layouts,
+      theme pins (`docs/_config.yml`), styles (`docs/_sass/`), navigation
+      (`docs/_data/`), or permalinks unless explicitly authorized.
+    - **Limits-first and anti-hype**: Every capability claim pairs with its
+      explicit boundary (T4 coherent-browser ceiling, TLS-termination topology,
+      `unqualified_surfaces`, A11y non-blocking). Marketing hype, unexecuted
+      qualification claims, internal `SoT-NN` IDs, and `.spec.local/` paths are
+      forbidden on reader-facing surfaces.
+    - **Required checks**: Public-surface text changes must pass `Public surface`,
+      `Secret scan`, `cargo test --locked --manifest-path docs/tooling/Cargo.toml`
+      (`humanymous-pages`), `spec check --no-local`, and a zero-legacy-stack
+      command scan.
 
 ## G4. Architecture governance
 
@@ -237,6 +270,7 @@ Canon: [[sot:root/crate-architecture]], [[sot:root/structural-development]],
 | Public surface & secrets | CI `Public surface`, `Secret scan` (`.github/workflows/surface.yml`) |
 | Live GitHub settings drift | `cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- settings-drift` |
 | Docs source-review parity | `cargo run --locked --manifest-path scripts/ci/docs-review/Cargo.toml -- .` |
+| Public-surface pages & links | `cargo test --locked --manifest-path docs/tooling/Cargo.toml` |
 | Supply-chain advisories | CI `validate / advisories` (`cargo-audit`, `delivery audit-closure`, Trivy) |
 | Rust quality & MSRV | `cargo fmt --check`, `cargo clippy --locked -- -D warnings`, `cargo test --locked`, CI `validate / msrv` |
 | Native OS qualification | `cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- pilot native` |

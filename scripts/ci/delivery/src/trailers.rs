@@ -10,9 +10,10 @@ use std::path::Path;
 const ALLOWED_DOMAIN: &str = "@users.noreply.github.com";
 /// GitHub's committer address for web-flow merges and edits.
 const WEB_FLOW_COMMITTER: &str = "noreply@github.com";
-/// Last commit made before the owner noreply identity rule (owner decision
-/// 2026-11-16); it and its ancestors are exempt from the identity check.
-pub const IDENTITY_CUTOFF: &str = "7e986a5";
+/// Rust-to-main promotion merge commit (PR #271); it and its pre-Rust
+/// ancestors on `main` are exempt from the noreply identity check, while every
+/// commit after it on `main` must use a GitHub noreply address.
+pub const IDENTITY_CUTOFF: &str = "b7083a1e";
 
 /// Returns the offending trailer lines of one commit message.
 fn offending(message: &str) -> Vec<String> {
