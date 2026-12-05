@@ -2,15 +2,15 @@
 layout: doc
 title: Developer guide
 permalink: /start-here/developer.html
-reviewed: 2026-11-07
+reviewed: 2026-12-05
 ---
 # Developer guide
 
 **Diátaxis quadrant:** How-to. **Audience:** project contributors.
 
-This branch replaces the implementation with Rust while preserving observable
-contracts. Building an individual crate does not qualify the complete Gate,
-browser flow or activated service installation.
+The `main` branch ships the pure **Rust 1.99.1 (edition 2024)** workspace (`0.1.0`)
+while preserving frozen detection contracts. Building an individual crate does not
+qualify the complete Gate, browser flow or activated service installation.
 
 The accepted design consolidates the workspace into eight public package roles.
 At the Runtime integration checkpoint `64f74c7a`, 29 workspace packages and four

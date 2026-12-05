@@ -2,14 +2,15 @@
 layout: doc
 title: Operator guide
 permalink: /start-here/operator.html
-reviewed: 2026-11-07
+reviewed: 2026-12-05
 ---
 # Operator guide
 
 **Diátaxis quadrant:** How-to. **Audience:** service operators.
 
-The Rust runtime has not completed deployment qualification. Do not expose a
-migration build to public traffic based on these preparation notes.
+The Rust `0.1.0` runtime has not completed full production deployment qualification.
+Do not expose an unqualified reference build to public traffic based on these
+preparation notes.
 
 An experimental loopback HTTP runtime, sealed audit startup and local artifact
 provisioning CLI now exist. They are bounded components, not an activated full

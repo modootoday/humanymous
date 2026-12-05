@@ -2,27 +2,28 @@
 layout: doc
 title: Implementation and release status
 permalink: /reference/production-vs-reference.html
-reviewed: 2026-11-07
+reviewed: 2026-12-05
 ---
 # Implementation and release status
 
 **Diátaxis quadrant:** Reference. **Audience:** adopters and reviewers.
 
-Reviewed 2026-11-07. This branch is an incomplete Rust migration of a reference
-project. No production-hardening, universal detection or completed replacement
-release is claimed.
+Reviewed 2026-12-05. The `main` branch ships the pure **Rust 1.99.1 (edition 2024)**
+reference codebase (`0.1.0`); the historical Go server implementation has been retired.
+No production-hardening or universal detection claim is made, and unqualified
+surfaces remain explicitly separated below.
 
 | Surface | Qualification state |
 | --- | --- |
-| Rust libraries | Shared detection, integrity, audit and state components exist; the public `humanymous` facade has explicit optional adapter features; unit and namespace checks are narrower than deployed parity |
-| HTTP runtime | Experimental loopback HTTP/1.1 with bounded complete requests, sessions, request integrity and durable audit before origin dispatch |
-| Artifact and service provisioning | Original `doctor`, `install`, `rollback` manage an explicit artifact; separate signed `service-*` commands implement owned lab-service lifecycle with full runtime qualification still false |
-| Native integration CLI | `humanymous-native init` emits an unqualified framework plan; explicit manifest writing currently requires Windows |
-| Browser collector | A selected actual-browser transport test passed at source `3137c905`; full session/collector parity, human recovery and product qualification remain incomplete |
-| Laboratory browser | Windows Meari/CEF prototype has actual native rendering and window controls; full browser readiness, external navigation and SDK qualification remain separate |
-| Node/Bun and nginx adapters | Rust Node-API and Linux nginx implementations exist with bounded historical pilots; changed-source platform, packaging and deployment qualification remain separate |
-| Cross-platform packages | Source-bound native component runs exist; they do not qualify every service, browser or framework on those operating systems |
-| Documentation | Fixed-source pinned-theme builds, rendered-link checks, archive round trips and representative browser observations exist; complete source review and accessibility qualification remain separate |
+| Rust libraries (`humanymous-core`, `humanymous-doctor`) | Shared detection, integrity, audit, state, and 7-pillar defense-only posture doctor crates pass locked workspace tests and strict Clippy; unit checks remain narrower than full deployed parity |
+| HTTP runtime (`humanymous-runtime`) | Bounded loopback HTTP/1.1 with complete requests, sessions, request integrity, ACME/TLS-ALPN-01 units, ClickHouse audit projection, and durable hash-chained audit; full Docker runtime qualification remains separate |
+| Artifact and service provisioning (`humanymous-cli`) | `doctor`, `install`, `rollback` and signed `service-*` commands implement owned lab-service lifecycle with full runtime qualification tracked separately |
+| Native FFI ABI & thin demo surfaces (`humanymous-native-abi-export`, `adapters/native/demos/`) | Tier 1 ABI boundary tests, Tier 2A live C11/C++17, .NET 8 P/Invoke, Go cgo, and Electron dual-attestation demos, and cross-OS CI matrix (`ubuntu-24.04`, `macos-15`, `windows-2025`) verified; mobile hardware (`PlayIntegrity`/`AppAttest`) and Unity/Unreal editor builds remain explicitly `unqualified` |
+| Framework adapters (`adapters/*`) | Unified `humanymous-adapter-*` crates and centralized 9-adapter Red vs Blue boundary harness; each deployment tuple still requires its own platform/packaging qualification |
+| Browser collector (`humanymous-collector`) | `wasm32-unknown-unknown` release build and isolated Firefox component lab verified; full session/collector/Pass product qualification remains separate |
+| Laboratory browser | Windows Meari/CEF prototype has native rendering and window controls; full browser readiness, external navigation and SDK qualification remain separate |
+| Registry publication | `crates.io` Trusted Publisher binding verified; external `npm`, `rubygems`, and `pypi` publisher bindings remain `unverified` |
+| Documentation | Fixed-source pinned-theme builds, rendered-link checks, and `humanymous-docs-review` SHA-256 verification active; complete accessibility qualification remains separate |
 | Standards Draft v0 | Independent developing proposal; no external submission or adoption |
 
 At source `3137c905`, dated 2026-11-08, the isolated Docker Lab recorded all
