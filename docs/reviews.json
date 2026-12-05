@@ -401,7 +401,7 @@
     },
     {
       "source": "adapters/native/pilot-contract.json",
-      "sha256": "9fac5dba8116e1666527bdb10119c23de682d87b6bd24621e72d962742683050",
+      "sha256": "b9fee7b49910ee7e62e51da3f63b82a6ee84700731917d8eed2cebddd1d8af9e",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Native ABI pilot contract (schema humanymous.native-abi-pilot/0.1) for crates/native-abi and its export crate on toolchain 1.99.1/edition 2024: records local Windows component evidence 20261107081545 (core 16, export 6, diagnostic parser 3 passed, strict Clippy) and one local managed C# generic caller pass, while hosted header generation, C/C++ compiler layout and dynamic ABI execution stay not_run/blockers. Authored C++ glue is not approved, dotnetAdapterQualified, securityDecision and productSuccess are false.",
       "pages": [
