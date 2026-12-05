@@ -22,8 +22,8 @@ Reader pages under `docs/` and root `README.md` / `CONTRIBUTING.md` are
   retired-stack tombstones or migration-in-progress framing.
 - Omit raw commit SHAs, GitHub Actions run IDs, internal package-count churn,
   internal specification identifiers, and chronological CI failure logs from
-  reader prose; keep machine provenance in `.spec/evidence/` and
-  `docs/reviews.json` (**Agent-Read** artifacts).
+  reader prose; keep machine provenance in `docs/reviews.json` and the
+  repository's machine provenance ledger (**Agent-Read** artifacts).
 - Keep website layouts, theme pins, navigation data, stylesheets, and permalinks
   unchanged during content edits unless a layout change is explicitly authorized.
 

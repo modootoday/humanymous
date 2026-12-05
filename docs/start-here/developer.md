@@ -39,7 +39,7 @@ browser flow, or deployment.
 
 Unit and component tests are separate from actual browser execution and full
 isolated Docker product qualification. Machine provenance and per-commit
-receipts live in `.spec/evidence/` and `docs/reviews.json`.
+receipts live in `docs/reviews.json` and the repository's machine provenance ledger.
 
 ## Contributing and checking a component
 

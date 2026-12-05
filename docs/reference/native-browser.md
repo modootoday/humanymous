@@ -116,7 +116,7 @@ authorizing inspection of an arbitrary renderer-supplied PID.
 
 The process-owning prototype DLL is not the planned embeddable SDK. SDK lifecycle,
 versioned ABI, consumer ownership/unload and framework compatibility remain
-separate responsibilities. The `humanymous-native init` planner can describe a
+separate responsibilities. The `humanymous init` planner can describe a
 requested integration while reporting `not_implemented` and `qualified: false`;
 those fields are deliberate and must not be treated as successful SDK activation.
 

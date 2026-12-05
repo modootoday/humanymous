@@ -103,7 +103,7 @@ Isolated Firefox/WebDriver component tests exercise real browser
 Request/Response APIs and Referer/Origin enforcement in a sandboxed container,
 but component passes do not establish full session/collector/Pass product
 qualification or ordinary human accessibility attestation. Machine-verifiable
-run receipts and source digests are recorded in `.spec/evidence/`.
+run receipts and source digests are recorded in the repository's machine provenance ledger.
 
 ```console
 cargo test --locked -p humanymous-collector
