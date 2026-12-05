@@ -19,7 +19,7 @@ humanymous-adapter-go = { path = "../go-adapter", version = "0.1.0", optional = 
 
 [dev-dependencies]
 serde_json.workspace = true
-toml = "=1.2.1"
+toml = "=1.2.3"
 
 [lints]
 workspace = true
