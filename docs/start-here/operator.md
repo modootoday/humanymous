@@ -13,9 +13,9 @@ Do not expose an unqualified reference build to public traffic based on these
 preparation notes.
 
 An experimental loopback HTTP runtime, sealed audit startup, and the unified
-`humanymous` CLI (`demo`, `posture`, `init`, `doctor`/`install`/`rollback`, and
-signed `service-*` commands) now exist. They are bounded components, not an
-activated full Gate service. Start locally with
+`humanymous` CLI (`demo`, `check`, `init`, `serve`, `authority`, `audit`,
+`service`, `artifact`, `keys`, `ip-intel`) now exist. They are bounded
+components, not an activated full Gate service. Start locally with
 [the unified CLI quickstart](../tutorials/quickstart-monitor-mode.md), then read
 the [configuration profile](../reference/cli-config-policy.md) and
 [origin-credential exception](../reference/gate-origin-contract.md#experimental-loopback-runtime-exception)

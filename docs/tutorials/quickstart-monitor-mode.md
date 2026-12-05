@@ -18,7 +18,7 @@ Run the loopback-only demo server (which starts Core `/demo`, `/pass`, `/api/*`,
 and the authenticated `AdminPlane` console on `/_humanymous/admin/console`):
 
 ```console
-cargo run --locked -p humanymous-cli --features runtime-service -- demo --print-dev-tokens
+cargo run --locked -p humanymous-cli -- demo --print-dev-tokens
 ```
 
 The command prints a single-line readiness JSON payload on stdout with the exact
@@ -27,14 +27,14 @@ loopback `core_url`, `admin_url`, and `console_url`, and writes one-time local
 loopback-only, it is for local exploration and never substitutes for isolated
 Docker product qualification.
 
-## 2. Evaluate website posture (defense-only)
+## 2. Check website defense controls (defense-only)
 
 Inspect the structured `SiteObservation` schema and evaluate an owned snapshot
 against the 7 defense pillars without issuing third-party probes:
 
 ```console
-cargo run --locked -p humanymous-cli -- posture schema
-cargo run --locked -p humanymous-cli -- posture evaluate --input <observation.json>
+cargo run --locked -p humanymous-cli -- check schema
+cargo run --locked -p humanymous-cli -- check --input <observation.json>
 ```
 
 ## 3. Print a deterministic native integration plan
