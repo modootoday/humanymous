@@ -20,10 +20,10 @@ fn validate(inventory: &Value) -> Result<&Value> {
     let record = &candidates[0];
     require(
         record["role"] == "runtime-private-pipes"
-            && record["package"] == "humanymous-runtime"
-            && record["binary"] == "humanymous-runtime"
+            && record["package"] == "humanymous-cli"
+            && record["binary"] == "humanymous"
             && record["dockerfile"] == "build/rust/runtime-candidate.Dockerfile"
-            && record["entrypoint"] == json!(["/usr/local/bin/humanymous-runtime"]),
+            && record["entrypoint"] == json!(["/usr/local/bin/humanymous", "serve", "--stdin"]),
         "candidate binary/role identity mismatch",
     )?;
     require(
@@ -81,12 +81,14 @@ fn builder(dockerfile: &str, tool: &Value) -> Result<()> {
     )?;
     require(
         dockerfile.contains(
-                "cargo auditable build --release --locked -p humanymous-runtime --no-default-features --features gateway --bin humanymous-runtime",
-            )
-            && dockerfile.contains("cargo install --locked --version 0.7.7 --root /opt/cargo-auditable cargo-auditable")
-            && dockerfile.contains("RUN PATH=\"/opt/cargo-auditable/bin:${PATH}\" cargo auditable build")
+            "cargo auditable build --release --locked -p humanymous-cli --bin humanymous",
+        ) && dockerfile.contains(
+            "cargo install --locked --version 0.7.7 --root /opt/cargo-auditable cargo-auditable",
+        ) && dockerfile
+            .contains("RUN PATH=\"/opt/cargo-auditable/bin:${PATH}\" cargo auditable build")
             && dockerfile.contains("USER 65532:65532")
-            && dockerfile.contains("ENTRYPOINT [\"/usr/local/bin/humanymous-runtime\"]")
+            && dockerfile
+                .contains("ENTRYPOINT [\"/usr/local/bin/humanymous\", \"serve\", \"--stdin\"]")
             && !crate::docker_source::has_go_build(dockerfile)
             && !dockerfile.contains("golang:"),
         "candidate source/binary build contract mismatch",
@@ -99,9 +101,8 @@ pub fn check(root: &Path) -> Result<()> {
     let dockerfile = std::fs::read_to_string(root.join("build/rust/runtime-candidate.Dockerfile"))
         .map_err(|e| e.to_string())?;
     require(
-        root.join("crates/sdk/humanymous-runtime/src/gateway/main.rs")
-            .is_file(),
-        "runtime source absent",
+        root.join("crates/cli/src/main.rs").is_file(),
+        "cli source absent",
     )?;
     builder(&dockerfile, &tool)?;
     crate::notices::image(root, &dockerfile)?;

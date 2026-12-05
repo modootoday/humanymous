@@ -17,9 +17,9 @@ pub fn native_artifacts_bound(root: &Path, build: &Value) -> Result<Value> {
     native_archive(root, Some(build))
 }
 fn native_archive(root: &Path, build: Option<&Value>) -> Result<Value> {
-    // Actual names are canonical in runtime/CLI INTEGRATION. These are bounded
-    // components, never invented server/gate aliases or release qualification.
-    let names = ["humanymous", "humanymous-runtime"];
+    // Single unified `humanymous` binary covers CLI, demo, check, init, serve,
+    // authority, audit, service, artifact, keys, and ip-intel.
+    let names = ["humanymous"];
     let before = source::snapshot(root)?;
     if let Some(build) = build {
         require(
@@ -29,7 +29,7 @@ fn native_archive(root: &Path, build: Option<&Value>) -> Result<Value> {
                 && build["source_manifest_sha256"] == before["manifest_sha256"]
                 && build["binaries"]
                     .as_object()
-                    .is_some_and(|rows| rows.len() == 2),
+                    .is_some_and(|rows| rows.len() == 1),
             "native build receipt/source mismatch",
         )?;
     }

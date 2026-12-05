@@ -3,15 +3,10 @@ use crate::{Result, require, source, write_json};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, io::Read, path::Path};
 
-fn role_paths(root: &Path, package: &str) -> (std::path::PathBuf, std::path::PathBuf) {
-    let (directory, entry) = if package == "runtime" {
-        ("crates/sdk/humanymous-runtime", "src/gateway/main.rs")
-    } else {
-        ("crates/cli", "src/main.rs")
-    };
+fn role_paths(root: &Path) -> (std::path::PathBuf, std::path::PathBuf) {
     (
-        root.join(directory).join("Cargo.toml"),
-        root.join(directory).join(entry),
+        root.join("crates/cli/Cargo.toml"),
+        root.join("crates/cli/src/main.rs"),
     )
 }
 
@@ -56,13 +51,12 @@ fn records(bytes: &[u8], metadata: &Value, root: &Path) -> Result<BTreeMap<Strin
             let name = row["target"]["name"]
                 .as_str()
                 .ok_or("binary target name absent")?;
-            let package = match name {
-                "humanymous" => "cli",
-                "humanymous-runtime" => "runtime",
-                _ => return Err("unexpected native executable in Cargo receipt".into()),
-            };
+            require(
+                name == "humanymous",
+                "unexpected native executable in Cargo receipt",
+            )?;
             let expected = root.join("target/release").join(name);
-            let (manifest, entry) = role_paths(root, package);
+            let (manifest, entry) = role_paths(root);
             let id = row["package_id"]
                 .as_str()
                 .filter(|id| !id.is_empty())
@@ -87,7 +81,7 @@ fn records(bytes: &[u8], metadata: &Value, root: &Path) -> Result<BTreeMap<Strin
             require(targets.len() == 1, "native Cargo target join ambiguous")?;
             let target = targets[0];
             require(
-                joined["name"] == format!("humanymous-{package}")
+                joined["name"] == "humanymous-cli"
                     && joined["version"] == version
                     && joined.get("source") == Some(&Value::Null)
                     && joined["manifest_path"] == json!(manifest)
@@ -95,7 +89,6 @@ fn records(bytes: &[u8], metadata: &Value, root: &Path) -> Result<BTreeMap<Strin
                     && target["crate_types"] == json!(["bin"])
                     && target["edition"] == "2024"
                     && target["src_path"] == json!(entry)
-                    && (package != "runtime" || target["required-features"] == json!(["gateway"]))
                     && row["target"]["kind"] == json!(["bin"])
                     && row["target"]["crate_types"] == json!(["bin"])
                     && row["target"]["edition"] == "2024"
@@ -123,7 +116,7 @@ fn records(bytes: &[u8], metadata: &Value, root: &Path) -> Result<BTreeMap<Strin
         }
     }
     require(
-        finished == 1 && last_finished && binaries.len() == 2,
+        finished == 1 && last_finished && binaries.len() == 1,
         "native build completion or exact executable inventory absent",
     )?;
     Ok(binaries)
@@ -171,14 +164,8 @@ pub(super) fn run(root: &Path, dir: &Path, report: &mut Value, before: &Value) -
             "--locked",
             "-p",
             "humanymous-cli",
-            "-p",
-            "humanymous-runtime",
-            "--features",
-            "humanymous-runtime/gateway",
             "--bin",
             "humanymous",
-            "--bin",
-            "humanymous-runtime",
             "--message-format=json",
             "-j1",
         ],
@@ -229,27 +216,32 @@ pub(super) fn run(root: &Path, dir: &Path, report: &mut Value, before: &Value) -
 mod tests {
     use super::*;
     fn fixture(root: &Path) -> (Vec<Value>, Value) {
-        let mut rows = Vec::new();
-        let mut packages = Vec::new();
-        for (name, package) in [("humanymous", "cli"), ("humanymous-runtime", "runtime")] {
-            rows.push(json!({"reason":"compiler-artifact","package_id":format!("path+file:///fixture#humanymous-{package}@0.1.0"),"manifest_path":role_paths(root, package).0,
-                "target":{"name":name,"kind":["bin"],"crate_types":["bin"],"edition":"2024","src_path":role_paths(root, package).1},
-                "executable":root.join("target/release").join(name),"profile":{"opt_level":"3","debug_assertions":false,"test":false},"fresh":false}));
-            let artifact = rows.last().unwrap();
-            let mut target = artifact["target"].clone();
-            if package == "runtime" {
-                target["required-features"] = json!(["gateway"]);
-            }
-            packages.push(json!({"id":artifact["package_id"],"name":format!("humanymous-{package}"),"version":"0.1.0","source":null,"manifest_path":artifact["manifest_path"],"targets":[target]}));
-        }
-        rows.push(json!({"reason":"build-finished","success":true}));
-        let members: Vec<_> = packages
-            .iter()
-            .map(|package| package["id"].clone())
-            .collect();
+        let (manifest, entry) = role_paths(root);
+        let artifact = json!({
+            "reason": "compiler-artifact",
+            "package_id": "path+file:///fixture#humanymous-cli@0.1.0",
+            "manifest_path": manifest,
+            "target": {"name": "humanymous", "kind": ["bin"], "crate_types": ["bin"], "edition": "2024", "src_path": entry},
+            "executable": root.join("target/release/humanymous"),
+            "profile": {"opt_level": "3", "debug_assertions": false, "test": false},
+            "fresh": false
+        });
+        let package = json!({
+            "id": artifact["package_id"],
+            "name": "humanymous-cli",
+            "version": "0.1.0",
+            "source": null,
+            "manifest_path": artifact["manifest_path"],
+            "targets": [artifact["target"]]
+        });
+        let rows = vec![
+            artifact,
+            json!({"reason": "build-finished", "success": true}),
+        ];
+        let members = vec![package["id"].clone()];
         (
             rows,
-            json!({"version":1,"workspace_root":root,"target_directory":root.join("target"),"packages":packages,"workspace_members":members}),
+            json!({"version":1,"workspace_root":root,"target_directory":root.join("target"),"packages":[package],"workspace_members":members}),
         )
     }
     fn encode(rows: &[Value]) -> Vec<u8> {
@@ -262,17 +254,17 @@ mod tests {
     fn native_build_requires_exact_paths_release_profile_and_final_success() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let (rows, metadata) = fixture(&root);
-        assert_eq!(records(&encode(&rows), &metadata, &root).unwrap().len(), 2);
+        assert_eq!(records(&encode(&rows), &metadata, &root).unwrap().len(), 1);
         for mutation in 0..7 {
             let mut changed = rows.clone();
             match mutation {
                 0 => changed[0]["executable"] = json!(root.join("target/debug/humanymous")),
                 1 => changed[0]["profile"]["debug_assertions"] = json!(true),
                 2 => {
-                    changed.remove(1);
+                    changed.remove(0);
                 }
                 3 => changed.push(changed[0].clone()),
-                4 => changed[2]["success"] = json!(false),
+                4 => changed[1]["success"] = json!(false),
                 5 => changed.insert(1, changed[0].clone()),
                 _ => {
                     changed[0]["package_id"] =
@@ -293,30 +285,26 @@ mod tests {
             rows[0]["package_id"] = json!(prefix);
             metadata["packages"][0]["id"] = json!(prefix);
             metadata["workspace_members"][0] = json!(prefix);
-            assert_eq!(records(&encode(&rows), &metadata, &root).unwrap().len(), 2);
+            assert_eq!(records(&encode(&rows), &metadata, &root).unwrap().len(), 1);
         }
     }
     #[test]
-    fn consolidated_runtime_package_cannot_grant_another_binary_role() {
+    fn consolidated_cli_package_cannot_grant_another_binary_role() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let (rows, metadata) = fixture(&root);
-        for mutation in 0..3 {
+        for mutation in 0..2 {
             let mut changed = rows.clone();
             let mut metadata = metadata.clone();
             match mutation {
                 0 => {
-                    changed[1]["target"]["name"] = json!("humanymous-authority");
-                    metadata["packages"][1]["targets"][0]["name"] = json!("humanymous-authority");
-                }
-                1 => {
-                    let authority =
-                        json!(root.join("crates/sdk/humanymous-runtime/src/authority/main.rs"));
-                    changed[1]["target"]["src_path"] = authority.clone();
-                    metadata["packages"][1]["targets"][0]["src_path"] = authority;
+                    changed[0]["target"]["name"] = json!("humanymous-service-fixture");
+                    metadata["packages"][0]["targets"][0]["name"] =
+                        json!("humanymous-service-fixture");
                 }
                 _ => {
-                    metadata["packages"][1]["targets"][0]["required-features"] =
-                        json!(["authority"])
+                    let fixture_src = json!(root.join("crates/cli/src/bin/service_fixture.rs"));
+                    changed[0]["target"]["src_path"] = fixture_src.clone();
+                    metadata["packages"][0]["targets"][0]["src_path"] = fixture_src;
                 }
             }
             assert!(records(&encode(&changed), &metadata, &root).is_err());

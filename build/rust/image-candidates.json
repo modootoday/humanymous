@@ -4,10 +4,10 @@
   "candidates": [
     {
       "role": "runtime-private-pipes",
-      "package": "humanymous-runtime",
-      "binary": "humanymous-runtime",
+      "package": "humanymous-cli",
+      "binary": "humanymous",
       "dockerfile": "build/rust/runtime-candidate.Dockerfile",
-      "entrypoint": ["/usr/local/bin/humanymous-runtime"],
+      "entrypoint": ["/usr/local/bin/humanymous", "serve", "--stdin"],
       "full_product_qualified": false,
       "qualified_platforms": [],
       "source_build_verified": false,
