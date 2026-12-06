@@ -19,6 +19,8 @@ pub enum Intent {
     Home,
     /// Reload the current committed typed route.
     Reload,
+    /// Manually re-probe Inspector and loopback demo server receipt state.
+    RefreshInspector,
 }
 
 fn path(doc: &InteractiveDocument, id: &str) -> Option<String> {
@@ -57,6 +59,7 @@ pub fn intents_since(doc: &InteractiveDocument, after: usize) -> (usize, Vec<Int
     let back = path(doc, "nav-back");
     let forward = path(doc, "nav-forward");
     let stop = path(doc, "nav-stop");
+    let refresh_insp = path(doc, "inspector-refresh");
     let tabs = crate::tabs_ui::commands(doc);
     let intents = doc
         .activation_requests
@@ -78,6 +81,8 @@ pub fn intents_since(doc: &InteractiveDocument, after: usize) -> (usize, Vec<Int
                 Some(Intent::Home)
             } else if Some(request) == reload.as_ref() {
                 Some(Intent::Reload)
+            } else if Some(request) == refresh_insp.as_ref() {
+                Some(Intent::RefreshInspector)
             } else {
                 None
             }
@@ -226,6 +231,70 @@ pub fn controls(
             );
         }
     }
+    crate::scene_projection::commit(doc)
+}
+fn update_row(
+    doc: &mut InteractiveDocument,
+    pill_id: &str,
+    text_id: &str,
+    row: &crate::passive_inspector::InspectorRow,
+) {
+    text(doc, pill_id, &row.badge);
+    attribute(doc, pill_id, "aria-label", Some(&row.badge));
+    attribute(doc, pill_id, "className", Some(row.tone.class_name()));
+    attribute(doc, pill_id, "class", Some(row.tone.class_name()));
+    text(doc, text_id, &row.detail);
+    attribute(doc, text_id, "aria-label", Some(&row.detail));
+}
+fn update_text_field(doc: &mut InteractiveDocument, id: &str, value: &str) {
+    text(doc, id, value);
+    attribute(doc, id, "aria-label", Some(value));
+}
+/// Project the complete structured 3-plane Inspector view model into the retained Meari DOM.
+pub fn update_inspector_view(
+    doc: &mut InteractiveDocument,
+    vm: &crate::passive_inspector::InspectorViewModel,
+) -> Result<(), String> {
+    update_text_field(doc, "inspector-engine-summary", &vm.engine_summary);
+    update_row(doc, "insp-tls-pill", "insp-tls-text", &vm.tls_row);
+    for (idx, row) in vm.header_rows.iter().enumerate() {
+        let pill_id = format!("insp-hdr-{idx}-pill");
+        let text_id = format!("insp-hdr-{idx}-text");
+        update_row(doc, &pill_id, &text_id, row);
+    }
+    update_text_field(doc, "insp-audit-text", &vm.audit_detail);
+    update_text_field(doc, "inspector-engine-sandbox", &vm.sandbox_detail);
+    update_text_field(doc, "insp-wire-limit", &vm.wire_limit_note);
+
+    update_row(
+        doc,
+        "insp-prot-pill",
+        "inspector-exposure-summary",
+        &vm.protection_row,
+    );
+    for (idx, row) in vm.pillar_rows.iter().enumerate() {
+        let pill_id = format!("insp-pil-{idx}-pill");
+        let text_id = format!("insp-pil-{idx}-text");
+        update_row(doc, &pill_id, &text_id, row);
+    }
+    for (idx, row) in vm.finding_rows.iter().enumerate() {
+        let pill_id = format!("insp-find-{idx}-pill");
+        let text_id = format!("insp-find-{idx}-text");
+        update_row(doc, &pill_id, &text_id, row);
+    }
+    update_text_field(doc, "insp-surface-text", &vm.surface_note);
+
+    update_row(
+        doc,
+        "insp-srv-pill",
+        "inspector-server-summary",
+        &vm.server_status_row,
+    );
+    update_text_field(doc, "insp-srv-verdict", &vm.verdict_detail);
+    update_text_field(doc, "insp-srv-signals", &vm.signals_detail);
+    update_text_field(doc, "insp-srv-demo", &vm.demo_detail);
+    update_text_field(doc, "inspector-server-note", &vm.server_boundary_note);
+
     crate::scene_projection::commit(doc)
 }
 
@@ -542,6 +611,7 @@ impl StandaloneShell {
                 | Intent::Forward
                 | Intent::Stop
                 | Intent::Reload
+                | Intent::RefreshInspector
                 | Intent::Tab(
                     crate::tabs::Command::Back
                     | crate::tabs::Command::Forward
@@ -884,6 +954,69 @@ mod tests {
         assert_eq!(
             dom.attr("aria-label".into()),
             Some("not_integrated (https://example.org)")
+        );
+
+        let mut obs = crate::passive_inspector::PageObservationInput::default();
+        obs.reset_for_navigation(
+            "https://example.org/",
+            "https://example.org",
+            false,
+            true,
+            false,
+        );
+        obs.http_status = Some(200);
+        obs.headers.hsts = Some("max-age=31536000".to_owned());
+        obs.record_subresource("https://challenges.cloudflare.com/turnstile/v0/api.js");
+        let vm = crate::passive_inspector::evaluate_passive(&obs);
+        update_inspector_view(&mut doc, &vm).unwrap();
+
+        let tls_pill = doc
+            .renderer
+            .document
+            .get_element_by_id("insp-tls-pill")
+            .unwrap();
+        assert_eq!(
+            doc.renderer
+                .document
+                .get_node(tls_pill)
+                .unwrap()
+                .text_content(),
+            "HTTPS"
+        );
+        let prot_pill = doc
+            .renderer
+            .document
+            .get_element_by_id("insp-prot-pill")
+            .unwrap();
+        assert_eq!(
+            doc.renderer
+                .document
+                .get_node(prot_pill)
+                .unwrap()
+                .text_content(),
+            "EQUIVALENT DEFENSE"
+        );
+        let act_click = |doc: &mut InteractiveDocument, id: &str| {
+            let target = doc.renderer.document.get_element_by_id(id).unwrap();
+            meari_native::infrastructure::accessibility::act(
+                doc,
+                &accesskit::ActionRequest {
+                    action: accesskit::Action::Click,
+                    target_tree: accesskit::TreeId::ROOT,
+                    target_node: accesskit::NodeId(target.as_u64()),
+                    data: None,
+                },
+            )
+            .unwrap();
+        };
+        act_click(&mut doc, "dock-right");
+        act_click(&mut doc, "audit-tab");
+        act_click(&mut doc, "inspector-refresh");
+        let (_, intents) = intents_since(&doc, 0);
+        assert!(intents.contains(&Intent::RefreshInspector));
+        assert_eq!(
+            crate::ui::inspector_dock(&doc),
+            crate::viewport::InspectorDock::Right
         );
     }
 }

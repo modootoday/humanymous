@@ -170,51 +170,88 @@ fn component_with_options(
                 .to_owned()
         }
     };
+    let initial_obs = {
+        let mut obs = crate::passive_inspector::PageObservationInput::default();
+        if enabled {
+            obs.reset_for_navigation(
+                crate::internal_urls::NEW_TAB_URL,
+                "humanymous://newtab",
+                true,
+                false,
+                false,
+            );
+            obs.sandbox_probes = 0;
+        }
+        if let Some(p) = preview {
+            obs.server_join = crate::passive_inspector::ServerJoinObservation::NotIntegrated {
+                demo_core_url: p.core_url.clone(),
+                demo_core_reachable: p.core_reachable,
+                demo_core_status: p.core_status.clone(),
+                demo_admin_url: p.admin_url.clone(),
+                demo_admin_reachable: p.admin_reachable,
+                demo_admin_status: p.admin_status.clone(),
+            };
+        }
+        crate::passive_inspector::evaluate_passive(&obs)
+    };
+    let insp_row = |label: &str,
+                    pill_id: &str,
+                    row: &crate::passive_inspector::InspectorRow,
+                    text_id: &str| {
+        element(
+            "div",
+            &[("className", "insp-row")],
+            vec![
+                element("span", &[("className", "insp-label")], vec![text(label)]),
+                element(
+                    "span",
+                    &[
+                        ("id", pill_id),
+                        ("role", "status"),
+                        ("aria-label", &row.badge),
+                        ("className", row.tone.class_name()),
+                    ],
+                    vec![text(&row.badge)],
+                ),
+                element(
+                    "span",
+                    &[
+                        ("id", text_id),
+                        ("aria-label", &row.detail),
+                        ("className", "insp-val"),
+                    ],
+                    vec![text(&row.detail)],
+                ),
+            ],
+        )
+    };
+    let insp_text_row = |label: &str, text_id: &str, detail: &str| {
+        element(
+            "div",
+            &[("className", "insp-row")],
+            vec![
+                element("span", &[("className", "insp-label")], vec![text(label)]),
+                element(
+                    "span",
+                    &[
+                        ("id", text_id),
+                        ("aria-label", detail),
+                        ("className", "insp-val"),
+                    ],
+                    vec![text(detail)],
+                ),
+            ],
+        )
+    };
     let inspector_panel = {
         let tabs = [
-            (
-                "diagnostics",
-                "Engine",
-                "Local engine observations",
-                if browse_mode {
-                    "Sandboxed CEF/Chromium attached. Renderer sandbox probe active; observer telemetry not_connected."
-                } else {
-                    "Observer sources are not connected. Missing events are unknown, not zero."
-                },
-                "inspector-engine-summary",
-                "inspector-engine-sandbox",
-                if browse_mode {
-                    "Sandbox: no_sandbox=0 (renderer file probe active); full utility/OS qualification separate."
-                } else {
-                    "Required sandbox: partial evidence. Full qualification pending."
-                },
-            ),
-            (
-                "scenario",
-                "Page exposure",
-                "Website-visible evidence",
-                if browse_mode {
-                    "Current page exposure is external/unprobed. Engine-private facts are never shared with websites."
-                } else {
-                    "No page-exposure experiment has run. Engine-private facts are not website detection signals."
-                },
-                "inspector-exposure-summary",
-                "inspector-exposure-note",
-                "No filesystem, download, clipboard bridge, or native IPC privilege is granted to web content.",
-            ),
-            (
-                "audit",
-                "Server",
-                "Loopback demo & server evidence",
-                server_summary.as_str(),
-                "inspector-server-summary",
-                "inspector-server-note",
-                "External websites without a verified server receipt remain explicitly marked not_integrated.",
-            ),
+            ("diagnostics", "Engine"),
+            ("scenario", "Page exposure"),
+            ("audit", "Server"),
         ];
         let triggers = tabs
             .iter()
-            .map(|(value, label, _, _, _, _, _)| {
+            .map(|(value, label)| {
                 let id = format!("{value}-tab");
                 element(
                     "TabsTrigger",
@@ -223,29 +260,188 @@ fn component_with_options(
                 )
             })
             .collect();
-        let mut children = vec![element(
-            "TabsList",
-            &[
-                ("aria-label", "Laboratory panels"),
-                ("className", "analysis-tabs"),
-            ],
-            triggers,
-        )];
-        for (value, _, title, description, summary_id, note_id, note_text) in tabs {
-            children.push(element(
-                "TabsContent",
-                &[("value", value)],
-                vec![
-                    element("h2", &[], vec![text(title)]),
-                    element("p", &[("id", summary_id)], vec![text(description)]),
-                    element(
-                        "p",
-                        &[("id", note_id), ("className", "muted")],
-                        vec![text(note_text)],
-                    ),
-                ],
+        let header_labels = [
+            "HSTS",
+            "CSP",
+            "Frame / XFO",
+            "Nosniff",
+            "Referrer",
+            "COOP / COEP",
+        ];
+        let mut engine_body = vec![
+            element(
+                "p",
+                &[("className", "insp-plane")],
+                vec![text("Evidence plane: engine_private")],
+            ),
+            element(
+                "p",
+                &[("id", "inspector-engine-summary")],
+                vec![text(if browse_mode {
+                    &initial_obs.engine_summary
+                } else {
+                    "Observer sources are not connected. Missing events are unknown, not zero."
+                })],
+            ),
+            insp_row(
+                "TLS & Status",
+                "insp-tls-pill",
+                &initial_obs.tls_row,
+                "insp-tls-text",
+            ),
+            element(
+                "div",
+                &[("className", "insp-sec")],
+                vec![text("Security response headers")],
+            ),
+        ];
+        for (idx, label) in header_labels.iter().enumerate() {
+            let pill_id = format!("insp-hdr-{idx}-pill");
+            let text_id = format!("insp-hdr-{idx}-text");
+            engine_body.push(insp_row(
+                label,
+                &pill_id,
+                &initial_obs.header_rows[idx],
+                &text_id,
             ));
         }
+        engine_body.push(element(
+            "div",
+            &[("className", "insp-sec")],
+            vec![text("Audit & sandbox")],
+        ));
+        engine_body.push(insp_text_row(
+            "Subresources",
+            "insp-audit-text",
+            &initial_obs.audit_detail,
+        ));
+        engine_body.push(element(
+            "p",
+            &[("id", "inspector-engine-sandbox"), ("className", "muted")],
+            vec![text(if browse_mode {
+                &initial_obs.sandbox_detail
+            } else {
+                "Required sandbox: partial evidence. Full qualification pending."
+            })],
+        ));
+        engine_body.push(element(
+            "p",
+            &[("id", "insp-wire-limit"), ("className", "muted")],
+            vec![text(&initial_obs.wire_limit_note)],
+        ));
+
+        let pillar_labels = [
+            "1. Transport",
+            "2. Challenge",
+            "3. Collector",
+            "4. Headers",
+            "5. Step-Up",
+            "6. Fail-Closed",
+            "7. A11y Pass",
+        ];
+        let mut exposure_body = vec![
+            element(
+                "p",
+                &[("className", "insp-plane")],
+                vec![text(
+                    "Evidence plane: page_observable (passive only · RSRCH-02)",
+                )],
+            ),
+            insp_row(
+                "Defense",
+                "insp-prot-pill",
+                &initial_obs.protection_row,
+                "inspector-exposure-summary",
+            ),
+            element(
+                "div",
+                &[("className", "insp-sec")],
+                vec![text("7-Pillar passive posture")],
+            ),
+        ];
+        for (idx, label) in pillar_labels.iter().enumerate() {
+            let pill_id = format!("insp-pil-{idx}-pill");
+            let text_id = format!("insp-pil-{idx}-text");
+            exposure_body.push(insp_row(
+                label,
+                &pill_id,
+                &initial_obs.pillar_rows[idx],
+                &text_id,
+            ));
+        }
+        exposure_body.push(element(
+            "div",
+            &[("className", "insp-sec")],
+            vec![text("Top passive findings")],
+        ));
+        for idx in 0..4 {
+            let label = format!("Finding {}", idx + 1);
+            let pill_id = format!("insp-find-{idx}-pill");
+            let text_id = format!("insp-find-{idx}-text");
+            exposure_body.push(insp_row(
+                &label,
+                &pill_id,
+                &initial_obs.finding_rows[idx],
+                &text_id,
+            ));
+        }
+        exposure_body.push(element(
+            "p",
+            &[("id", "insp-surface-text"), ("className", "muted")],
+            vec![text(&initial_obs.surface_note)],
+        ));
+        exposure_body.push(element(
+            "p",
+            &[("id", "inspector-exposure-note"), ("className", "muted")],
+            vec![text(
+                "No filesystem, download, clipboard bridge, or native IPC privilege is granted to web content.",
+            )],
+        ));
+
+        let server_body = vec![
+            element(
+                "p",
+                &[("className", "insp-plane")],
+                vec![text("Evidence plane: server_observed")],
+            ),
+            insp_row(
+                "Receipt",
+                "insp-srv-pill",
+                &initial_obs.server_status_row,
+                "inspector-server-summary",
+            ),
+            element(
+                "div",
+                &[("className", "insp-sec")],
+                vec![text("Gate & Demo Telemetry")],
+            ),
+            insp_text_row("Verdict", "insp-srv-verdict", &initial_obs.verdict_detail),
+            insp_text_row("Session", "insp-srv-signals", &initial_obs.signals_detail),
+            insp_text_row("Loopback demo", "insp-srv-demo", &initial_obs.demo_detail),
+            element(
+                "p",
+                &[("id", "inspector-server-note"), ("className", "muted")],
+                vec![text(if browse_mode {
+                    &initial_obs.server_boundary_note
+                } else {
+                    server_summary.as_str()
+                })],
+            ),
+        ];
+
+        let children = vec![
+            element(
+                "TabsList",
+                &[
+                    ("aria-label", "Laboratory panels"),
+                    ("className", "analysis-tabs"),
+                ],
+                triggers,
+            ),
+            element("TabsContent", &[("value", "diagnostics")], engine_body),
+            element("TabsContent", &[("value", "scenario")], exposure_body),
+            element("TabsContent", &[("value", "audit")], server_body),
+        ];
         element(
             "div",
             &[
@@ -257,8 +453,23 @@ fn component_with_options(
             vec![
                 element(
                     "div",
-                    &[("className", "inspector-title")],
-                    vec![text("Research inspector")],
+                    &[("className", "insp-head")],
+                    vec![
+                        element(
+                            "div",
+                            &[("className", "inspector-title")],
+                            vec![text("Research inspector")],
+                        ),
+                        element(
+                            "button",
+                            &[
+                                ("id", "inspector-refresh"),
+                                ("className", "insp-btn"),
+                                ("aria-label", "Refresh inspector and loopback server check"),
+                            ],
+                            vec![text("Refresh")],
+                        ),
+                    ],
                 ),
                 element(
                     "p",
@@ -734,7 +945,7 @@ body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:1
 .window-controls{height:34px;display:flex;flex-shrink:0;gap:0;margin-right:-8px}
 .window-button{width:46px;height:34px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#d8e7fb}
 .window-button:hover{background:#344259} #window-close:hover{background:#b6293b}
-.page-tab:focus-visible,.tab-close:focus-visible,#tab-new:focus-visible,.nav-button:focus-visible,.dock-controls button:focus-visible,.analysis-tabs button:focus-visible,.address:focus-visible,.window-button:focus-visible{outline:2px solid #9bbcff;outline-offset:-2px}
+.page-tab:focus-visible,.tab-close:focus-visible,#tab-new:focus-visible,.nav-button:focus-visible,.dock-controls button:focus-visible,.analysis-tabs button:focus-visible,.address:focus-visible,.window-button:focus-visible,#inspector-refresh:focus-visible{outline:2px solid #9bbcff;outline-offset:-2px}
 .nav-button{display:flex;align-items:center;justify-content:center} svg{pointer-events:none;flex-shrink:0}
 .toolbar{height:__BAR__px;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#202b3d;border-bottom:1px solid #344259;flex-shrink:0}
 .nav-button{width:30px;height:30px;padding:0;border:0;border-radius:5px;background:transparent;color:#d8e7fb;font-size:18px;flex-shrink:0}
@@ -778,7 +989,17 @@ button:not(:disabled){cursor:pointer} button:disabled{cursor:not-allowed} input{
 .route-note{margin:6px 0 0 0;font-size:12px;line-height:1.4;color:#a8c0dd;overflow-wrap:anywhere}
 .pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:9px;letter-spacing:0.04em;flex-shrink:0}
 .pill-ok{background:#123834;color:#6cddca;border:1px solid #2c7a70}
+.pill-warn{background:#2d2516;color:#f0c674;border:1px solid #685226}
+.pill-bad{background:#3b1a22;color:#ff8f9e;border:1px solid #8a2c3e}
 .pill-off{background:#253042;color:#9aaec7;border:1px solid #3c4d66}
+.insp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.insp-btn{height:28px;padding:2px 10px;border:1px solid #3c5375;border-radius:5px;background:#1a2940;color:#d8e7fb;font-size:12px;flex-shrink:0}
+.insp-btn:hover{background:#294063;color:#ffffff}
+.insp-plane{font-size:11px;color:#7fb4e8;margin:6px 0 8px 0}
+.insp-sec{margin-top:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#8fa6c4}
+.insp-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;padding:5px 8px;margin-top:4px;border-radius:6px;background:#0f1724;border:1px solid #243347}
+.insp-label{min-width:86px;font-size:11px;font-weight:600;color:#d6e3f5;flex-shrink:0}
+.insp-val{flex:1 1 140px;min-width:0;font-size:12px;line-height:1.35;color:#adc0d9;overflow-wrap:anywhere}
 .cmd-box{margin-top:8px;padding:8px 12px;border-radius:8px;background:#0e1520;border:1px solid #243347}
 .cmd-title{font-size:11px;font-weight:600;color:#6cddca;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px}
 .cmd-line{margin:2px 0;font-family:monospace;font-size:12px;line-height:1.35;color:#dce7f7;overflow-wrap:anywhere}

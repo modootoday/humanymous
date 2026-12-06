@@ -40,6 +40,7 @@ pub struct Sessions {
     timings: crate::shell_timings::Shared,
     active: Option<usize>,
     browse_mode: bool,
+    demo_core_addr: Option<std::net::SocketAddr>,
 }
 pub fn enqueue(state: &Shared, command: Command) -> io::Result<()> {
     let (id, queue) = {
@@ -86,6 +87,7 @@ impl Sessions {
         inventory: Inventory,
         timings: crate::shell_timings::Shared,
         browse_mode: bool,
+        demo_core_addr: Option<std::net::SocketAddr>,
     ) -> io::Result<Self> {
         let queue = Queue::default();
         {
@@ -105,6 +107,7 @@ impl Sessions {
             timings,
             active: Some(0),
             browse_mode,
+            demo_core_addr,
         })
     }
     pub fn attach_initial(
@@ -203,6 +206,7 @@ impl Sessions {
                         commands: Some(self.queue.clone()),
                         process_info_status: "not_run",
                         browse_mode: self.browse_mode,
+                        demo_core_addr: self.demo_core_addr,
                         ..Default::default()
                     }));
                     self.inventory.borrow_mut().push(state.clone());

@@ -3,7 +3,7 @@ id: sot:root/browser-ui
 title: Native browser UI and CEF boundary
 status: active
 created: 2026-11-07T00:20:14Z
-updated: 2026-12-07T06:05:00Z
+updated: 2026-12-07T07:20:00Z
 verify: [manual]
 rel:
   governs: [crates/browser/**]
@@ -975,3 +975,16 @@ Superseding only UI-09's unimplemented deferral of interactive browsing while pr
    - Inspector (`Engine` / `Page exposure` / `Server`) reports real local metadata and live loopback `humanymous demo` reachability; non-integrated external sites MUST remain explicitly marked `not_integrated` without invented scoring or server verdicts.
 4. **Unified launcher (`humanymous-browser`)**:
    - `humanymous-browser` detects a verified sibling/provisioned CEF runtime bundle (`humanymous_cef_bootstrap.exe`, manifest, `humanymous_cef_bootstrap.dll`, `humanymous_cef_desktop.dll`, `libcef.dll`) and launches `RunMode::InteractiveBrowse` automatically unless `--standalone-only` is requested or no bundle is available, in which case it falls back safely to standalone Meari preview.
+
+
+### UI-44 — Structured passive humanymous Research Inspector
+
+Superseding only the placeholder summary strings in the 3 Inspector panels under `UI-08` and `UI-43`, while strictly obeying `RSRCH-02` (zero third-party active probing), `RSRCH-03` (explicit evidence plane separation), `RSRCH-12` (never log or persist session tokens/cookies/bodies), and `BRW-07` (no duplicate detection scoring engine):
+
+1. **Plane-separated passive evidence model (`passive_inspector.rs`)**:
+   - The Inspector presents structured, scrollable rows across the three evidence planes using bounded in-memory per-tab observations:
+   - **`Engine` (`engine_private`)**: displays main-frame TLS/SSL connection and certificate validity (`NavigationEntry::sslstatus`), HTTP status code, redirect hop count, passive checklist badges (`PASS`/`MISSING`/`REPORT ONLY`) for 6 security response headers (`Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options`/`frame-ancestors`, `X-Content-Type-Options`, `Referrer-Policy`, `COOP`/`COEP`), first-party vs third-party subresource counts, host-blocked request/navigation/download/popup audit counters, sandbox verification (`no_sandbox=0` and `ERROR_ACCESS_DENIED`), and an explicit `wire_observed` boundary note that TLS JA3/JA4 and HTTP/2 `SETTINGS` are unavailable from browser callbacks alone.
+   - **`Page exposure` (`page_observable`)**: computes a passive-only 7-pillar defense posture projection aligned with `crates/cli/src/posture/` (`TransportIntegrity`, `ChallengeEnforcement`, `ClientCollector`, `HeaderHygiene`, `StepUpAndReplay`, `FailClosedHandling`, `AccessibleRecovery`), classifies site defense (`HumanymousNative`, `HumanymousEquivalent`, `PartialProtection`, `NotIntegrated`, or `LocalRoute`), marks server-only/active-only properties honestly as `NOT_OBSERVABLE` without inventing scores, and lists up to 4 bounded findings with remediation guidance plus detected defense/third-party origins.
+   - **`Server` (`server_observed`)**: on loopback `humanymous demo` or origins returning explicit `X-Humanymous-*` response headers, joins real server-side verdict (`ALLOW`/`CHALLENGE`/`DENY`), risk score, hard rule, policy version, client/network signal counts (reading `GET /api/report/{sid}` only for the configured loopback demo Core with masked `hsid` identifier, never raw cookie persistence), and AdminPlane health; provides a manual `Refresh` control (`#inspector-refresh`). Non-integrated external sites remain strictly `not_integrated` with zero fabricated server verdicts.
+2. **UI & Dock invariants**:
+   - All Inspector controls keep `Off`/`Right`/`Bottom` dock switching non-overlapping with the CEF child window, preserve the selected Inspector sub-tab across dock switches, keep interactive targets >= 28 DIP, and expose live badges/statuses cleanly in Windows UIA.
