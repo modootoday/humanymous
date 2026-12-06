@@ -3196,7 +3196,7 @@ dependencies = [
 [[package]]
 name = "meari"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=83edd1506a8a37af433913c1903cce3456f96b04#83edd1506a8a37af433913c1903cce3456f96b04"
+source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
 dependencies = [
  "meari-platform",
  "oxc_allocator",
@@ -3215,7 +3215,7 @@ dependencies = [
 [[package]]
 name = "meari-dom"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=83edd1506a8a37af433913c1903cce3456f96b04#83edd1506a8a37af433913c1903cce3456f96b04"
+source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
 dependencies = [
  "accesskit",
  "app_units",
@@ -3262,7 +3262,7 @@ dependencies = [
 [[package]]
 name = "meari-html"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=83edd1506a8a37af433913c1903cce3456f96b04#83edd1506a8a37af433913c1903cce3456f96b04"
+source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
 dependencies = [
  "blitz-traits",
  "html5ever",
@@ -3273,7 +3273,7 @@ dependencies = [
 [[package]]
 name = "meari-native"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=83edd1506a8a37af433913c1903cce3456f96b04#83edd1506a8a37af433913c1903cce3456f96b04"
+source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
 dependencies = [
  "accesskit",
  "accesskit_xplat",
@@ -3325,7 +3325,7 @@ dependencies = [
 [[package]]
 name = "meari-paint"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=83edd1506a8a37af433913c1903cce3456f96b04#83edd1506a8a37af433913c1903cce3456f96b04"
+source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
 dependencies = [
  "anyrender",
  "anyrender_svg",
@@ -3347,7 +3347,7 @@ dependencies = [
 [[package]]
 name = "meari-platform"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=83edd1506a8a37af433913c1903cce3456f96b04#83edd1506a8a37af433913c1903cce3456f96b04"
+source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
 dependencies = [
  "raw-window-handle",
  "serde_json",
@@ -3358,7 +3358,7 @@ dependencies = [
 [[package]]
 name = "meari-shell"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=83edd1506a8a37af433913c1903cce3456f96b04#83edd1506a8a37af433913c1903cce3456f96b04"
+source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
 dependencies = [
  "android-activity",
  "anyrender",

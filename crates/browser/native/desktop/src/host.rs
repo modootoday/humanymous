@@ -454,7 +454,12 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
     let cancel_immediately = std::env::args().any(|arg| arg == "--native-cancel-before-created");
     let event_loop = EventLoop::builder().build()?;
     let document = NativeDocumentHandle::new(crate::fixture::management_document()?, 1)?;
-    let prepared = NativeWindowPreparation::new(
+    let renderer_choice = if cfg!(feature = "native-gpu") {
+        WindowRendererChoice::Auto
+    } else {
+        WindowRendererChoice::Cpu
+    };
+    let prepared = NativeWindowPreparation::new_with_renderer(
         &event_loop,
         document.clone(),
         LifecycleLimits::new(
@@ -465,6 +470,7 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
             title: "humanymous | CEF native child qualification | NOT READY".into(),
         },
         None,
+        renderer_choice,
     )?;
     let registrar = prepared.registrar();
     let children = prepared.children();
