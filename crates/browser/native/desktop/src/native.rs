@@ -10,9 +10,6 @@ use windows::Win32::{
 };
 use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
-pub fn parent_geometry(parent: &NativeScopedParent<'_>) -> io::Result<(HWND, Rect, u32)> {
-    dock_geometry(parent, humanymous_browser::viewport::InspectorDock::Hidden)
-}
 #[allow(unsafe_code)]
 pub fn dock_geometry(
     parent: &NativeScopedParent<'_>,

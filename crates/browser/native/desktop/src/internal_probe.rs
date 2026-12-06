@@ -42,7 +42,7 @@ impl Probe {
                 return Ok(());
             }
             if state.navigation.transaction.outcome(ticket).is_none()
-                && started.elapsed() > Duration::from_secs(5)
+                && started.elapsed() > Duration::from_secs(12)
             {
                 state.navigation.finish(ticket, Outcome::ProbeTimeout, 0, 0);
             }

@@ -2,6 +2,7 @@
 use crate::child::Shared;
 use cef::*;
 use humanymous_browser::{
+    browse_urls::{self, BrowseTarget},
     internal_urls::{self, InternalPage, Route},
     navigation::{Navigation, Outcome, ProbeLedger, Ticket},
 };
@@ -157,6 +158,75 @@ pub fn initialize(state: &Shared) -> io::Result<()> {
         .begin(Route::NewTab, "creation_requested")?;
     Ok(())
 }
+pub fn initialize_browse(state: &Shared, target: &BrowseTarget) -> io::Result<()> {
+    let mut state = state
+        .lock()
+        .map_err(|_| io::Error::other("state poisoned"))?;
+    if state.revoked || state.closed {
+        return Err(io::Error::other("navigation unavailable"));
+    }
+    state.active_target = Some(target.clone());
+    state.pending_internal_route = match target {
+        BrowseTarget::Internal(route) => Some(*route),
+        BrowseTarget::Web(_) => None,
+    };
+    state.live_url = target.url().to_owned();
+    state.page_title = target.fallback_title();
+    state.loading_web = true;
+    state.browse_notice = None;
+    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+    Ok(())
+}
+pub fn queue_url(
+    browser: Browser,
+    target: BrowseTarget,
+    state: Shared,
+    reload: bool,
+) -> io::Result<()> {
+    browse_urls::classify_navigation_url(target.url()).map_err(io::Error::other)?;
+    {
+        let mut state = state
+            .lock()
+            .map_err(|_| io::Error::other("state poisoned"))?;
+        if state.revoked || state.closed {
+            return Err(io::Error::other("navigation unavailable"));
+        }
+        state.active_target = Some(target.clone());
+        state.pending_internal_route = match &target {
+            BrowseTarget::Internal(route) => Some(*route),
+            BrowseTarget::Web(_) => None,
+        };
+        state.pending_host_history = false;
+        state.live_url = target.url().to_owned();
+        state.page_title = target.fallback_title();
+        state.loading_web = true;
+        state.last_http_status = None;
+        state.browse_notice = None;
+        state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+    }
+    let mut task = NavigateBrowse::new(browser, state, target.url().to_owned(), reload);
+    if post_task(ThreadId::UI, Some(&mut task)) != 1 {
+        return Err(io::Error::other("browse navigation UI task rejected"));
+    }
+    Ok(())
+}
+wrap_task! {
+    struct NavigateBrowse { browser: Browser, state: Shared, url: String, reload: bool, }
+    impl Task {
+        fn execute(&self) {
+            if !self.state.lock().is_ok_and(|s| s.is_live()) { return; }
+            let Some(frame) = self.browser.main_frame() else { return; };
+            if self.reload && CefString::from(&frame.url()).to_string() == self.url {
+                self.browser.reload();
+            } else {
+                frame.load_url(Some(&CefString::from(self.url.as_str())));
+            }
+            if let Some(host) = self.browser.host() {
+                host.set_focus(1);
+            }
+        }
+    }
+}
 pub fn queue(browser: Browser, route: Route, state: Shared, reload: bool) -> io::Result<Ticket> {
     // Chrome quit/restart can act before CEF throttle callbacks; exact preflight
     // precedes creation of the browser-initiated native UI task.
@@ -210,12 +280,50 @@ wrap_load_handler! {
         }
         fn on_load_start(&self,_browser:Option<&mut Browser>,frame:Option<&mut Frame>,_transition:TransitionType) {
             let Some(frame)=frame.filter(|f|f.is_main()==1) else { return; };
-            let Ok(route)=internal_urls::classify(&CefString::from(&frame.url()).to_string()) else { return; };
+            let url = CefString::from(&frame.url()).to_string();
+            let browse_mode = self.state.lock().is_ok_and(|s| s.browse_mode);
+            if browse_mode {
+                if let Ok(mut state) = self.state.lock() && state.is_live() {
+                    if let Ok(target) = browse_urls::classify_navigation_url(&url) {
+                        state.active_target = Some(target.clone());
+                        if state.page_title.is_empty() {
+                            state.page_title = target.fallback_title();
+                        }
+                    }
+                    state.live_url = url;
+                    state.loading_web = true;
+                    state.last_http_status = None;
+                    state.browse_notice = None;
+                    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                }
+                return;
+            }
+            let Ok(route)=internal_urls::classify(&url) else { return; };
             if let Ok(mut state)=self.state.lock() && !state.revoked && !state.closed { state.navigation.commit(route); }
         }
         fn on_load_end(&self,_browser:Option<&mut Browser>,frame:Option<&mut Frame>,status:i32) {
             let Some(frame)=frame.filter(|f|f.is_main()==1) else { return; };
-            let Ok(route)=internal_urls::classify(&CefString::from(&frame.url()).to_string()) else { return; };
+            let url = CefString::from(&frame.url()).to_string();
+            let browse_mode = self.state.lock().is_ok_and(|s| s.browse_mode);
+            if browse_mode {
+                if let Ok(mut state) = self.state.lock() && state.is_live() {
+                    if let Ok(target) = browse_urls::classify_navigation_url(&url) {
+                        let fallback = target.fallback_title();
+                        state.active_target = Some(target);
+                        if state.page_title.is_empty() {
+                            state.page_title = fallback;
+                        }
+                    }
+                    state.live_url = url;
+                    state.loading_web = false;
+                    state.last_http_status = Some(status);
+                    state.pending_internal_route = None;
+                    state.pending_host_history = false;
+                    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                }
+                return;
+            }
+            let Ok(route)=internal_urls::classify(&url) else { return; };
             let ticket=if let Ok(mut state)=self.state.lock() {
                 if state.revoked || state.closed { return; }
                 let Some(ticket)=state.navigation.load_end(route,status) else { return; }; ticket
@@ -223,9 +331,28 @@ wrap_load_handler! {
             let mut visitor=Source::new(self.state.clone(),ticket); frame.source(Some(&mut visitor));
         }
         fn on_load_error(&self,_browser:Option<&mut Browser>,frame:Option<&mut Frame>,error:Errorcode,_text:Option<&CefString>,url:Option<&CefString>) {
-            if frame.is_none_or(|f|f.is_main()!=1) { return; }
+            let Some(frame) = frame.filter(|f| f.is_main() == 1) else { return; };
             let Some(url)=url else { return; };
-            let Ok(route)=internal_urls::classify(&url.to_string()) else { return; };
+            let url_str = url.to_string();
+            let browse_mode = self.state.lock().is_ok_and(|s| s.browse_mode);
+            if browse_mode {
+                let current_frame_url = CefString::from(&frame.url()).to_string();
+                if let Ok(mut state) = self.state.lock() && state.is_live() {
+                    state.loading_web = false;
+                    state.pending_internal_route = None;
+                    state.pending_host_history = false;
+                    if let Ok(target) = browse_urls::classify_navigation_url(&current_frame_url) {
+                        state.active_target = Some(target);
+                        state.live_url = current_frame_url;
+                    }
+                    if error.get_raw() != -3 {
+                        state.browse_notice = Some(format!("Load error ({})", error.get_raw()));
+                    }
+                    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                }
+                return;
+            }
+            let Ok(route)=internal_urls::classify(&url_str) else { return; };
             if let Ok(mut state)=self.state.lock() && !state.revoked && !state.closed
                 { state.navigation.load_error(route,error.get_raw()); }
         }
@@ -245,7 +372,8 @@ wrap_string_visitor! {
             }
             // Raw source/paths/device data is transient; only structural identity
             // enters the bounded report. A captured ticket cannot mutate a new request.
-            let source=source.to_string(); let bytes=source.len();
+            let source = source.to_string();
+            let bytes = source.len();
             let outcome=if bytes>8*1024*1024 { Outcome::SourceBudgetExceeded }
                 else { Outcome::Content {identity:identity(self.ticket.route(),&source)} };
             if let Ok(mut state)=self.state.lock() && !state.revoked && !state.closed {
@@ -254,11 +382,20 @@ wrap_string_visitor! {
         }
     }
 }
+fn contains_ascii_ignore_case(haystack: &str, needle: &str) -> bool {
+    if needle.is_empty() {
+        return true;
+    }
+    haystack
+        .as_bytes()
+        .windows(needle.len())
+        .any(|window| window.eq_ignore_ascii_case(needle.as_bytes()))
+}
+
 fn identity(route: Route, source: &str) -> bool {
-    let lower = source.to_ascii_lowercase();
-    if lower.contains("chromewebdata")
-        || lower.contains("err_unknown_url_scheme")
-        || lower.contains("err_invalid_url")
+    if contains_ascii_ignore_case(source, "chromewebdata")
+        || contains_ascii_ignore_case(source, "err_unknown_url_scheme")
+        || contains_ascii_ignore_case(source, "err_invalid_url")
     {
         return false;
     }
@@ -266,31 +403,38 @@ fn identity(route: Route, source: &str) -> bool {
         Route::NewTab => {
             source.contains("Start with a clear view.")
                 && source.contains("/open/version")
-                && !lower.contains("<script")
+                && !contains_ascii_ignore_case(source, "<script")
         }
         Route::Internal(InternalPage::Version) => {
-            lower.contains("version")
-                && (lower.contains("about_version") || lower.contains("version-ui"))
+            contains_ascii_ignore_case(source, "version")
+                && (contains_ascii_ignore_case(source, "about_version")
+                    || contains_ascii_ignore_case(source, "version-ui"))
         }
         Route::Internal(InternalPage::Gpu) => {
-            lower.contains("gpu")
-                && (lower.contains("gpu_internals") || lower.contains("info-view"))
+            contains_ascii_ignore_case(source, "gpu")
+                && (contains_ascii_ignore_case(source, "gpu_internals")
+                    || contains_ascii_ignore_case(source, "info-view"))
         }
         Route::Internal(InternalPage::Credits) => {
-            lower.contains("credits") && (lower.contains("chromium") || lower.contains("license"))
+            contains_ascii_ignore_case(source, "credits")
+                && (contains_ascii_ignore_case(source, "chromium")
+                    || contains_ascii_ignore_case(source, "license"))
         }
         Route::Internal(InternalPage::License) => {
-            lower.contains("license") && (lower.contains("chromium") || lower.contains("copyright"))
+            contains_ascii_ignore_case(source, "license")
+                && (contains_ascii_ignore_case(source, "chromium")
+                    || contains_ascii_ignore_case(source, "copyright"))
         }
         Route::Internal(InternalPage::Sandbox) => {
-            lower.contains("sandbox")
-                && (lower.contains("sandbox_internals") || lower.contains("sandbox-status"))
+            contains_ascii_ignore_case(source, "sandbox")
+                && (contains_ascii_ignore_case(source, "sandbox_internals")
+                    || contains_ascii_ignore_case(source, "sandbox-status"))
         }
     }
 }
 
-pub fn request_handler(state: Shared, fixture: String) -> RequestHandler {
-    Guard::new(state, fixture)
+pub fn request_handler(state: Shared, fixture: String, browse_mode: bool) -> RequestHandler {
+    Guard::new(state, fixture, browse_mode)
 }
 fn denied(state: &Shared) {
     if let Ok(mut state) = state.lock() {
@@ -315,13 +459,74 @@ fn continue_open(state: &Shared, route: Route, main: bool, current_tab: bool) ->
         .record(ticket, "open_continued", 0, 0, false);
     true
 }
+fn browse_denied(state: &Shared, message: String) {
+    if let Ok(mut state) = state.lock()
+        && state.is_live()
+    {
+        state.browse_notice = Some(message);
+        state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+    }
+}
+
 wrap_request_handler! {
-    struct Guard { state: Shared, fixture: String, }
+    struct Guard { state: Shared, fixture: String, browse_mode: bool, }
     impl RequestHandler {
         fn on_before_browse(&self, browser: Option<&mut Browser>, frame: Option<&mut Frame>, request: Option<&mut Request>, gesture: i32, _redirect: i32) -> i32 {
             if self.state.lock().map_or(true,|s|s.revoked || s.closed) { return 1; }
             let Some(request)=request else { return 1; };
             let url=CefString::from(&request.url()).to_string();
+            if self.browse_mode {
+                let is_main = frame.as_ref().is_some_and(|f| f.is_main() == 1);
+                if !is_main {
+                    let active = self.state.lock().ok().and_then(|s| s.active_target.clone());
+                    return i32::from(!browse_urls::browse_subframe_allowed(&url, active.as_ref()));
+                }
+                if gesture == 1
+                    && frame.as_ref().is_some_and(|f| CefString::from(&f.url()).to_string() == internal_urls::NEW_TAB_URL)
+                    && let Ok(target) = browse_urls::newtab_browse_action(&url)
+                    && let Some(browser) = browser
+                {
+                    let _ = queue_url(browser.clone(), target, self.state.clone(), false);
+                    return 1;
+                }
+                match browse_urls::classify_navigation_url(&url) {
+                    Ok(BrowseTarget::Internal(route)) => {
+                        let frame_is_internal = frame
+                            .as_ref()
+                            .is_some_and(|f| internal_urls::classify(&CefString::from(&f.url()).to_string()).is_ok());
+                        let host_requested = self.state.lock().is_ok_and(|s| {
+                            s.is_live()
+                                && (s.pending_internal_route == Some(route)
+                                    || s.pending_host_history)
+                        });
+                        if host_requested || frame_is_internal {
+                            if let Ok(mut state) = self.state.lock() && state.is_live() {
+                                state.active_target = Some(BrowseTarget::Internal(route));
+                                state.pending_internal_route = None;
+                                state.browse_notice = None;
+                                state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                            }
+                            return 0;
+                        }
+                        browse_denied(&self.state, "Blocked: external site cannot open internal route".into());
+                        return 1;
+                    }
+                    Ok(BrowseTarget::Web(web_url)) => {
+                        if let Ok(mut state) = self.state.lock() && state.is_live() {
+                            state.active_target = Some(BrowseTarget::Web(web_url));
+                            state.pending_internal_route = None;
+                            state.pending_host_history = false;
+                            state.browse_notice = None;
+                            state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                        }
+                        return 0;
+                    }
+                    Err(msg) => {
+                        browse_denied(&self.state, format!("Blocked: {msg}"));
+                        return 1;
+                    }
+                }
+            }
             if !self.fixture.is_empty() && (url==self.fixture || url=="about:blank") { return 0; }
             if let Ok(route)=internal_urls::classify(&url) {
                 if frame.as_ref().is_none_or(|f|f.is_main()!=1) { return 1; }
@@ -342,8 +547,37 @@ wrap_request_handler! {
             denied(&self.state); 1
         }
         fn on_open_urlfrom_tab(&self, browser: Option<&mut Browser>, frame: Option<&mut Frame>, target: Option<&CefString>, disposition: WindowOpenDisposition, gesture: i32) -> i32 {
-            if self.state.lock().map_or(true,|s|s.revoked || s.closed) || disposition!=WindowOpenDisposition::CURRENT_TAB { return 1; }
+            if self.state.lock().map_or(true,|s|s.revoked || s.closed) { return 1; }
             let Some(target)=target else { return 1; }; let target=target.to_string();
+            if self.browse_mode {
+                let is_main = frame.as_ref().is_some_and(|f| f.is_main() == 1);
+                if disposition == WindowOpenDisposition::CURRENT_TAB && is_main {
+                    if let Ok(parsed) = browse_urls::classify_navigation_url(&target) {
+                        if let BrowseTarget::Internal(route) = parsed {
+                            let host_ok = self.state.lock().is_ok_and(|s| s.pending_internal_route == Some(route) || s.pending_host_history);
+                            let frame_ok = frame.as_ref().is_some_and(|f| internal_urls::classify(&CefString::from(&f.url()).to_string()).is_ok());
+                            if !(host_ok || frame_ok) {
+                                browse_denied(&self.state, "Blocked: external tab cannot open internal route".into());
+                                return 1;
+                            }
+                        }
+                        return 0;
+                    }
+                } else if gesture == 1
+                    && (disposition == WindowOpenDisposition::NEW_FOREGROUND_TAB
+                        || disposition == WindowOpenDisposition::NEW_BACKGROUND_TAB)
+                    && let Ok(BrowseTarget::Web(web_url)) = browse_urls::classify_navigation_url(&target)
+                {
+                    let _ = crate::tab_sessions::enqueue(
+                        &self.state,
+                        humanymous_browser::tabs::Command::OpenUrl(web_url),
+                    );
+                    return 1;
+                }
+                browse_denied(&self.state, "Blocked: disallowed tab navigation".into());
+                return 1;
+            }
+            if disposition!=WindowOpenDisposition::CURRENT_TAB { return 1; }
             if let Ok(route)=internal_urls::classify(&target) {
                 // Cross-origin history may pass this callback before OnBeforeBrowse.
                 // Continue the existing host ticket instead of cancelling/reissuing it.
@@ -361,7 +595,27 @@ wrap_request_handler! {
             } else { denied(&self.state); }
             1
         }
-        fn resource_request_handler(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>, request: Option<&mut Request>, navigation: i32, download: i32, _initiator: Option<&CefString>, disable: Option<&mut i32>) -> Option<ResourceRequestHandler> {
+        fn resource_request_handler(&self, _browser: Option<&mut Browser>, frame: Option<&mut Frame>, request: Option<&mut Request>, navigation: i32, download: i32, _initiator: Option<&CefString>, disable: Option<&mut i32>) -> Option<ResourceRequestHandler> {
+            if self.browse_mode {
+                let active = self.state.lock().ok().filter(|s| s.is_live()).and_then(|s| s.active_target.clone());
+                let is_subframe = frame.as_ref().is_some_and(|f| f.is_main() == 0);
+                let allowed = download == 0 && request.as_ref().is_some_and(|request| {
+                    let url = CefString::from(&request.url()).to_string();
+                    if navigation == 1 {
+                        if is_subframe {
+                            browse_urls::browse_subframe_allowed(&url, active.as_ref())
+                        } else {
+                            browse_urls::classify_navigation_url(&url).is_ok()
+                                || browse_urls::newtab_browse_action(&url).is_ok()
+                        }
+                    } else {
+                        browse_urls::browse_subresource_allowed(&url, active.as_ref())
+                    }
+                });
+                if allowed { return None; }
+                if let Some(disable) = disable { *disable = 1; }
+                return Some(BlockResource::new());
+            }
             let snapshot=self.state.lock().ok().filter(|s|!s.revoked && !s.closed)
                 .map(|s|s.navigation.committed().map(|(_,route)|route));
             let allowed=download==0 && snapshot.is_some_and(|current|request.is_some_and(|request| {

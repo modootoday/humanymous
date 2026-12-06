@@ -65,7 +65,7 @@ pub fn intents_since(doc: &InteractiveDocument, after: usize) -> (usize, Vec<Int
         .take(16)
         .filter_map(|request| {
             if let Some((_, command)) = tabs.iter().find(|(path, _)| path == request) {
-                Some(Intent::Tab(*command))
+                Some(Intent::Tab(command.clone()))
             } else if Some(request) == back.as_ref() {
                 Some(Intent::Back)
             } else if Some(request) == forward.as_ref() {
@@ -127,9 +127,41 @@ pub fn committed(
     doc: &mut InteractiveDocument,
     route: crate::internal_urls::Route,
 ) -> Result<(), String> {
+    committed_url(doc, route.url())
+}
+/// Apply a sanitized live URL update emitted by the attached browser engine.
+pub fn committed_url(doc: &mut InteractiveDocument, url: &str) -> Result<(), String> {
     let address = path(doc, "address").ok_or("native address missing")?;
-    doc.set_input_value(&address, route.url())?;
+    doc.set_input_value(&address, url)?;
     Ok(())
+}
+/// Live inspector text projection owned by the host shell.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct InspectorSnapshot<'a> {
+    /// Engine telemetry and loaded-document summary.
+    pub engine: &'a str,
+    /// Sandbox summary line.
+    pub sandbox: &'a str,
+    /// Page-exposure isolation summary.
+    pub exposure: &'a str,
+    /// Server receipt / `not_integrated` / loopback demo status summary.
+    pub server: &'a str,
+}
+/// Update the unified Inspector summaries and commit through retained scene projection.
+pub fn update_inspector(
+    doc: &mut InteractiveDocument,
+    snapshot: &InspectorSnapshot<'_>,
+) -> Result<(), String> {
+    for (id, value) in [
+        ("inspector-engine-summary", snapshot.engine),
+        ("inspector-engine-sandbox", snapshot.sandbox),
+        ("inspector-exposure-summary", snapshot.exposure),
+        ("inspector-server-summary", snapshot.server),
+    ] {
+        text(doc, id, value);
+        attribute(doc, id, "aria-label", Some(value));
+    }
+    crate::scene_projection::commit(doc)
 }
 /// Present a bounded application notice; the caller supplies a fixed safe message.
 pub fn notice(doc: &mut InteractiveDocument, message: &str) {
@@ -339,7 +371,11 @@ impl StandaloneShell {
             .into_iter()
             .map(|id| crate::tabs_ui::View {
                 id,
-                title: self.entries.get(&id).map_or("New tab", |tab| tab.title),
+                title: self
+                    .entries
+                    .get(&id)
+                    .map_or("New tab", |tab| tab.title)
+                    .to_owned(),
                 selected: active == Some(id),
             })
             .collect()
@@ -510,7 +546,8 @@ impl StandaloneShell {
                     crate::tabs::Command::Back
                     | crate::tabs::Command::Forward
                     | crate::tabs::Command::Stop
-                    | crate::tabs::Command::Reload,
+                    | crate::tabs::Command::Reload
+                    | crate::tabs::Command::OpenUrl(_),
                 ) => {}
             }
         }
@@ -814,5 +851,39 @@ mod tests {
         let outcome = shell.apply_document(&mut doc, &[]).unwrap();
         assert!(outcome.close_window);
         assert!(shell.open_ids().is_empty());
+    }
+
+    #[test]
+    fn cef_browse_shell_updates_url_and_inspector_while_preserving_unified_dock() {
+        let mut doc = crate::ui::document_for_cef_browse(1280, 800, None).unwrap();
+        assert_eq!(
+            address(&doc).as_deref(),
+            Some(crate::internal_urls::NEW_TAB_URL)
+        );
+        committed_url(&mut doc, "https://example.org/").unwrap();
+        assert_eq!(address(&doc).as_deref(), Some("https://example.org/"));
+
+        update_inspector(
+            &mut doc,
+            &InspectorSnapshot {
+                engine: "Loaded https://example.org/ (HTTP 200)",
+                sandbox: "no_sandbox=0; renderer file probe ACCESS_DENIED",
+                exposure: "External site has zero native/filesystem access.",
+                server: "not_integrated (https://example.org)",
+            },
+        )
+        .unwrap();
+
+        let server_node = doc
+            .renderer
+            .document
+            .get_element_by_id("inspector-server-summary")
+            .unwrap();
+        let dom = doc.renderer.document.get_node(server_node).unwrap();
+        assert_eq!(dom.text_content(), "not_integrated (https://example.org)");
+        assert_eq!(
+            dom.attr("aria-label".into()),
+            Some("not_integrated (https://example.org)")
+        );
     }
 }

@@ -3,10 +3,12 @@
 /// Never-reused session-local tab identity.
 pub type Id = usize;
 /// Window-level commands accepted only from the current owned native surface.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Command {
     /// Navigate the active child to an already classified local route.
     Open(crate::internal_urls::Route),
+    /// Navigate the active child to an already classified external HTTPS or loopback URL.
+    OpenUrl(String),
     /// Open the owner newtab in the active child.
     Home,
     /// Stop the active child and invalidate pending work.

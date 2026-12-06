@@ -52,7 +52,7 @@ fn views(count: usize) -> Vec<View> {
     (0..count)
         .map(|id| View {
             id,
-            title: "New tab",
+            title: "New tab".to_owned(),
             selected: id == 0,
         })
         .collect()
@@ -200,7 +200,7 @@ fn responsive_close_actions_and_real_model_changes_keep_native_metadata_current(
         .unwrap();
     views[0].selected = false;
     views[1].selected = true;
-    views[1].title = "Version";
+    views[1].title = "Version".to_owned();
     assert!(projection.update(&handle, &views).unwrap());
     let stamp = handle.stamp().unwrap();
     assert!(

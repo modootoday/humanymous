@@ -118,7 +118,7 @@ impl Default for DemoPreview {
 
 /// Browser-first native shell. Actual page pixels are owned by the CEF child.
 pub fn component() -> Component {
-    component_with_options(false, false, None)
+    component_with_options(false, false, false, None)
 }
 
 pub(crate) fn native_states() -> Vec<meari::domain::state_program::StateBinding> {
@@ -132,31 +132,41 @@ pub(crate) fn native_states() -> Vec<meari::domain::state_program::StateBinding>
 
 /// Native pilot variant with owned window commands enabled.
 pub fn component_with_window_controls(enabled: bool) -> Component {
-    component_with_options(enabled, enabled, None)
+    component_with_options(enabled, enabled, false, None)
 }
 
 /// Standalone preview variant enriched with observed loopback `humanymous demo` status.
 pub fn component_with_preview(preview: &DemoPreview) -> Component {
-    component_with_options(true, false, Some(preview))
+    component_with_options(true, false, false, Some(preview))
+}
+
+/// Interactive CEF browsing shell with borderless window controls and honest `not_integrated` defaults.
+pub fn component_for_cef_browse(preview: Option<&DemoPreview>) -> Component {
+    component_with_options(true, true, true, preview)
 }
 
 fn component_with_options(
     window_controls_enabled: bool,
     enabled: bool,
+    browse_mode: bool,
     preview: Option<&DemoPreview>,
 ) -> Component {
     let demo_live = preview.is_some_and(|p| p.core_reachable || p.admin_reachable);
     let server_summary = match preview {
         Some(p) if p.core_reachable || p.admin_reachable => format!(
-            "Loopback demo connected · Core ({}): {} · AdminPlane ({}): {}",
+            "not_integrated on external sites · Loopback demo connected · Core ({}): {} · AdminPlane ({}): {}",
             p.core_url, p.core_status, p.admin_url, p.admin_status
+        ),
+        Some(p) if browse_mode => format!(
+            "not_integrated (external/local site has no verified humanymous server receipt). Local demo offline at {} / {}.",
+            p.core_url, p.admin_url
         ),
         Some(p) => format!(
             "No local demo listener detected at {} or {}. Run `humanymous demo --print-dev-tokens` to connect.",
             p.core_url, p.admin_url
         ),
         None => {
-            "Not integrated. No verified server verdict, receipt or origin effect is available."
+            "not_integrated. No verified server verdict, receipt or origin effect is available."
                 .to_owned()
         }
     };
@@ -166,24 +176,45 @@ fn component_with_options(
                 "diagnostics",
                 "Engine",
                 "Local engine observations",
-                "Observer sources are not connected. Missing events are unknown, not zero.",
+                if browse_mode {
+                    "Sandboxed CEF/Chromium attached. Renderer sandbox probe active; observer telemetry not_connected."
+                } else {
+                    "Observer sources are not connected. Missing events are unknown, not zero."
+                },
+                "inspector-engine-summary",
+                "inspector-engine-sandbox",
+                if browse_mode {
+                    "Sandbox: no_sandbox=0 (renderer file probe active); full utility/OS qualification separate."
+                } else {
+                    "Required sandbox: partial evidence. Full qualification pending."
+                },
             ),
             (
                 "scenario",
                 "Page exposure",
                 "Website-visible evidence",
-                "No page-exposure experiment has run. Engine-private facts are not website detection signals.",
+                if browse_mode {
+                    "Current page exposure is external/unprobed. Engine-private facts are never shared with websites."
+                } else {
+                    "No page-exposure experiment has run. Engine-private facts are not website detection signals."
+                },
+                "inspector-exposure-summary",
+                "inspector-exposure-note",
+                "No filesystem, download, clipboard bridge, or native IPC privilege is granted to web content.",
             ),
             (
                 "audit",
                 "Server",
                 "Loopback demo & server evidence",
                 server_summary.as_str(),
+                "inspector-server-summary",
+                "inspector-server-note",
+                "External websites without a verified server receipt remain explicitly marked not_integrated.",
             ),
         ];
         let triggers = tabs
             .iter()
-            .map(|(value, label, _, _)| {
+            .map(|(value, label, _, _, _, _, _)| {
                 let id = format!("{value}-tab");
                 element(
                     "TabsTrigger",
@@ -200,19 +231,17 @@ fn component_with_options(
             ],
             triggers,
         )];
-        for (value, _, title, description) in tabs {
+        for (value, _, title, description, summary_id, note_id, note_text) in tabs {
             children.push(element(
                 "TabsContent",
                 &[("value", value)],
                 vec![
                     element("h2", &[], vec![text(title)]),
-                    element("p", &[], vec![text(description)]),
+                    element("p", &[("id", summary_id)], vec![text(description)]),
                     element(
                         "p",
-                        &[("className", "muted")],
-                        vec![text(
-                            "Required sandbox: partial evidence. Full qualification pending.",
-                        )],
+                        &[("id", note_id), ("className", "muted")],
+                        vec![text(note_text)],
                     ),
                 ],
             ));
@@ -234,7 +263,11 @@ fn component_with_options(
                 element(
                     "p",
                     &[("className", "muted")],
-                    vec![text(if demo_live {
+                    vec![text(if browse_mode && demo_live {
+                        "CEF Chromium + loopback humanymous demo"
+                    } else if browse_mode {
+                        "CEF Chromium (sandboxed) · external sites = not_integrated"
+                    } else if demo_live {
                         "Loopback humanymous demo telemetry · bounded native shell"
                     } else {
                         "Local fixture · bounded native pilot"
@@ -254,7 +287,9 @@ fn component_with_options(
             ],
         )
     };
-    let (badge_class, badge_text) = if enabled {
+    let (badge_class, badge_text) = if browse_mode {
+        ("mode-badge live", "CEF SANDBOXED")
+    } else if enabled {
         ("mode-badge local", "LOCAL ONLY")
     } else if demo_live {
         ("mode-badge live", "DEMO CONNECTED")
@@ -453,7 +488,14 @@ fn component_with_options(
             &[
                 ("id", "browser-shell"),
                 ("className", "browser-shell"),
-                ("defaultValue", if demo_live { "right" } else { "hidden" }),
+                (
+                    "defaultValue",
+                    if !browse_mode && demo_live {
+                        "right"
+                    } else {
+                        "hidden"
+                    },
+                ),
             ],
             vec![
                 element(
@@ -514,7 +556,9 @@ fn component_with_options(
                         ),
                         navigation_button(
                             "nav-reload",
-                            if enabled {
+                            if browse_mode {
+                                "Reload page"
+                            } else if enabled {
                                 "Reload local page"
                             } else {
                                 "Reload — disabled in standalone preview (no CEF target surface)"
@@ -539,7 +583,9 @@ fn component_with_options(
                                 ("defaultValue", &address_default),
                                 (
                                     "aria-label",
-                                    if enabled {
+                                    if browse_mode {
+                                        "Address — enter HTTPS, loopback HTTP, or local route"
+                                    } else if enabled {
                                         "Address — local pages only"
                                     } else {
                                         "Address — enter local route or inspect preview URL"
@@ -775,6 +821,23 @@ pub fn document_with_preview(
 ) -> Result<InteractiveDocument, String> {
     InteractiveDocument::new(
         component_with_preview(preview),
+        management_styles(),
+        Viewport {
+            width,
+            height,
+            dark: true,
+        },
+    )
+}
+
+/// Build the CEF interactive browsing shell document.
+pub fn document_for_cef_browse(
+    width: u32,
+    height: u32,
+    preview: Option<&DemoPreview>,
+) -> Result<InteractiveDocument, String> {
+    InteractiveDocument::new(
+        component_for_cef_browse(preview),
         management_styles(),
         Viewport {
             width,

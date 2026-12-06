@@ -32,6 +32,33 @@ wrap_task! {
             let anchor = {
                 let Ok(mut state)=self.state.lock() else { return; };
                 if !state.is_live() { return; }
+                if state.browse_mode {
+                    match self.action {
+                        Action::Stop => {
+                            state.loading_web = false;
+                            state.pending_host_history = false;
+                            state.browse_notice = Some("Loading stopped".to_owned());
+                            state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                            drop(state);
+                            self.browser.stop_load();
+                        }
+                        Action::Back => {
+                            if self.browser.can_go_back() == 1 {
+                                state.pending_host_history = true;
+                                drop(state);
+                                self.browser.go_back();
+                            }
+                        }
+                        Action::Forward => {
+                            if self.browser.can_go_forward() == 1 {
+                                state.pending_host_history = true;
+                                drop(state);
+                                self.browser.go_forward();
+                            }
+                        }
+                    }
+                    return;
+                }
                 if matches!(self.action, Action::Stop) {
                     if state.navigation.invalidate_controls().is_err() { state.revoke(); return; }
                     if let Some(ticket)=state.navigation.transaction.pending() {

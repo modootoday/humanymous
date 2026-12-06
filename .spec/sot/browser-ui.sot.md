@@ -3,7 +3,7 @@ id: sot:root/browser-ui
 title: Native browser UI and CEF boundary
 status: active
 created: 2026-11-07T00:20:14Z
-updated: 2026-11-07T08:01:06Z
+updated: 2026-12-07T06:05:00Z
 verify: [manual]
 rel:
   governs: [crates/browser/**]
@@ -955,3 +955,23 @@ postimages with eight new refusal/privacy/integrity fixtures. Applicability is
 checked; compile/tests/native/SDK/CEF execution remain unrun. Root alone applies,
 finalizes the real producer pin and allocates the scoped checks. CEF/Meari pins,
 CPU defaults, sandbox, scoring and all unfinished goals remain unchanged.
+
+
+### UI-43 — Admitted interactive CEF web browsing slice
+
+Superseding only UI-09's unimplemented deferral of interactive browsing while preserving every Pilot guarantee:
+
+1. **Strict mode separation (`RunMode::Pilot` vs `RunMode::InteractiveBrowse`)**:
+   - Any invocation carrying `--native-internal-probe`, `--native-cancel-before-created`, `--native-pilot-seconds=...`, `--native-input-fixture`, `--native-korean-ime`, or `--native-measured-hanja` runs in `RunMode::Pilot`: it retains strict internal-routes-only lock, `target_navigation_enabled: false`, finite pilot close deadline, static `newtab::markup()`, and `pilot-contract.json` (`observed=7`, `joined_renderer_probes=1`, `exit_code=0`/`78`) unchanged.
+   - Standard user launches (`--browse` or no `--native-*` pilot flags) run in `RunMode::InteractiveBrowse`: interactive web browsing runs without an artificial 25-second timeout (unless `--pilot-seconds=<1..600>` is supplied) and writes no `native-report.json`.
+   - `chrome://credits/` internal-probe timeout raises from 5 seconds to 12 seconds (plus zero-allocation case-insensitive structural matching) so debug CI bundles reliably complete the 5.2 MiB credits observation within the 45-second pilot window.
+2. **Admitted targets and preserved hard denials**:
+   - Interactive user input (`browse_urls::classify_user_input`) admits `humanymous://newtab/`, the 5 admitted read-only `chrome://` routes (`version`, `gpu`, `credits`, `license`, `sandbox`), `https://...` URLs (normalizing schemeless domain inputs to `https://`), and loopback HTTP (`http://127.0.0.1[:port]`, `http://localhost[:port]`, `http://[::1][:port]`) for local development / `humanymous demo`.
+   - Preserve hard denial for `file://`, `javascript:`, unowned top-level `data:`, `blob:`, `chrome-extension:`, `chrome-untrusted:`, `vbscript:`, `ftp:`, non-loopback cleartext `http://`, arbitrary/mutating `chrome://*` (`chrome-urls`, `settings`, `flags`, `quit`, `restart`, `crash`, `hang`, `inspect`), embedded URL credentials, downloads, file pickers, popups, media/permission grants, and any native/filesystem/IPC bridge to untrusted content. Keep `no_sandbox=0` and all bootstrap forbidden-switch checks intact.
+   - External web documents cannot navigate top-level frames into `humanymous://` or `chrome://` internal pages or load `chrome://`/`file://`/`humanymous://` subresources.
+3. **Host controls, multi-tab CEF children, frameless chrome, and Inspector**:
+   - Wire real CEF host controls (`Back`, `Forward`, `Reload`, `Stop`, `Home`, address submission, sanitized live URL and page title sync via `DisplayHandler`/`LoadHandler`) and multi-tab CEF child windows (`+` new tab, switch tab, close tab up to 8 live / 64 lifetime creations, closing last tab exits cleanly with 0 residual CEF descendants).
+   - Apply borderless Meari custom tab-bar chrome (`with_decorations(false)`, blank-strip drag, double-click maximize/restore, 8-edge resize, `─`/`□`/`×` caption buttons) and immediate CEF child bounds synchronization across `Off`/`Right`/`Bottom` dock switches and 100%–200% HiDPI without page reload.
+   - Inspector (`Engine` / `Page exposure` / `Server`) reports real local metadata and live loopback `humanymous demo` reachability; non-integrated external sites MUST remain explicitly marked `not_integrated` without invented scoring or server verdicts.
+4. **Unified launcher (`humanymous-browser`)**:
+   - `humanymous-browser` detects a verified sibling/provisioned CEF runtime bundle (`humanymous_cef_bootstrap.exe`, manifest, `humanymous_cef_bootstrap.dll`, `humanymous_cef_desktop.dll`, `libcef.dll`) and launches `RunMode::InteractiveBrowse` automatically unless `--standalone-only` is requested or no bundle is available, in which case it falls back safely to standalone Meari preview.

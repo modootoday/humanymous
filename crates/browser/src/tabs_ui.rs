@@ -15,10 +15,25 @@ use meari_native::infrastructure::{
 pub struct View {
     /// Session-local identity, never reused.
     pub id: Id,
-    /// Fixed local route title or creation notice.
-    pub title: &'static str,
+    /// Bounded display title derived from committed route or engine page title.
+    pub title: String,
     /// True only for the active child.
     pub selected: bool,
+}
+
+/// Sanitize an engine-reported or URL-derived tab label before DOM projection.
+pub fn sanitize_title(raw: &str, fallback: &str) -> String {
+    let cleaned: String = raw
+        .trim()
+        .chars()
+        .filter(|c| !c.is_control())
+        .take(64)
+        .collect();
+    if cleaned.is_empty() {
+        fallback.to_owned()
+    } else {
+        cleaned
+    }
 }
 /// Acknowledged model projection; viewport geometry belongs to retained CSS layout.
 #[derive(Default)]
@@ -249,8 +264,8 @@ pub fn project(doc: &mut InteractiveDocument, views: &[View]) -> Result<(), Stri
             }),
         );
         if let Some(view) = view {
-            ui_navigation::text(doc, &format!("tab-label-{id}"), view.title);
-            ui_navigation::attribute(doc, &select, "aria-label", Some(view.title));
+            ui_navigation::text(doc, &format!("tab-label-{id}"), &view.title);
+            ui_navigation::attribute(doc, &select, "aria-label", Some(&view.title));
             ui_navigation::attribute(
                 doc,
                 &format!("tab-close-{id}"),
@@ -288,7 +303,7 @@ mod tests {
             let views: Vec<_> = (0..count)
                 .map(|id| View {
                     id,
-                    title: "New tab",
+                    title: "New tab".to_owned(),
                     selected: id == 0,
                 })
                 .collect();
@@ -328,12 +343,12 @@ mod tests {
             &[
                 View {
                     id: 0,
-                    title: "Version",
+                    title: "Version".to_owned(),
                     selected: false,
                 },
                 View {
                     id: 1,
-                    title: "New tab",
+                    title: "New tab".to_owned(),
                     selected: true,
                 },
             ],
