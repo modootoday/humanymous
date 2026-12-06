@@ -16,11 +16,11 @@ native-ui = ["dep:meari", "dep:meari-native", "dep:html5ever", "dep:meari-dom"]
 native-gpu = ["native-ui", "meari-native/window-gpu"]
 
 [dependencies]
-meari-dom = { git = "https://github.com/modootoday/meari.git", rev = "0061178444dfbfe0179de1b50ed39787ec0c7a5f", default-features = false, optional = true }
+meari-dom = { git = "https://github.com/modootoday/meari.git", rev = "be076f420c7c28fc92528b6c9ef48989afba2f8c", default-features = false, optional = true }
 html5ever = { version = "=0.40.1", optional = true }
 url = "=2.5.9"
-meari = { git = "https://github.com/modootoday/meari.git", rev = "0061178444dfbfe0179de1b50ed39787ec0c7a5f", optional = true }
-meari-native = { git = "https://github.com/modootoday/meari.git", rev = "0061178444dfbfe0179de1b50ed39787ec0c7a5f", default-features = false, features = ["window"], optional = true }
+meari = { git = "https://github.com/modootoday/meari.git", rev = "be076f420c7c28fc92528b6c9ef48989afba2f8c", optional = true }
+meari-native = { git = "https://github.com/modootoday/meari.git", rev = "be076f420c7c28fc92528b6c9ef48989afba2f8c", default-features = false, features = ["window"], optional = true }
 
 [dev-dependencies]
 accesskit = "=0.25.1"

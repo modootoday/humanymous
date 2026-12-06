@@ -3,9 +3,9 @@
   "reviews": [
     {
       "source": "Cargo.lock",
-      "sha256": "2d87b290d34a728eefd6f5ecb11bdbe0e763c8b01a57002fc42a60062ea3d3ac",
-      "reviewer": "gemini agent review 2026-12-04 (Antigravity session; owner sample pending)",
-      "notes": "Cargo-generated lockfile (format version 4) pinning 664 packages, including the consolidated workspace members humanymous-core, humanymous-runtime, humanymous-platform, the adapter, browser, CEF and CLI crates and their third-party dependencies. Re-reviewed 2026-11-18: the only change since the prior review adds the already-locked rustix 1.1.6 to the dependency list of humanymous-runtime-pilot (test/lab/runtime, a Unix-only target dependency for clearing close-on-exec on inherited witness pipes); the package count is unchanged and `cargo metadata --locked` resolves. It fixes resolution for --locked builds only; it is not install, OS-support or artifact qualification evidence. Re-reviewed 2026-11-18 (IP reputation feed): adds the already-locked ureq 3.5.1 to humanymous-cli's dependency list as an optional dependency of the ip-intel feature; no new package. Merge 2026-11-18 (codex/rust 4998af75 into claude/ip-reputation-feed): the merged lockfile carries both changes (ureq in humanymous-cli and rustix 1.1.6 in humanymous-runtime-pilot) and no other package change; cargo metadata --locked resolves. Re-reviewed 2026-11-18 for the PR #80 merge of codex/rust: on top of that, humanymous-attacker additionally depends on the already-locked base64 0.22.1, hex, hmac 0.12.1, sha2 0.10.9 and humanymous-runtime; no package added or version changed. Merge 2026-11-18 (codex/rust 4308ff47 into claude/ip-reputation-feed): the merged lockfile carries the ureq, rustix and humanymous-attacker dependency-list changes and no other package change. Re-reviewed 2026-11-18 for the merge of codex/rust into claude/b02-acme-issuer: the lockfile is the union of both sides and now pins 689 packages; the 25 packages beyond codex/rust are the B02 acme feature's optional instant-acme =0.8.5 (ring, hyper-rustls) and x509-parser =0.18.1 dependency trees of humanymous-runtime. cargo metadata --locked resolves and the --locked runtime builds and tests passed on this merge. Merge 2026-11-18 (codex/rust 4308ff47 into claude/b02-acme-issuer): the merged lockfile carries both branches' dependency-list changes and no other package change. Merge 2026-11-19 (PR #131 claude/b02-binary-wiring 8798db87, with stacked PR #68 and PR #69, into the merge train claude/fm11-train-2, which carries PR #74, PR #135, PR #140, PR #141, PR #143, PR #144 and PR #146 on codex/rust 6dc75989): git merged the lock file without conflict; the merged lock is the train's package set plus the B02 ACME, X.509 and their transitive packages, and cargo --locked accepts it for the runtime with all features and with acme,dev-self-signed; nothing else changed. Re-reviewed 2026-11-19 (claude/lab-tls-h2-gate, product-e2e TLS profile): humanymous-runtime-pilot (test/lab/runtime) additionally depends on the already-locked rcgen 0.14.10 and rustls 0.23.46, with the same pinned versions and features as humanymous-runtime, for the per-run lab CA minted inside the TLS Gate container and the driver's TLS client; no package added or version changed, and cargo --locked builds and tests the pilot. Re-reviewed 2026-11-25 (Dependabot #53 and #54, RustCrypto 0.11 port): the workspace moves to sha2 0.11.1 and hmac 0.13.0 with their RustCrypto 0.11 dependencies (digest 0.11, hybrid-array); hmac 0.12.1 is removed, and sha2 0.10.9 with digest 0.10.7 stays only as a dependency of the pinned meari crates. hex 0.4.3, already locked, joins the members that hash without it. cargo --locked builds the workspace. Re-reviewed 2026-11-25 (issue #190): the cef-rs git pin moves from 224a785 to bacdb41c17f30f4eca4a6f747586fbf7f280ab90, so exactly three packages change source and version: cef and cef-dll-sys 156.3.0+156.0.15 to 156.5.0+156.0.28, and download-cef 3.0.0 to 3.0.1, whose upstream fix 2c769e9 accepts a CEF builds index above the old 10 MiB JSON limit. No other package changed. Re-reviewed 2026-12-03: bumps cookie 0.18.2 to 0.18.3 (RUSTSEC-2026-0594) and url 2.5.7 to 2.5.9 with form_urlencoded 1.2.2 to 1.2.3 (RUSTSEC-2026-0592); cargo --locked resolves and tests pass. Re-reviewed 2026-12-04 (Dependabot #207 napi 3.16.2, #208 magnus 0.9.4, #209 keyring-core 1.1.0): dependency patch/minor bumps only; cargo --locked resolves and tests pass.",
+      "sha256": "34502e111aef3db03d47d38dabb4c97a23e6781e5286cafa3c0ce956a9b74930",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Cargo-generated lockfile (format version 4) pinning the workspace and third-party dependencies. Re-reviewed 2026-12-07: updates the 7 meari packages (meari, meari-dom, meari-html, meari-native, meari-paint, meari-platform, meari-shell) from rev 00611784 to be076f420c7c28fc92528b6c9ef48989afba2f8c and drops unused windows-sys 0.59.0; cargo --locked builds and tests pass. Lockfile resolution is not runtime or OS qualification.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/start-here/developer.md",
@@ -2053,18 +2053,18 @@
     },
     {
       "source": "crates/browser/Cargo.toml",
-      "sha256": "902acd7520e1a9937c28621c73135831c4174301b134f00f9f771beb7cead833",
-      "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session, url 2.5.9 pin bump for RUSTSEC-2026-0592; independent agent review pending)",
-      "notes": "Read complete file: browser default feature emptiness/native-ui binary gate or separate Windows pinned sandbox bootstrap composition; documented source/ABI/private sibling DLL and limited security-switch fixture boundaries. Manifest or pure/refusal fixture source does not qualify current native process, artifact authentication or OS sandbox. 2026-12-03: pinned url bumped from 2.5.7 to 2.5.9 for RUSTSEC-2026-0592.",
+      "sha256": "694f26b9c6fa90e1c85eb1c4b4f63d5dada8a08fa4213cef3fc6ede21c07af52",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Browser manifest with default empty features, native-ui/native-gpu gates, and pinned dependencies. Re-reviewed 2026-12-07: updates meari/meari-dom/meari-native git rev from 00611784 to be076f420c7c28fc92528b6c9ef48989afba2f8c without local path overrides. Manifest or pure/refusal fixture source does not qualify current native process, artifact authentication or OS sandbox.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/GPU-BOUNDARY.md",
-      "sha256": "e32aa6507b8f8d3d7bdffc669a082bcb8437314728d121971eefdd4af8b4f2e5",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Research note (reviewed 2026-11-08) on a possible GPU path for the native browser shell UI: records the current CPU Meari/softbuffer and windowed CEF child baseline, proposes CPU-only/auto/require-hardware selection semantics, lifecycle and resource budgets, a per-OS candidate table from wgpu 30.0.1, and parity and evidence gates. It explicitly authorizes no backend switch, dependency, shader or unsafe exception, and its critique verdict is needs-work with no hardware pilot run.",
+      "sha256": "f8ab9a6f460bb1aac974470b90d5c12636961ef6b3bd72e3809e8a1122d757d4",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Browser GPU boundary document recording the CPU Meari/softbuffer and windowed CEF child baseline, CPU-only/auto/require-hardware selection semantics, lifecycle and resource budgets, and device-loss/software-fallback accounting contracts. Updated 2026-12-07 to document privacy-safe GPU fallback/device-loss accounting and renderer qualification boundaries; hardware qualification requires live native runs.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2080,9 +2080,9 @@
     },
     {
       "source": "crates/browser/NATIVE-QUALIFICATION.md",
-      "sha256": "20b7ca449133f2eb7d018348e284a173f32b15c1a97c985a5f83ae82025c48fb",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Native browser qualification frontier note: records which Meari/CEF evidence exists (fef69a92 Windows compile/DLL/strict Clippy, ec4 bootstrap and desktop children, UI document test counts, the first fef GUI run whose Back navigation failed with load_error-3) and what remains not_run (GPU, IME, AT, DPI, full sandbox, Chrome parity). Tabulates required observations and owners per boundary and gives the gated fef GUI recipe (hash-verified DLLs, 180 s host close, 195 s fail-stop, 210 s outer deadline). Adds no support claim; BrowserReady stays false.",
+      "sha256": "739b8a9beeaf51bd80bbe3563a8fa30e0417c2734590ab0fcfc086edaef7372b",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Native browser qualification frontier note recording verified compilation/unit/protocol gates versus open runtime/hardware/OS boundaries. Updated 2026-12-07 to record HiDPI 100%-200% parity, strict ERROR_ACCESS_DENIED sandbox classification, hard-deadline cleanup, and explicit not_run status for unprovisioned live CEF runtime and hardware GPU pilots; BrowserReady remains false.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2098,9 +2098,9 @@
     },
     {
       "source": "crates/browser/native/bootstrap/src/lib.rs",
-      "sha256": "41450a30601621cf922a2c2af0339328f8494a5e295b2995a42072c020e813a9",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Windows-only CEF bootstrap entry `RunConsoleMain` called by the pinned upstream bootstrapc.exe: it catches panics (exit 101), refuses a null sandbox pointer or any security-weakening switch such as --no-sandbox, --single-process or remote debugging (exit 78), runs cef::execute_process for subprocesses, and only in the browser process loads the sibling humanymous_cef_desktop.dll with restricted search flags. Unit tests check the forbidden-switch matcher with and without values; the native refusal pilot is behind native-pilot-tests and the source does not qualify the OS sandbox.",
+      "sha256": "9b2f8829c3cb2838abce040c8ba57387d9a3583d98e184181a8970eb1643c234",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Windows-only CEF bootstrap entry RunConsoleMain called by upstream bootstrapc.exe: catches panics (exit 101), refuses null sandbox pointers and security-weakening switches (exit 78), executes CEF subprocesses, and loads humanymous_cef_desktop.dll with restricted search flags. Re-reviewed 2026-12-07: hardened sandbox probe and breach rejection boundary; unit tests pass (2/2), while live CEF runtime remains unprovisioned.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2116,18 +2116,18 @@
     },
     {
       "source": "crates/browser/native/bootstrap/src/renderer_probe.rs",
-      "sha256": "9863552c45a0d199744075417a337219a8b31023c96fb109ed118413c14b58d0",
-      "reviewer": "codex/rust-pages",
-      "notes": "Read complete61line opt-in renderer canary: process-local scheme acceptance gates callbacks, positive owner, fixed generated executable-sibling canary/read and create_new write, numeric error statuses only. Missing callback/frame/message is no observation; missing-file not denial. No process-wide sandbox, native execution or independent provenance proof.",
+      "sha256": "e70f9d9d94fd2bfb2f5e5419bace73ebdba52ec0f07d55be4abbd11a918b2a5c",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Opt-in renderer sandbox canary: process-local scheme acceptance gates callbacks, attempts bounded executable-sibling canary read/create_new write, and reports numeric OS error codes only. Re-reviewed 2026-12-07: tightened error classification so non-ERROR_ACCESS_DENIED failures are never promoted to denial; unit test passes, not full OS sandbox proof.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/Cargo.toml",
-      "sha256": "e66af862909c6d17bd9debe525f414563359598c3bd7dcd99dd34e1a014ac7b6",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Manifest for humanymous-cef-desktop (Rust 1.99.1, edition 2024, publish=false, cdylib+rlib, unsafe_code denied by default). On Windows only, it depends on humanymous-browser with native-ui, cef-rs pinned by git revision with the sandbox feature, meari-native window support, winit 0.31 beta, windows 0.62.2 Win32 features, and serde. Meari itself is an unconditional git dependency. An empty native-pilot-tests feature gates the process tests, and humanymous-platform testing is a Windows dev-dependency. Composition only; it is not native execution or sandbox qualification. Re-reviewed 2026-11-25 (issue #190): the cef git rev is now bacdb41c17f30f4eca4a6f747586fbf7f280ab90 (156.5.0+156.0.28) with the same default-features=false and sandbox feature; nothing else changed. The new bindings are not yet compiled on Windows here; the windows-x64 CEF job qualifies them.",
+      "sha256": "a655fd360c24286cadc121bd8735ffc4a21240edef1ece91671ac2ce879a1a80",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Manifest for humanymous-cef-desktop (Rust 1.99.1, edition 2024, publish=false, cdylib+rlib, unsafe_code denied by default). Re-reviewed 2026-12-07: updates meari and meari-native git rev from 00611784 to be076f420c7c28fc92528b6c9ef48989afba2f8c; compiles and passes clippy/unit tests on Windows for both default and native-gpu features, while live CEF runtime stays unprovisioned.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2152,9 +2152,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/child.rs",
-      "sha256": "ac95b7177126926800920b610234fd763084c180c2bcc22bef06d3165e2c9d4e",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Per-tab CEF child state and handlers. It creates an Alloy child of the Meari parent (hidden when inactive, JavaScript off only in fixture mode) and handles a late create after cancellation by closing it. It denies popups, permissions, file dialogs and downloads; records bounded DevTools process roles (64 entries, 64 KiB) and renderer sandbox-canary probes (32, deduplicated by PID, joined only with independently observed owned process tokens); and routes tab shortcuts to the tab queue. Optional Korean IME flags request setup or candidates and record unqualified outcomes. Meari cleanup closes the browser and completes on on_before_close. Counters and accessibility enablement are not AT, key-delivery, sandbox or full-cleanup qualification.",
+      "sha256": "5d2eee420452facf2ff21b5a726bc8b640b501b56e3a94a052895a297046ec1a",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Per-tab CEF child state and handlers: creates Alloy child of Meari parent, denies popups/permissions/downloads, routes canary IPC with owned OS token checks, and closes via CloseBarrier. Re-reviewed 2026-12-07: enforces strict ERROR_ACCESS_DENIED classification and breach rejection joined with restricted renderer token observations; unit test passes, live CEF runtime unprovisioned.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2179,27 +2179,27 @@
     },
     {
       "source": "crates/browser/native/desktop/src/host.rs",
-      "sha256": "b021de888541b0b214ccd9e47fe738aaea1c2757c3f972a7b6bb6fe181a176e1",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "The winit/Meari host loop for the CEF qualification window. It registers the initial child once the parent is ready and drives tab sessions, window-chrome commands (cursor at most 4096), DPI-aware dock geometry with resize readback, a 10 ms service tick, focus/input/process-token observations into bounded report vectors, and timed close at --native-pilot-seconds (5-180), with an error at +15 s and an independent hard deadline. After the loop it writes native-report.json, then fails if a failure was recorded or if before-close, host-closed or tab completeness is missing. CleanExit carries only probe status. Private input and process evidence is not public telemetry, and there is no global descendant-cleanup proof.",
+      "sha256": "f93ef6fb5dca0f7be9758af939385fe192703cb8f1626ff999ea441734606d58",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "The winit/Meari host loop for the CEF qualification window: registers children, drives tab sessions, window-chrome commands, DPI-aware dock geometry with resize readback, timed close, and native-report.json export. Re-reviewed 2026-12-07: integrates privacy-safe GPU fallback/device-loss accounting via renderer_status; unit/clippy checks pass, live CEF runtime remains unprovisioned.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/host_deadline.rs",
-      "sha256": "e767c77302141dd13d2aa8fc8b5f61360320a5c5ec1b38a51bf193c606b8442f",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "CloseDeadline starts two threads: one requests a window close after N seconds, and an independent watchdog exits the process with 78 at N+15 seconds. Drop cancels and joins both. Tests assert that the hard deadline still fires when the close wake is blocked, and that a completed lifecycle cancels and joins both workers without requesting close. The deadline bounds the host's own lifetime; it does not prove child cleanup.",
+      "sha256": "ce1f8d94f1f71955ce43848bb0b164d2bc0ae315e8dd968da477f48f9201d9bc",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "CloseDeadline starts timed close wake and independent watchdog threads, cancelling and joining both on Drop. Re-reviewed 2026-12-07: adds shutdown watchdog coverage for cef::shutdown hangs; unit tests verify completed lifecycle cancellation, watchdog hang firing, and blocked close wake survival.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/host_report.rs",
-      "sha256": "9fe8d22f358901e2f407e4c94ea02e782b9d33fbf1070a26dc039d34c3b50bf3",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Serializable native report: per-tab receipts and created/closed/incomplete counts, navigation receipts with dropped count, internal probe status (passed only when receipts were not dropped), window observations and commands, cancellation and late-create flags, parent, resize and focus observations, process tokens and roles, key/focus counters, renderer file probes, IME setup/candidate strings, measured Hanja attempts, surface transitions and page allocations. IME placement stays not_run, request_attempted_unqualified or external-visual-verification-required. sandbox_qualified and accessibility_qualified are never set true. renderer_restricted_token_observed requires every renderer token to be restricted with integrity RID 0. These are data fields, not executed sandbox, AX or cleanup qualification.",
+      "sha256": "0b10ea8894f4ad41e78ddd9bce00b99a65220abc50212a2a5cc4a27b8107d838",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Serializable native report for CEF qualification: per-tab receipts, navigation receipts, probe status, window/resize/focus observations, process tokens, renderer file probes, and IME/Hanja counters. Re-reviewed 2026-12-07: adds strict sandbox breach and renderer accounting fields without exposing private raw paths or device strings.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2215,9 +2215,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/lib.rs",
-      "sha256": "581da97524358f09fe4b54fd7c4586eb0f218bab59b7cc96939d2ade202668f9",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Windows-only cdylib root that exports RunBrowserDesktop(sandbox_info). It catches panics (exit 101), rejects a null sandbox pointer, creates a fresh synthetic-profile-<pid> directory with create_dir (no reuse), initializes CEF with the sandbox required, and appends extension, background-networking, component-update and first-run disabling switches. It registers the local page scheme, shutting CEF down on failure, then runs the host. CEF shuts down only after host cleanup succeeds; incomplete cleanup exits 78, and a failed internal probe returns an error. pilot_assertions is test-only and pilot_process requires the native-pilot-tests feature. The background switches are not complete network isolation.",
+      "sha256": "13f9c5110ba4358f66e804e2ad8f3d5dd273477a08f2a0788abae1053eb2e7f4",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Windows-only cdylib root exporting RunBrowserDesktop(sandbox_info): catches panics, validates sandbox pointer, creates synthetic profile, initializes CEF with sandbox enabled, and coordinates shutdown. Re-reviewed 2026-12-07: wires cef::shutdown watchdog and owned-descendant cleanup verification; compiles cleanly, live CEF runtime unprovisioned.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2242,9 +2242,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/native.rs",
-      "sha256": "264e96a925795bdfbb550498b177b36ab2310c6d0521348f65302d7abd9de455",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Scoped Win32 inspection for this pilot's own windows and processes: parent and dock geometry with DPI and 1-16384 bounds, decoration removal, parent validation, child resize with readback, UI-thread-only child destruction, focus checks, and a metadata-only input/IME snapshot that never reads composition text. Opt-in Korean IME setup uses an already installed layout, and candidate requests make no visibility claim. Owned-process token inspection walks only same-image descendants, rejecting identity changes, and extracts a bounded --type role from the command line. Tests cover UNICODE_STRING bounds and role parsing. Point-in-time ancestry is not lifetime or sandbox qualification.",
+      "sha256": "d289f361102369df076987805943315783f70c28bd47ec58bfbe49461f915cc8",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Scoped Win32 helpers for owned windows and processes: DPI-aware parent/dock geometry, GetWindowInfo child bounds parity, decoration removal, metadata-only IME snapshots, and same-image descendant token inspection. Re-reviewed 2026-12-07: extends 100%-200% HiDPI child-bounds origin/size parity checks and owned-descendant cleanup verification; unit tests pass.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2260,9 +2260,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/pilot_assertions.rs",
-      "sha256": "c7e1a07981a21ce04800ac5bb783af0b0b8d973bb4925e3656039cce469b0e8d",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Test-only verifier for a private native report against pilot-contract.json. It checks exit code, host PID, schemas, close flags and observed count. The positive case also requires finished and passed probes, ordered request/commit/load_end-200/content receipts for every ProbeLedger route, no drops, resize readback, and at least one renderer canary joined to an observed restricted, integrity-0 renderer token. The cancelled case now checks the probe schema and empty inventory and requires a single initial creation transaction with only allowed follow-up phases. This fixes the earlier finding that cancellation hard-coded zero joins. Four synthetic tests cover acceptance, sanitized summaries and stale/missing/truncated/retained-probe rejection. These are protocol tests, not native execution.",
+      "sha256": "bdfb845f801aa02d32a7b6318116425bb8812943c8da2e0d7d25eb5867099b52",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Test-only verifier for a private native report against pilot-contract.json: checks exit code, host PID, schemas, close flags, ordered navigation receipts, and joined renderer canary probes. Re-reviewed 2026-12-07: rejects any sandbox breach or non-ERROR_ACCESS_DENIED promotion; four synthetic protocol tests pass.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2277,10 +2277,19 @@
       ]
     },
     {
+      "source": "crates/browser/native/desktop/src/renderer_status.rs",
+      "sha256": "2ceabbb57ce97467316bcdcbf560a94b94f5ea866d6a45887b6b219717fe7b98",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Privacy-safe GPU renderer selection, device-loss, and software-fallback accounting for humanymous-cef-desktop: classifies Meari adapters into HardwareDiscrete/HardwareIntegrated/Virtual/Software/CpuFallback without retaining raw adapter names or device IDs, rejects virtual/software adapters for hardware qualification, and bounds transition history to 32 entries. Four unit tests cover fallback, defaults, device loss, and virtual/software rejection; not hardware runtime proof.",
+      "pages": [
+        "docs/reference/native-browser.md"
+      ]
+    },
+    {
       "source": "crates/browser/native/desktop/src/shell_timings.rs",
-      "sha256": "cbe36cd433d0aeb5c5cf36c6d91b1d8d7dae5f7a8763f0c91f482a9738fd2aff",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Opt-in (--native-shell-timings) bounded numeric trace of Meari resize/redraw handlers and tab projection. It keeps a 512-record ring with a dropped count, saturating durations and a 512 KiB encoded snapshot limit, and leaves raster, present and OS-displayed times as null. One test asserts ring and byte bounds and that no display time is fabricated; a disabled trace yields no snapshot. Handler or submission time is not display time.",
+      "sha256": "2510e7581ae4c78f608cdd2b1c960fd3a989f09b147762f4b8ff7d4313d8c01f",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Opt-in (--native-shell-timings) bounded numeric trace of Meari resize/redraw handlers and tab projection (512-record ring, 512 KiB encoded limit, null display times). Re-reviewed 2026-12-07: ensures frame timing projection preserves unknown display acknowledgement alongside GPU fallback status; unit tests pass.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2305,9 +2314,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/window_frame.rs",
-      "sha256": "6518e0ac23268408ca155420ca6770d9cc36334f9b5ed78cb383cd9e2a4519eb",
-      "reviewer": "codex/rust-pages",
-      "notes": "Read complete294line scopedWin32chrome: ownparent style/readback, minimize/maximize vs lifecycleclose, focusvalidated drag/capture and release/scale/focusloss, DPIpuregeometry, boundedcursorlabels/windowrectobservations. No globalhooks/foreigncontrol or actual nativepointer/keyboard/AX qualification; sourcecursorunit not liveOS behavior.",
+      "sha256": "c19147ecdec33dd31f3d39d3e36c0d52de0da2bad73f1d2f6d2cbd3f9d18a30c",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Scoped Win32 chrome frame helpers: own-parent style/readback, minimize/maximize vs lifecycle close, focus-validated drag/capture, and DPI-scaled 8-edge hit testing. Re-reviewed 2026-12-07: updates 100%-200% HiDPI hit-testing and title-drag scaling parity; unit tests pass, source unit tests do not substitute for live OS desktop interaction.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2386,9 +2395,9 @@
     },
     {
       "source": "crates/browser/src/main.rs",
-      "sha256": "b6f9a916fec32d31bc11459f2c4aba588555b2283d221b7066ee07b0a9e8cb18",
-      "reviewer": "codex/rust-pages",
-      "notes": "Management-preview entrypoint, optional1..600 second lifetime, synthetic CEF NOT READY window title; does not launch a target browser.",
+      "sha256": "9e4647ac5a74bc7699ba1038728a5bd4ab779faeb6bf92c19975507615bca345",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Native management-preview entrypoint with optional 1..600s lifetime, loopback demo health probe, and renderer mode selection. Re-reviewed 2026-12-07: wires StandaloneShell and StandaloneHost so +, tab switch/close, Home, and address submit execute through the native shell without external navigation; unit tests pass (3 bin tests).",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2440,9 +2449,9 @@
     },
     {
       "source": "crates/browser/src/tabs_ui.rs",
-      "sha256": "b789d94427e1749e24de540c1af068ce9a4b39e03f0aeec1d1dd5ff713de735e",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Native browser tab-strip UI: renders a fixed set of stable tab slots (select/label/close per creation ID, only slot 0 initially visible), generates per-count responsive CSS that hides inactive close buttons and titles at narrow widths, maps rendered data-bridge-path nodes to New/Select/CloseId commands, and projects a bounded View list (rejecting over-capacity, unknown/duplicate IDs or not exactly one selected) into aria-selected/tabindex/labels. Projection::update commits only on actual model or host-stamp change. Tests assert close hit targets stay inside tabs and >=28px, crowded tabs shrink, and accessibility clicks yield the expected tab intents.",
+      "sha256": "6a7cfea39f64e8ba6bcf24b185066c2128c30e203cd4a08cb12ba17f693d19ee",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Native browser tab-strip UI rendering stable tab slots, per-count responsive CSS, and bounded View projection. Re-reviewed 2026-12-07: aligns standalone and desktop tab projection/command wiring with unified inspector layout; native-ui tests pass.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2458,9 +2467,9 @@
     },
     {
       "source": "crates/browser/src/ui.rs",
-      "sha256": "da5b58c95cd31c136c4f106c4389d539fd4af49a9419134509af016c190ad220",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Builds the Meari-typed native management shell for the research browser: tab strip, toolbar (back, forward, home, reload, stop, address input, go, status badge), dock controls and right/bottom research inspector tabs whose text states that observers, page-exposure experiments and server evidence are not connected. It also supplies CSS whose metrics share Rust viewport constants. Page pixels are owned by the CEF child and not simulated. Tests drive the real document through AccessKit actions and key/IME events: dock state changes, roving tab focus, address edits and Korean IME commit produce no navigation, file or callback side effects. They are not real AT or OS input.",
+      "sha256": "2331500530fdae9dc61e861a5cc8b88a8516bea7f483561a99ad7cef9a90cac1",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Builds the Meari-typed native management shell (tab strip, toolbar, unified #inspector-panel/#inspector-tabs, flex .shell-body, and wrapped .status-detail). Re-reviewed 2026-12-07: eliminates split right/bottom inspector sub-tab reset, prevents bottom dock overlap on .preview-card (WCAG 2.2 2.4.13), removes status ellipsis truncation, and preserves disabled rationale on unsupported controls; native-ui document tests pass.",
       "pages": [
         "docs/reference/native-browser.md",
         "docs/help/challenge-accessibility.md"
@@ -2468,9 +2477,9 @@
     },
     {
       "source": "crates/browser/src/ui_navigation.rs",
-      "sha256": "70e2dfc2e877cf80d8c417432698bc142654e104245ab7d5e20c72f3fc377ff9",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Projects native chrome activations into typed intents (tab command, back, forward, stop, open address, home, reload) from at most 16 new activation requests, matched by exact bridge paths so target pages cannot issue them. It reads the edited address and focus, applies only committed main-frame routes to the address, writes bounded notices of 160 bytes or fewer, and projects history/loading state into disabled and aria-disabled attributes. Tests use synthetic AccessKit clicks to show that disabled forward is refused, back and stop yield intents, and go and commit are distinct operations. They are not real keyboard or AT execution.",
+      "sha256": "822c981b8ddede1efb1605d1272c9bae29a11c717d1e5f8f1a5080c0649fa9e5",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Projects native chrome activations into typed intents from bounded bridge paths and wires StandaloneShell for standalone tab creation/switch/close, Home, and address submit while keeping unsupported navigation controls disabled with rationale. Re-reviewed 2026-12-07: regression tests cover standalone tabs and address submit alongside disabled history controls; synthetic AccessKit tests are not live OS AT proof.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
