@@ -1,24 +1,131 @@
-//! Native management-window pilot; never launches a target browser.
+//! Native management-window pilot; connects only to explicit loopback `humanymous demo`
+//! listeners and never launches or probes external targets.
 #![forbid(unsafe_code)]
 
+use humanymous_browser::ui::{DemoPreview, document_with_preview};
+use std::io::{Read, Write};
+use std::net::{SocketAddr, TcpStream};
+use std::time::Duration;
+
+fn parse_loopback(flag: &str, raw: &str) -> Result<SocketAddr, String> {
+    let addr: SocketAddr = raw
+        .parse()
+        .map_err(|e| format!("invalid {flag} socket address: {e}"))?;
+    if !addr.ip().is_loopback() {
+        return Err(format!(
+            "{flag} must be a loopback address (127.0.0.1 or ::1)"
+        ));
+    }
+    Ok(addr)
+}
+
+fn probe_loopback_health(addr: SocketAddr, path: &str) -> (bool, String) {
+    let timeout = Duration::from_millis(250);
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, timeout) else {
+        return (false, "not listening".to_owned());
+    };
+    let _ = stream.set_read_timeout(Some(timeout));
+    let _ = stream.set_write_timeout(Some(timeout));
+    let request = format!(
+        "GET {path} HTTP/1.1\r\nHost: {addr}\r\nX-Humanymous-Protocol: humanymous.browser/0.1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+    );
+    if stream.write_all(request.as_bytes()).is_err() {
+        return (false, "write failed".to_owned());
+    }
+    let mut buf = Vec::with_capacity(512);
+    let _ = stream.take(1024).read_to_end(&mut buf);
+    let text = String::from_utf8_lossy(&buf);
+    let status_line = text.lines().next().unwrap_or("").trim();
+    if status_line.is_empty() {
+        (false, "empty response".to_owned())
+    } else {
+        (true, status_line.to_owned())
+    }
+}
+
 fn main() -> Result<(), String> {
-    let args: Vec<_> = std::env::args().skip(1).collect();
-    let seconds = match args.as_slice() {
-        [] => None,
-        [flag, value] if flag == "--pilot-seconds" => {
-            let seconds = value.parse::<u64>().map_err(|_| "invalid pilot duration")?;
-            if !(1..=600).contains(&seconds) {
-                return Err("pilot duration must be 1..600".into());
+    let mut seconds: Option<u64> = None;
+    let mut core_addr: SocketAddr = "127.0.0.1:8080".parse().expect("valid loopback");
+    let mut admin_addr: SocketAddr = "127.0.0.1:8445".parse().expect("valid loopback");
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        match arg.as_str() {
+            "--pilot-seconds" => {
+                let value = args
+                    .next()
+                    .ok_or("--pilot-seconds requires a value (1..600)")?;
+                let parsed = value.parse::<u64>().map_err(|_| "invalid pilot duration")?;
+                if !(1..=600).contains(&parsed) {
+                    return Err("pilot duration must be 1..600".into());
+                }
+                seconds = Some(parsed);
             }
-            Some(seconds)
+            "--demo-core" => {
+                let value = args
+                    .next()
+                    .ok_or("--demo-core requires a loopback socket address")?;
+                core_addr = parse_loopback("--demo-core", &value)?;
+            }
+            "--demo-admin" => {
+                let value = args
+                    .next()
+                    .ok_or("--demo-admin requires a loopback socket address")?;
+                admin_addr = parse_loopback("--demo-admin", &value)?;
+            }
+            "--help" | "-h" => {
+                println!(
+                    "usage: humanymous-browser [--pilot-seconds 1..600] [--demo-core 127.0.0.1:8080] [--demo-admin 127.0.0.1:8445]"
+                );
+                return Ok(());
+            }
+            _ => {
+                return Err(
+                    "usage: humanymous-browser [--pilot-seconds 1..600] [--demo-core 127.0.0.1:8080] [--demo-admin 127.0.0.1:8445]"
+                        .into(),
+                );
+            }
         }
-        _ => return Err("usage: humanymous-browser [--pilot-seconds 1..600]".into()),
+    }
+
+    let (core_reachable, core_status) = probe_loopback_health(core_addr, "/healthz");
+    let (admin_reachable, admin_raw) =
+        probe_loopback_health(admin_addr, "/_humanymous/admin/console");
+    let admin_status = if admin_reachable && admin_raw.contains("404") {
+        "Listening (fail-closed · bearer token required)".to_owned()
+    } else {
+        admin_raw
+    };
+    let preview = DemoPreview {
+        core_url: format!("http://{core_addr}"),
+        admin_url: format!("http://{admin_addr}"),
+        core_reachable,
+        admin_reachable,
+        core_status,
+        admin_status,
+    };
+    let title = if preview.core_reachable || preview.admin_reachable {
+        "humanymous research browser | local demo connected"
+    } else {
+        "humanymous research browser | standalone preview"
     };
     meari_native::infrastructure::window::show_with_options(
-        humanymous_browser::ui::document(1100, 720)?,
+        document_with_preview(1100, 720, &preview)?,
         seconds,
         meari_native::application::WindowOptions {
-            title: "humanymous | synthetic browser UI | CEF NOT READY".into(),
+            title: title.into(),
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_loopback;
+
+    #[test]
+    fn loopback_address_parser_refuses_non_loopback_targets() {
+        assert!(parse_loopback("--demo-core", "127.0.0.1:8080").is_ok());
+        assert!(parse_loopback("--demo-admin", "[::1]:8445").is_ok());
+        assert!(parse_loopback("--demo-core", "8.8.8.8:80").is_err());
+        assert!(parse_loopback("--demo-core", "example.com:80").is_err());
+    }
 }

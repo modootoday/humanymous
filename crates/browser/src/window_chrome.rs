@@ -35,7 +35,8 @@ const BUTTONS: [(&str, &str, Icon, WindowCommand); 3] = [
     ),
 ];
 
-/// Render the local title-strip controls. Standalone management preview disables them.
+/// Render the local title-strip controls. Standalone decorated windows hide
+/// them so native OS caption buttons are never duplicated.
 pub fn controls(enabled: bool) -> Node {
     fn attr(name: &str, value: &str) -> Attribute {
         Attribute {
@@ -43,11 +44,18 @@ pub fn controls(enabled: bool) -> Node {
             value: Value::String(value.into()),
         }
     }
+    let mut container_attrs = vec![attr("className", "window-controls")];
+    if !enabled {
+        container_attrs.push(Attribute {
+            name: "hidden".into(),
+            value: Value::Bool(true),
+        });
+    }
     Node {
         span: Span::default(),
         kind: NodeKind::Element {
             tag: "div".into(),
-            attributes: vec![attr("className", "window-controls")],
+            attributes: container_attrs,
             children: BUTTONS
                 .iter()
                 .map(|(id, label, icon, _)| {
