@@ -48,12 +48,13 @@ fn default_renderer() -> (WindowRendererChoice, &'static str) {
 }
 
 fn probe_loopback_health(addr: SocketAddr, path: &str) -> (bool, String) {
-    let timeout = Duration::from_millis(250);
-    let Ok(mut stream) = TcpStream::connect_timeout(&addr, timeout) else {
+    let connect_timeout = Duration::from_millis(50);
+    let io_timeout = Duration::from_millis(150);
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, connect_timeout) else {
         return (false, "not listening".to_owned());
     };
-    let _ = stream.set_read_timeout(Some(timeout));
-    let _ = stream.set_write_timeout(Some(timeout));
+    let _ = stream.set_read_timeout(Some(io_timeout));
+    let _ = stream.set_write_timeout(Some(io_timeout));
     let request = format!(
         "GET {path} HTTP/1.1\r\nHost: {addr}\r\nX-Humanymous-Protocol: humanymous.browser/0.1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
     );
@@ -122,9 +123,19 @@ fn main() -> Result<(), String> {
         }
     }
 
-    let (core_reachable, core_status) = probe_loopback_health(core_addr, "/healthz");
-    let (admin_reachable, admin_raw) =
-        probe_loopback_health(admin_addr, "/_humanymous/admin/console");
+    let ((core_reachable, core_status), (admin_reachable, admin_raw)) =
+        std::thread::scope(|scope| {
+            let core = scope.spawn(|| probe_loopback_health(core_addr, "/healthz"));
+            let admin =
+                scope.spawn(|| probe_loopback_health(admin_addr, "/_humanymous/admin/console"));
+            (
+                core.join()
+                    .unwrap_or_else(|_| (false, "probe failed".to_owned())),
+                admin
+                    .join()
+                    .unwrap_or_else(|_| (false, "probe failed".to_owned())),
+            )
+        });
     let admin_status = if admin_reachable && admin_raw.contains("404") {
         "Listening (fail-closed · bearer token required)".to_owned()
     } else {
@@ -156,7 +167,9 @@ fn main() -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{WindowRendererChoice, parse_loopback, parse_renderer};
+    use super::{WindowRendererChoice, parse_loopback, parse_renderer, probe_loopback_health};
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
 
     #[test]
     fn loopback_address_parser_refuses_non_loopback_targets() {
@@ -175,5 +188,29 @@ mod tests {
         assert_eq!(parse_renderer("gpu").unwrap().0, WindowRendererChoice::Gpu);
         assert_eq!(parse_renderer("cpu").unwrap().0, WindowRendererChoice::Cpu);
         assert!(parse_renderer("vulkan").is_err());
+    }
+
+    #[test]
+    fn loopback_probe_answers_live_listener_and_refuses_unbound_port() {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback listener");
+        let live_addr = listener.local_addr().expect("live local addr");
+        let server = std::thread::spawn(move || {
+            if let Ok((mut conn, _)) = listener.accept() {
+                let mut req = [0u8; 256];
+                let _ = conn.read(&mut req);
+                let _ = conn.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok");
+            }
+        });
+        let (ok, status) = probe_loopback_health(live_addr, "/healthz");
+        assert!(ok);
+        assert!(status.contains("200 OK"), "unexpected status: {status}");
+        let _ = server.join();
+
+        let unused_listener = TcpListener::bind("127.0.0.1:0").expect("bind unused loopback port");
+        let dead_addr = unused_listener.local_addr().expect("dead local addr");
+        drop(unused_listener);
+        let (dead_ok, dead_status) = probe_loopback_health(dead_addr, "/healthz");
+        assert!(!dead_ok);
+        assert_eq!(dead_status, "not listening");
     }
 }
