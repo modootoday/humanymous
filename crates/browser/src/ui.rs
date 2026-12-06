@@ -118,7 +118,7 @@ impl Default for DemoPreview {
 
 /// Browser-first native shell. Actual page pixels are owned by the CEF child.
 pub fn component() -> Component {
-    component_with_options(false, None)
+    component_with_options(false, false, None)
 }
 
 pub(crate) fn native_states() -> Vec<meari::domain::state_program::StateBinding> {
@@ -132,15 +132,19 @@ pub(crate) fn native_states() -> Vec<meari::domain::state_program::StateBinding>
 
 /// Native pilot variant with owned window commands enabled.
 pub fn component_with_window_controls(enabled: bool) -> Component {
-    component_with_options(enabled, None)
+    component_with_options(enabled, enabled, None)
 }
 
 /// Standalone preview variant enriched with observed loopback `humanymous demo` status.
 pub fn component_with_preview(preview: &DemoPreview) -> Component {
-    component_with_options(false, Some(preview))
+    component_with_options(true, false, Some(preview))
 }
 
-fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Component {
+fn component_with_options(
+    window_controls_enabled: bool,
+    enabled: bool,
+    preview: Option<&DemoPreview>,
+) -> Component {
     let demo_live = preview.is_some_and(|p| p.core_reachable || p.admin_reachable);
     let server_summary = match preview {
         Some(p) if p.core_reachable || p.admin_reachable => format!(
@@ -475,7 +479,7 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                             &[("className", "tab-caption")],
                             vec![text("humanymous research browser")],
                         ),
-                        crate::window_chrome::controls(enabled),
+                        crate::window_chrome::controls(window_controls_enabled),
                     ],
                 ),
                 element(
@@ -668,7 +672,7 @@ pub fn management_styles() -> &'static str {
         r#"
 body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:14px}
 *{box-sizing:border-box} button,input{font:inherit} [hidden]{display:none!important}
-.browser-shell{display:flex;flex-direction:column;gap:0;width:100vw;height:100vh;position:relative;overflow:hidden}
+.browser-shell{display:flex;flex-direction:column;gap:0;width:100vw;height:100vh;position:relative;overflow:hidden;border:1px solid #26354c}
 .tab-strip{height:__TABS__px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#0d121b;flex-shrink:0}
 .brand{font-size:20px;font-weight:700;color:#6cddca;width:20px;flex-shrink:0;text-align:center}
 .tab-workspace{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
@@ -684,6 +688,7 @@ body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:1
 .window-controls{height:34px;display:flex;flex-shrink:0;gap:0;margin-right:-8px}
 .window-button{width:46px;height:34px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#d8e7fb}
 .window-button:hover{background:#344259} #window-close:hover{background:#b6293b}
+.page-tab:focus-visible,.tab-close:focus-visible,#tab-new:focus-visible,.nav-button:focus-visible,.dock-controls button:focus-visible,.analysis-tabs button:focus-visible,.address:focus-visible,.window-button:focus-visible{outline:2px solid #9bbcff;outline-offset:-2px}
 .nav-button{display:flex;align-items:center;justify-content:center} svg{pointer-events:none;flex-shrink:0}
 .toolbar{height:__BAR__px;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#202b3d;border-bottom:1px solid #344259;flex-shrink:0}
 .nav-button{width:30px;height:30px;padding:0;border:0;border-radius:5px;background:transparent;color:#d8e7fb;font-size:18px;flex-shrink:0}
@@ -694,7 +699,6 @@ body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:1
 .tab-close svg{width:14px;height:14px}
 .tab-close:not(:disabled):hover,#tab-new:not(:disabled):hover{background:#3a485e;color:#ffffff}
 #tab-new{flex-shrink:0;border-radius:15px;color:#d9e2ef}
-.page-tab:focus-visible,.tab-close:focus-visible,#tab-new:focus-visible,.nav-button:focus-visible,.dock-controls button:focus-visible,.analysis-tabs button:focus-visible,.address:focus-visible{outline:2px solid #9bbcff;outline-offset:-2px}
 .address{flex:1;min-width:80px;height:34px;padding:5px 12px;border:1px solid #43536e;border-radius:18px;background:#101925;color:#edf3ff}
 .mode-badge{flex-shrink:0;font-size:10px;font-weight:600;letter-spacing:0.04em;white-space:nowrap;padding:3px 9px;border-radius:10px;border:1px solid #415572;background:#1c293c;color:#9fbbc7}
 .mode-badge.live{background:#123834;border-color:#2c7a70;color:#6cddca}
@@ -1234,6 +1238,27 @@ mod tests {
             assert!(
                 label.contains("disabled"),
                 "{disabled_id} missing accessible disabled rationale: {label:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn preview_enables_integrated_window_controls_while_keeping_cef_nav_disabled() {
+        let doc = document_with_preview(1280, 800, &DemoPreview::default()).unwrap();
+        for id in ["window-minimize", "window-maximize", "window-close"] {
+            let node = doc.renderer.document.get_element_by_id(id).unwrap();
+            let dom = doc.renderer.document.get_node(node).unwrap();
+            assert!(
+                dom.attr("disabled".into()).is_none(),
+                "{id} must be enabled in borderless preview mode"
+            );
+        }
+        for id in ["nav-back", "nav-forward", "nav-reload", "nav-stop"] {
+            let node = doc.renderer.document.get_element_by_id(id).unwrap();
+            let dom = doc.renderer.document.get_node(node).unwrap();
+            assert!(
+                dom.attr("disabled".into()).is_some(),
+                "{id} must remain disabled in preview mode"
             );
         }
     }

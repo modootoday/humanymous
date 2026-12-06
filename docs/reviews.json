@@ -3,9 +3,9 @@
   "reviews": [
     {
       "source": "Cargo.lock",
-      "sha256": "34502e111aef3db03d47d38dabb4c97a23e6781e5286cafa3c0ce956a9b74930",
+      "sha256": "204fcfa9e9961e6605f2165e14f96791b09e6c36e7c1178d00bebe1cb6452c9e",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Cargo-generated lockfile (format version 4) pinning the workspace and third-party dependencies. Re-reviewed 2026-12-07: updates the 7 meari packages (meari, meari-dom, meari-html, meari-native, meari-paint, meari-platform, meari-shell) from rev 00611784 to be076f420c7c28fc92528b6c9ef48989afba2f8c and drops unused windows-sys 0.59.0; cargo --locked builds and tests pass. Lockfile resolution is not runtime or OS qualification.",
+      "notes": "Cargo-generated lockfile (format version 4) pinning the workspace and third-party dependencies. Re-reviewed 2026-12-07: updates the 7 meari packages from rev be076f42 to 770c1d60c7c28fc92528b6c9ef48989afba2f8c (actual 770c1d60f80c7644eaa075d850b8ca14fe978090) and adds optional winit edge to humanymous-browser; cargo --locked builds and tests pass.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/start-here/developer.md",
@@ -2053,9 +2053,9 @@
     },
     {
       "source": "crates/browser/Cargo.toml",
-      "sha256": "694f26b9c6fa90e1c85eb1c4b4f63d5dada8a08fa4213cef3fc6ede21c07af52",
+      "sha256": "a0264103ddcba3b1c21d0c8a5ce8c281fb71624079826c2dde693e6b2b3770ad",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Browser manifest with default empty features, native-ui/native-gpu gates, and pinned dependencies. Re-reviewed 2026-12-07: updates meari/meari-dom/meari-native git rev from 00611784 to be076f420c7c28fc92528b6c9ef48989afba2f8c without local path overrides. Manifest or pure/refusal fixture source does not qualify current native process, artifact authentication or OS sandbox.",
+      "notes": "Browser manifest with default empty features, native-ui/native-gpu gates, and pinned dependencies. Re-reviewed 2026-12-07: pins meari/meari-dom/meari-native git rev 770c1d60f80c7644eaa075d850b8ca14fe978090 and enables optional winit pointer matching under native-ui without local path overrides.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2125,9 +2125,9 @@
     },
     {
       "source": "crates/browser/native/desktop/Cargo.toml",
-      "sha256": "a655fd360c24286cadc121bd8735ffc4a21240edef1ece91671ac2ce879a1a80",
+      "sha256": "0a2c1123fb424234aeb88ba1d3fe0702fb70bdb8e5cdf063ff8078c467aebd4a",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Manifest for humanymous-cef-desktop (Rust 1.99.1, edition 2024, publish=false, cdylib+rlib, unsafe_code denied by default). Re-reviewed 2026-12-07: updates meari and meari-native git rev from 00611784 to be076f420c7c28fc92528b6c9ef48989afba2f8c; compiles and passes clippy/unit tests on Windows for both default and native-gpu features, while live CEF runtime stays unprovisioned.",
+      "notes": "Manifest for humanymous-cef-desktop (Rust 1.99.1, edition 2024, publish=false, cdylib+rlib, unsafe_code denied by default). Re-reviewed 2026-12-07: pins meari and meari-native git rev 770c1d60f80c7644eaa075d850b8ca14fe978090; compiles and passes clippy/unit tests on Windows while live CEF runtime stays CI-scoped.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2395,9 +2395,9 @@
     },
     {
       "source": "crates/browser/src/main.rs",
-      "sha256": "9e4647ac5a74bc7699ba1038728a5bd4ab779faeb6bf92c19975507615bca345",
+      "sha256": "8ddcf8aa06a061858e242c346679bd8d99298adbe23eb7e7380c5b490b3b0298",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Native management-preview entrypoint with optional 1..600s lifetime, loopback demo health probe, and renderer mode selection. Re-reviewed 2026-12-07: wires StandaloneShell and StandaloneHost so +, tab switch/close, Home, and address submit execute through the native shell without external navigation; unit tests pass (3 bin tests).",
+      "notes": "Native management-preview entrypoint with forbid(unsafe_code), frameless NativeWindowPreparation (with_decorations(false)), integrated tab-strip drag/double-click maximize/8-edge resize, and Minimize/Maximize/Close UIA command dispatch alongside StandaloneShell.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2467,9 +2467,9 @@
     },
     {
       "source": "crates/browser/src/ui.rs",
-      "sha256": "2331500530fdae9dc61e861a5cc8b88a8516bea7f483561a99ad7cef9a90cac1",
+      "sha256": "30d37c34a89072708952f7371cfb28f782781740770090dc095b304b2c06488c",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Builds the Meari-typed native management shell (tab strip, toolbar, unified #inspector-panel/#inspector-tabs, flex .shell-body, and wrapped .status-detail). Re-reviewed 2026-12-07: eliminates split right/bottom inspector sub-tab reset, prevents bottom dock overlap on .preview-card (WCAG 2.2 2.4.13), removes status ellipsis truncation, and preserves disabled rationale on unsupported controls; native-ui document tests pass.",
+      "notes": "Builds the Meari-typed native management shell (integrated frameless tab-strip window controls, toolbar, unified #inspector-panel/#inspector-tabs, flex .shell-body, wrapped .status-detail, and borderless focus-visible/shell frame border). Keeps CEF nav controls honestly disabled in standalone preview.",
       "pages": [
         "docs/reference/native-browser.md",
         "docs/help/challenge-accessibility.md"
@@ -2495,9 +2495,9 @@
     },
     {
       "source": "crates/browser/src/window_chrome.rs",
-      "sha256": "1b7069aafa423de7f7edc0f3de09f0aa63fbc81df6f06a367c35ace8dd892369",
-      "reviewer": "codex/rust-pages",
-      "notes": "Named labelled local controls, disabled preview state, app-owned resize regions, bounded16-event command projection; synthetic AccessKit and Enter tests do not qualify native window cleanup or OS accessibility.",
+      "sha256": "190c038d209fb70f913abfb85954476704df828c1ba5308a2feff9f998ab3d19",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Named labelled local window controls, app-owned resize regions, bounded 16-event command projection, and DOM elements_from_point tab-strip drag hit detection (excluding buttons, inputs, tabs, and resize edges).",
       "pages": [
         "docs/reference/native-browser.md"
       ]

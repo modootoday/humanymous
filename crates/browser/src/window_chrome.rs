@@ -121,6 +121,45 @@ pub fn commands_since(doc: &InteractiveDocument, after: usize) -> (usize, Vec<Wi
     (doc.activation_requests.len(), commands)
 }
 
+/// Return true when a CSS-pixel hit inside the top tab strip lands on draggable empty
+/// chrome rather than tabs, buttons, inputs, or outer window resize strips.
+pub fn is_drag_region_hit(doc: &InteractiveDocument, logical_x: f64, logical_y: f64) -> bool {
+    if !logical_x.is_finite()
+        || !logical_y.is_finite()
+        || logical_x < 0.0
+        || logical_y < 0.0
+        || logical_y >= crate::viewport::TAB_STRIP_DIP
+    {
+        return false;
+    }
+    let mut in_tab_strip = false;
+    for node_id in doc
+        .renderer
+        .document
+        .elements_from_point(logical_x as f32, logical_y as f32)
+    {
+        let Some(node) = doc.renderer.document.get_node(node_id) else {
+            continue;
+        };
+        let Some(element) = node.element_data() else {
+            continue;
+        };
+        if matches!(element.name.local.as_ref(), "button" | "input" | "a")
+            || node.attr("role".into()) == Some("tab")
+        {
+            return false;
+        }
+        let classes = node.attr("class".into()).unwrap_or("");
+        if classes.split_whitespace().any(|c| c == "resize-hit") {
+            return false;
+        }
+        if classes.split_whitespace().any(|c| c == "tab-strip") {
+            in_tab_strip = true;
+        }
+    }
+    in_tab_strip
+}
+
 /// Eight app-owned hit strips stay outside the actual CEF child.
 pub fn resize_regions() -> Node {
     Node {
@@ -227,5 +266,43 @@ mod tests {
         }));
         assert_eq!(commands_since(&doc, 0).1, vec![WindowCommand::Close]);
         assert!(doc.last_error.is_none());
+    }
+
+    #[test]
+    fn drag_region_hit_distinguishes_empty_tab_strip_from_buttons_tabs_and_edges() {
+        let doc = crate::ui::document_with_preview(1100, 720, &crate::ui::DemoPreview::default())
+            .unwrap();
+        let rect = |id: &str| {
+            let node_id = doc.renderer.document.get_element_by_id(id).unwrap();
+            let node = doc.renderer.document.get_node(node_id).unwrap();
+            let pos = node.absolute_position(0.0, 0.0);
+            let size = node.final_layout().size;
+            (
+                f64::from(pos.x),
+                f64::from(pos.y),
+                f64::from(size.width),
+                f64::from(size.height),
+            )
+        };
+        // Blank space after `+` (around x=480, y=16 in 1100px width) is draggable.
+        assert!(is_drag_region_hit(&doc, 480.0, 16.0));
+        // Top 3px resize edge and toolbar (y >= 34) are never drag-region hits.
+        assert!(!is_drag_region_hit(&doc, 480.0, 1.0));
+        assert!(!is_drag_region_hit(&doc, 480.0, 50.0));
+        // Interactive controls inside the strip (tab, close, +, min/max/close) are excluded.
+        for id in [
+            "tab-select-0",
+            "tab-close-0",
+            "tab-new",
+            "window-minimize",
+            "window-maximize",
+            "window-close",
+        ] {
+            let (x, y, w, h) = rect(id);
+            assert!(
+                !is_drag_region_hit(&doc, x + w * 0.5, y + h * 0.5),
+                "{id} center must not trigger window drag"
+            );
+        }
     }
 }
