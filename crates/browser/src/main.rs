@@ -3,19 +3,27 @@
 #![forbid(unsafe_code)]
 
 use humanymous_browser::{
+    frame_geometry::{self, Edge},
     tabs::Command,
     ui::{DemoPreview, document_with_preview},
     ui_navigation::{self, Intent, StandaloneShell},
+    window_chrome::{self, WindowCommand},
 };
 use meari_native::{
-    application::WindowOptions,
+    application::{
+        WindowOptions,
+        window_actions::{ResizeDirection, WindowAction},
+        window_lifecycle::{
+            CleanupProgress, CleanupRequest, CompletionSignal, LifecycleLimits, NativeChild,
+        },
+    },
     infrastructure::{
         native_host::{
-            CloseDecision, CloseRequest, HostEffects, HostLifecycle, HostStamp, HostTurn,
-            IntentAdmission, NativeDocumentHandle, NativeHostRuntime, NativeWindowHost,
+            ChildWindowHost, CloseDecision, CloseRequest, HostEffects, HostLifecycle, HostStamp,
+            HostTurn, IntentAdmission, NativeDocumentHandle, NativeHostRuntime, NativeWindowHost,
         },
         window::{
-            NativeWindowDriver, WindowRendererChoice,
+            NativeWindowActions, NativeWindowDriver, NativeWindowPreparation, WindowRendererChoice,
             loop_api::{
                 ActiveEventLoop, ApplicationHandler, ControlFlow, EventLoop, WindowEvent, WindowId,
             },
@@ -25,8 +33,10 @@ use meari_native::{
 use std::cell::{Cell, RefCell};
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream};
+use std::num::NonZeroU64;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
+use winit::event::{ButtonSource, ElementState, MouseButton};
 
 fn parse_loopback(flag: &str, raw: &str) -> Result<SocketAddr, String> {
     let addr: SocketAddr = raw
@@ -92,11 +102,59 @@ fn probe_loopback_health(addr: SocketAddr, path: &str) -> (bool, String) {
     }
 }
 
+#[derive(Default)]
+struct NoopChild;
+
+impl NativeChild for NoopChild {
+    type Error = io::Error;
+
+    fn parent_lost(&mut self) {}
+
+    fn begin_cleanup(
+        &mut self,
+        _: CleanupRequest,
+        _: CompletionSignal,
+    ) -> Result<CleanupProgress, Self::Error> {
+        Ok(CleanupProgress::Complete)
+    }
+
+    fn observe_cleanup(&mut self, _: CleanupRequest) -> Result<CleanupProgress, Self::Error> {
+        Ok(CleanupProgress::Complete)
+    }
+}
+
+fn issue_window_action(actions: &NativeWindowActions, next_id: &Cell<u64>, action: WindowAction) {
+    let Ok(snapshot) = actions.snapshot() else {
+        return;
+    };
+    let seq = next_id.get().saturating_add(1);
+    next_id.set(seq);
+    if let Some(id) = NonZeroU64::new(seq) {
+        let _ = actions.request(snapshot.scope, id, action);
+    }
+}
+
+fn map_resize_edge(edge: Edge) -> ResizeDirection {
+    match edge {
+        Edge::North => ResizeDirection::North,
+        Edge::South => ResizeDirection::South,
+        Edge::East => ResizeDirection::East,
+        Edge::West => ResizeDirection::West,
+        Edge::NorthWest => ResizeDirection::NorthWest,
+        Edge::NorthEast => ResizeDirection::NorthEast,
+        Edge::SouthWest => ResizeDirection::SouthWest,
+        Edge::SouthEast => ResizeDirection::SouthEast,
+    }
+}
+
 struct StandaloneHost {
     document: NativeDocumentHandle,
     shell: StandaloneShell,
     pending: Rc<RefCell<Vec<Intent>>>,
     close_requested: Rc<Cell<bool>>,
+    actions: NativeWindowActions,
+    next_action_id: Rc<Cell<u64>>,
+    window_cmd_cursor: usize,
 }
 
 impl NativeWindowHost for StandaloneHost {
@@ -115,12 +173,49 @@ impl NativeWindowHost for StandaloneHost {
 
     fn after_dispatch(&mut self, turn: HostTurn) -> io::Result<HostEffects> {
         let extra = std::mem::take(&mut *self.pending.borrow_mut());
-        let has_dom_intents = self
+        let (has_dom_intents, next_cmd_cursor, window_cmds) = self
             .document
-            .try_with(|doc| ui_navigation::has_intents_since(doc, self.shell.cursor()))
-            .unwrap_or(false);
+            .try_with(|doc| {
+                let dom_intents = ui_navigation::has_intents_since(doc, self.shell.cursor());
+                let (next_cmd, cmds) = window_chrome::commands_since(doc, self.window_cmd_cursor);
+                (dom_intents, next_cmd, cmds)
+            })
+            .unwrap_or((false, self.window_cmd_cursor, Vec::new()));
+        self.window_cmd_cursor = next_cmd_cursor;
+        let mut redraw = false;
+        for cmd in window_cmds {
+            match cmd {
+                WindowCommand::Minimize => {
+                    issue_window_action(
+                        &self.actions,
+                        &self.next_action_id,
+                        WindowAction::SetMinimized(true),
+                    );
+                }
+                WindowCommand::ToggleMaximize => {
+                    let maximized = self
+                        .actions
+                        .snapshot()
+                        .ok()
+                        .and_then(|s| s.observed.maximized)
+                        .unwrap_or(false);
+                    issue_window_action(
+                        &self.actions,
+                        &self.next_action_id,
+                        WindowAction::SetMaximized(!maximized),
+                    );
+                }
+                WindowCommand::Close => {
+                    self.close_requested.set(true);
+                    redraw = true;
+                }
+            }
+        }
         if extra.is_empty() && !has_dom_intents {
-            return Ok(HostEffects::default());
+            return Ok(HostEffects {
+                redraw,
+                committed: None,
+            });
         }
         let (outcome, receipt) = self
             .document
@@ -132,7 +227,7 @@ impl NativeWindowHost for StandaloneHost {
             self.close_requested.set(true);
         }
         Ok(HostEffects {
-            redraw: outcome.handled,
+            redraw: redraw || outcome.handled,
             committed: Some(receipt),
         })
     }
@@ -145,8 +240,11 @@ impl NativeWindowHost for StandaloneHost {
 struct StandaloneApp {
     driver: NativeWindowDriver,
     document: NativeDocumentHandle,
+    actions: NativeWindowActions,
+    next_action_id: Rc<Cell<u64>>,
     pending: Rc<RefCell<Vec<Intent>>>,
     close_requested: Rc<Cell<bool>>,
+    last_drag_click: Option<(Instant, f64, f64)>,
     modifiers: [bool; 4],
     errors: Rc<RefCell<Vec<String>>>,
 }
@@ -227,6 +325,78 @@ impl ApplicationHandler for StandaloneApp {
                     }
                 }
             }
+            WindowEvent::PointerButton {
+                state: ElementState::Pressed,
+                button: ButtonSource::Mouse(MouseButton::Left),
+                position,
+                ..
+            } => {
+                if let Ok((width, height, scale)) = self.document.try_with(|doc| {
+                    let vp = doc.renderer.document.viewport();
+                    (
+                        vp.window_size.0 as i32,
+                        vp.window_size.1 as i32,
+                        vp.scale_f64(),
+                    )
+                }) {
+                    let maximized = self
+                        .actions
+                        .snapshot()
+                        .ok()
+                        .and_then(|s| s.observed.maximized)
+                        .unwrap_or(false);
+                    let dpi = (scale * 96.0).round() as u32;
+                    if !maximized
+                        && let Some(edge) =
+                            frame_geometry::hit(width, height, dpi, position.x, position.y)
+                    {
+                        self.last_drag_click = None;
+                        issue_window_action(
+                            &self.actions,
+                            &self.next_action_id,
+                            WindowAction::BeginResize(map_resize_edge(edge)),
+                        );
+                        self.check_close_or_exit(event_loop);
+                        return;
+                    }
+                    if self
+                        .document
+                        .try_with(|doc| {
+                            window_chrome::is_drag_region_hit(
+                                doc,
+                                position.x / scale,
+                                position.y / scale,
+                            )
+                        })
+                        .unwrap_or(false)
+                    {
+                        let now = Instant::now();
+                        let is_double = self.last_drag_click.is_some_and(|(prev, px, py)| {
+                            now.duration_since(prev) <= Duration::from_millis(450)
+                                && (position.x - px).abs() <= 6.0
+                                && (position.y - py).abs() <= 6.0
+                        });
+                        if is_double {
+                            self.last_drag_click = None;
+                            issue_window_action(
+                                &self.actions,
+                                &self.next_action_id,
+                                WindowAction::SetMaximized(!maximized),
+                            );
+                        } else {
+                            self.last_drag_click = Some((now, position.x, position.y));
+                            issue_window_action(
+                                &self.actions,
+                                &self.next_action_id,
+                                WindowAction::BeginDrag,
+                            );
+                        }
+                        self.check_close_or_exit(event_loop);
+                        return;
+                    }
+                    self.last_drag_click = None;
+                }
+            }
             _ => {}
         }
         self.driver.window_event(event_loop, id, event);
@@ -257,24 +427,39 @@ fn run_standalone(
     let handle = NativeDocumentHandle::new(document, 1).map_err(|error| error.to_string())?;
     let pending = Rc::new(RefCell::new(Vec::new()));
     let close_requested = Rc::new(Cell::new(false));
+    let next_action_id = Rc::new(Cell::new(0));
+    println!("native_window_pid={}", std::process::id());
+    let event_loop = EventLoop::builder().build().map_err(|e| e.to_string())?;
+    event_loop.set_control_flow(ControlFlow::Wait);
+    let prepared = NativeWindowPreparation::<NoopChild>::new_with_renderer(
+        &event_loop,
+        handle.clone(),
+        LifecycleLimits::new(1, Duration::from_secs(5)).map_err(|e| e.to_string())?,
+        WindowOptions {
+            title: title.into(),
+        },
+        None,
+        renderer_choice,
+    )
+    .map_err(|e| e.to_string())?
+    .with_decorations(false)
+    .map_err(|e| e.to_string())?;
+    let actions = prepared.window_actions();
+    let children = prepared.children();
     let host = StandaloneHost {
         document: handle.clone(),
         shell: StandaloneShell::new(Some(preview)),
         pending: pending.clone(),
         close_requested: close_requested.clone(),
+        actions: actions.clone(),
+        next_action_id: next_action_id.clone(),
+        window_cmd_cursor: 0,
     };
-    let runtime = Rc::new(RefCell::new(NativeHostRuntime::new(handle.clone(), host)));
-    println!("native_window_pid={}", std::process::id());
-    let event_loop = EventLoop::builder().build().map_err(|e| e.to_string())?;
-    event_loop.set_control_flow(ControlFlow::Wait);
-    let driver = NativeWindowDriver::attach_with_renderer(
-        &event_loop,
-        runtime,
-        WindowOptions {
-            title: title.into(),
-        },
-        renderer_choice,
-    )?;
+    let runtime = Rc::new(RefCell::new(NativeHostRuntime::new(
+        handle.clone(),
+        ChildWindowHost::new(host, children),
+    )));
+    let driver = prepared.attach(runtime).map_err(|e| format!("{e:?}"))?;
     if let Some(seconds) = seconds {
         let wake = driver.wake_handle();
         std::thread::spawn(move || {
@@ -286,8 +471,11 @@ fn run_standalone(
     let app = StandaloneApp {
         driver,
         document: handle,
+        actions,
+        next_action_id,
         pending,
         close_requested,
+        last_drag_click: None,
         modifiers: [false; 4],
         errors: errors.clone(),
     };
