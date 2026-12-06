@@ -250,9 +250,8 @@ impl Pilot {
                     .map_err(io::Error::other)?;
             }
         }
-        if self.registered
-            && self.registrar.phase().map_err(io::Error::other)? != WindowPhase::Ready
-        {
+        let phase = self.registrar.phase().map_err(io::Error::other)?;
+        if should_close_for_phase(self.registered, phase) {
             self.close_requested = true;
         }
         self.synchronize_page_geometry()?;
@@ -423,7 +422,7 @@ impl ApplicationHandler for Pilot {
         if self
             .registrar
             .phase()
-            .is_ok_and(|phase| phase != WindowPhase::Ready)
+            .is_ok_and(|phase| should_close_for_phase(self.registered, phase))
         {
             self.close_requested = true;
         }
@@ -612,4 +611,31 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
             .internal_probe_requested
             .then_some(report.borrow().internal_probe_passed),
     })
+}
+
+/// Only treat non-`Ready` phases as a close trigger after child registration;
+/// initial `WindowPhase::NotReady` events before first redraw must not abort startup.
+fn should_close_for_phase(registered: bool, phase: WindowPhase) -> bool {
+    registered && phase != WindowPhase::Ready
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn not_ready_before_registration_does_not_trigger_close_requested() {
+        assert!(!should_close_for_phase(false, WindowPhase::NotReady));
+        assert!(!should_close_for_phase(false, WindowPhase::Ready));
+        assert!(!should_close_for_phase(true, WindowPhase::Ready));
+        for phase in [
+            WindowPhase::Suspending,
+            WindowPhase::Suspended,
+            WindowPhase::Closing,
+            WindowPhase::Closed,
+            WindowPhase::ForcedIncomplete,
+        ] {
+            assert!(should_close_for_phase(true, phase));
+        }
+    }
 }

@@ -2179,9 +2179,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/host.rs",
-      "sha256": "f93ef6fb5dca0f7be9758af939385fe192703cb8f1626ff999ea441734606d58",
+      "sha256": "9dc1858f85f25b5cd1be11450f789c6ae77af583485bad176760fd6da98d1fc8",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "The winit/Meari host loop for the CEF qualification window: registers children, drives tab sessions, window-chrome commands, DPI-aware dock geometry with resize readback, timed close, and native-report.json export. Re-reviewed 2026-12-07: integrates privacy-safe GPU fallback/device-loss accounting via renderer_status; unit/clippy checks pass, live CEF runtime remains unprovisioned.",
+      "notes": "The winit/Meari host loop for the CEF qualification window: registers children, drives tab sessions, window-chrome commands, DPI-aware dock geometry with resize readback, timed close, and native-report.json export. Re-reviewed 2026-12-07: integrates privacy-safe GPU fallback/device-loss accounting via renderer_status and guards window_event phase close check with registered state (shared should_close_for_phase helper + unit test) so initial NotReady events do not abort startup.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
