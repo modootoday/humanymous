@@ -93,6 +93,30 @@ impl Trace {
             succeeded,
         });
     }
+    pub fn record_window_frame_timings(
+        &mut self,
+        timings: Option<meari_native::infrastructure::window::WindowFrameTimings>,
+    ) {
+        if !self.enabled {
+            return;
+        }
+        let Some(timings) = timings else {
+            return;
+        };
+        let raster_ns = timings.raster.saturating_add(timings.pixel_copy).as_nanos();
+        let present_ns = timings
+            .surface_acquire
+            .saturating_add(timings.present_call)
+            .as_nanos();
+        self.data.saturated |=
+            raster_ns > u128::from(u64::MAX) || present_ns > u128::from(u64::MAX);
+        self.data.raster_stage_ns = Some(raster_ns.min(u128::from(u64::MAX)) as u64);
+        self.data.present_call_ns = Some(present_ns.min(u128::from(u64::MAX)) as u64);
+        // Never fabricate OS display ACK from present() return; propagate only if measured.
+        self.data.os_displayed_ns = timings
+            .resize_to_displayed
+            .map(|d| d.as_nanos().min(u128::from(u64::MAX)) as u64);
+    }
     pub fn snapshot(&self) -> Result<Option<Snapshot>, std::io::Error> {
         if self.sequence == 0 && !self.enabled {
             return Ok(None);
@@ -137,5 +161,25 @@ mod tests {
         let disabled = Trace::shared(false);
         assert!(disabled.borrow().start().is_none());
         assert!(disabled.borrow().snapshot().unwrap().is_none());
+    }
+
+    #[test]
+    fn frame_timings_projection_preserves_unknown_display_ack() {
+        let trace = Trace::shared(true);
+        let timings = meari_native::infrastructure::window::WindowFrameTimings {
+            raster: std::time::Duration::from_micros(250),
+            pixel_copy: std::time::Duration::from_micros(50),
+            surface_acquire: std::time::Duration::from_micros(100),
+            present_call: std::time::Duration::from_micros(400),
+            resize_to_displayed: None,
+            ..Default::default()
+        };
+        trace
+            .borrow_mut()
+            .record_window_frame_timings(Some(timings));
+        let snap = trace.borrow().snapshot().unwrap().unwrap();
+        assert_eq!(snap.raster_stage_ns, Some(300_000));
+        assert_eq!(snap.present_call_ns, Some(500_000));
+        assert!(snap.os_displayed_ns.is_none());
     }
 }

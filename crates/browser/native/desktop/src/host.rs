@@ -22,8 +22,8 @@ use winit::{
 
 struct Host;
 #[path = "host_deadline.rs"]
-mod deadline;
-use deadline::CloseDeadline;
+pub(crate) mod deadline;
+pub(crate) use deadline::CloseDeadline;
 impl NativeWindowHost for Host {
     type Error = io::Error;
     type CloseCheckpoint = ();
@@ -65,12 +65,28 @@ struct Pilot {
     pilot_seconds: u64,
     cancel_immediately: bool,
     report: Rc<RefCell<Report>>,
+    renderer_accounting: Rc<RefCell<crate::renderer_status::RendererAccounting>>,
     failure: Rc<RefCell<Option<String>>>,
 }
 #[path = "host_report.rs"]
 mod report;
 use report::Report;
 impl Pilot {
+    fn observe_renderer(&mut self) -> io::Result<()> {
+        let status = self.driver.renderer_status();
+        let errors = self.driver.presentation_errors();
+        let mut accounting = self.renderer_accounting.borrow_mut();
+        accounting.observe(status.as_ref(), &errors);
+        self.timings
+            .borrow_mut()
+            .record_window_frame_timings(self.driver.last_frame_timings());
+        if accounting.required_gpu_violated() {
+            return Err(io::Error::other(
+                "required GPU renderer rejected non-hardware, fallback, or lost device",
+            ));
+        }
+        Ok(())
+    }
     fn synchronize_page_geometry(&mut self) -> io::Result<()> {
         if self.close_requested {
             return Ok(());
@@ -96,7 +112,7 @@ impl Pilot {
         };
         parent
             .with_parent(|scoped| -> io::Result<()> {
-                if crate::window_frame::observe(scoped)?.minimized {
+                if crate::window_frame::is_minimized_or_zero(scoped)? {
                     return Ok(());
                 }
                 let (hwnd, bounds, dpi) = native::dock_geometry(scoped, self.dock)?;
@@ -319,6 +335,7 @@ impl Pilot {
         if self.started.elapsed() > Duration::from_secs(self.pilot_seconds + 15) {
             return Err(io::Error::other("native child close timed out"));
         }
+        self.observe_renderer()?;
         Ok(())
     }
     fn fail(&self, event_loop: &dyn ActiveEventLoop, error: io::Error) {
@@ -347,6 +364,9 @@ impl ApplicationHandler for Pilot {
         eprintln!("native: Meari surface creation begin");
         self.driver.can_create_surfaces(event_loop);
         eprintln!("native: Meari surface creation end");
+        if let Err(error) = self.observe_renderer() {
+            self.fail(event_loop, error);
+        }
     }
     fn destroy_surfaces(&mut self, event_loop: &dyn ActiveEventLoop) {
         self.driver.destroy_surfaces(event_loop);
@@ -400,6 +420,20 @@ impl ApplicationHandler for Pilot {
             self.fail(event_loop, error);
         }
         self.service(event_loop);
+        if self
+            .registrar
+            .phase()
+            .is_ok_and(|phase| phase != WindowPhase::Ready)
+        {
+            self.close_requested = true;
+        }
+        if self
+            .registrar
+            .phase()
+            .is_ok_and(|phase| phase == WindowPhase::Closed)
+        {
+            event_loop.exit();
+        }
     }
     fn proxy_wake_up(&mut self, event_loop: &dyn ActiveEventLoop) {
         self.driver.proxy_wake_up(event_loop);
@@ -454,11 +488,20 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
     let cancel_immediately = std::env::args().any(|arg| arg == "--native-cancel-before-created");
     let event_loop = EventLoop::builder().build()?;
     let document = NativeDocumentHandle::new(crate::fixture::management_document()?, 1)?;
-    let renderer_choice = if cfg!(feature = "native-gpu") {
-        WindowRendererChoice::Auto
-    } else {
-        WindowRendererChoice::Cpu
+    let renderer_choice = match std::env::args()
+        .find_map(|arg| arg.strip_prefix("--native-renderer=").map(str::to_owned))
+    {
+        Some(raw) => {
+            crate::renderer_status::parse_renderer_choice(&raw, cfg!(feature = "native-gpu"))?
+        }
+        None => crate::renderer_status::default_renderer_choice(cfg!(feature = "native-gpu")),
     };
+    let renderer_accounting = Rc::new(RefCell::new(
+        crate::renderer_status::RendererAccounting::new(
+            renderer_choice,
+            cfg!(feature = "native-gpu"),
+        ),
+    ));
     let prepared = NativeWindowPreparation::new_with_renderer(
         &event_loop,
         document.clone(),
@@ -531,6 +574,7 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
         pilot_seconds,
         cancel_immediately,
         report: report.clone(),
+        renderer_accounting: renderer_accounting.clone(),
         failure: failure.clone(),
     })?;
     {
@@ -542,6 +586,7 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
             runtime.borrow().document().lifecycle() == HostLifecycle::Closed,
         );
     }
+    report.borrow_mut().renderer_accounting = Some(renderer_accounting.borrow().clone());
     let output = std::env::current_exe()?
         .parent()
         .ok_or("missing bundle")?
@@ -551,6 +596,9 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
     std::fs::write(output, serde_json::to_vec_pretty(&*report.borrow())?)?;
     if let Some(error) = failure.borrow().as_ref() {
         return Err(error.clone().into());
+    }
+    if report.borrow().renderer_sandbox_breach_observed {
+        return Err("renderer sandbox canary unexpectedly succeeded".into());
     }
     if !report.borrow().before_close
         || !report.borrow().host_closed

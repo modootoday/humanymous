@@ -31,7 +31,10 @@ pub(super) struct Report {
     pub(super) process_roles: Vec<crate::child::ProcessRole>,
     pub(super) process_info_status: &'static str,
     pub(super) renderer_restricted_token_observed: bool,
+    pub(super) renderer_sandbox_denial_observed: bool,
+    pub(super) renderer_sandbox_breach_observed: bool,
     pub(super) sandbox_qualified: bool,
+    pub(super) renderer_accounting: Option<crate::renderer_status::RendererAccounting>,
     pub(super) ime_candidate_placement: &'static str,
     pub(super) accessibility_qualified: bool,
     pub(super) target_navigation_enabled: bool,
@@ -133,5 +136,13 @@ impl Report {
             && renderers
                 .iter()
                 .all(|t| t.restricted && t.integrity_rid == 0);
+        self.renderer_sandbox_breach_observed = state.file_probes.iter().any(|p| {
+            p.denial_verdict == crate::child::SandboxDenialVerdict::UnexpectedAccessSuccess
+        });
+        self.renderer_sandbox_denial_observed = !self.renderer_sandbox_breach_observed
+            && state
+                .file_probes
+                .iter()
+                .any(|p| p.denial_verdict == crate::child::SandboxDenialVerdict::AccessDenied);
     }
 }

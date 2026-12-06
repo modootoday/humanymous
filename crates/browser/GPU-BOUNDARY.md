@@ -184,3 +184,23 @@ Critique verdict: needs-work before implementation. Missing exact released Meari
 GPU API/pin, bounded completion implementation, actual hardware/runtime matrix,
 image/AX parity and end-to-end display measurements prevent a support or speedup
 claim. Research completeness does not authorize any execution/backend change.
+
+## Native desktop adapter accounting (hardened)
+
+`crates/browser/native/desktop/src/renderer_status.rs` adds privacy-safe
+accounting (`RendererAccounting`) around Meari's `WindowRendererChoice`,
+`WindowRendererStatus`, and `presentation_errors()`:
+
+- Default selection uses `WindowRendererChoice::Auto` when `native-gpu` is
+  enabled and `WindowRendererChoice::Cpu` otherwise; `--native-renderer=auto|gpu|cpu`
+  refuses `gpu` fail-closed when `native-gpu` is disabled.
+- Adapter classification maps Meari's `AdapterInfo` suffix into closed classes
+  (`HardwareDiscrete`, `HardwareIntegrated`, `Virtual`, `Software`, `CpuFallback`,
+  `Unknown`) without retaining raw adapter names, device IDs, or driver strings.
+- `Virtual`, `Software`, and `Unknown` adapters never satisfy `hardware_qualified`
+  and fail `required_gpu_violated()` in `gpu` mode.
+- Runtime GPU errors (`device_lost`, `surface_lost`, `poll_failed`, `validation_error`)
+  distinguish `device_loss_fallback_verified` (subsequent resume on `VelloCpu`) from
+  `device_loss_unrecovered_in_place` (latched error on `VelloGpu`).
+- Hardware GPU presentation, multi-DPI GPU resize, and live device-loss pilots
+  remain `not_run` in unprovisioned local test runs.

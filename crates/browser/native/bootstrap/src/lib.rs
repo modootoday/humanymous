@@ -37,7 +37,11 @@ fn run(sandbox_info: *mut u8) -> i32 {
     if exit >= 0 {
         return exit;
     }
-    if std::env::args().any(|arg| arg.starts_with("--disable-features")) {
+    if std::env::args().any(|arg| {
+        arg.split('=')
+            .next()
+            .is_some_and(|name| name.eq_ignore_ascii_case("--disable-features"))
+    }) {
         return 78;
     }
     match load_desktop(sandbox_info) {
@@ -50,8 +54,13 @@ fn run(sandbox_info: *mut u8) -> i32 {
 }
 
 fn forbidden_switch(arg: &str) -> bool {
+    let switch = arg.split('=').next().unwrap_or(arg).to_ascii_lowercase();
     [
         "--no-sandbox",
+        "--no-sandbox-and-elevated",
+        "--allow-no-sandbox-job",
+        "--disable-namespace-sandbox",
+        "--disable-win32k-lockdown",
         "--disable-web-security",
         "--disable-site-isolation-trials",
         "--single-process",
@@ -64,8 +73,7 @@ fn forbidden_switch(arg: &str) -> bool {
         "--disable-setuid-sandbox",
         "--no-zygote-sandbox",
     ]
-    .iter()
-    .any(|flag| arg == *flag || arg.starts_with(&format!("{flag}=")))
+    .contains(&switch.as_str())
 }
 
 #[allow(unsafe_code)]
@@ -102,8 +110,14 @@ mod tests {
     fn security_weakening_switches_are_denied_with_or_without_values() {
         for arg in [
             "--no-sandbox",
+            "--NO-SANDBOX",
             "--no-sandbox=0",
+            "--no-sandbox-and-elevated",
+            "--allow-no-sandbox-job",
+            "--disable-namespace-sandbox",
+            "--disable-win32k-lockdown",
             "--disable-web-security",
+            "--Disable-Web-Security",
             "--single-process",
             "--remote-debugging-port=9222",
             "--remote-debugging-pipe",

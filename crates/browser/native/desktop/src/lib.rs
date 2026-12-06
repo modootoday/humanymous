@@ -16,6 +16,7 @@ mod owner_scheme;
 mod pilot_assertions;
 #[cfg(all(test, feature = "native-pilot-tests"))]
 mod pilot_process;
+mod renderer_status;
 mod shell_timings;
 mod tab_sessions;
 mod tab_windows;
@@ -97,7 +98,20 @@ fn run(sandbox_info: *mut u8) -> Result<(), Box<dyn std::error::Error>> {
     // from uncertain cleanup and must still shut down CEF before returning failure.
     match outcome {
         Ok(closed) => {
+            let shutdown_guard =
+                host::CloseDeadline::start_watchdog(std::time::Duration::from_secs(15), || {
+                    eprintln!("native: CEF shutdown exceeded hard deadline");
+                    let _ = native::terminate_owned_descendants();
+                    std::process::exit(78);
+                });
             cef::shutdown();
+            drop(shutdown_guard);
+            if let Err(error) =
+                native::wait_for_no_owned_descendants(std::time::Duration::from_secs(2))
+            {
+                let _ = native::terminate_owned_descendants();
+                return Err(error.into());
+            }
             if closed.probe_passed == Some(false) {
                 Err("native internal probe incomplete or failed".into())
             } else {
@@ -106,6 +120,7 @@ fn run(sandbox_info: *mut u8) -> Result<(), Box<dyn std::error::Error>> {
         }
         Err(error) => {
             eprintln!("incomplete native cleanup: {error}");
+            let _ = native::terminate_owned_descendants();
             std::process::exit(78)
         }
     }

@@ -44,6 +44,41 @@ impl State {
 }
 pub type Shared = Arc<Mutex<State>>;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SandboxDenialVerdict {
+    AccessDenied,
+    UnexpectedAccessSuccess,
+    Inconclusive,
+}
+
+pub const ERROR_ACCESS_DENIED_CODE: i32 = 5;
+
+pub fn classify_file_probe(
+    read_os_error: i32,
+    create_os_error: i32,
+    os_token: Option<&crate::native::ProcessToken>,
+    reported_pid: u32,
+) -> SandboxDenialVerdict {
+    if read_os_error == 0 || create_os_error == 0 {
+        return SandboxDenialVerdict::UnexpectedAccessSuccess;
+    }
+    let token_ok = os_token.is_some_and(|token| {
+        token.pid == reported_pid
+            && token.role.as_deref() == Some("renderer")
+            && token.restricted
+            && token.integrity_rid == 0
+    });
+    if read_os_error == ERROR_ACCESS_DENIED_CODE
+        && create_os_error == ERROR_ACCESS_DENIED_CODE
+        && token_ok
+    {
+        SandboxDenialVerdict::AccessDenied
+    } else {
+        SandboxDenialVerdict::Inconclusive
+    }
+}
+
 #[derive(Clone, serde::Serialize)]
 pub struct FileProbe {
     pub pid: u32,
@@ -52,6 +87,7 @@ pub struct FileProbe {
     pub os_token: Option<crate::native::ProcessToken>,
     pub os_token_status: &'static str,
     pub os_token_error: Option<i32>,
+    pub denial_verdict: SandboxDenialVerdict,
 }
 
 #[derive(Clone, serde::Deserialize, serde::Serialize)]
@@ -146,7 +182,15 @@ wrap_client! {
             };
             if let Ok(mut state) = self.state.lock() && state.is_live()
                 && state.file_probes.len() < 32 && !state.file_probes.iter().any(|p| p.pid == pid as u32) {
-                state.file_probes.push(FileProbe { pid: pid as u32, read_os_error: args.int(1), create_os_error: args.int(2), os_token, os_token_status, os_token_error });
+                let read_os_error = args.int(1);
+                let create_os_error = args.int(2);
+                let denial_verdict = classify_file_probe(
+                    read_os_error,
+                    create_os_error,
+                    os_token.as_ref(),
+                    pid as u32,
+                );
+                state.file_probes.push(FileProbe { pid: pid as u32, read_os_error, create_os_error, os_token, os_token_status, os_token_error, denial_verdict });
             }
             1
         }
@@ -444,5 +488,66 @@ impl NativeChild for CefChild {
         } else {
             CleanupProgress::Pending
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::native::ProcessToken;
+
+    fn renderer_token(pid: u32) -> ProcessToken {
+        ProcessToken {
+            pid,
+            parent: 100,
+            integrity_rid: 0,
+            restricted: true,
+            app_container: false,
+            role: Some("renderer".into()),
+            role_error: None,
+        }
+    }
+
+    #[test]
+    fn sandbox_probe_classification_requires_error_access_denied_and_restricted_renderer_token() {
+        let token = renderer_token(200);
+        assert_eq!(
+            classify_file_probe(5, 5, Some(&token), 200),
+            SandboxDenialVerdict::AccessDenied
+        );
+        // Any 0 OS error is an immediate breach, even if the other operation was denied.
+        assert_eq!(
+            classify_file_probe(0, 5, Some(&token), 200),
+            SandboxDenialVerdict::UnexpectedAccessSuccess
+        );
+        assert_eq!(
+            classify_file_probe(5, 0, Some(&token), 200),
+            SandboxDenialVerdict::UnexpectedAccessSuccess
+        );
+        // Missing file (2), missing token, mismatched PID, or non-restricted token remain inconclusive.
+        assert_eq!(
+            classify_file_probe(2, 5, Some(&token), 200),
+            SandboxDenialVerdict::Inconclusive
+        );
+        assert_eq!(
+            classify_file_probe(5, 5, None, 200),
+            SandboxDenialVerdict::Inconclusive
+        );
+        assert_eq!(
+            classify_file_probe(5, 5, Some(&token), 201),
+            SandboxDenialVerdict::Inconclusive
+        );
+        let mut unrestricted = renderer_token(200);
+        unrestricted.restricted = false;
+        assert_eq!(
+            classify_file_probe(5, 5, Some(&unrestricted), 200),
+            SandboxDenialVerdict::Inconclusive
+        );
+        let mut medium_rid = renderer_token(200);
+        medium_rid.integrity_rid = 0x2000;
+        assert_eq!(
+            classify_file_probe(5, 5, Some(&medium_rid), 200),
+            SandboxDenialVerdict::Inconclusive
+        );
     }
 }

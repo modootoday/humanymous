@@ -195,3 +195,37 @@ authority. Never kill processes by a shared CEF name or terminate foreign tasks.
 Window disappearance, command acceptance and direct-child exit do not prove
 descendant termination or full sandbox policy. Raw keys/AX/candidate/speech/
 screenshots/profiles remain private; publish only reviewed bounded summaries.
+
+## Hardened desktop/bootstrap controls (QA-L2 & QA-L4 unit/contract coverage)
+
+- **GPU-preferred accounting (`native-gpu`)**: `desktop/src/renderer_status.rs`
+  and `host.rs` observe `WindowRendererStatus` + `presentation_errors()`, project
+  numeric `WindowFrameTimings` without fabricating `os_displayed_ns`, and refuse
+  non-hardware/software/device-lost states under required `gpu` mode.
+- **HiDPI physical boundary & CEF child parity (100%-200%)**:
+  `window_frame.rs` validates raw `GetDpiForWindow` (`48..=768`) without float
+  truncation and enforces resize-strip precedence over title-drag across
+  `96/120/144/192` DPI. `native::resize_child` verifies both child client size
+  (`GetClientRect`) and parent-relative `(x, y)` origin (`GetWindowInfo`), while
+  `host::synchronize_page_geometry` suspends cleanly on minimized or zero-area
+  client extents.
+- **Strict sandbox denial probe**: `bootstrap/src/lib.rs` normalizes switch
+  names ASCII-case-insensitively and rejects additional sandbox-weakening flags
+  (`--no-sandbox-and-elevated`, `--allow-no-sandbox-job`,
+  `--disable-namespace-sandbox`, `--disable-win32k-lockdown`).
+  `renderer_probe.rs` cleans up any unexpected canary write file before emitting
+  status `0`. `child.rs`, `host_report.rs`, and `pilot_assertions.rs` classify
+  `ERROR_ACCESS_DENIED` (`5`) joined with restricted `integrity_rid == 0`
+  renderer tokens, and fail immediately if any probe reports `0` (unexpected
+  access success).
+- **Hard-deadline shutdown & orphan prevention**: `host_deadline.rs` adds a
+  `CloseDeadline::start_watchdog` guard around `cef::shutdown()`, `host.rs`
+  exits the event loop immediately once `WindowPhase::Closed` is observed, and
+  `native::{wait_for_no_owned_descendants, terminate_owned_descendants}` verify
+  or terminate only verified `current_exe()` descendant processes on fail-stop
+  or hard deadline.
+- **Honesty boundary**: Unit and synthetic protocol contract checks establish
+  pure state/boundary logic only; live CEF runtime execution
+  (`HUMANYMOUS_CEF_PILOT_BUNDLE`, `HUMANYMOUS_CEF_POSITIVE_BUNDLE`,
+  `HUMANYMOUS_CEF_CANCELLED_BUNDLE`, and interactive `native-gpu` GUI pilots)
+  remains `not_run` unless executed in a provisioned Windows bundle.
