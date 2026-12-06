@@ -3,6 +3,7 @@
 #![forbid(unsafe_code)]
 
 use humanymous_browser::ui::{DemoPreview, document_with_preview};
+use meari_native::infrastructure::window::WindowRendererChoice;
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::time::Duration;
@@ -17,6 +18,33 @@ fn parse_loopback(flag: &str, raw: &str) -> Result<SocketAddr, String> {
         ));
     }
     Ok(addr)
+}
+
+fn parse_renderer(raw: &str) -> Result<(WindowRendererChoice, &'static str), String> {
+    match raw {
+        "auto" => Ok((
+            WindowRendererChoice::Auto,
+            if cfg!(feature = "native-gpu") {
+                "GPU-preferred (Auto -> VelloGpu/VelloCpu fallback)"
+            } else {
+                "CPU (Auto; native-gpu feature disabled)"
+            },
+        )),
+        "gpu" => Ok((WindowRendererChoice::Gpu, "GPU required (VelloGpu)")),
+        "cpu" => Ok((WindowRendererChoice::Cpu, "CPU (VelloCpu)")),
+        _ => Err("invalid --renderer value (expected auto|gpu|cpu)".into()),
+    }
+}
+
+fn default_renderer() -> (WindowRendererChoice, &'static str) {
+    if cfg!(feature = "native-gpu") {
+        (
+            WindowRendererChoice::Auto,
+            "GPU-preferred (Auto -> VelloGpu/VelloCpu fallback)",
+        )
+    } else {
+        (WindowRendererChoice::Cpu, "CPU (VelloCpu)")
+    }
 }
 
 fn probe_loopback_health(addr: SocketAddr, path: &str) -> (bool, String) {
@@ -47,6 +75,7 @@ fn main() -> Result<(), String> {
     let mut seconds: Option<u64> = None;
     let mut core_addr: SocketAddr = "127.0.0.1:8080".parse().expect("valid loopback");
     let mut admin_addr: SocketAddr = "127.0.0.1:8445".parse().expect("valid loopback");
+    let (mut renderer_choice, mut renderer_label) = default_renderer();
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -72,15 +101,21 @@ fn main() -> Result<(), String> {
                     .ok_or("--demo-admin requires a loopback socket address")?;
                 admin_addr = parse_loopback("--demo-admin", &value)?;
             }
+            "--renderer" => {
+                let value = args
+                    .next()
+                    .ok_or("--renderer requires a value (auto|gpu|cpu)")?;
+                (renderer_choice, renderer_label) = parse_renderer(&value)?;
+            }
             "--help" | "-h" => {
                 println!(
-                    "usage: humanymous-browser [--pilot-seconds 1..600] [--demo-core 127.0.0.1:8080] [--demo-admin 127.0.0.1:8445]"
+                    "usage: humanymous-browser [--pilot-seconds 1..600] [--demo-core 127.0.0.1:8080] [--demo-admin 127.0.0.1:8445] [--renderer auto|gpu|cpu]"
                 );
                 return Ok(());
             }
             _ => {
                 return Err(
-                    "usage: humanymous-browser [--pilot-seconds 1..600] [--demo-core 127.0.0.1:8080] [--demo-admin 127.0.0.1:8445]"
+                    "usage: humanymous-browser [--pilot-seconds 1..600] [--demo-core 127.0.0.1:8080] [--demo-admin 127.0.0.1:8445] [--renderer auto|gpu|cpu]"
                         .into(),
                 );
             }
@@ -102,24 +137,26 @@ fn main() -> Result<(), String> {
         admin_reachable,
         core_status,
         admin_status,
+        renderer_label: renderer_label.to_owned(),
     };
     let title = if preview.core_reachable || preview.admin_reachable {
         "humanymous research browser | local demo connected"
     } else {
         "humanymous research browser | standalone preview"
     };
-    meari_native::infrastructure::window::show_with_options(
+    meari_native::infrastructure::window::show_with_renderer(
         document_with_preview(1100, 720, &preview)?,
         seconds,
         meari_native::application::WindowOptions {
             title: title.into(),
         },
+        renderer_choice,
     )
 }
 
 #[cfg(test)]
 mod tests {
-    use super::parse_loopback;
+    use super::{WindowRendererChoice, parse_loopback, parse_renderer};
 
     #[test]
     fn loopback_address_parser_refuses_non_loopback_targets() {
@@ -127,5 +164,16 @@ mod tests {
         assert!(parse_loopback("--demo-admin", "[::1]:8445").is_ok());
         assert!(parse_loopback("--demo-core", "8.8.8.8:80").is_err());
         assert!(parse_loopback("--demo-core", "example.com:80").is_err());
+    }
+
+    #[test]
+    fn renderer_flag_parser_accepts_auto_gpu_cpu_only() {
+        assert_eq!(
+            parse_renderer("auto").unwrap().0,
+            WindowRendererChoice::Auto
+        );
+        assert_eq!(parse_renderer("gpu").unwrap().0, WindowRendererChoice::Gpu);
+        assert_eq!(parse_renderer("cpu").unwrap().0, WindowRendererChoice::Cpu);
+        assert!(parse_renderer("vulkan").is_err());
     }
 }
