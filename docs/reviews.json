@@ -12737,7 +12737,7 @@
     },
     {
       "source": "web/img/sample.png",
-      "sha256": "e2b4fc187ce45087c74e9856aa8efdffec6e15019cd9e8c75d527598a564d26c",
+      "sha256": "9c18ecf06fdfe259f9a20c9bedcec821004edf0a067fd738e40b265b2ad443b0",
       "reviewer": "codex/rust-pages",
       "notes": "Existing browser assets still include Go WASM loader/runtime paths and historical demonstrations. Reader pages do not offer these as the new Rust installation or verified UI, and browser/accessibility parity remains a migration gate.",
       "pages": [

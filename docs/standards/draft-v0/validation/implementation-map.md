@@ -70,7 +70,7 @@ safe `apache`, `dotnet`, `framework`, `go`, `native-abi` and `nginx` profiles re
 are separate. Neither the package count nor these Rust checks establish actual
 hosts, completed exclusive export roles, loaders, packaging, native/cross-OS/CEF/
 assistive behavior or full-product conformance. The isolated facade/collector
-paths now match the [eight-package developer map](../../../start-here/developer.md#isolated-final-path-map);
+paths now match the [eight-package developer map](../../../start-here/developer.md#workspace-package-roles);
 live cutover and other integration gates remain open.
 
 Node's isolated host-test build and strict Clippy are compile-only, with separate

@@ -28,12 +28,12 @@ privilege. The separate signed service commands have the boundary below.
 
 ## Signed laboratory service lifecycle
 
-`service-plan`, `service-install`, `service-upgrade`, `service-doctor`,
-`service-rollback` and `service-remove` operate only on owned
+`humanymous service plan`, `install`, `upgrade`, `status`,
+`rollback` and `remove` operate only on owned
 `humanymous-lab-` service names. Planning and dry-run do not write, lock, probe
 the readiness endpoint or change native service state. Mutation requires
 `--activate`; it never creates a user, elevates privilege or enables autostart.
-See [command options](cli-config-policy.md#provisioning-and-signed-service-commands).
+See [command options](cli-config-policy.md#artifact-and-signed-service-commands).
 
 An offline strict Ed25519 signature covers `humanymous.release.v1` followed by
 a NUL byte and the exact descriptor UTF-8 bytes. Whitespace changes the signed

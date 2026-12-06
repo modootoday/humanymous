@@ -168,7 +168,7 @@ container/image cleanup. Component runs on the pinned Linux Apache/APR tuple
 qualify that plain HTTP/1 explicit-Content-Length boundary, shared authority/WAL,
 and owned origin witness, without qualifying arbitrary module graphs, SSL/HTTP/2,
 Windows Desktop, or the complete product. Exact run receipts and artifact digests
-are recorded in `.spec/evidence/`.
+are recorded in the repository's machine provenance ledger.
 
 The coordinator and validator require all 45 distinct case
 IDs, recompute outcome totals and compare the expected source, image and artifact
@@ -207,7 +207,7 @@ profile covers binary ALLOW, dependency failure, cancellation, incomplete body,
 forged provenance, origin bypass, upgrade refusal, and response semantics. This
 remains component-scoped qualification; full-product readiness, browser
 provenance, and arbitrary Go frameworks remain separate. Exact run receipts are
-recorded in `.spec/evidence/`.
+recorded in the repository's machine provenance ledger.
 
 The Go candidate's synthetic trusted-session cases cannot attest browser or
 human activity. Origin contact counts and observed application mutations are
