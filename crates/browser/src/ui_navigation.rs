@@ -240,8 +240,303 @@ pub(crate) fn attribute(doc: &mut InteractiveDocument, id: &str, name: &str, val
     }
 }
 
+/// Whether new activation requests exist after `after`.
+pub fn has_intents_since(doc: &InteractiveDocument, after: usize) -> bool {
+    !intents_since(doc, after).1.is_empty()
+}
+
 /// Pure composition guard; retained here as a compatible public re-export.
 pub use crate::input::ImeGuard;
+
+/// Per-tab standalone preview state (no attached CEF engine).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct StandaloneTab {
+    /// Session-local tab identity.
+    pub id: crate::tabs::Id,
+    /// Displayed tab label.
+    pub title: &'static str,
+    /// Edited or classified address string for this tab.
+    pub address: String,
+    /// Last classified local route, if valid.
+    pub route: Option<crate::internal_urls::Route>,
+    /// Honest standalone status note for this tab.
+    pub notice: String,
+}
+
+/// Result of applying standalone shell intents to a native document.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct StandaloneOutcome {
+    /// True when at least one shell intent was processed.
+    pub handled: bool,
+    /// True when closing the final open tab should close the host window.
+    pub close_window: bool,
+}
+
+/// Stateful standalone browser shell controller for `+`, switch, close, and address submit.
+pub struct StandaloneShell {
+    tabs: crate::tabs::Tabs,
+    entries: std::collections::BTreeMap<crate::tabs::Id, StandaloneTab>,
+    cursor: usize,
+}
+
+impl StandaloneShell {
+    /// Construct initial single-tab state matching the initial standalone preview document.
+    pub fn new(preview: Option<&crate::ui::DemoPreview>) -> Self {
+        let demo_live = preview.is_some_and(|p| p.core_reachable || p.admin_reachable);
+        let initial_address = if let Some(p) = preview.filter(|p| p.core_reachable) {
+            format!("{}/demo", p.core_url)
+        } else {
+            "about:blank".to_owned()
+        };
+        let initial_notice = if demo_live {
+            "Demo listener connected — tabs and local route classification active (no CEF target surface attached).".to_owned()
+        } else {
+            "Standalone shell active — use +, tab switch/close, or enter a local route (humanymous://newtab/ or chrome://version/).".to_owned()
+        };
+        let mut entries = std::collections::BTreeMap::new();
+        entries.insert(
+            0,
+            StandaloneTab {
+                id: 0,
+                title: "New tab",
+                address: initial_address,
+                route: None,
+                notice: initial_notice,
+            },
+        );
+        Self {
+            tabs: crate::tabs::Tabs::default(),
+            entries,
+            cursor: 0,
+        }
+    }
+
+    /// Current activation cursor consumed from `InteractiveDocument`.
+    pub fn cursor(&self) -> usize {
+        self.cursor
+    }
+
+    /// Open tab identities in display order.
+    pub fn open_ids(&self) -> Vec<crate::tabs::Id> {
+        self.tabs.open_ids()
+    }
+
+    /// Currently active tab identity, if any tab remains open.
+    pub fn active_id(&self) -> Option<crate::tabs::Id> {
+        self.tabs.active()
+    }
+
+    /// Currently active tab snapshot.
+    pub fn active_tab(&self) -> Option<&StandaloneTab> {
+        self.tabs.active().and_then(|id| self.entries.get(&id))
+    }
+
+    /// Project open tabs into `tabs_ui::View` items.
+    pub fn views(&self) -> Vec<crate::tabs_ui::View> {
+        let active = self.tabs.active();
+        self.tabs
+            .open_ids()
+            .into_iter()
+            .map(|id| crate::tabs_ui::View {
+                id,
+                title: self.entries.get(&id).map_or("New tab", |tab| tab.title),
+                selected: active == Some(id),
+            })
+            .collect()
+    }
+
+    fn stage_route(&mut self, route: crate::internal_urls::Route) -> Option<(String, String)> {
+        let active = self.tabs.active()?;
+        let tab = self.entries.get_mut(&active)?;
+        tab.route = Some(route);
+        tab.title = route.title();
+        tab.address = route.url().to_owned();
+        tab.notice = format!(
+            "Staged local route {} (standalone preview — no CEF target surface attached).",
+            route.url()
+        );
+        Some((tab.address.clone(), tab.notice.clone()))
+    }
+
+    /// Drain pending document intents plus `extra` keyboard/submit intents and update the DOM.
+    pub fn apply_document(
+        &mut self,
+        doc: &mut InteractiveDocument,
+        extra: &[Intent],
+    ) -> Result<StandaloneOutcome, String> {
+        let (next_cursor, mut intents) = intents_since(doc, self.cursor);
+        self.cursor = next_cursor;
+        intents.extend(extra.iter().cloned());
+        if intents.is_empty() {
+            return Ok(StandaloneOutcome::default());
+        }
+        if let Some(active) = self.tabs.active()
+            && let Some(current_addr) = address(doc)
+            && let Some(tab) = self.entries.get_mut(&active)
+        {
+            tab.address = current_addr;
+        }
+        let mut tabs_changed = false;
+        let mut address_sync: Option<String> = None;
+        let mut notice_sync: Option<String> = None;
+        let mut focus_address = false;
+        let mut close_window = false;
+        let mut handled = false;
+        for intent in intents {
+            match intent {
+                Intent::Tab(crate::tabs::Command::New) => {
+                    handled = true;
+                    match self.tabs.create() {
+                        Ok(id) => {
+                            let notice = "Opened standalone tab (no CEF target surface attached)."
+                                .to_owned();
+                            self.entries.insert(
+                                id,
+                                StandaloneTab {
+                                    id,
+                                    title: "New tab",
+                                    address: crate::internal_urls::NEW_TAB_URL.to_owned(),
+                                    route: Some(crate::internal_urls::Route::NewTab),
+                                    notice: notice.clone(),
+                                },
+                            );
+                            tabs_changed = true;
+                            address_sync = Some(crate::internal_urls::NEW_TAB_URL.to_owned());
+                            notice_sync = Some(notice);
+                            focus_address = true;
+                        }
+                        Err(err) => {
+                            let notice = format!("Cannot open tab: {err}.");
+                            if let Some(tab) =
+                                self.tabs.active().and_then(|id| self.entries.get_mut(&id))
+                            {
+                                tab.notice = notice.clone();
+                            }
+                            notice_sync = Some(notice);
+                        }
+                    }
+                }
+                Intent::Tab(crate::tabs::Command::Select(id)) => {
+                    handled = true;
+                    if self.tabs.select(id) {
+                        tabs_changed = true;
+                        if let Some(tab) = self.entries.get(&id) {
+                            address_sync = Some(tab.address.clone());
+                            notice_sync = Some(tab.notice.clone());
+                        }
+                    }
+                }
+                Intent::Tab(crate::tabs::Command::Cycle(reverse)) => {
+                    handled = true;
+                    let before = self.tabs.active();
+                    self.tabs.cycle(reverse);
+                    if self.tabs.active() != before {
+                        tabs_changed = true;
+                        if let Some(tab) = self.active_tab() {
+                            address_sync = Some(tab.address.clone());
+                            notice_sync = Some(tab.notice.clone());
+                        }
+                    }
+                }
+                Intent::Tab(crate::tabs::Command::Close | crate::tabs::Command::CloseId(_)) => {
+                    handled = true;
+                    let target = match intent {
+                        Intent::Tab(crate::tabs::Command::CloseId(id)) => Some(id),
+                        _ => self.tabs.active(),
+                    };
+                    if let Some(id) = target
+                        && self.tabs.close(id)
+                    {
+                        self.tabs.acknowledge_closed(id);
+                        self.entries.remove(&id);
+                        tabs_changed = true;
+                        if let Some(tab) = self.active_tab() {
+                            address_sync = Some(tab.address.clone());
+                            notice_sync = Some(tab.notice.clone());
+                        } else {
+                            close_window = true;
+                        }
+                    }
+                }
+                Intent::Tab(crate::tabs::Command::Address) => {
+                    handled = true;
+                    focus_address = true;
+                }
+                Intent::Home | Intent::Tab(crate::tabs::Command::Home) => {
+                    handled = true;
+                    if let Some((addr, notice)) =
+                        self.stage_route(crate::internal_urls::Route::NewTab)
+                    {
+                        tabs_changed = true;
+                        address_sync = Some(addr);
+                        notice_sync = Some(notice);
+                    }
+                }
+                Intent::Open(raw) => {
+                    handled = true;
+                    match crate::internal_urls::classify(raw.trim()) {
+                        Ok(route) => {
+                            if let Some((addr, notice)) = self.stage_route(route) {
+                                tabs_changed = true;
+                                address_sync = Some(addr);
+                                notice_sync = Some(notice);
+                            }
+                        }
+                        Err(err) => {
+                            if let Some(active) = self.tabs.active()
+                                && let Some(tab) = self.entries.get_mut(&active)
+                            {
+                                tab.address = raw;
+                                tab.notice =
+                                    format!("Navigation blocked in standalone preview: {err}.");
+                                notice_sync = Some(tab.notice.clone());
+                            }
+                        }
+                    }
+                }
+                Intent::Tab(crate::tabs::Command::Open(route)) => {
+                    handled = true;
+                    if let Some((addr, notice)) = self.stage_route(route) {
+                        tabs_changed = true;
+                        address_sync = Some(addr);
+                        notice_sync = Some(notice);
+                    }
+                }
+                Intent::Back
+                | Intent::Forward
+                | Intent::Stop
+                | Intent::Reload
+                | Intent::Tab(
+                    crate::tabs::Command::Back
+                    | crate::tabs::Command::Forward
+                    | crate::tabs::Command::Stop
+                    | crate::tabs::Command::Reload,
+                ) => {}
+            }
+        }
+        if let Some(note) = &notice_sync {
+            text(doc, "standalone-route-note", note);
+        }
+        if tabs_changed {
+            let views = self.views();
+            crate::tabs_ui::project(doc, &views)?;
+        } else if notice_sync.is_some() {
+            crate::scene_projection::commit(doc)?;
+        }
+        if let Some(addr) = &address_sync
+            && let Some(addr_path) = path(doc, "address")
+        {
+            doc.set_input_value(&addr_path, addr)?;
+        }
+        if focus_address && let Some(addr_path) = path(doc, "address") {
+            doc.focus_path(&addr_path)?;
+        }
+        Ok(StandaloneOutcome {
+            handled,
+            close_window,
+        })
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -384,5 +679,140 @@ mod tests {
         assert_eq!(address(&doc).as_deref(), Some("chrome://gpu/"));
         assert!(doc.file_requests.is_empty());
         assert!(doc.callback_scope().is_none());
+    }
+
+    #[test]
+    fn standalone_shell_supports_new_tab_switch_close_and_address_submit() {
+        let mut doc = crate::ui::document(1280, 800).unwrap();
+        let mut shell = StandaloneShell::new(None);
+        assert_eq!(shell.open_ids(), vec![0]);
+        assert_eq!(shell.active_id(), Some(0));
+
+        let click = |doc: &mut InteractiveDocument, id: &str| {
+            let node = doc.renderer.document.get_element_by_id(id).unwrap();
+            meari_native::infrastructure::accessibility::act(
+                doc,
+                &accesskit::ActionRequest {
+                    action: accesskit::Action::Click,
+                    target_tree: accesskit::TreeId::ROOT,
+                    target_node: accesskit::NodeId(node.as_u64()),
+                    data: None,
+                },
+            )
+            .unwrap();
+        };
+
+        // 1. Standalone `+` creates tab 1, switches to it, sets address and focuses it.
+        click(&mut doc, "tab-new");
+        let outcome = shell.apply_document(&mut doc, &[]).unwrap();
+        assert!(outcome.handled && !outcome.close_window);
+        assert_eq!(shell.open_ids(), vec![0, 1]);
+        assert_eq!(shell.active_id(), Some(1));
+        assert_eq!(
+            address(&doc).as_deref(),
+            Some(crate::internal_urls::NEW_TAB_URL)
+        );
+        assert!(address_focused(&doc));
+        let close1 = doc
+            .renderer
+            .document
+            .get_element_by_id("tab-close-1")
+            .unwrap();
+        let close1_size = doc
+            .renderer
+            .document
+            .get_node(close1)
+            .unwrap()
+            .final_layout()
+            .size;
+        assert!(close1_size.width >= 28.0 && close1_size.height >= 28.0);
+
+        // 2. Address bar edit + Go updates tab title, address, and route note without faking browserReady.
+        let addr_node = doc.renderer.document.get_element_by_id("address").unwrap();
+        meari_native::infrastructure::accessibility::act(
+            &mut doc,
+            &accesskit::ActionRequest {
+                action: accesskit::Action::SetValue,
+                target_tree: accesskit::TreeId::ROOT,
+                target_node: accesskit::NodeId(addr_node.as_u64()),
+                data: Some(accesskit::ActionData::Value("chrome://version".into())),
+            },
+        )
+        .unwrap();
+        click(&mut doc, "nav-go");
+        shell.apply_document(&mut doc, &[]).unwrap();
+        assert_eq!(address(&doc).as_deref(), Some("chrome://version/"));
+        assert_eq!(shell.active_tab().unwrap().title, "Version");
+        let note = doc
+            .renderer
+            .document
+            .get_element_by_id("standalone-route-note")
+            .unwrap();
+        assert!(
+            doc.renderer
+                .document
+                .get_node(note)
+                .unwrap()
+                .text_content()
+                .contains("chrome://version/")
+        );
+        assert_eq!(
+            doc.component_state().unwrap().values["browserReady"],
+            meari::domain::component_state::StateValue::Bool(false)
+        );
+
+        // 3. External/non-admitted address is honestly blocked while preserving draft text.
+        meari_native::infrastructure::accessibility::act(
+            &mut doc,
+            &accesskit::ActionRequest {
+                action: accesskit::Action::SetValue,
+                target_tree: accesskit::TreeId::ROOT,
+                target_node: accesskit::NodeId(addr_node.as_u64()),
+                data: Some(accesskit::ActionData::Value("https://example.com".into())),
+            },
+        )
+        .unwrap();
+        click(&mut doc, "nav-go");
+        shell.apply_document(&mut doc, &[]).unwrap();
+        assert!(
+            doc.renderer
+                .document
+                .get_node(note)
+                .unwrap()
+                .text_content()
+                .contains("Navigation blocked")
+        );
+
+        // 4. Switching tabs preserves per-tab address state.
+        click(&mut doc, "tab-select-0");
+        shell.apply_document(&mut doc, &[]).unwrap();
+        assert_eq!(shell.active_id(), Some(0));
+        assert_eq!(address(&doc).as_deref(), Some("about:blank"));
+
+        click(&mut doc, "tab-select-1");
+        shell.apply_document(&mut doc, &[]).unwrap();
+        assert_eq!(shell.active_id(), Some(1));
+        assert_eq!(address(&doc).as_deref(), Some("https://example.com"));
+
+        // 5. Home returns tab 1 to NEW_TAB_URL.
+        click(&mut doc, "nav-home");
+        shell.apply_document(&mut doc, &[]).unwrap();
+        assert_eq!(
+            address(&doc).as_deref(),
+            Some(crate::internal_urls::NEW_TAB_URL)
+        );
+        assert_eq!(shell.active_tab().unwrap().title, "New tab");
+
+        // 6. Closing tab 1 returns to tab 0; closing tab 0 requests window close.
+        click(&mut doc, "tab-close-1");
+        let outcome = shell.apply_document(&mut doc, &[]).unwrap();
+        assert!(!outcome.close_window);
+        assert_eq!(shell.open_ids(), vec![0]);
+        assert_eq!(shell.active_id(), Some(0));
+
+        click(&mut doc, "tab-close-0");
+        let outcome = shell.apply_document(&mut doc, &[]).unwrap();
+        assert!(outcome.close_window);
+        assert!(shell.open_ids().is_empty());
     }
 }

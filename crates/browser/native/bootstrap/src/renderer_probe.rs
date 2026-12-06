@@ -26,8 +26,19 @@ wrap_render_process_handler! {
             let Some(bundle) = executable.parent() else { return; };
             let read = std::fs::read(bundle.join(format!("sandbox-canary-{owner}.txt")));
             let read_status = status(read);
-            let write_status = status(std::fs::OpenOptions::new().write(true).create_new(true)
-                .open(bundle.join(format!("sandbox-renderer-write-{}.tmp", std::process::id()))));
+            let write_path = bundle.join(format!("sandbox-renderer-write-{}.tmp", std::process::id()));
+            let write_result = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(&write_path);
+            let write_status = match write_result {
+                Ok(file) => {
+                    drop(file);
+                    let _ = std::fs::remove_file(&write_path);
+                    0
+                }
+                Err(error) => status::<()>(Err(error)),
+            };
             let Some(mut message) = process_message_create(Some(&CefString::from("humanymous.sandbox.v1"))) else { return; };
             let Some(args) = message.argument_list() else { return; };
             args.set_int(0, std::process::id() as i32);
@@ -46,6 +57,12 @@ fn status<T>(result: std::io::Result<T>) -> i32 {
 
 #[cfg(test)]
 mod tests {
+    const ERROR_ACCESS_DENIED_CODE: i32 = 5;
+
+    fn is_access_denied(read_status: i32, create_status: i32) -> bool {
+        read_status == ERROR_ACCESS_DENIED_CODE && create_status == ERROR_ACCESS_DENIED_CODE
+    }
+
     #[test]
     fn errors_are_not_promoted_to_denial() {
         assert_eq!(super::status(Ok(())), 0);
@@ -57,5 +74,14 @@ mod tests {
             super::status::<()>(Err(std::io::Error::from_raw_os_error(2))),
             2
         );
+        assert_eq!(
+            super::status::<()>(Err(std::io::Error::other("no os error"))),
+            -1
+        );
+        assert!(is_access_denied(5, 5));
+        assert!(!is_access_denied(0, 5));
+        assert!(!is_access_denied(5, 0));
+        assert!(!is_access_denied(2, 5));
+        assert!(!is_access_denied(-1, 5));
     }
 }

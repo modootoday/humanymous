@@ -74,6 +74,32 @@ pub fn validate_parent(browser: &Browser, parent: HWND) -> io::Result<()> {
     }
     Ok(())
 }
+pub fn bounds_match(
+    expected: &Rect,
+    observed_x: i32,
+    observed_y: i32,
+    observed_width: i32,
+    observed_height: i32,
+) -> bool {
+    observed_x == expected.x
+        && observed_y == expected.y
+        && observed_width == expected.width
+        && observed_height == expected.height
+}
+
+fn observed_child_bounds(
+    parent_client: RECT,
+    child_window: RECT,
+    child_client: RECT,
+) -> (i32, i32, i32, i32) {
+    (
+        child_window.left.saturating_sub(parent_client.left),
+        child_window.top.saturating_sub(parent_client.top),
+        child_client.right.saturating_sub(child_client.left),
+        child_client.bottom.saturating_sub(child_client.top),
+    )
+}
+
 #[allow(unsafe_code)]
 pub fn resize_child(browser: &Browser, bounds: &Rect) -> io::Result<()> {
     let child = child_hwnd(browser)?;
@@ -92,7 +118,28 @@ pub fn resize_child(browser: &Browser, bounds: &Rect) -> io::Result<()> {
     .map_err(io::Error::other)?;
     let mut observed = RECT::default();
     unsafe { GetClientRect(child, &mut observed) }.map_err(io::Error::other)?;
-    if observed.right != bounds.width || observed.bottom != bounds.height {
+    let parent = unsafe { GetParent(child) }.map_err(io::Error::other)?;
+    let mut parent_info = WINDOWINFO {
+        cbSize: size_of::<WINDOWINFO>() as u32,
+        ..Default::default()
+    };
+    let mut child_info = WINDOWINFO {
+        cbSize: size_of::<WINDOWINFO>() as u32,
+        ..Default::default()
+    };
+    unsafe {
+        GetWindowInfo(parent, &mut parent_info).map_err(io::Error::other)?;
+        GetWindowInfo(child, &mut child_info).map_err(io::Error::other)?;
+    }
+    let (obs_x, obs_y, obs_w, obs_h) = observed_child_bounds(
+        parent_info.rcClient,
+        child_info.rcWindow,
+        child_info.rcClient,
+    );
+    if observed.right != bounds.width
+        || observed.bottom != bounds.height
+        || !bounds_match(bounds, obs_x, obs_y, obs_w, obs_h)
+    {
         return Err(io::Error::other("native child resize readback mismatch"));
     }
     Ok(())
@@ -280,21 +327,21 @@ pub struct ProcessToken {
 }
 
 #[allow(unsafe_code)]
-pub fn owned_process_tokens() -> io::Result<Vec<ProcessToken>> {
-    // SAFETY: snapshot only process IDs/names; open tokens only for descendants
-    // whose executable name matches this pilot. No other process memory/profile.
-    unsafe {
+fn owned_process_tree() -> io::Result<(std::path::PathBuf, Vec<(u32, u32)>)> {
+    let own_exe = std::env::current_exe()?;
+    let own_name = own_exe
+        .file_name()
+        .ok_or_else(|| io::Error::other("no filename"))?
+        .to_string_lossy()
+        .to_lowercase();
+    // SAFETY: snapshot only process IDs/names; callers verify full executable image.
+    let rows = unsafe {
         let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).map_err(io::Error::other)?;
         let mut entry = PROCESSENTRY32W {
             dwSize: size_of::<PROCESSENTRY32W>() as u32,
             ..Default::default()
         };
         let mut rows = Vec::new();
-        let own_name = std::env::current_exe()?
-            .file_name()
-            .ok_or_else(|| io::Error::other("no filename"))?
-            .to_string_lossy()
-            .to_lowercase();
         if Process32FirstW(snapshot, &mut entry).is_ok() {
             loop {
                 let len = entry
@@ -311,39 +358,73 @@ pub fn owned_process_tokens() -> io::Result<Vec<ProcessToken>> {
             }
         }
         let _ = CloseHandle(snapshot);
-        let mut owned = vec![std::process::id()];
-        loop {
-            let before = owned.len();
-            for (pid, parent) in &rows {
-                if owned.contains(parent) && !owned.contains(pid) {
-                    owned.push(*pid);
-                }
-            }
-            if before == owned.len() {
-                break;
+        rows
+    };
+    let mut owned = vec![std::process::id()];
+    loop {
+        let before = owned.len();
+        for (pid, parent) in &rows {
+            if owned.contains(parent) && !owned.contains(pid) {
+                owned.push(*pid);
             }
         }
+        if before == owned.len() {
+            break;
+        }
+    }
+    let filtered = rows
+        .into_iter()
+        .filter(|(pid, _)| owned.contains(pid))
+        .collect();
+    Ok((own_exe, filtered))
+}
+
+#[allow(unsafe_code)]
+fn open_verified_owned_process(
+    pid: u32,
+    own_exe: &std::path::Path,
+    access: PROCESS_ACCESS_RIGHTS,
+) -> io::Result<Option<HANDLE>> {
+    // SAFETY: open only a candidate descendant PID and immediately verify its full
+    // executable image matches own_exe before exposing the handle to callers.
+    unsafe {
+        let Ok(process) = OpenProcess(access, false, pid) else {
+            return Ok(None);
+        };
+        let mut image = vec![0u16; 32768];
+        let mut image_length = image.len() as u32;
+        let checked = QueryFullProcessImageNameW(
+            process,
+            PROCESS_NAME_WIN32,
+            windows::core::PWSTR(image.as_mut_ptr()),
+            &mut image_length,
+        );
+        let image_matches = checked.is_ok()
+            && String::from_utf16_lossy(&image[..image_length as usize])
+                .eq_ignore_ascii_case(&own_exe.to_string_lossy());
+        if !image_matches {
+            let _ = CloseHandle(process);
+            return Err(io::Error::other(
+                "owned process identity changed or could not be read",
+            ));
+        }
+        Ok(Some(process))
+    }
+}
+
+#[allow(unsafe_code)]
+pub fn owned_process_tokens() -> io::Result<Vec<ProcessToken>> {
+    // SAFETY: snapshot only process IDs/names; open tokens only for descendants
+    // whose executable name matches this pilot. No other process memory/profile.
+    unsafe {
+        let (own_exe, owned) = owned_process_tree()?;
         let mut tokens = Vec::new();
-        for (pid, parent) in rows.into_iter().filter(|(pid, _)| owned.contains(pid)) {
-            let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
-                .map_err(io::Error::other)?;
-            let mut image = vec![0u16; 32768];
-            let mut image_length = image.len() as u32;
-            let checked = QueryFullProcessImageNameW(
-                process,
-                PROCESS_NAME_WIN32,
-                windows::core::PWSTR(image.as_mut_ptr()),
-                &mut image_length,
-            );
-            let image_matches = checked.is_ok()
-                && String::from_utf16_lossy(&image[..image_length as usize])
-                    .eq_ignore_ascii_case(&std::env::current_exe()?.to_string_lossy());
-            if !image_matches {
-                let _ = CloseHandle(process);
-                return Err(io::Error::other(
-                    "owned process identity changed or could not be read",
-                ));
-            }
+        for (pid, parent) in owned {
+            let process =
+                open_verified_owned_process(pid, &own_exe, PROCESS_QUERY_LIMITED_INFORMATION)?
+                    .ok_or_else(|| {
+                        io::Error::other("owned process disappeared before token read")
+                    })?;
             let mut token = HANDLE::default();
             let role = process_role(process, pid == std::process::id());
             let opened = OpenProcessToken(process, TOKEN_QUERY, &mut token);
@@ -360,6 +441,80 @@ pub fn owned_process_tokens() -> io::Result<Vec<ProcessToken>> {
         }
         Ok(tokens)
     }
+}
+
+/// Wait up to `timeout` for all verified owned descendant processes to exit after
+/// `cef::shutdown()`. Returns `Err` if any owned descendant remains alive.
+#[allow(unsafe_code)]
+pub fn wait_for_no_owned_descendants(timeout: std::time::Duration) -> io::Result<()> {
+    let deadline = std::time::Instant::now() + timeout;
+    loop {
+        let (own_exe, owned) = owned_process_tree()?;
+        let self_pid = std::process::id();
+        let descendants: Vec<u32> = owned
+            .into_iter()
+            .filter_map(|(pid, _)| (pid != self_pid).then_some(pid))
+            .collect();
+        if descendants.is_empty() {
+            return Ok(());
+        }
+        let mut live = 0usize;
+        for pid in descendants {
+            if let Ok(Some(handle)) = open_verified_owned_process(
+                pid,
+                &own_exe,
+                PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_SYNCHRONIZE,
+            ) {
+                let remaining = deadline
+                    .saturating_duration_since(std::time::Instant::now())
+                    .as_millis()
+                    .min(u128::from(u32::MAX)) as u32;
+                // SAFETY: verified handle belonging to our own executable descendant.
+                let wait = unsafe { WaitForSingleObject(handle, remaining.min(100)) };
+                let _ = unsafe { CloseHandle(handle) };
+                if wait != WAIT_OBJECT_0 {
+                    live += 1;
+                }
+            }
+        }
+        if live == 0 {
+            return Ok(());
+        }
+        if std::time::Instant::now() >= deadline {
+            return Err(io::Error::other(format!(
+                "{live} owned CEF descendant process(es) remained after shutdown deadline"
+            )));
+        }
+    }
+}
+
+/// Terminate only verified descendant processes sharing this exact executable
+/// image on fail-stop or hard-deadline exit. Never kills by shared process name.
+#[allow(unsafe_code)]
+pub fn terminate_owned_descendants() -> io::Result<usize> {
+    let (own_exe, owned) = owned_process_tree()?;
+    let self_pid = std::process::id();
+    let mut terminated = 0usize;
+    for (pid, _) in owned {
+        if pid == self_pid {
+            continue;
+        }
+        if let Ok(Some(handle)) = open_verified_owned_process(
+            pid,
+            &own_exe,
+            PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE | PROCESS_SYNCHRONIZE,
+        ) {
+            // SAFETY: verified descendant handle of this exact executable only.
+            unsafe {
+                if TerminateProcess(handle, 78).is_ok() {
+                    let _ = WaitForSingleObject(handle, 1000);
+                    terminated += 1;
+                }
+                let _ = CloseHandle(handle);
+            }
+        }
+    }
+    Ok(terminated)
 }
 
 #[allow(unsafe_code)]
@@ -522,6 +677,57 @@ mod tests {
             "--type=renderer;bad",
         ] {
             assert!(parse_role(command, false).is_err());
+        }
+    }
+    #[test]
+    fn child_bounds_parity_checks_origin_and_size_across_100_to_200_hidpi() {
+        for dpi in [96, 120, 144, 192] {
+            let scale = f64::from(dpi) / 96.0;
+            let width = (1280.0 * scale).round() as i32;
+            let height = (800.0 * scale).round() as i32;
+            for maximized in [false, true] {
+                for dock in [
+                    humanymous_browser::viewport::InspectorDock::Hidden,
+                    humanymous_browser::viewport::InspectorDock::Right,
+                    humanymous_browser::viewport::InspectorDock::Bottom,
+                ] {
+                    let alloc = humanymous_browser::viewport::content_bounds_in_window(
+                        width, height, dpi, dock, maximized,
+                    )
+                    .unwrap();
+                    let rect = Rect {
+                        x: alloc.x,
+                        y: alloc.y,
+                        width: alloc.width,
+                        height: alloc.height,
+                    };
+                    let parent_client = RECT {
+                        left: 100,
+                        top: 50,
+                        right: 100 + width,
+                        bottom: 50 + height,
+                    };
+                    let child_window = RECT {
+                        left: parent_client.left + alloc.x,
+                        top: parent_client.top + alloc.y,
+                        right: parent_client.left + alloc.x + alloc.width,
+                        bottom: parent_client.top + alloc.y + alloc.height,
+                    };
+                    let child_client = RECT {
+                        left: child_window.left,
+                        top: child_window.top,
+                        right: child_window.right,
+                        bottom: child_window.bottom,
+                    };
+                    let (ox, oy, ow, oh) =
+                        observed_child_bounds(parent_client, child_window, child_client);
+                    assert!(bounds_match(&rect, ox, oy, ow, oh));
+                    assert!(!bounds_match(&rect, ox + 1, oy, ow, oh));
+                    assert!(!bounds_match(&rect, ox, oy + 1, ow, oh));
+                    assert!(!bounds_match(&rect, ox, oy, ow - 1, oh));
+                    assert!(!bounds_match(&rect, ox, oy, ow, oh - 1));
+                }
+            }
         }
     }
 }

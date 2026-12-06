@@ -78,7 +78,7 @@ pub(crate) fn responsive_styles() -> String {
     css
 }
 /// Stable slots avoid rebuilding the shell or losing native input state on switch.
-pub fn strip(enabled: bool) -> Node {
+pub fn strip(_enabled: bool) -> Node {
     let children = (0..Tabs::CREATIONS)
         .map(|id| {
             let select = format!("tab-select-{id}");
@@ -125,17 +125,13 @@ pub fn strip(enabled: bool) -> Node {
                             element(
                                 "span",
                                 &[("id", &label), ("className", "tab-title")],
-                                vec![text(if enabled { "New tab" } else { "No target" })],
+                                vec![text("New tab")],
                             ),
                         ],
                     ),
                     {
-                        let mut button = navigation_button(
-                            &close,
-                            "Close tab",
-                            crate::icons::Icon::Close,
-                            enabled,
-                        );
+                        let mut button =
+                            navigation_button(&close, "Close tab", crate::icons::Icon::Close, true);
                         if let NodeKind::Element { attributes, .. } = &mut button.kind
                             && let Some(class) =
                                 attributes.iter_mut().find(|a| a.name == "className")

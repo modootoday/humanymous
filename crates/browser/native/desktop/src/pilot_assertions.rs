@@ -44,6 +44,12 @@ fn probe_inventory(report: &Value, schema: u64) -> Result<&[Value], &'static str
     Ok(probes)
 }
 fn joined_canaries(probes: &[Value]) -> Result<usize, &'static str> {
+    if probes.iter().any(|probe| {
+        probe.get("read_os_error").and_then(Value::as_i64) == Some(0)
+            || probe.get("create_os_error").and_then(Value::as_i64) == Some(0)
+    }) {
+        return Err("renderer canary observed unexpected file access success");
+    }
     let mut seen = std::collections::BTreeSet::new();
     let count = probes
         .iter()
@@ -339,6 +345,15 @@ mod tests {
         assert!(verify(&report, 100, Some(0), Case::Positive).is_err());
         let mut report = fixture();
         report["cancellation_requested"] = json!(true);
+        assert!(verify(&report, 100, Some(0), Case::Positive).is_err());
+        // A sandbox breach (0) in any probe must fail even when another probe returned 5.
+        let mut report = fixture();
+        report["renderer_file_probes"] = json!([
+            {"pid":200,"read_os_error":0,"create_os_error":5,"os_token_status":"observed","os_token_error":null,
+             "os_token":{"pid":200,"role":"renderer","restricted":true,"integrity_rid":0}},
+            {"pid":201,"read_os_error":5,"create_os_error":5,"os_token_status":"observed","os_token_error":null,
+             "os_token":{"pid":201,"role":"renderer","restricted":true,"integrity_rid":0}}
+        ]);
         assert!(verify(&report, 100, Some(0), Case::Positive).is_err());
     }
     #[test]

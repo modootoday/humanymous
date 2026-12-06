@@ -76,6 +76,61 @@ pub struct Drag {
     edge: Option<humanymous_browser::frame_geometry::Edge>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PointerAction {
+    None,
+    Resize(humanymous_browser::frame_geometry::Edge),
+    TitleDrag,
+}
+
+fn validate_dpi(dpi: u32) -> io::Result<u32> {
+    if !(48..=768).contains(&dpi) {
+        return Err(io::Error::other("parent DPI unavailable"));
+    }
+    Ok(dpi)
+}
+
+/// Blank title-strip drag region in physical pixels, bounded away from tabs,
+/// caption buttons, and outer resize strips across 100%-200% HiDPI.
+pub fn title_bar_hit(client_width: i32, client_height: i32, dpi: u32, x: f64, y: f64) -> bool {
+    if client_width < 1
+        || client_height < 1
+        || !(48..=768).contains(&dpi)
+        || !x.is_finite()
+        || !y.is_finite()
+    {
+        return false;
+    }
+    let scale = f64::from(dpi) / 96.0;
+    let strip_height = (humanymous_browser::viewport::TAB_STRIP_DIP * scale).round();
+    let drag_left = (330.0 * scale).round();
+    let drag_right = f64::from(client_width) - (150.0 * scale).round();
+    drag_right > drag_left && x >= drag_left && x < drag_right && y >= 0.0 && y < strip_height
+}
+
+pub fn classify_pointer_press(
+    client_width: i32,
+    client_height: i32,
+    dpi: u32,
+    maximized: bool,
+    x: f64,
+    y: f64,
+) -> PointerAction {
+    if maximized {
+        return PointerAction::None;
+    }
+    if let Some(edge) =
+        humanymous_browser::frame_geometry::hit(client_width, client_height, dpi, x, y)
+    {
+        return PointerAction::Resize(edge);
+    }
+    if title_bar_hit(client_width, client_height, dpi, x, y) {
+        PointerAction::TitleDrag
+    } else {
+        PointerAction::None
+    }
+}
+
 #[allow(unsafe_code)]
 pub fn pointer_event(
     parent: &NativeScopedParent<'_>,
@@ -106,19 +161,21 @@ pub fn pointer_event(
                 }
                 let mut client = RECT::default();
                 GetClientRect(hwnd, &mut client).map_err(io::Error::other)?;
-                let dpi = windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd) as f64 / 96.0;
-                let edge = humanymous_browser::frame_geometry::hit(
+                let dpi = validate_dpi(windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd))?;
+                let maximized = IsZoomed(hwnd).as_bool();
+                let action = classify_pointer_press(
                     client.right,
                     client.bottom,
-                    (dpi * 96.0) as u32,
+                    dpi,
+                    maximized,
                     position.x,
                     position.y,
                 );
-                let title = position.x >= 330.0 * dpi
-                    && position.x < f64::from(client.right) - 150.0 * dpi
-                    && position.y >= 0.0
-                    && position.y < 34.0 * dpi;
-                if !IsZoomed(hwnd).as_bool() && (edge.is_some() || title) {
+                if action != PointerAction::None {
+                    let edge = match action {
+                        PointerAction::Resize(edge) => Some(edge),
+                        PointerAction::TitleDrag | PointerAction::None => None,
+                    };
                     let mut start = Drag {
                         cursor: POINT::default(),
                         rect: RECT::default(),
@@ -140,11 +197,12 @@ pub fn pointer_event(
             WindowEvent::PointerMoved { position, .. } => {
                 let mut client = RECT::default();
                 GetClientRect(hwnd, &mut client).map_err(io::Error::other)?;
+                let dpi = validate_dpi(windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd))?;
                 let maximized = IsZoomed(hwnd).as_bool();
                 let edge = humanymous_browser::frame_geometry::hit(
                     client.right,
                     client.bottom,
-                    windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd),
+                    dpi,
                     position.x,
                     position.y,
                 );
@@ -168,14 +226,10 @@ pub fn pointer_event(
                         start.rect.bottom,
                     ];
                     let rect = match start.edge {
-                        Some(edge) => humanymous_browser::frame_geometry::resize(
-                            original,
-                            edge,
-                            dx,
-                            dy,
-                            windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd),
-                        )
-                        .map_err(io::Error::other)?,
+                        Some(edge) => {
+                            humanymous_browser::frame_geometry::resize(original, edge, dx, dy, dpi)
+                                .map_err(io::Error::other)?
+                        }
                         None => [
                             original[0].saturating_add(dx),
                             original[1].saturating_add(dy),
@@ -210,6 +264,20 @@ pub fn pointer_event(
         }
     }
     Ok(())
+}
+
+#[allow(unsafe_code)]
+pub fn is_minimized_or_zero(parent: &NativeScopedParent<'_>) -> io::Result<bool> {
+    let hwnd = hwnd(parent)?;
+    let mut client = RECT::default();
+    // SAFETY: read-only current owned parent check under the UI-thread lease.
+    unsafe {
+        if IsIconic(hwnd).as_bool() {
+            return Ok(true);
+        }
+        GetClientRect(hwnd, &mut client).map_err(io::Error::other)?;
+        Ok(client.right <= 0 || client.bottom <= 0)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
@@ -281,14 +349,71 @@ fn cursor_name() -> &'static str {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[test]
     fn maximized_edges_use_arrow_instead_of_resize_cursor() {
         use humanymous_browser::frame_geometry::Edge::*;
         for edge in [
             West, East, North, South, NorthWest, NorthEast, SouthWest, SouthEast,
         ] {
-            assert_eq!(super::cursor_for(edge, true), super::IDC_ARROW);
-            assert_ne!(super::cursor_for(edge, false), super::IDC_ARROW);
+            assert_eq!(cursor_for(edge, true), IDC_ARROW);
+            assert_ne!(cursor_for(edge, false), IDC_ARROW);
         }
+    }
+
+    #[test]
+    fn hidpi_hit_testing_and_title_drag_scale_cleanly_from_100_to_200_percent() {
+        use humanymous_browser::frame_geometry::{Edge, RESIZE_DIP};
+        for dpi in [96, 120, 144, 192] {
+            let scale = f64::from(dpi) / 96.0;
+            let width = (1280.0 * scale).round() as i32;
+            let height = (800.0 * scale).round() as i32;
+            let edge = (RESIZE_DIP * scale).round();
+            // Outer physical perimeter hits resize strips, never TitleDrag.
+            assert_eq!(
+                classify_pointer_press(width, height, dpi, false, 0.0, 0.0),
+                PointerAction::Resize(Edge::NorthWest)
+            );
+            assert_eq!(
+                classify_pointer_press(width, height, dpi, false, f64::from(width) - 0.5, 0.5),
+                PointerAction::Resize(Edge::NorthEast)
+            );
+            assert_eq!(
+                classify_pointer_press(width, height, dpi, false, edge - 0.5, 200.0),
+                PointerAction::Resize(Edge::West)
+            );
+            // Blank title strip inside tab bar triggers TitleDrag only below North resize edge.
+            let title_x = (500.0 * scale).round();
+            let title_y = edge + 1.0;
+            assert_eq!(
+                classify_pointer_press(width, height, dpi, false, title_x, title_y),
+                PointerAction::TitleDrag
+            );
+            // Top resize strip wins over title drag at y < edge.
+            assert_eq!(
+                classify_pointer_press(width, height, dpi, false, title_x, edge - 0.5),
+                PointerAction::Resize(Edge::North)
+            );
+            // Below tab strip / inside page or address bar is never TitleDrag or Resize.
+            let strip_h = (humanymous_browser::viewport::TAB_STRIP_DIP * scale).round();
+            assert_eq!(
+                classify_pointer_press(width, height, dpi, false, title_x, strip_h),
+                PointerAction::None
+            );
+            // Maximized suppresses both resize and title drag.
+            assert_eq!(
+                classify_pointer_press(width, height, dpi, true, 0.0, 0.0),
+                PointerAction::None
+            );
+            assert_eq!(
+                classify_pointer_press(width, height, dpi, true, title_x, title_y),
+                PointerAction::None
+            );
+        }
+        assert!(validate_dpi(0).is_err());
+        assert!(validate_dpi(96).is_ok());
+        assert!(!title_bar_hit(1280, 800, 96, f64::NAN, 10.0));
+        assert!(!title_bar_hit(400, 300, 96, 350.0, 10.0));
     }
 }

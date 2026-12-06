@@ -1,7 +1,7 @@
 //! Independent close deadlines; unchanged lifecycle cancellation and join behavior.
 use meari_native::infrastructure::window::NativeWindowWake;
 use std::time::Duration;
-pub(super) struct CloseDeadline {
+pub(crate) struct CloseDeadline {
     cancel: std::sync::mpsc::Sender<()>,
     worker: Option<std::thread::JoinHandle<()>>,
     cancel_watchdog: std::sync::mpsc::Sender<()>,
@@ -17,9 +17,33 @@ impl CloseDeadline {
             Duration::from_secs(seconds + 15),
             || {
                 eprintln!("native: incomplete cleanup at independent hard deadline");
+                let _ = crate::native::terminate_owned_descendants();
                 std::process::exit(78);
             },
         )
+    }
+    /// Single-stage hard watchdog (used to bound `cef::shutdown()`).
+    pub(crate) fn start_watchdog(
+        hard_after: Duration,
+        fail_stop: impl FnOnce() + Send + 'static,
+    ) -> Self {
+        use std::sync::mpsc::{RecvTimeoutError, channel};
+        let (cancel, _) = channel();
+        let (cancel_watchdog, watchdog_receiver) = channel();
+        let watchdog = std::thread::spawn(move || {
+            if matches!(
+                watchdog_receiver.recv_timeout(hard_after),
+                Err(RecvTimeoutError::Timeout)
+            ) {
+                fail_stop();
+            }
+        });
+        Self {
+            cancel,
+            worker: None,
+            cancel_watchdog,
+            watchdog: Some(watchdog),
+        }
     }
     fn start_with(
         close: impl FnOnce() + Send + 'static,
@@ -106,5 +130,26 @@ mod deadline_tests {
             receipt.try_recv(),
             Err(std::sync::mpsc::TryRecvError::Disconnected)
         ));
+    }
+    #[test]
+    fn shutdown_watchdog_cancels_when_dropped_and_fires_on_hang() {
+        let (fired, receipt) = std::sync::mpsc::channel();
+        let watchdog = CloseDeadline::start_watchdog(Duration::from_secs(60), move || {
+            let _ = fired.send(());
+        });
+        drop(watchdog);
+        assert!(matches!(
+            receipt.try_recv(),
+            Err(std::sync::mpsc::TryRecvError::Disconnected)
+        ));
+
+        let (fired, receipt) = std::sync::mpsc::channel();
+        let watchdog = CloseDeadline::start_watchdog(Duration::from_millis(10), move || {
+            let _ = fired.send(());
+        });
+        receipt
+            .recv_timeout(Duration::from_secs(2))
+            .expect("shutdown watchdog must fire on hung shutdown");
+        drop(watchdog);
     }
 }

@@ -334,7 +334,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "parking_lot",
  "percent-encoding",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
  "x11rb",
 ]
 
@@ -1527,7 +1527,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
 dependencies = [
  "libc",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -3196,7 +3196,7 @@ dependencies = [
 [[package]]
 name = "meari"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
+source = "git+https://github.com/modootoday/meari.git?rev=be076f420c7c28fc92528b6c9ef48989afba2f8c#be076f420c7c28fc92528b6c9ef48989afba2f8c"
 dependencies = [
  "meari-platform",
  "oxc_allocator",
@@ -3215,7 +3215,7 @@ dependencies = [
 [[package]]
 name = "meari-dom"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
+source = "git+https://github.com/modootoday/meari.git?rev=be076f420c7c28fc92528b6c9ef48989afba2f8c#be076f420c7c28fc92528b6c9ef48989afba2f8c"
 dependencies = [
  "accesskit",
  "app_units",
@@ -3262,7 +3262,7 @@ dependencies = [
 [[package]]
 name = "meari-html"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
+source = "git+https://github.com/modootoday/meari.git?rev=be076f420c7c28fc92528b6c9ef48989afba2f8c#be076f420c7c28fc92528b6c9ef48989afba2f8c"
 dependencies = [
  "blitz-traits",
  "html5ever",
@@ -3273,7 +3273,7 @@ dependencies = [
 [[package]]
 name = "meari-native"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
+source = "git+https://github.com/modootoday/meari.git?rev=be076f420c7c28fc92528b6c9ef48989afba2f8c#be076f420c7c28fc92528b6c9ef48989afba2f8c"
 dependencies = [
  "accesskit",
  "accesskit_xplat",
@@ -3325,7 +3325,7 @@ dependencies = [
 [[package]]
 name = "meari-paint"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
+source = "git+https://github.com/modootoday/meari.git?rev=be076f420c7c28fc92528b6c9ef48989afba2f8c#be076f420c7c28fc92528b6c9ef48989afba2f8c"
 dependencies = [
  "anyrender",
  "anyrender_svg",
@@ -3347,7 +3347,7 @@ dependencies = [
 [[package]]
 name = "meari-platform"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
+source = "git+https://github.com/modootoday/meari.git?rev=be076f420c7c28fc92528b6c9ef48989afba2f8c#be076f420c7c28fc92528b6c9ef48989afba2f8c"
 dependencies = [
  "raw-window-handle",
  "serde_json",
@@ -3358,7 +3358,7 @@ dependencies = [
 [[package]]
 name = "meari-shell"
 version = "0.3.0"
-source = "git+https://github.com/modootoday/meari.git?rev=0061178444dfbfe0179de1b50ed39787ec0c7a5f#0061178444dfbfe0179de1b50ed39787ec0c7a5f"
+source = "git+https://github.com/modootoday/meari.git?rev=be076f420c7c28fc92528b6c9ef48989afba2f8c#be076f420c7c28fc92528b6c9ef48989afba2f8c"
 dependencies = [
  "android-activity",
  "anyrender",
@@ -4953,7 +4953,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.4.15",
- "windows-sys 0.59.0",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -4966,7 +4966,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -5023,7 +5023,7 @@ dependencies = [
  "security-framework",
  "security-framework-sys",
  "webpki-root-certs",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -7002,7 +7002,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -7150,15 +7150,6 @@ name = "windows-sys"
 version = "0.52.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "282be5f36a8ce781fad8c8ae18fa3f9beff57ec1b52cb3de0789201425d9a33d"
-dependencies = [
- "windows-targets",
-]
-
-[[package]]
-name = "windows-sys"
-version = "0.59.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b"
 dependencies = [
  "windows-targets",
 ]

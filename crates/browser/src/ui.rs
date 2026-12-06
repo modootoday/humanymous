@@ -67,11 +67,17 @@ pub(crate) fn navigation_button(
         ],
         vec![crate::icons::node(icon)],
     );
-    if !enabled && let NodeKind::Element { attributes, .. } = &mut node.kind {
+    if let NodeKind::Element { attributes, .. } = &mut node.kind {
         attributes.push(Attribute {
-            name: "disabled".into(),
-            value: Value::Bool(true),
+            name: "aria-disabled".into(),
+            value: Value::String((!enabled).to_string()),
         });
+        if !enabled {
+            attributes.push(Attribute {
+                name: "disabled".into(),
+                value: Value::Bool(true),
+            });
+        }
     }
     node
 }
@@ -150,7 +156,7 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                 .to_owned()
         }
     };
-    let inspector = |prefix: &str, dock: &str| -> Node {
+    let inspector_panel = {
         let tabs = [
             (
                 "diagnostics",
@@ -174,7 +180,7 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
         let triggers = tabs
             .iter()
             .map(|(value, label, _, _)| {
-                let id = format!("{prefix}{value}-tab");
+                let id = format!("{value}-tab");
                 element(
                     "TabsTrigger",
                     &[("id", &id), ("value", value)],
@@ -208,10 +214,12 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
             ));
         }
         element(
-            "TabsContent",
+            "div",
             &[
-                ("value", dock),
-                ("className", &format!("inspector inspector-{dock}")),
+                ("id", "inspector-panel"),
+                ("role", "region"),
+                ("aria-label", "Research inspector"),
+                ("className", "inspector"),
             ],
             vec![
                 element(
@@ -230,10 +238,13 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                 ),
                 element(
                     "Tabs",
-                    &[(
-                        "defaultValue",
-                        if demo_live { "audit" } else { "diagnostics" },
-                    )],
+                    &[
+                        ("id", "inspector-tabs"),
+                        (
+                            "defaultValue",
+                            if demo_live { "audit" } else { "diagnostics" },
+                        ),
+                    ],
                     children,
                 ),
             ],
@@ -385,6 +396,19 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                         ],
                     ),
                     element(
+                        "p",
+                        &[
+                            ("id", "standalone-route-note"),
+                            ("role", "status"),
+                            ("className", "route-note"),
+                        ],
+                        vec![text(if demo_live {
+                            "Demo listener connected — tabs and local route classification active (no CEF target surface attached)."
+                        } else {
+                            "Standalone shell active — use +, tab switch/close, or enter a local route (humanymous://newtab/ or chrome://version/)."
+                        })],
+                    ),
+                    element(
                         "div",
                         &[("className", "cmd-box")],
                         vec![
@@ -395,17 +419,17 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                             ),
                             element(
                                 "p",
-                                &[("className", "cmd-line")],
+                                &[("id", "cmd-line-1"), ("className", "cmd-line")],
                                 vec![text("humanymous demo --print-dev-tokens")],
                             ),
                             element(
                                 "p",
-                                &[("className", "cmd-line")],
+                                &[("id", "cmd-line-2"), ("className", "cmd-line")],
                                 vec![text("humanymous check --input site-observation.json")],
                             ),
                             element(
                                 "p",
-                                &[("className", "cmd-line")],
+                                &[("id", "cmd-line-3"), ("className", "cmd-line")],
                                 vec![text("humanymous init --framework electron --dry-run")],
                             ),
                         ],
@@ -442,7 +466,7 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                                     "tab-new",
                                     "New tab",
                                     crate::icons::Icon::Plus,
-                                    enabled,
+                                    true,
                                 ),
                             ],
                         ),
@@ -458,10 +482,23 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                     "div",
                     &[("className", "toolbar")],
                     vec![
-                        navigation_button("nav-back", "Back", crate::icons::Icon::Back, false),
+                        navigation_button(
+                            "nav-back",
+                            if enabled {
+                                "Back"
+                            } else {
+                                "Back — disabled in standalone preview (requires CEF engine history)"
+                            },
+                            crate::icons::Icon::Back,
+                            false,
+                        ),
                         navigation_button(
                             "nav-forward",
-                            "Forward",
+                            if enabled {
+                                "Forward"
+                            } else {
+                                "Forward — disabled in standalone preview (requires CEF engine history)"
+                            },
                             crate::icons::Icon::Forward,
                             false,
                         ),
@@ -469,17 +506,25 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                             "nav-home",
                             "New tab page",
                             crate::icons::Icon::Home,
-                            enabled,
+                            true,
                         ),
                         navigation_button(
                             "nav-reload",
-                            "Reload local page",
+                            if enabled {
+                                "Reload local page"
+                            } else {
+                                "Reload — disabled in standalone preview (no CEF target surface)"
+                            },
                             crate::icons::Icon::Reload,
                             enabled,
                         ),
                         navigation_button(
                             "nav-stop",
-                            "Stop loading",
+                            if enabled {
+                                "Stop loading"
+                            } else {
+                                "Stop — disabled in standalone preview (no active page load)"
+                            },
                             crate::icons::Icon::Close,
                             false,
                         ),
@@ -493,7 +538,7 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                                     if enabled {
                                         "Address — local pages only"
                                     } else {
-                                        "Address — editing only; navigation locked"
+                                        "Address — enter local route or inspect preview URL"
                                     },
                                 ),
                                 ("className", "address"),
@@ -504,7 +549,7 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                             "nav-go",
                             "Open address",
                             crate::icons::Icon::Forward,
-                            enabled,
+                            true,
                         ),
                         element(
                             "span",
@@ -559,15 +604,41 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                     ],
                 ),
                 element(
-                    "div",
+                    "TabsContent",
                     &[
-                        ("className", "content-reservation"),
-                        ("aria-label", "Native Chromium content surface"),
+                        ("id", "dock-state-right"),
+                        ("value", "right"),
+                        ("className", "dock-state dock-state-right"),
+                        ("aria-hidden", "true"),
                     ],
-                    standalone_content,
+                    vec![],
                 ),
-                inspector("", "right"),
-                inspector("bottom-", "bottom"),
+                element(
+                    "TabsContent",
+                    &[
+                        ("id", "dock-state-bottom"),
+                        ("value", "bottom"),
+                        ("className", "dock-state dock-state-bottom"),
+                        ("aria-hidden", "true"),
+                    ],
+                    vec![],
+                ),
+                element(
+                    "div",
+                    &[("id", "shell-body"), ("className", "shell-body")],
+                    vec![
+                        element(
+                            "div",
+                            &[
+                                ("id", "content-reservation"),
+                                ("className", "content-reservation"),
+                                ("aria-label", "Native Chromium content surface"),
+                            ],
+                            standalone_content,
+                        ),
+                        inspector_panel,
+                    ],
+                ),
                 crate::window_chrome::resize_regions(),
             ],
         ),
@@ -597,8 +668,8 @@ pub fn management_styles() -> &'static str {
         r#"
 body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:14px}
 *{box-sizing:border-box} button,input{font:inherit} [hidden]{display:none!important}
-.browser-shell{display:block;gap:0;width:100vw;height:100vh;position:relative;overflow:hidden}
-.tab-strip{height:__TABS__px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#0d121b}
+.browser-shell{display:flex;flex-direction:column;gap:0;width:100vw;height:100vh;position:relative;overflow:hidden}
+.tab-strip{height:__TABS__px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#0d121b;flex-shrink:0}
 .brand{font-size:20px;font-weight:700;color:#6cddca;width:20px;flex-shrink:0;text-align:center}
 .tab-workspace{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0}
 .tab-list{display:flex;align-items:center;gap:2px;overflow:auto;flex:0 1 auto;min-width:0}
@@ -614,8 +685,8 @@ body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:1
 .window-button{width:46px;height:34px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#d8e7fb}
 .window-button:hover{background:#344259} #window-close:hover{background:#b6293b}
 .nav-button{display:flex;align-items:center;justify-content:center} svg{pointer-events:none;flex-shrink:0}
-.toolbar{height:__BAR__px;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#202b3d;border-bottom:1px solid #344259}
-.nav-button{width:30px;height:30px;padding:0;border:0;border-radius:5px;background:transparent;color:#d8e7fb;font-size:18px}
+.toolbar{height:__BAR__px;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#202b3d;border-bottom:1px solid #344259;flex-shrink:0}
+.nav-button{width:30px;height:30px;padding:0;border:0;border-radius:5px;background:transparent;color:#d8e7fb;font-size:18px;flex-shrink:0}
 .nav-button:not(:disabled):hover{background:#344259;color:#ffffff}
 .nav-button:disabled{color:#4d5c73;opacity:0.42}
 .nav-button.reload{width:30px}
@@ -623,8 +694,8 @@ body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:1
 .tab-close svg{width:14px;height:14px}
 .tab-close:not(:disabled):hover,#tab-new:not(:disabled):hover{background:#3a485e;color:#ffffff}
 #tab-new{flex-shrink:0;border-radius:15px;color:#d9e2ef}
-.page-tab:focus-visible,.tab-close:focus-visible,#tab-new:focus-visible{outline:2px solid #9bbcff;outline-offset:-2px}
-.address{flex:1;min-width:120px;height:34px;padding:5px 12px;border:1px solid #43536e;border-radius:18px;background:#101925;color:#edf3ff}
+.page-tab:focus-visible,.tab-close:focus-visible,#tab-new:focus-visible,.nav-button:focus-visible,.dock-controls button:focus-visible,.analysis-tabs button:focus-visible,.address:focus-visible{outline:2px solid #9bbcff;outline-offset:-2px}
+.address{flex:1;min-width:80px;height:34px;padding:5px 12px;border:1px solid #43536e;border-radius:18px;background:#101925;color:#edf3ff}
 .mode-badge{flex-shrink:0;font-size:10px;font-weight:600;letter-spacing:0.04em;white-space:nowrap;padding:3px 9px;border-radius:10px;border:1px solid #415572;background:#1c293c;color:#9fbbc7}
 .mode-badge.live{background:#123834;border-color:#2c7a70;color:#6cddca}
 .mode-badge.preview{background:#2d2516;border-color:#685226;color:#f0c674}
@@ -644,31 +715,35 @@ body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:1
 .resize-sw{left:0;bottom:0;width:__EDGE__px;height:__EDGE__px;cursor:nesw-resize}
 .resize-se{right:0;bottom:0;width:__EDGE__px;height:__EDGE__px;cursor:nwse-resize}
 button:not(:disabled){cursor:pointer} button:disabled{cursor:not-allowed} input{cursor:text}
-.content-reservation{position:absolute;left:0;right:0;top:__TOP__px;bottom:0;background:#16202e;padding:0;overflow:auto}
-.preview-panel{padding:28px;max-width:740px}
-.preview-card{background:#1b2638;border:1px solid #2f4059;border-radius:12px;padding:22px 24px}
-.preview-heading{margin:0 0 8px 0;font-size:18px;font-weight:600;color:#edf3ff}
-.preview-sub{margin:0 0 18px 0;font-size:13px;line-height:1.5;color:#9cb0ca}
-.status-row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:8px;background:#121b28;border:1px solid #26354c}
-.status-name{width:110px;font-size:12px;font-weight:600;color:#d6e3f5;flex-shrink:0}
-.status-detail{font-size:12px;color:#93a6c0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dock-state{display:none!important}
+.shell-body{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:row;background:#16202e;overflow:hidden}
+.content-reservation{flex:1 1 0;min-width:0;min-height:0;background:#16202e;padding:0;overflow:auto}
+.preview-panel{padding:12px 20px;max-width:780px}
+.preview-card{background:#1b2638;border:1px solid #2f4059;border-radius:12px;padding:14px 18px}
+.preview-heading{margin:0 0 4px 0;font-size:17px;font-weight:600;color:#edf3ff}
+.preview-sub{margin:0 0 10px 0;font-size:13px;line-height:1.4;color:#9cb0ca}
+.status-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:6px 10px;margin-bottom:5px;border-radius:8px;background:#121b28;border:1px solid #26354c}
+.status-name{min-width:96px;font-size:12px;font-weight:600;color:#d6e3f5;flex-shrink:0}
+.status-detail{flex:1 1 200px;min-width:0;font-size:12px;line-height:1.4;color:#93a6c0;overflow-wrap:anywhere}
+.route-note{margin:6px 0 0 0;font-size:12px;line-height:1.4;color:#a8c0dd;overflow-wrap:anywhere}
 .pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:9px;letter-spacing:0.04em;flex-shrink:0}
 .pill-ok{background:#123834;color:#6cddca;border:1px solid #2c7a70}
 .pill-off{background:#253042;color:#9aaec7;border:1px solid #3c4d66}
-.cmd-box{margin-top:16px;padding:14px 16px;border-radius:8px;background:#0e1520;border:1px solid #243347}
-.cmd-title{font-size:11px;font-weight:600;color:#6cddca;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
-.cmd-line{margin:4px 0;font-family:monospace;font-size:12px;color:#dce7f7}
-.inspector{position:absolute;background:#131d2c;border:1px solid #344259;padding:16px;overflow:auto;z-index:2}
-.inspector-right{top:__TOP__px;right:__EDGE__px;bottom:__EDGE__px;width:32vw;max-width:__RIGHT__px}
-.inspector-bottom{left:__EDGE__px;right:__EDGE__px;bottom:__EDGE__px;height:40vh;max-height:__BOTTOM__px}
+.cmd-box{margin-top:8px;padding:8px 12px;border-radius:8px;background:#0e1520;border:1px solid #243347}
+.cmd-title{font-size:11px;font-weight:600;color:#6cddca;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px}
+.cmd-line{margin:2px 0;font-family:monospace;font-size:12px;line-height:1.35;color:#dce7f7;overflow-wrap:anywhere}
+.inspector{display:none;flex-shrink:0;background:#131d2c;border:1px solid #344259;padding:14px 16px;overflow:auto}
+.dock-state-right[data-state="active"] ~ .shell-body{flex-direction:row}
+.dock-state-right[data-state="active"] ~ .shell-body .inspector{display:block;width:32vw;max-width:__RIGHT__px;margin:0 __EDGE__px __EDGE__px 0}
+.dock-state-bottom[data-state="active"] ~ .shell-body{flex-direction:column}
+.dock-state-bottom[data-state="active"] ~ .shell-body .inspector{display:block;height:40vh;max-height:__BOTTOM__px;margin:0 __EDGE__px __EDGE__px __EDGE__px}
 .inspector-title{font-size:15px;font-weight:600;color:#e9f3ff}
-.inspector h2{font-size:14px;margin-top:20px}.inspector p{line-height:1.5;font-size:13px}
-.muted{color:#92a4bc;font-size:12px}.analysis-tabs{display:flex;gap:3px;margin-top:14px}
+.inspector h2{font-size:14px;margin-top:16px}.inspector p{line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+.muted{color:#92a4bc;font-size:12px}.analysis-tabs{display:flex;gap:3px;margin-top:12px}
 .analysis-tabs button{padding:7px 10px;background:#1d2b40;color:#b8c8df;border:0;border-radius:4px;font-size:12px}
 .analysis-tabs button[aria-selected="true"]{background:#2c5282;color:#ffffff;font-weight:600}
 "#.replace("__TABS__", &TAB_STRIP_DIP.to_string())
             .replace("__BAR__", &TOOLBAR_DIP.to_string())
-            .replace("__TOP__", &CHROME_TOP_DIP.to_string())
             .replace("__RIGHT__", &RIGHT_MAX_DIP.to_string())
             .replace("__BOTTOM__", &BOTTOM_MAX_DIP.to_string())
             .replace("__EDGE__", &crate::frame_geometry::RESIZE_DIP.to_string())
@@ -922,5 +997,244 @@ mod tests {
                 .text_content(),
             "DEMO CONNECTED"
         );
+    }
+
+    fn bounds(doc: &InteractiveDocument, id: &str) -> (f32, f32, f32, f32) {
+        let node_id = doc.renderer.document.get_element_by_id(id).unwrap();
+        let node = doc.renderer.document.get_node(node_id).unwrap();
+        let pos = node.absolute_position(0.0, 0.0);
+        let size = node.final_layout().size;
+        (pos.x, pos.y, size.width, size.height)
+    }
+
+    fn click_id(doc: &mut InteractiveDocument, id: &str) {
+        let node = doc.renderer.document.get_element_by_id(id).unwrap();
+        accessibility::act(
+            doc,
+            &accesskit::ActionRequest {
+                action: accesskit::Action::Click,
+                target_tree: accesskit::TreeId::ROOT,
+                target_node: accesskit::NodeId(node.as_u64()),
+                data: None,
+            },
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn unified_inspector_preserves_sub_tab_across_dock_switches() {
+        let mut doc = document(1280, 800).unwrap();
+        assert!(
+            doc.renderer
+                .document
+                .get_element_by_id("inspector-panel")
+                .is_some()
+        );
+        assert!(
+            doc.renderer
+                .document
+                .get_element_by_id("bottom-diagnostics-tab")
+                .is_none()
+        );
+        assert!(
+            doc.renderer
+                .document
+                .get_element_by_id("bottom-scenario-tab")
+                .is_none()
+        );
+        assert!(
+            doc.renderer
+                .document
+                .get_element_by_id("bottom-audit-tab")
+                .is_none()
+        );
+
+        let (_, _, iw, ih) = bounds(&doc, "inspector-panel");
+        assert_eq!((iw, ih), (0.0, 0.0));
+        let diagnostics_id = doc
+            .renderer
+            .document
+            .get_element_by_id("diagnostics-tab")
+            .unwrap();
+        assert!(
+            !accessibility::tree(&doc)
+                .nodes
+                .iter()
+                .any(|(id, _)| id.0 == diagnostics_id.as_u64())
+        );
+
+        click_id(&mut doc, "dock-right");
+        assert_eq!(inspector_dock(&doc), crate::viewport::InspectorDock::Right);
+        let (_, _, rw, rh) = bounds(&doc, "inspector-panel");
+        assert!(rw > 0.0 && rh > 0.0);
+
+        click_id(&mut doc, "scenario-tab");
+        let scenario = doc
+            .renderer
+            .document
+            .get_element_by_id("scenario-tab")
+            .unwrap();
+        assert_eq!(
+            doc.renderer
+                .document
+                .get_node(scenario)
+                .unwrap()
+                .attr("aria-selected".into()),
+            Some("true")
+        );
+
+        click_id(&mut doc, "dock-bottom");
+        assert_eq!(inspector_dock(&doc), crate::viewport::InspectorDock::Bottom);
+        let (_, _, bw, bh) = bounds(&doc, "inspector-panel");
+        assert!(bw > 0.0 && bh > 0.0);
+        assert_eq!(
+            doc.renderer
+                .document
+                .get_node(scenario)
+                .unwrap()
+                .attr("aria-selected".into()),
+            Some("true"),
+            "switching Right -> Bottom must preserve active inspector sub-tab"
+        );
+
+        click_id(&mut doc, "audit-tab");
+        click_id(&mut doc, "dock-hidden");
+        assert_eq!(bounds(&doc, "inspector-panel").2, 0.0);
+        click_id(&mut doc, "dock-right");
+        let audit = doc
+            .renderer
+            .document
+            .get_element_by_id("audit-tab")
+            .unwrap();
+        assert_eq!(
+            doc.renderer
+                .document
+                .get_node(audit)
+                .unwrap()
+                .attr("aria-selected".into()),
+            Some("true"),
+            "switching Bottom -> Off -> Right must preserve active inspector sub-tab"
+        );
+    }
+
+    #[test]
+    fn bottom_and_right_docks_never_overlap_preview_card_or_third_cli_line() {
+        let preview = DemoPreview {
+            core_reachable: true,
+            admin_reachable: true,
+            core_status: "HTTP/1.1 200 OK".into(),
+            admin_status: "Listening (fail-closed · bearer token required)".into(),
+            renderer_label: "GPU-preferred (Auto -> VelloGpu/VelloCpu fallback)".into(),
+            ..DemoPreview::default()
+        };
+        for (w, h) in [(1280, 800), (1100, 720), (640, 480)] {
+            let mut doc = document_with_preview(w, h, &preview).unwrap();
+            let (cx, _, cw, _) = bounds(&doc, "content-reservation");
+            let (ix, _, _, _) = bounds(&doc, "inspector-panel");
+            assert!(
+                cx + cw <= ix + 0.5,
+                "right dock overlaps content at {w}x{h}: content_right={} inspector_left={ix}",
+                cx + cw
+            );
+
+            click_id(&mut doc, "dock-bottom");
+            let (_, cy, _, ch) = bounds(&doc, "content-reservation");
+            let (_, iy, _, ih) = bounds(&doc, "inspector-panel");
+            assert!(ih > 0.0);
+            assert!(
+                cy + ch <= iy + 0.5,
+                "bottom dock overlaps content at {w}x{h}: content_bottom={} inspector_top={iy}",
+                cy + ch
+            );
+            if h >= 720 {
+                let (_, l3y, _, l3h) = bounds(&doc, "cmd-line-3");
+                assert!(
+                    l3y + l3h <= iy + 0.5 && l3y + l3h <= cy + ch + 0.5,
+                    "3rd CLI line obscured by bottom dock at {w}x{h}: line3_bottom={} inspector_top={iy}",
+                    l3y + l3h
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn status_strings_wrap_cleanly_without_ellipsis_truncation() {
+        let styles = management_styles();
+        let detail_rule = styles
+            .lines()
+            .find(|line| line.starts_with(".status-detail{"))
+            .expect("status-detail CSS rule");
+        assert!(!detail_rule.contains("text-overflow:ellipsis"));
+        assert!(!detail_rule.contains("white-space:nowrap"));
+
+        let preview = DemoPreview {
+            core_reachable: true,
+            admin_reachable: true,
+            core_status: "HTTP/1.1 200 OK".into(),
+            admin_status: "Listening (fail-closed · bearer token required)".into(),
+            renderer_label: "GPU-preferred (Auto -> VelloGpu/VelloCpu fallback)".into(),
+            ..DemoPreview::default()
+        };
+        for (w, h) in [(1280, 800), (640, 480)] {
+            let mut doc = document_with_preview(w, h, &preview).unwrap();
+            for dock in ["dock-right", "dock-bottom", "dock-hidden"] {
+                click_id(&mut doc, dock);
+                let (card_x, _, card_w, _) = bounds(&doc, "content-reservation");
+                for element in doc.elements() {
+                    if element
+                        .attributes
+                        .get("class")
+                        .is_some_and(|c| c.contains("status-detail"))
+                    {
+                        let node_id = doc
+                            .renderer
+                            .document
+                            .get_element_by_id(&element.id)
+                            .unwrap();
+                        let node = doc.renderer.document.get_node(node_id).unwrap();
+                        let pos = node.absolute_position(0.0, 0.0);
+                        let size = node.final_layout().size;
+                        assert!(size.width > 0.0 && size.height >= 14.0);
+                        assert!(
+                            pos.x + size.width <= card_x + card_w + 1.0,
+                            "status-detail overflows container at {w}x{h} ({dock})"
+                        );
+                    }
+                }
+                let (bx, _, bw, _) = bounds(&doc, "dock-bottom");
+                assert!(
+                    bx + bw <= w as f32 + 0.5,
+                    "dock controls clipped off toolbar at {w}x{h} ({dock})"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn standalone_controls_have_no_phantom_buttons_and_disabled_rationale() {
+        let doc = document(1280, 800).unwrap();
+        for enabled_id in ["tab-new", "tab-close-0", "nav-go", "nav-home"] {
+            let node = doc.renderer.document.get_element_by_id(enabled_id).unwrap();
+            let dom = doc.renderer.document.get_node(node).unwrap();
+            assert!(
+                dom.attr("disabled".into()).is_none(),
+                "{enabled_id} should be enabled in standalone"
+            );
+        }
+        for disabled_id in ["nav-back", "nav-forward", "nav-reload", "nav-stop"] {
+            let node = doc
+                .renderer
+                .document
+                .get_element_by_id(disabled_id)
+                .unwrap();
+            let dom = doc.renderer.document.get_node(node).unwrap();
+            assert!(dom.attr("disabled".into()).is_some());
+            assert_eq!(dom.attr("aria-disabled".into()), Some("true"));
+            let label = dom.attr("aria-label".into()).unwrap_or("");
+            assert!(
+                label.contains("disabled"),
+                "{disabled_id} missing accessible disabled rationale: {label:?}"
+            );
+        }
     }
 }
