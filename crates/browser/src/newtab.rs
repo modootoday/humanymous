@@ -32,6 +32,15 @@ fn text(value: &str) -> Node {
 
 /// The complete landing-page IR. No network assets, executable source or recents.
 pub fn component() -> Component {
+    build_component(false)
+}
+
+/// Interactive browse landing-page IR. Script-free, zero remote assets, browse-aware prompt.
+pub fn browse_component() -> Component {
+    build_component(true)
+}
+
+fn build_component(browse_mode: bool) -> Component {
     let cards = crate::internal_urls::InternalPage::ALL.into_iter().map(|page| {
         let description = match page {
             crate::internal_urls::InternalPage::Version => "Engine and build information",
@@ -45,6 +54,36 @@ pub fn component() -> Component {
             element("span", &[("style","font-size:13px;line-height:1.6;color:#9fb1c5")], vec![text(description)]),
         ])
     }).collect();
+    let workspace_badge = if browse_mode {
+        "CEF SANDBOXED"
+    } else {
+        "LOCAL WORKSPACE"
+    };
+    let lead_copy = if browse_mode {
+        "Open any HTTPS site, local dev loopback URL, or local Chromium diagnostic. Your engine, its observations, and what a website can see stay distinct."
+    } else {
+        "Open a local diagnostic or use the address bar. Your engine, its observations, and what a website can see stay distinct."
+    };
+    let placeholder = if browse_mode {
+        "https://example.org or chrome://version"
+    } else {
+        "chrome://version"
+    };
+    let form_label = if browse_mode {
+        "Open an HTTPS URL or local diagnostic"
+    } else {
+        "Open a local diagnostic address"
+    };
+    let sub_note = if browse_mode {
+        "Sandboxed Chromium (CEF) · HTTPS & loopback HTTP enabled · Zero site privileges · No tracking"
+    } else {
+        "Local diagnostics only · External browsing is locked · No history or tracking"
+    };
+    let footer_copy = if browse_mode {
+        "Sandboxed Chromium renderer (no_sandbox = 0). External sites have zero filesystem, download, or native IPC access and show as not_integrated unless connected to a demo backend."
+    } else {
+        "Sandbox required. Full qualification and external browsing remain pending. Diagnostic pages may display local paths or device details."
+    };
     Component {
         name: "LocalNewTab".into(),
         props: vec![],
@@ -87,7 +126,7 @@ pub fn component() -> Component {
                                 "style",
                                 "margin-left:auto;color:#9dc4c5;font-size:12px;border:1px solid #3b5b62;border-radius:20px;padding:7px 12px",
                             )],
-                            vec![text("LOCAL WORKSPACE")],
+                            vec![text(workspace_badge)],
                         ),
                     ],
                 ),
@@ -120,9 +159,7 @@ pub fn component() -> Component {
                                 "style",
                                 "font-size:16px;line-height:1.7;color:#a6b7cb;max-width:650px",
                             )],
-                            vec![text(
-                                "Open a local diagnostic or use the address bar. Your engine, its observations, and what a website can see stay distinct.",
-                            )],
+                            vec![text(lead_copy)],
                         ),
                         element(
                             "form",
@@ -140,8 +177,8 @@ pub fn component() -> Component {
                                     &[
                                         ("name", "address"),
                                         ("type", "text"),
-                                        ("placeholder", "chrome://version"),
-                                        ("aria-label", "Open a local diagnostic address"),
+                                        ("placeholder", placeholder),
+                                        ("aria-label", form_label),
                                         ("autocomplete", "off"),
                                         ("maxlength", "4096"),
                                         ("required", "true"),
@@ -168,9 +205,7 @@ pub fn component() -> Component {
                         element(
                             "p",
                             &[("style", "font-size:12px;color:#8399ae;margin-bottom:34px")],
-                            vec![text(
-                                "Local diagnostics only · External browsing is locked · No history or tracking",
-                            )],
+                            vec![text(sub_note)],
                         ),
                         element(
                             "nav",
@@ -186,9 +221,7 @@ pub fn component() -> Component {
                                 "style",
                                 "margin-top:28px;padding-top:20px;border-top:1px solid #263747;font-size:12px;line-height:1.7;color:#8298ad",
                             )],
-                            vec![text(
-                                "Sandbox required. Full qualification and external browsing remain pending. Diagnostic pages may display local paths or device details.",
-                            )],
+                            vec![text(footer_copy)],
                         ),
                     ],
                 ),
@@ -255,7 +288,16 @@ impl Serialize for Document {
 }
 /// Bounded UTF-8 document. Escaping/HTML syntax belong to upstream serializers.
 pub fn markup() -> Result<String, String> {
-    let tree = meari::application::dom::prepare(&component())?;
+    serialize_component(&component())
+}
+
+/// Interactive-browse landing document. Script-free, zero network assets, HTTPS/loopback prompt.
+pub fn browse_markup() -> Result<String, String> {
+    serialize_component(&browse_component())
+}
+
+fn serialize_component(component: &Component) -> Result<String, String> {
+    let tree = meari::application::dom::prepare(component)?;
     let mut bytes = Vec::new();
     html5ever::serialize(
         &mut bytes,
@@ -296,5 +338,12 @@ mod tests {
             assert!(!markup.contains(denied), "{denied}");
         }
         assert_eq!(markup, super::markup().unwrap());
+
+        let browse = super::browse_markup().unwrap();
+        assert!(browse.contains("Start with a clear view."));
+        assert!(browse.contains("CEF SANDBOXED"));
+        for denied in ["<script", "onclick=", "onkeydown=", "src=", "iframe"] {
+            assert!(!browse.contains(denied), "{denied}");
+        }
     }
 }

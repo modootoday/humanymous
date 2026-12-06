@@ -1,6 +1,8 @@
 //! One host owns all real tab children through the existing Meari lifecycle.
 use crate::child::{CefChild, Shared, State};
 use humanymous_browser::{
+    browse_urls::{self, BrowseTarget},
+    internal_urls::Route,
     tabs::{Command, Tabs},
     tabs_ui::{Projection, View},
 };
@@ -37,6 +39,7 @@ pub struct Sessions {
     projection: Projection,
     timings: crate::shell_timings::Shared,
     active: Option<usize>,
+    browse_mode: bool,
 }
 pub fn enqueue(state: &Shared, command: Command) -> io::Result<()> {
     let (id, queue) = {
@@ -82,6 +85,7 @@ impl Sessions {
         initial: &Shared,
         inventory: Inventory,
         timings: crate::shell_timings::Shared,
+        browse_mode: bool,
     ) -> io::Result<Self> {
         let queue = Queue::default();
         {
@@ -100,6 +104,7 @@ impl Sessions {
             projection: Projection::default(),
             timings,
             active: Some(0),
+            browse_mode,
         })
     }
     pub fn attach_initial(
@@ -150,6 +155,7 @@ impl Sessions {
         &mut self,
         registrar: &NativeChildRegistrar<CefChild>,
         document: &NativeDocumentHandle,
+        dock: humanymous_browser::viewport::InspectorDock,
     ) -> io::Result<Option<Active>> {
         for (id, entry) in self.entries.iter().enumerate() {
             let state = entry
@@ -196,6 +202,7 @@ impl Sessions {
                         tab_id: id,
                         commands: Some(self.queue.clone()),
                         process_info_status: "not_run",
+                        browse_mode: self.browse_mode,
                         ..Default::default()
                     }));
                     self.inventory.borrow_mut().push(state.clone());
@@ -205,7 +212,8 @@ impl Sessions {
                         .register(
                             registrar.stamp().map_err(io::Error::other)?,
                             |scoped, lease| {
-                                let child = CefChild::create(scoped, lease, create_state)?;
+                                let child =
+                                    CefChild::create(scoped, lease, create_state, dock, None)?;
                                 parent = Some(child.parent.clone());
                                 Ok(child)
                             },
@@ -276,10 +284,11 @@ impl Sessions {
                 | Command::Reload
                 | Command::Home
                 | Command::Open(_)
+                | Command::OpenUrl(_)
                 | Command::Stop => {
                     self.entries[source].address = false;
                     let entry = &self.entries[source];
-                    let (browser, route) = {
+                    let (browser, route, active_target) = {
                         let state = entry
                             .state
                             .lock()
@@ -287,10 +296,67 @@ impl Sessions {
                         (
                             state.browser.clone(),
                             state.navigation.committed().map(|(_, r)| r),
+                            state.active_target.clone(),
                         )
                     };
                     if let Some(browser) = browser {
-                        if matches!(command, Command::Reload | Command::Home | Command::Open(_)) {
+                        if self.browse_mode {
+                            match command {
+                                Command::Home => {
+                                    crate::navigation::queue_url(
+                                        browser,
+                                        BrowseTarget::Internal(Route::NewTab),
+                                        entry.state.clone(),
+                                        false,
+                                    )?;
+                                }
+                                Command::Open(route) => {
+                                    crate::navigation::queue_url(
+                                        browser,
+                                        BrowseTarget::Internal(route),
+                                        entry.state.clone(),
+                                        false,
+                                    )?;
+                                }
+                                Command::OpenUrl(url) => {
+                                    if let Ok(target) = browse_urls::classify_navigation_url(&url) {
+                                        crate::navigation::queue_url(
+                                            browser,
+                                            target,
+                                            entry.state.clone(),
+                                            false,
+                                        )?;
+                                    }
+                                }
+                                Command::Reload => {
+                                    let target = active_target
+                                        .unwrap_or(BrowseTarget::Internal(Route::NewTab));
+                                    crate::navigation::queue_url(
+                                        browser,
+                                        target,
+                                        entry.state.clone(),
+                                        true,
+                                    )?;
+                                }
+                                Command::Back | Command::Forward | Command::Stop => {
+                                    crate::history::queue(
+                                        browser,
+                                        entry.state.clone(),
+                                        if command == Command::Stop {
+                                            crate::history::Action::Stop
+                                        } else if command == Command::Back {
+                                            crate::history::Action::Back
+                                        } else {
+                                            crate::history::Action::Forward
+                                        },
+                                    )?;
+                                }
+                                _ => {}
+                            }
+                        } else if matches!(
+                            command,
+                            Command::Reload | Command::Home | Command::Open(_)
+                        ) {
                             let route = match command {
                                 Command::Home => {
                                     Some(humanymous_browser::internal_urls::Route::NewTab)
@@ -306,7 +372,10 @@ impl Sessions {
                                     command == Command::Reload,
                                 )?;
                             }
-                        } else {
+                        } else if matches!(
+                            command,
+                            Command::Back | Command::Forward | Command::Stop
+                        ) {
                             crate::history::queue(
                                 browser,
                                 entry.state.clone(),
@@ -335,12 +404,24 @@ impl Sessions {
                     .state
                     .lock()
                     .map_err(|_| io::Error::other("tab state poisoned"))?;
-                Ok(View {
-                    id,
-                    title: state
+                let title = if state.browse_mode {
+                    if !state.page_title.is_empty() {
+                        state.page_title.clone()
+                    } else if let Some(target) = &state.active_target {
+                        target.fallback_title()
+                    } else {
+                        "New tab".to_owned()
+                    }
+                } else {
+                    state
                         .navigation
                         .committed()
-                        .map_or("New tab", |(_, r)| r.title()),
+                        .map_or("New tab", |(_, r)| r.title())
+                        .to_owned()
+                };
+                Ok(View {
+                    id,
+                    title,
                     selected: self.model.active() == Some(id),
                 })
             })

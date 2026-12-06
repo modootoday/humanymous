@@ -32,6 +32,16 @@ pub struct State {
     pub ime_candidate_request: Option<String>,
     pub measured_hanja: Vec<String>,
     pub hanja_key_events: usize,
+    pub browse_mode: bool,
+    pub active_target: Option<humanymous_browser::browse_urls::BrowseTarget>,
+    pub pending_internal_route: Option<humanymous_browser::internal_urls::Route>,
+    pub pending_host_history: bool,
+    pub live_url: String,
+    pub page_title: String,
+    pub loading_web: bool,
+    pub last_http_status: Option<i32>,
+    pub browse_notice: Option<String>,
+    pub metadata_epoch: u64,
 }
 impl State {
     pub fn is_live(&self) -> bool {
@@ -198,7 +208,8 @@ wrap_client! {
         fn keyboard_handler(&self) -> Option<KeyboardHandler> { Some(InputEvidence::new(self.state.clone())) }
         fn focus_handler(&self) -> Option<FocusHandler> { Some(FocusEvidence::new(self.state.clone())) }
         fn life_span_handler(&self) -> Option<LifeSpanHandler> { Some(PilotLife::new(self.state.clone())) }
-        fn request_handler(&self) -> Option<RequestHandler> { Some(crate::navigation::request_handler(self.state.clone(), self.uri.clone())) }
+        fn display_handler(&self) -> Option<DisplayHandler> { Some(BrowseDisplay::new(self.state.clone())) }
+        fn request_handler(&self) -> Option<RequestHandler> { Some(crate::navigation::request_handler(self.state.clone(), self.uri.clone(), self.state.lock().is_ok_and(|s| s.browse_mode))) }
         fn permission_handler(&self) -> Option<PermissionHandler> { Some(DenyPermissions::new()) }
         fn dialog_handler(&self) -> Option<DialogHandler> { Some(DenyFiles::new()) }
         fn download_handler(&self) -> Option<DownloadHandler> { Some(DenyDownloads::new()) }
@@ -274,6 +285,36 @@ wrap_focus_handler! {
     impl FocusHandler {
         fn on_got_focus(&self, _browser: Option<&mut Browser>) {
             if let Ok(mut state) = self.state.lock() && state.is_live() { state.focus_events += 1; }
+        }
+    }
+}
+wrap_display_handler! {
+    struct BrowseDisplay { state: Shared, }
+    impl DisplayHandler {
+        fn on_address_change(&self, _browser: Option<&mut Browser>, frame: Option<&mut Frame>, url: Option<&CefString>) {
+            if frame.is_none_or(|f| f.is_main() != 1) { return; }
+            let Some(url) = url.map(|u| u.to_string()) else { return; };
+            if url.len() > 4096 || url.chars().any(char::is_control) { return; }
+            if let Ok(mut state) = self.state.lock() && state.is_live() && state.browse_mode {
+                if let Ok(target) = humanymous_browser::browse_urls::classify_navigation_url(&url) {
+                    state.active_target = Some(target);
+                }
+                if state.live_url != url {
+                    state.live_url = url;
+                    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                }
+            }
+        }
+        fn on_title_change(&self, _browser: Option<&mut Browser>, title: Option<&CefString>) {
+            let Some(raw) = title.map(|t| t.to_string()) else { return; };
+            if let Ok(mut state) = self.state.lock() && state.is_live() && state.browse_mode {
+                let fallback = state.active_target.as_ref().map_or_else(|| "New tab".to_owned(), |t| t.fallback_title());
+                let clean = humanymous_browser::tabs_ui::sanitize_title(&raw, &fallback);
+                if state.page_title != clean {
+                    state.page_title = clean;
+                    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                }
+            }
         }
     }
 }
@@ -359,10 +400,12 @@ impl CefChild {
         parent: &NativeScopedParent<'_>,
         lease: NativeParentLease,
         state: Shared,
+        dock: humanymous_browser::viewport::InspectorDock,
+        initial_url: Option<String>,
     ) -> Result<Self, ChildCreationFailure<Self>> {
         let create = || -> io::Result<()> {
             crate::native::prepare_parent(parent)?;
-            let (hwnd, bounds, _) = crate::native::parent_geometry(parent)?;
+            let (hwnd, bounds, _) = crate::native::dock_geometry(parent, dock)?;
             let mut info = WindowInfo {
                 runtime_style: RuntimeStyle::ALLOY,
                 ..Default::default()
@@ -372,8 +415,17 @@ impl CefChild {
                 info.style &= !windows::Win32::UI::WindowsAndMessaging::WS_VISIBLE.0;
             }
             let fixture = crate::fixture::input_mode();
+            let browse_mode = state.lock().is_ok_and(|s| s.browse_mode);
             let uri = if fixture {
                 crate::fixture::uri().map_err(io::Error::other)?
+            } else if browse_mode {
+                let raw = initial_url
+                    .unwrap_or_else(|| humanymous_browser::internal_urls::NEW_TAB_URL.to_owned());
+                let target = humanymous_browser::browse_urls::classify_user_input(&raw)
+                    .map_err(io::Error::other)?;
+                let url = target.url().to_owned();
+                crate::navigation::initialize_browse(&state, &target)?;
+                url
             } else {
                 crate::navigation::initialize(&state)?;
                 humanymous_browser::internal_urls::NEW_TAB_URL.to_owned()

@@ -54,15 +54,17 @@ struct Pilot {
     timings: crate::shell_timings::Shared,
     parent: Option<Rc<NativeParentLease>>,
     registered: bool,
+    initial_url: Option<String>,
     ticks: usize,
     window_request_cursor: usize,
     drag: Option<crate::window_frame::Drag>,
+    last_drag_click: Option<(Instant, f64, f64)>,
     last_bounds: Option<(i32, i32, i32, i32, u32)>,
     focus_requested: bool,
     started: Instant,
     last_tick: Instant,
     close_requested: bool,
-    pilot_seconds: u64,
+    pilot_seconds: Option<u64>,
     cancel_immediately: bool,
     report: Rc<RefCell<Report>>,
     renderer_accounting: Rc<RefCell<crate::renderer_status::RendererAccounting>>,
@@ -196,6 +198,8 @@ impl Pilot {
             && self.registrar.phase().map_err(io::Error::other)? == WindowPhase::Ready
         {
             let state = self.state.clone();
+            let dock = self.dock;
+            let initial_url = self.initial_url.take();
             eprintln!("native: registered parent ready; CEF child creation begin");
             let mut parent = None;
             let lease = self
@@ -203,7 +207,7 @@ impl Pilot {
                 .register(
                     self.registrar.stamp().map_err(io::Error::other)?,
                     |scoped, lease| {
-                        let child = CefChild::create(scoped, lease, state)?;
+                        let child = CefChild::create(scoped, lease, state, dock, initial_url)?;
                         parent = Some(child.parent.clone());
                         Ok(child)
                     },
@@ -235,7 +239,7 @@ impl Pilot {
             && !self.close_requested
             && self.registrar.phase().map_err(io::Error::other)? == WindowPhase::Ready
         {
-            if let Some(active) = self.tabs.step(&self.registrar, &self.document)? {
+            if let Some(active) = self.tabs.step(&self.registrar, &self.document, self.dock)? {
                 self.state = active.state;
                 self.parent = Some(active.parent);
                 self.controls.bind(self.state.clone());
@@ -323,16 +327,18 @@ impl Pilot {
                 }
             }
         }
-        if self.started.elapsed() > Duration::from_secs(self.pilot_seconds) && !self.close_requested
-        {
-            self.close_requested = true;
-            self.driver
-                .wake_handle()
-                .request_close()
-                .map_err(io::Error::other)?;
-        }
-        if self.started.elapsed() > Duration::from_secs(self.pilot_seconds + 15) {
-            return Err(io::Error::other("native child close timed out"));
+        if let Some(pilot_seconds) = self.pilot_seconds {
+            if self.started.elapsed() > Duration::from_secs(pilot_seconds) && !self.close_requested
+            {
+                self.close_requested = true;
+                self.driver
+                    .wake_handle()
+                    .request_close()
+                    .map_err(io::Error::other)?;
+            }
+            if self.started.elapsed() > Duration::from_secs(pilot_seconds + 15) {
+                return Err(io::Error::other("native child close timed out"));
+            }
         }
         self.observe_renderer()?;
         Ok(())
@@ -410,13 +416,75 @@ impl ApplicationHandler for Pilot {
         {
             self.fail(event_loop, error);
         }
+        if let Ok(dock) = self
+            .document
+            .try_with(humanymous_browser::ui::inspector_dock)
+            && dock != self.dock
+        {
+            self.dock = dock;
+            if let Err(error) = self.synchronize_page_geometry() {
+                self.fail(event_loop, error);
+                return;
+            }
+        }
         if let Some(parent) = &self.parent
             && !self.close_requested
-            && let Ok(Err(error)) = parent.with_parent(|scoped| {
-                crate::window_frame::pointer_event(scoped, &frame_event, &mut self.drag)
-            })
         {
-            self.fail(event_loop, error);
+            let doc_drag_hit = match &frame_event {
+                WindowEvent::PointerButton {
+                    state: winit::event::ElementState::Pressed,
+                    button: winit::event::ButtonSource::Mouse(winit::event::MouseButton::Left),
+                    position,
+                    ..
+                } => {
+                    let hit = self
+                        .document
+                        .try_with(|doc| {
+                            let scale = doc.renderer.document.viewport().scale_f64();
+                            humanymous_browser::window_chrome::is_drag_region_hit(
+                                doc,
+                                position.x / scale,
+                                position.y / scale,
+                            )
+                        })
+                        .ok();
+                    if hit == Some(true) {
+                        let now = Instant::now();
+                        let is_double = self.last_drag_click.is_some_and(|(prev, px, py)| {
+                            now.duration_since(prev) <= Duration::from_millis(450)
+                                && (position.x - px).abs() <= 6.0
+                                && (position.y - py).abs() <= 6.0
+                        });
+                        if is_double {
+                            self.last_drag_click = None;
+                            if let Ok(Err(error)) = parent.with_parent(|scoped| {
+                                crate::window_frame::apply(
+                                    scoped,
+                                    humanymous_browser::window_chrome::WindowCommand::ToggleMaximize,
+                                )
+                            }) {
+                                self.fail(event_loop, error);
+                            }
+                            return;
+                        }
+                        self.last_drag_click = Some((now, position.x, position.y));
+                    } else {
+                        self.last_drag_click = None;
+                    }
+                    hit
+                }
+                _ => None,
+            };
+            if let Ok(Err(error)) = parent.with_parent(|scoped| {
+                crate::window_frame::pointer_event(
+                    scoped,
+                    &frame_event,
+                    &mut self.drag,
+                    doc_drag_hit,
+                )
+            }) {
+                self.fail(event_loop, error);
+            }
         }
         self.service(event_loop);
         if self
@@ -474,19 +542,36 @@ impl ApplicationHandler for Pilot {
 pub(super) struct CleanExit {
     pub probe_passed: Option<bool>,
 }
-pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
-    let pilot_seconds = std::env::args()
-        .find_map(|arg| {
-            arg.strip_prefix("--native-pilot-seconds=")
-                .map(str::to_owned)
-        })
-        .map_or(Ok(25), |value| value.parse::<u64>())?;
-    if !(5..=180).contains(&pilot_seconds) {
-        return Err("native pilot duration must be5..180".into());
-    }
-    let cancel_immediately = std::env::args().any(|arg| arg == "--native-cancel-before-created");
+pub(super) fn run(
+    launch_mode: crate::mode::LaunchMode,
+) -> Result<CleanExit, Box<dyn std::error::Error>> {
+    use crate::mode::LaunchMode;
+    let browse_mode = launch_mode.is_browse();
+    let (pilot_seconds, internal_probe_requested, cancel_immediately, initial_url, preview) =
+        match &launch_mode {
+            LaunchMode::Pilot(cfg) => (
+                Some(cfg.pilot_seconds),
+                cfg.internal_probe_requested,
+                cfg.cancel_immediately,
+                None,
+                None,
+            ),
+            LaunchMode::InteractiveBrowse(cfg) => (
+                cfg.pilot_seconds,
+                false,
+                false,
+                cfg.initial_url.clone(),
+                Some(cfg.preview.clone()),
+            ),
+        };
     let event_loop = EventLoop::builder().build()?;
-    let document = NativeDocumentHandle::new(crate::fixture::management_document()?, 1)?;
+    let document = if browse_mode {
+        let doc = humanymous_browser::ui::document_for_cef_browse(1280, 800, preview.as_ref())
+            .map_err(io::Error::other)?;
+        NativeDocumentHandle::new(doc, 1)?
+    } else {
+        NativeDocumentHandle::new(crate::fixture::management_document()?, 1)?
+    };
     let renderer_choice = match std::env::args()
         .find_map(|arg| arg.strip_prefix("--native-renderer=").map(str::to_owned))
     {
@@ -501,6 +586,15 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
             cfg!(feature = "native-gpu"),
         ),
     ));
+    let title = if let Some(p) = &preview {
+        if p.core_reachable || p.admin_reachable {
+            "humanymous research browser | Chromium (CEF) + local demo"
+        } else {
+            "humanymous research browser | Chromium (CEF sandboxed)"
+        }
+    } else {
+        "humanymous | CEF native child qualification | NOT READY"
+    };
     let prepared = NativeWindowPreparation::new_with_renderer(
         &event_loop,
         document.clone(),
@@ -509,11 +603,12 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
             Duration::from_secs(5),
         )?,
         WindowOptions {
-            title: "humanymous | CEF native child qualification | NOT READY".into(),
+            title: title.into(),
         },
         None,
         renderer_choice,
-    )?;
+    )?
+    .with_decorations(false)?;
     let registrar = prepared.registrar();
     let children = prepared.children();
     let runtime = Rc::new(RefCell::new(NativeHostRuntime::new(
@@ -524,14 +619,15 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
         .attach(runtime.clone())
         .map_err(|error| io::Error::other(format!("{error:?}")))?;
     // Joined on success, error and unwind before this DLL can unload.
-    let _close_deadline = CloseDeadline::start(driver.wake_handle(), pilot_seconds);
-    let internal_probe_requested = std::env::args().any(|a| a == "--native-internal-probe");
+    let _close_deadline =
+        pilot_seconds.map(|secs| CloseDeadline::start(driver.wake_handle(), secs));
     let state = Arc::new(Mutex::new(State {
         navigation: crate::navigation::State {
             probe: internal_probe_requested
                 .then(humanymous_browser::navigation::ProbeLedger::default),
             ..Default::default()
         },
+        browse_mode,
         process_info_status: "not_run",
         ..Default::default()
     }));
@@ -540,6 +636,7 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
         navigation_schema: 2,
         renderer_file_probe_schema: 2,
         internal_probe_requested,
+        target_navigation_enabled: browse_mode,
         ime_candidate_placement: "not_run",
         ..Default::default()
     }));
@@ -549,11 +646,21 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
     let timings = crate::shell_timings::Trace::shared(
         std::env::args().any(|a| a == "--native-shell-timings"),
     );
-    let tabs =
-        crate::tab_sessions::Sessions::new(children, &state, inventory.clone(), timings.clone())?;
+    let tabs = crate::tab_sessions::Sessions::new(
+        children,
+        &state,
+        inventory.clone(),
+        timings.clone(),
+        browse_mode,
+    )?;
     event_loop.run_app(Pilot {
         driver,
-        controls: crate::browser_controls::Controls::new(document.clone(), state.clone()),
+        controls: crate::browser_controls::Controls::new(
+            document.clone(),
+            state.clone(),
+            browse_mode,
+            preview,
+        ),
         document,
         dock: humanymous_browser::viewport::InspectorDock::Hidden,
         registrar,
@@ -562,9 +669,11 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
         timings: timings.clone(),
         parent: None,
         registered: false,
+        initial_url,
         ticks: 0,
         window_request_cursor: 0,
         drag: None,
+        last_drag_click: None,
         last_bounds: None,
         focus_requested: false,
         started: Instant::now(),
@@ -586,13 +695,15 @@ pub(super) fn run() -> Result<CleanExit, Box<dyn std::error::Error>> {
         );
     }
     report.borrow_mut().renderer_accounting = Some(renderer_accounting.borrow().clone());
-    let output = std::env::current_exe()?
-        .parent()
-        .ok_or("missing bundle")?
-        .join("native-report.json");
     report.borrow_mut().observe_tabs(&inventory.borrow())?;
     report.borrow_mut().shell_timings = timings.borrow().snapshot()?;
-    std::fs::write(output, serde_json::to_vec_pretty(&*report.borrow())?)?;
+    if !browse_mode {
+        let output = std::env::current_exe()?
+            .parent()
+            .ok_or("missing bundle")?
+            .join("native-report.json");
+        std::fs::write(output, serde_json::to_vec_pretty(&*report.borrow())?)?;
+    }
     if let Some(error) = failure.borrow().as_ref() {
         return Err(error.clone().into());
     }

@@ -50,7 +50,7 @@ fn parse_loopback(flag: &str, raw: &str) -> Result<SocketAddr, String> {
     Ok(addr)
 }
 
-fn parse_renderer(raw: &str) -> Result<(WindowRendererChoice, &'static str), String> {
+fn parse_renderer(raw: &str) -> Result<(WindowRendererChoice, &'static str, &'static str), String> {
     match raw {
         "auto" => Ok((
             WindowRendererChoice::Auto,
@@ -59,22 +59,65 @@ fn parse_renderer(raw: &str) -> Result<(WindowRendererChoice, &'static str), Str
             } else {
                 "CPU (Auto; native-gpu feature disabled)"
             },
+            "auto",
         )),
-        "gpu" => Ok((WindowRendererChoice::Gpu, "GPU required (VelloGpu)")),
-        "cpu" => Ok((WindowRendererChoice::Cpu, "CPU (VelloCpu)")),
+        "gpu" => Ok((WindowRendererChoice::Gpu, "GPU required (VelloGpu)", "gpu")),
+        "cpu" => Ok((WindowRendererChoice::Cpu, "CPU (VelloCpu)", "cpu")),
         _ => Err("invalid --renderer value (expected auto|gpu|cpu)".into()),
     }
 }
 
-fn default_renderer() -> (WindowRendererChoice, &'static str) {
+fn default_renderer() -> (WindowRendererChoice, &'static str, &'static str) {
     if cfg!(feature = "native-gpu") {
         (
             WindowRendererChoice::Auto,
             "GPU-preferred (Auto -> VelloGpu/VelloCpu fallback)",
+            "auto",
         )
     } else {
-        (WindowRendererChoice::Cpu, "CPU (VelloCpu)")
+        (WindowRendererChoice::Cpu, "CPU (VelloCpu)", "cpu")
     }
+}
+
+fn verify_cef_bundle(dir: &std::path::Path) -> Option<std::path::PathBuf> {
+    const REQUIRED: [&str; 5] = [
+        "humanymous_cef_bootstrap.exe",
+        "humanymous_cef_bootstrap.exe.manifest",
+        "humanymous_cef_bootstrap.dll",
+        "humanymous_cef_desktop.dll",
+        "libcef.dll",
+    ];
+    for name in REQUIRED {
+        let candidate = dir.join(name);
+        let meta = std::fs::symlink_metadata(&candidate).ok()?;
+        if !meta.is_file() || meta.file_type().is_symlink() {
+            return None;
+        }
+    }
+    Some(dir.join("humanymous_cef_bootstrap.exe"))
+}
+
+fn find_cef_bootstrap_exe() -> Option<std::path::PathBuf> {
+    if let Some(env_dir) = std::env::var_os("HUMANYMOUS_CEF_RUNTIME_BUNDLE")
+        && let Some(found) = verify_cef_bundle(std::path::Path::new(&env_dir))
+    {
+        return Some(found);
+    }
+    let exe = std::env::current_exe().ok()?;
+    let parent = exe.parent()?;
+    if let Some(found) = verify_cef_bundle(parent) {
+        return Some(found);
+    }
+    if let Some(found) = verify_cef_bundle(&parent.join("cef-runtime")) {
+        return Some(found);
+    }
+    if parent.file_name().is_some_and(|n| n == "release")
+        && let Some(target_root) = parent.parent()
+        && let Some(found) = verify_cef_bundle(&target_root.join("debug"))
+    {
+        return Some(found);
+    }
+    None
 }
 
 fn probe_loopback_health(addr: SocketAddr, path: &str) -> (bool, String) {
@@ -487,16 +530,37 @@ fn run_standalone(
     Ok(())
 }
 
-fn main() -> Result<(), String> {
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct CliOptions {
+    seconds: Option<u64>,
+    core_addr: SocketAddr,
+    admin_addr: SocketAddr,
+    renderer_choice: WindowRendererChoice,
+    renderer_label: &'static str,
+    renderer_flag: &'static str,
+    standalone_only: bool,
+    initial_url: Option<String>,
+    show_help: bool,
+}
+
+const USAGE: &str = "usage: humanymous-browser [--pilot-seconds 1..600] [--demo-core 127.0.0.1:8080] [--demo-admin 127.0.0.1:8445] [--renderer auto|gpu|cpu] [--url https://...] [--standalone-only]";
+
+fn parse_cli<I>(args: I) -> Result<CliOptions, String>
+where
+    I: IntoIterator<Item = String>,
+{
     let mut seconds: Option<u64> = None;
     let mut core_addr: SocketAddr = "127.0.0.1:8080".parse().expect("valid loopback");
     let mut admin_addr: SocketAddr = "127.0.0.1:8445".parse().expect("valid loopback");
-    let (mut renderer_choice, mut renderer_label) = default_renderer();
-    let mut args = std::env::args().skip(1);
-    while let Some(arg) = args.next() {
+    let (mut renderer_choice, mut renderer_label, mut renderer_flag) = default_renderer();
+    let mut standalone_only = false;
+    let mut initial_url: Option<String> = None;
+    let mut show_help = false;
+    let mut iter = args.into_iter();
+    while let Some(arg) = iter.next() {
         match arg.as_str() {
             "--pilot-seconds" => {
-                let value = args
+                let value = iter
                     .next()
                     .ok_or("--pilot-seconds requires a value (1..600)")?;
                 let parsed = value.parse::<u64>().map_err(|_| "invalid pilot duration")?;
@@ -506,37 +570,98 @@ fn main() -> Result<(), String> {
                 seconds = Some(parsed);
             }
             "--demo-core" => {
-                let value = args
+                let value = iter
                     .next()
                     .ok_or("--demo-core requires a loopback socket address")?;
                 core_addr = parse_loopback("--demo-core", &value)?;
             }
             "--demo-admin" => {
-                let value = args
+                let value = iter
                     .next()
                     .ok_or("--demo-admin requires a loopback socket address")?;
                 admin_addr = parse_loopback("--demo-admin", &value)?;
             }
             "--renderer" => {
-                let value = args
+                let value = iter
                     .next()
                     .ok_or("--renderer requires a value (auto|gpu|cpu)")?;
-                (renderer_choice, renderer_label) = parse_renderer(&value)?;
+                (renderer_choice, renderer_label, renderer_flag) = parse_renderer(&value)?;
+            }
+            "--url" => {
+                let value = iter.next().ok_or("--url requires an address")?;
+                let classified = humanymous_browser::browse_urls::classify_user_input(&value)?;
+                initial_url = Some(classified.url().to_owned());
+            }
+            "--standalone-only" => {
+                standalone_only = true;
             }
             "--help" | "-h" => {
-                println!(
-                    "usage: humanymous-browser [--pilot-seconds 1..600] [--demo-core 127.0.0.1:8080] [--demo-admin 127.0.0.1:8445] [--renderer auto|gpu|cpu]"
-                );
-                return Ok(());
+                show_help = true;
             }
             _ => {
-                return Err(
-                    "usage: humanymous-browser [--pilot-seconds 1..600] [--demo-core 127.0.0.1:8080] [--demo-admin 127.0.0.1:8445] [--renderer auto|gpu|cpu]"
-                        .into(),
-                );
+                return Err(USAGE.into());
             }
         }
     }
+    Ok(CliOptions {
+        seconds,
+        core_addr,
+        admin_addr,
+        renderer_choice,
+        renderer_label,
+        renderer_flag,
+        standalone_only,
+        initial_url,
+        show_help,
+    })
+}
+
+fn launch_cef_browser(
+    bootstrap_exe: &std::path::Path,
+    opts: &CliOptions,
+) -> Result<Option<i32>, String> {
+    let bundle_dir = bootstrap_exe
+        .parent()
+        .ok_or("missing CEF bootstrap bundle directory")?;
+    let mut cmd = std::process::Command::new(bootstrap_exe);
+    cmd.current_dir(bundle_dir)
+        .arg("--browse")
+        .arg(format!("--native-renderer={}", opts.renderer_flag))
+        .arg(format!("--demo-core={}", opts.core_addr))
+        .arg(format!("--demo-admin={}", opts.admin_addr));
+    if let Some(secs) = opts.seconds {
+        cmd.arg(format!("--pilot-seconds={secs}"));
+    }
+    if let Some(url) = &opts.initial_url {
+        cmd.arg(format!("--url={url}"));
+    }
+    let status = cmd
+        .status()
+        .map_err(|error| format!("failed to launch CEF runtime: {error}"))?;
+    Ok(status.code())
+}
+
+fn main() -> Result<(), String> {
+    let opts = parse_cli(std::env::args().skip(1))?;
+    if opts.show_help {
+        println!("{USAGE}");
+        return Ok(());
+    }
+
+    if !opts.standalone_only
+        && let Some(bootstrap_exe) = find_cef_bootstrap_exe()
+    {
+        match launch_cef_browser(&bootstrap_exe, &opts)? {
+            Some(0) | None => return Ok(()),
+            Some(code) => return Err(format!("CEF browser exited with status {code}")),
+        }
+    }
+
+    let seconds = opts.seconds;
+    let core_addr = opts.core_addr;
+    let admin_addr = opts.admin_addr;
+    let renderer_choice = opts.renderer_choice;
+    let renderer_label = opts.renderer_label;
 
     let ((core_reachable, core_status), (admin_reachable, admin_raw)) =
         std::thread::scope(|scope| {
@@ -575,7 +700,10 @@ fn main() -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{WindowRendererChoice, parse_loopback, parse_renderer, probe_loopback_health};
+    use super::{
+        WindowRendererChoice, parse_cli, parse_loopback, parse_renderer, probe_loopback_health,
+        verify_cef_bundle,
+    };
     use std::io::{Read, Write};
     use std::net::TcpListener;
 
@@ -620,5 +748,63 @@ mod tests {
         let (dead_ok, dead_status) = probe_loopback_health(dead_addr, "/healthz");
         assert!(!dead_ok);
         assert_eq!(dead_status, "not listening");
+    }
+
+    #[test]
+    fn cli_accepts_standalone_only_and_validates_url() {
+        let parsed = parse_cli(
+            [
+                "--standalone-only",
+                "--renderer",
+                "cpu",
+                "--url",
+                "example.org",
+            ]
+            .into_iter()
+            .map(str::to_owned),
+        )
+        .unwrap();
+        assert!(parsed.standalone_only);
+        assert_eq!(parsed.renderer_flag, "cpu");
+        assert_eq!(parsed.initial_url.as_deref(), Some("https://example.org/"));
+        assert!(
+            parse_cli(
+                ["--url", "file:///C:/secret"]
+                    .into_iter()
+                    .map(str::to_owned)
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn verify_cef_bundle_requires_all_five_regular_artifacts() {
+        let unique = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!(
+            "humanymous-bundle-check-{}-{unique}",
+            std::process::id()
+        ));
+        std::fs::create_dir(&dir).unwrap();
+        assert!(verify_cef_bundle(&dir).is_none());
+        let required = [
+            "humanymous_cef_bootstrap.exe",
+            "humanymous_cef_bootstrap.exe.manifest",
+            "humanymous_cef_bootstrap.dll",
+            "humanymous_cef_desktop.dll",
+            "libcef.dll",
+        ];
+        for name in &required[..4] {
+            std::fs::write(dir.join(name), b"stub").unwrap();
+        }
+        assert!(verify_cef_bundle(&dir).is_none());
+        std::fs::write(dir.join(required[4]), b"stub").unwrap();
+        assert_eq!(
+            verify_cef_bundle(&dir),
+            Some(dir.join("humanymous_cef_bootstrap.exe"))
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -8,6 +8,7 @@ mod history;
 mod host;
 mod local_page;
 mod measured_input;
+mod mode;
 mod native;
 mod navigation;
 #[path = "../../shared/scheme.rs"]
@@ -59,24 +60,23 @@ fn run(sandbox_info: *mut u8) -> Result<(), Box<dyn std::error::Error>> {
         return Err("sandbox bootstrap pointer absent".into());
     }
     let args = cef::args::Args::new();
+    let launch_mode = mode::LaunchMode::from_env()?;
+    let browse_mode = launch_mode.is_browse();
     let bundle = std::env::current_exe()?
         .parent()
         .ok_or("missing bundle")?
         .to_owned();
     // Never reuse an existing directory or read an installed/personal profile.
-    let profile = bundle.join(format!("synthetic-profile-{}", std::process::id()));
+    let pid = std::process::id();
+    let profile = bundle.join(format!("synthetic-profile-{pid}"));
     std::fs::create_dir(&profile)?;
+    let log_file = bundle.join(format!("cef-debug-{pid}.log"));
     let settings = cef::Settings {
         no_sandbox: 0,
         multi_threaded_message_loop: 1,
         root_cache_path: cef::CefString::from(profile.to_string_lossy().as_ref()),
         cache_path: cef::CefString::from(profile.join("cache").to_string_lossy().as_ref()),
-        log_file: cef::CefString::from(
-            bundle
-                .join(format!("cef-debug-{}.log", std::process::id()))
-                .to_string_lossy()
-                .as_ref(),
-        ),
+        log_file: cef::CefString::from(log_file.to_string_lossy().as_ref()),
         ..Default::default()
     };
     let mut app = PilotApp::new();
@@ -89,11 +89,11 @@ fn run(sandbox_info: *mut u8) -> Result<(), Box<dyn std::error::Error>> {
     {
         return Err("sandbox-required CEF initialization failed".into());
     }
-    if let Err(error) = local_page::register() {
+    if let Err(error) = local_page::register(browse_mode) {
         cef::shutdown();
         return Err(error.into());
     }
-    let outcome = host::run();
+    let outcome = host::run(launch_mode);
     // Shutdown only after actual child/parent cleanup. Probe failure is distinct
     // from uncertain cleanup and must still shut down CEF before returning failure.
     match outcome {
@@ -112,6 +112,9 @@ fn run(sandbox_info: *mut u8) -> Result<(), Box<dyn std::error::Error>> {
                 let _ = native::terminate_owned_descendants();
                 return Err(error.into());
             }
+            if browse_mode {
+                cleanup_own_browse_ephemeral(&bundle, &profile, &log_file, pid);
+            }
             if closed.probe_passed == Some(false) {
                 Err("native internal probe incomplete or failed".into())
             } else {
@@ -123,5 +126,31 @@ fn run(sandbox_info: *mut u8) -> Result<(), Box<dyn std::error::Error>> {
             let _ = native::terminate_owned_descendants();
             std::process::exit(78)
         }
+    }
+}
+
+fn cleanup_own_browse_ephemeral(
+    bundle: &std::path::Path,
+    profile: &std::path::Path,
+    log_file: &std::path::Path,
+    pid: u32,
+) {
+    let expected_profile = format!("synthetic-profile-{pid}");
+    if profile.parent() == Some(bundle)
+        && profile
+            .file_name()
+            .is_some_and(|n| n == expected_profile.as_str())
+        && std::fs::symlink_metadata(profile).is_ok_and(|m| !m.file_type().is_symlink())
+    {
+        let _ = std::fs::remove_dir_all(profile);
+    }
+    let canary = bundle.join(format!("sandbox-canary-{pid}.txt"));
+    if std::fs::symlink_metadata(&canary).is_ok_and(|m| m.is_file() && !m.file_type().is_symlink())
+    {
+        let _ = std::fs::remove_file(&canary);
+    }
+    if std::fs::symlink_metadata(log_file).is_ok_and(|m| m.is_file() && !m.file_type().is_symlink())
+    {
+        let _ = std::fs::remove_file(log_file);
     }
 }

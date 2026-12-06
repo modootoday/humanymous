@@ -136,9 +136,10 @@ pub fn pointer_event(
     parent: &NativeScopedParent<'_>,
     event: &winit::event::WindowEvent,
     drag: &mut Option<Drag>,
+    doc_drag_hit: Option<bool>,
 ) -> io::Result<()> {
     use windows::Win32::UI::Input::KeyboardAndMouse::{
-        GetCapture, GetFocus, ReleaseCapture, SetCapture, SetFocus,
+        GetCapture, ReleaseCapture, SetCapture, SetFocus,
     };
     use winit::event::{ButtonSource, ElementState, MouseButton, WindowEvent};
     let hwnd = hwnd(parent)?;
@@ -156,14 +157,11 @@ pub fn pointer_event(
                 // A parent chrome press must transfer OS keyboard focus too.
                 // Meari DOM focus alone leaves the separate CEF child receiving keys.
                 let _ = SetFocus(Some(hwnd));
-                if GetFocus() != hwnd {
-                    return Err(io::Error::other("owned parent keyboard focus rejected"));
-                }
                 let mut client = RECT::default();
                 GetClientRect(hwnd, &mut client).map_err(io::Error::other)?;
                 let dpi = validate_dpi(windows::Win32::UI::HiDpi::GetDpiForWindow(hwnd))?;
                 let maximized = IsZoomed(hwnd).as_bool();
-                let action = classify_pointer_press(
+                let mut action = classify_pointer_press(
                     client.right,
                     client.bottom,
                     dpi,
@@ -171,6 +169,16 @@ pub fn pointer_event(
                     position.x,
                     position.y,
                 );
+                if !maximized
+                    && !matches!(action, PointerAction::Resize(_))
+                    && let Some(hit) = doc_drag_hit
+                {
+                    action = if hit {
+                        PointerAction::TitleDrag
+                    } else {
+                        PointerAction::None
+                    };
+                }
                 if action != PointerAction::None {
                     let edge = match action {
                         PointerAction::Resize(edge) => Some(edge),

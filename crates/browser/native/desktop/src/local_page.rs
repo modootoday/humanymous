@@ -7,15 +7,19 @@ use std::{
 
 const CSP: &str = "default-src 'none'; script-src 'none'; connect-src 'none'; object-src 'none'; frame-src 'none'; img-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'";
 
-pub fn register() -> io::Result<()> {
+pub fn register(browse_mode: bool) -> io::Result<()> {
     if !crate::owner_scheme::registered() {
         return Err(io::Error::other(
             "owner scheme registration was not accepted",
         ));
     }
-    let bytes = humanymous_browser::newtab::markup()
-        .map_err(io::Error::other)?
-        .into_bytes();
+    let markup = if browse_mode {
+        humanymous_browser::newtab::browse_markup()
+    } else {
+        humanymous_browser::newtab::markup()
+    }
+    .map_err(io::Error::other)?;
+    let bytes = markup.into_bytes();
     let mut factory = OwnerFactory::new(Arc::new(bytes));
     if register_scheme_handler_factory(
         Some(&CefString::from("humanymous")),

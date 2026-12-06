@@ -2143,18 +2143,18 @@
     },
     {
       "source": "crates/browser/native/desktop/src/browser_controls.rs",
-      "sha256": "16af27766824748334d44588c345d8433d496d1e7476320fa877623217f7bef6",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Native address/home/reload controls bound to the Meari management document. It tracks modifiers and an IME guard so Enter only submits outside composition and without repeat, and maps tab shortcuts to window-level tab commands. Typed addresses go through internal_urls::classify, and a non-allowlisted address sets a local-only notice instead of navigating. Intent cursors above 4096 fail, and control, committed-route and notice state are reprojected only when changed. An optional --native-internal-probe ticks an internal probe. This is not key delivery, IME candidate, AT speech or CEF load-completion evidence.",
+      "sha256": "74a1450d08b464c542e02bcbea88ec5ac8b43c95ab314bf175fbf3efa07bff74",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Native Meari window controls for CEF child tabs: binds tab-strip, address input, Back/Forward/Reload/Stop/Home, dock toggles, and Inspector sections; interactive browse mode syncs live HTTP/local state and aria-labels without phantom claims.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/child.rs",
-      "sha256": "5d2eee420452facf2ff21b5a726bc8b640b501b56e3a94a052895a297046ec1a",
+      "sha256": "c83e249add9eb7a8e4aee16f7e457afdfeef8eed650948ff6119278ce867e6e6",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Per-tab CEF child state and handlers: creates Alloy child of Meari parent, denies popups/permissions/downloads, routes canary IPC with owned OS token checks, and closes via CloseBarrier. Re-reviewed 2026-12-07: enforces strict ERROR_ACCESS_DENIED classification and breach rejection joined with restricted renderer token observations; unit test passes, live CEF runtime unprovisioned.",
+      "notes": "CEF child browser controller wrapping Browser/Client lifecycle, DisplayHandler (address/title sync), request/download blocking, and per-tab interactive browse state (active target, HTTP status, history pending flag) with pilot mode preserved.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2170,18 +2170,18 @@
     },
     {
       "source": "crates/browser/native/desktop/src/history.rs",
-      "sha256": "25753d9ed23f5a05c6863c9aefb1253c2a6c488d58f3b77bb8743317d8e5e8b4",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Back/forward/stop through CEF's own navigation entries, with no mirrored history. Stop invalidates control epochs, finishes any pending ticket as Stopped and stops the load. Back and forward run as a UI task that visits the entry list, picks a target through humanymous_browser::history::Entries, and begins a navigation only if the committed route, control epoch, anchor ticket and no-pending/no-loading state are unchanged and CEF reports the direction as available. There are no tests in this file.",
+      "sha256": "9d26b5cb8e9fb37d53594938259247fb846a4bf227d1d364665c874e50368a00",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "CEF NavigationEntry visitor translating engine back/forward state into NavigationHistory; interactive browse mode supports general HTTPS/loopback/local history traversal with pending-host authorization and stop/back/forward guards.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/host.rs",
-      "sha256": "9dc1858f85f25b5cd1be11450f789c6ae77af583485bad176760fd6da98d1fc8",
+      "sha256": "ac483039fd33e35b0176e9aa630d008d91bfb0e9df5eb7d03b4cf12b24d63dff",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "The winit/Meari host loop for the CEF qualification window: registers children, drives tab sessions, window-chrome commands, DPI-aware dock geometry with resize readback, timed close, and native-report.json export. Re-reviewed 2026-12-07: integrates privacy-safe GPU fallback/device-loss accounting via renderer_status and guards window_event phase close check with registered state (shared should_close_for_phase helper + unit test) so initial NotReady events do not abort startup.",
+      "notes": "Windows CEF desktop message loop hosting frameless chrome, multi-tab child bounds synchronization across dock/DPI transitions, pilot report gating, and interactive browse mode event dispatch.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2206,32 +2206,40 @@
     },
     {
       "source": "crates/browser/native/desktop/src/internal_probe.rs",
-      "sha256": "5143b3ea4acfb82546955815f1c1499493180e10af5c4a21638b30b953854464",
-      "reviewer": "codex/rust-pages",
-      "notes": "Read complete95line probe timer/ordered ledger: currentticket match,5s observed timeout, abort on missing transaction/browser/revoke, preserve terminal taskreject and collect independent laterroute results. Source sequence is not executed navigation/content/cleanup proof.",
+      "sha256": "b99dea81ad482066067e82c7ab85fa81f5475c39f68657e026f40172ff2d00fa",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Ordered internal-route probe ledger and per-route timer for the CEF pilot harness (12s bound for large chrome://credits payloads) enforcing ticket match and fail-closed rejection on incomplete probes.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/lib.rs",
-      "sha256": "13f9c5110ba4358f66e804e2ad8f3d5dd273477a08f2a0788abae1053eb2e7f4",
+      "sha256": "8002c69622e4f885a84c587b4e6b5ec890ff19b2a91ba5fd30ea7955a65606ec",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Windows-only cdylib root exporting RunBrowserDesktop(sandbox_info): catches panics, validates sandbox pointer, creates synthetic profile, initializes CEF with sandbox enabled, and coordinates shutdown. Re-reviewed 2026-12-07: wires cef::shutdown watchdog and owned-descendant cleanup verification; compiles cleanly, live CEF runtime unprovisioned.",
+      "notes": "Windows-only cdylib root exporting RunBrowserDesktop(sandbox_info): branches on LaunchMode (strict Pilot vs InteractiveBrowse), configures CEF with OS sandbox enabled, registers local pages, and verifies owned descendant cleanup.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/local_page.rs",
-      "sha256": "79f77f0528db58de405c38eed65bdf78ea790439164533c13a12abe0993fa837",
-      "reviewer": "codex/rust-pages",
-      "notes": "Read complete ownerdocument resource: process-local registration gate, exact GET newtab URL, immutable generatedbytes/no filesystemproxy, restrictive CSP/no-store/referrer/nosniff, bounded synchronous copy/cancel/EOF and source tests. Header/source presence not current CEF CSP/network/AT qualification; unsafe copy relies on CEF allocation ABI.",
+      "sha256": "8e0fe50b54378500a7bcd7520f76b6d5ed99c5ee8a45f44a4fbea6eff3c34b72",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Process-local humanymous://newtab/ resource handler parameterized by browse_mode: serves pilot probe HTML in Pilot mode or script-free general-browsing landing page in InteractiveBrowse mode with strict CSP/nosniff/no-store headers.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
+      "source": "crates/browser/native/desktop/src/mode.rs",
+      "sha256": "f9e7134b312983296caf498eb9a23996eb84b3083f83b04c83bc7335ec81b8bd",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "LaunchMode and BrowseConfig parser separating strict CI Pilot invocations (--native-internal-probe / --native-cancel-before-created) from user InteractiveBrowse sessions (--browse), including bounded loopback humanymous demo health probe and unit tests.",
+      "pages": [
+        "docs/reference/native-browser.md"
+      ]
+    },    {
       "source": "crates/browser/native/desktop/src/measured_input.rs",
       "sha256": "1b1e08e9136bda44a727211e82af6afd6db1345468e7b7af057386d27455fbeb",
       "reviewer": "codex/rust-pages",
@@ -2242,18 +2250,18 @@
     },
     {
       "source": "crates/browser/native/desktop/src/native.rs",
-      "sha256": "d289f361102369df076987805943315783f70c28bd47ec58bfbe49461f915cc8",
+      "sha256": "27f93c88adbde3ed1d47d816c50f494675dbd3ed29da5bbf7a804e8663c124a5",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Scoped Win32 helpers for owned windows and processes: DPI-aware parent/dock geometry, GetWindowInfo child bounds parity, decoration removal, metadata-only IME snapshots, and same-image descendant token inspection. Re-reviewed 2026-12-07: extends 100%-200% HiDPI child-bounds origin/size parity checks and owned-descendant cleanup verification; unit tests pass.",
+      "notes": "Scoped Win32 helpers for owned windows and processes: DPI-aware parent/dock geometry, child bounds parity, decoration removal, metadata-only IME snapshots, non-fatal SetFocus readback, and owned descendant cleanup verification.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/navigation.rs",
-      "sha256": "1eee477375fb6545f2361cde57616097764ea7d3d407a7dcb7d8f68871e7aca1",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "CEF adapter over the pure humanymous_browser Navigation authority. It keeps up to 128 receipts with a dropped count, records request, commit, load_end, content and failure outcomes, and invalidates control epochs. A request handler permits only allowlisted internal routes for the pending ticket, re-queues renderer gestures as new host tickets, continues an existing ticket for current-tab opens, and blocks other resources and downloads. A source visitor enforces an 8 MiB budget and checks structural page identity. Tests show that same-route callbacks cannot carry generation identity (an unresolved limitation), single-ticket open continuation, and that error markup is not rendering. Substring identity is not a rendering or OS-sandbox proof.",
+      "sha256": "e568dda1f765a6a10ea2f027c228fc10ae991d492049f00a301d6671669334a7",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "CEF navigation and resource guard handling both strict Pilot internal routes and InteractiveBrowse HTTPS/loopback HTTP/local routes: admits main-frame history restores safely, blocks dangerous schemes and untrusted subframes, and records bounded receipts.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2296,27 +2304,27 @@
     },
     {
       "source": "crates/browser/native/desktop/src/tab_sessions.rs",
-      "sha256": "51abb4d4c0af2248c241c80c69462f6446844f43e2ef5be58095693c91f3fbe7",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "One host owns every CEF tab child through the Meari lifecycle. A shared command queue holds up to 64 commands; per-tab commands are ignored unless the source tab is active. It handles new tabs (registering a child, focusing the address), close/close-by-id with lease release, select, cycle, address focus and navigation commands, which route to navigation::queue or history::queue. Activation hides inactive children before showing the selected one. It acknowledges children whose close completed, projects tab views into the document with timing records, and signals final-tab closure. There are no tests in this file.",
+      "sha256": "93795f8fd5df43e5fdf960c609ffd14e2a35afcc5816dfea7effb4aa9ae133e0",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Per-tab CEF session manager coordinating tab creation, switching, closing, address bar OpenUrl navigation, dock synchronization, and live sanitized tab titles in interactive browse mode.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/tab_windows.rs",
-      "sha256": "d401721d23c546601889774de04e2effc517395d3d55fee073ef85d556b43598",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Win32 helpers for owned CEF tab children: show or hide a child with SetWindowPos and a WS_VISIBLE readback, focus the Meari address host with a GetFocus readback, and post a CEF UI-thread focus task that runs only for a live, active, unclosed tab. It touches only handles from the current owned browser or scoped parent and never reparents or attaches threads. There are no tests in this file.",
+      "sha256": "4aec4c598eb6ee3d14fcd231cf85f78eb18c3fa7bb41ff943c7c57fa87925fc4",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Owned Meari/winit window wrapper creating frameless desktop chrome (with_decorations(false)), applying DPI-scaled child bounds, and forwarding Win32 resize edges and drag strips.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/window_frame.rs",
-      "sha256": "c19147ecdec33dd31f3d39d3e36c0d52de0da2bad73f1d2f6d2cbd3f9d18a30c",
+      "sha256": "661dc60ae0fbe9ea2e3bb281a6a681c527404798717dedc455c5098b49955c0b",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Scoped Win32 chrome frame helpers: own-parent style/readback, minimize/maximize vs lifecycle close, focus-validated drag/capture, and DPI-scaled 8-edge hit testing. Re-reviewed 2026-12-07: updates 100%-200% HiDPI hit-testing and title-drag scaling parity; unit tests pass, source unit tests do not substitute for live OS desktop interaction.",
+      "notes": "Frameless window event handler forwarding blank tab-strip drags (DragWindow), title-strip double-click maximize/restore, 8-edge resize hits, immediate dock-toggle child relayout, and Minimize/Maximize/Close UIA commands.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2331,6 +2339,14 @@
       ]
     },
     {
+      "source": "crates/browser/src/browse_urls.rs",
+      "sha256": "967714ec45aaa45b5fec633160dad81b2982dbb388fc99d7789474a3c3b2ff3a",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Pure URL classification and policy module for UI-43 interactive web browsing: normalizes bare domains to HTTPS, allows HTTPS and loopback HTTP, admits humanymous://newtab/ + 5 chrome diagnostics, and denies file/javascript/data/extension schemes with unit tests.",
+      "pages": [
+        "docs/reference/native-browser.md"
+      ]
+    },    {
       "source": "crates/browser/src/frame_geometry.rs",
       "sha256": "b93347578ecea469c6bb28a37a54eb34cefcd3d4c149fa2fa07e74bd171adc1e",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
@@ -2377,9 +2393,9 @@
     },
     {
       "source": "crates/browser/src/lib.rs",
-      "sha256": "57f5705b241f3e1a470fb2b49f544caeda48a75e38a623b7eec8a76d5d87ce0c",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Module root of the browser crate (forbid unsafe). Pure modules lifecycle, policy, viewport, frame_geometry, internal_urls, navigation, history, input and tabs are always compiled; ui, icons, window_chrome, newtab, ui_navigation, scene_projection and tabs_ui are gated behind native-ui. The crate doc states target engine attachment is not ready; module availability is not native readiness or OS support.",
+      "sha256": "b9b1673fe02b42b3e8a28cf32ebf6a9e405159dc1229a8b910dca5f3f0265778",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Browser crate module root (forbid(unsafe_code)) exporting pure navigation, history, internal_urls, browse_urls, tabs, policy, viewport, and optional native-ui shell modules.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2395,9 +2411,9 @@
     },
     {
       "source": "crates/browser/src/main.rs",
-      "sha256": "8ddcf8aa06a061858e242c346679bd8d99298adbe23eb7e7380c5b490b3b0298",
+      "sha256": "576201b473828de8e56593a1e98ded706e79361da2176e9a1cf30396b6873b50",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Native management-preview entrypoint with forbid(unsafe_code), frameless NativeWindowPreparation (with_decorations(false)), integrated tab-strip drag/double-click maximize/8-edge resize, and Minimize/Maximize/Close UIA command dispatch alongside StandaloneShell.",
+      "notes": "Native humanymous-browser launcher and standalone preview entrypoint: verifies the 5-artifact local CEF bundle to auto-launch humanymous_cef_bootstrap.exe --browse, with safe fallback to standalone shell or --standalone-only.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2413,9 +2429,9 @@
     },
     {
       "source": "crates/browser/src/newtab.rs",
-      "sha256": "8d5807bfeb9fecc30790ef3c602a3f47e776ddfd5df1caf2a180c5732fb800c2",
-      "reviewer": "codex/rust-pages",
-      "notes": "Script-free typed local landing IR, explicit diagnostic actions/form, html5ever serialization and64KiB output limit. No remote assets/history in this template; source assertions do not prove CEF routing or complete runtime privacy.",
+      "sha256": "28acffcc4fe0cc010701d32f821d757751e05891b829113f13376bbc4921fec9",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Script-free typed local landing page IR rendered via html5ever: preserves strict Pilot diagnostic markup() unchanged and provides browse_markup() with general-browsing guidance for InteractiveBrowse mode.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2440,36 +2456,36 @@
     },
     {
       "source": "crates/browser/src/tabs.rs",
-      "sha256": "34d82972ef8c6d725d158ffe6e6b6f25c18d7e451832edf263d975852908bc4a",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Pure tab identity and cleanup accounting for the native browser shell: never-reused tab IDs with at most 8 live-or-closing children and 64 lifetime creations, Open/Closing/Closed phases where closing keeps capacity reserved until the adapter's actual before-close acknowledgement, deterministic neighbour selection and cycling, and a Windows accelerator projection (Ctrl+T/W/Tab/L/R, F5, Alt+Left/Right) that ignores meta and auto-repeat. Tests assert capacity waits for the real ack, IDs are not reused, last-tab close leaves no active tab, IME/Escape keys stay unclaimed, and the lifetime budget cannot recycle old selection authority.",
+      "sha256": "f2b803fa99564c3d3fa04de513df6ddd406e7de08447237a219e635683788f90",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Pure tab-strip state machine (Tab, Tabs, Command including OpenUrl) enforcing bounded tab count, selection invariants, close behavior, and navigation command parsing.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/src/tabs_ui.rs",
-      "sha256": "6a7cfea39f64e8ba6bcf24b185066c2128c30e203cd4a08cb12ba17f693d19ee",
+      "sha256": "e9710651627144bdfe9b69873d7cafa48a1b2e4a55337fe4754f790a7028f107",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Native browser tab-strip UI rendering stable tab slots, per-count responsive CSS, and bounded View projection. Re-reviewed 2026-12-07: aligns standalone and desktop tab projection/command wiring with unified inspector layout; native-ui tests pass.",
+      "notes": "Meari view projection for browser tabs (owned String titles, sanitize_title truncation, >=28 DIP interactive hit targets, active state, and close buttons).",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/src/tabs_ui_resize_tests.rs",
-      "sha256": "54fe564b63ed3bbf1f87592ee92036b7fa2c05a721ed6b9a73a3deecb2dab049",
-      "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
-      "notes": "Meari native-document oracle tests for the tab strip under resize: viewport-only width/DPI changes must not recompile tab source, must invalidate stale stamps, and must preserve an unsubmitted focused address draft and tab-new/caption non-overlap; responsive close-button visibility must match AX click availability, real model changes must invalidate captured source work, failed projections must not bump the commit count, and a focused narrow close stays visible until focus moves. Re-reviewed 2026-11-18: prepared replacements now come from scene_projection::replacement_source, the same source a real commit uses, instead of a bare source clone. Header states these are not OS display or latency measurements.",
+      "sha256": "7c3344c83958add7d85e0662981b7b381c7b0fe98b9e847ce312a481e95dd4db",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Unit tests covering dynamic tab title sanitization, tab creation/switching/closing targets, and frameless resize/DPI boundary behavior.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/src/ui.rs",
-      "sha256": "30d37c34a89072708952f7371cfb28f782781740770090dc095b304b2c06488c",
+      "sha256": "0b897d3d903ba8b713a2a51f105987b97cb5f80d707745add4fa0062f6f63a07",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Builds the Meari-typed native management shell (integrated frameless tab-strip window controls, toolbar, unified #inspector-panel/#inspector-tabs, flex .shell-body, wrapped .status-detail, and borderless focus-visible/shell frame border). Keeps CEF nav controls honestly disabled in standalone preview.",
+      "notes": "Meari UI component tree supporting both StandaloneShell preview and CEF SANDBOXED interactive shell, unified Inspector dock (Off/Right/Bottom) preserving Engine/Page exposure/Server sub-tabs, and stable Inspector paragraph IDs.",
       "pages": [
         "docs/reference/native-browser.md",
         "docs/help/challenge-accessibility.md"
@@ -2477,9 +2493,9 @@
     },
     {
       "source": "crates/browser/src/ui_navigation.rs",
-      "sha256": "822c981b8ddede1efb1605d1272c9bae29a11c717d1e5f8f1a5080c0649fa9e5",
+      "sha256": "55900a05aca700d1c33f68ff5da6571bc3f5403abd44dc57eb49c7cd1d651ec4",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Projects native chrome activations into typed intents from bounded bridge paths and wires StandaloneShell for standalone tab creation/switch/close, Home, and address submit while keeping unsupported navigation controls disabled with rationale. Re-reviewed 2026-12-07: regression tests cover standalone tabs and address submit alongside disabled history controls; synthetic AccessKit tests are not live OS AT proof.",
+      "notes": "Shell UI state synchronization (StandaloneShell, committed_url, InspectorSnapshot, update_inspector) updating address bar, status badge, navigation buttons, and Inspector text/aria-labels while preserving unified dock state; includes unit tests.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
