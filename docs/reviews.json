@@ -3,7 +3,7 @@
   "reviews": [
     {
       "source": "Cargo.lock",
-      "sha256": "db8e7fcbe9e1191167a3add959a201dfc2088d4a6af3ae7533696eb17eea2bb4",
+      "sha256": "d7ec55eb574ee7c34c686d2ee0bc7ca92802c92cfa7383b4ca245f0b75fe22aa",
       "reviewer": "gemini agent review 2026-12-04 (Antigravity session; owner sample pending)",
       "notes": "Cargo-generated lockfile (format version 4) pinning 664 packages, including the consolidated workspace members humanymous-core, humanymous-runtime, humanymous-platform, the adapter, browser, CEF and CLI crates and their third-party dependencies. Re-reviewed 2026-11-18: the only change since the prior review adds the already-locked rustix 1.1.6 to the dependency list of humanymous-runtime-pilot (test/lab/runtime, a Unix-only target dependency for clearing close-on-exec on inherited witness pipes); the package count is unchanged and `cargo metadata --locked` resolves. It fixes resolution for --locked builds only; it is not install, OS-support or artifact qualification evidence. Re-reviewed 2026-11-18 (IP reputation feed): adds the already-locked ureq 3.5.1 to humanymous-cli's dependency list as an optional dependency of the ip-intel feature; no new package. Merge 2026-11-18 (codex/rust 4998af75 into claude/ip-reputation-feed): the merged lockfile carries both changes (ureq in humanymous-cli and rustix 1.1.6 in humanymous-runtime-pilot) and no other package change; cargo metadata --locked resolves. Re-reviewed 2026-11-18 for the PR #80 merge of codex/rust: on top of that, humanymous-attacker additionally depends on the already-locked base64 0.22.1, hex, hmac 0.12.1, sha2 0.10.9 and humanymous-runtime; no package added or version changed. Merge 2026-11-18 (codex/rust 4308ff47 into claude/ip-reputation-feed): the merged lockfile carries the ureq, rustix and humanymous-attacker dependency-list changes and no other package change. Re-reviewed 2026-11-18 for the merge of codex/rust into claude/b02-acme-issuer: the lockfile is the union of both sides and now pins 689 packages; the 25 packages beyond codex/rust are the B02 acme feature's optional instant-acme =0.8.5 (ring, hyper-rustls) and x509-parser =0.18.1 dependency trees of humanymous-runtime. cargo metadata --locked resolves and the --locked runtime builds and tests passed on this merge. Merge 2026-11-18 (codex/rust 4308ff47 into claude/b02-acme-issuer): the merged lockfile carries both branches' dependency-list changes and no other package change. Merge 2026-11-19 (PR #131 claude/b02-binary-wiring 8798db87, with stacked PR #68 and PR #69, into the merge train claude/fm11-train-2, which carries PR #74, PR #135, PR #140, PR #141, PR #143, PR #144 and PR #146 on codex/rust 6dc75989): git merged the lock file without conflict; the merged lock is the train's package set plus the B02 ACME, X.509 and their transitive packages, and cargo --locked accepts it for the runtime with all features and with acme,dev-self-signed; nothing else changed. Re-reviewed 2026-11-19 (claude/lab-tls-h2-gate, product-e2e TLS profile): humanymous-runtime-pilot (test/lab/runtime) additionally depends on the already-locked rcgen 0.14.10 and rustls 0.23.46, with the same pinned versions and features as humanymous-runtime, for the per-run lab CA minted inside the TLS Gate container and the driver's TLS client; no package added or version changed, and cargo --locked builds and tests the pilot. Re-reviewed 2026-11-25 (Dependabot #53 and #54, RustCrypto 0.11 port): the workspace moves to sha2 0.11.1 and hmac 0.13.0 with their RustCrypto 0.11 dependencies (digest 0.11, hybrid-array); hmac 0.12.1 is removed, and sha2 0.10.9 with digest 0.10.7 stays only as a dependency of the pinned meari crates. hex 0.4.3, already locked, joins the members that hash without it. cargo --locked builds the workspace. Re-reviewed 2026-11-25 (issue #190): the cef-rs git pin moves from 224a785 to bacdb41c17f30f4eca4a6f747586fbf7f280ab90, so exactly three packages change source and version: cef and cef-dll-sys 156.3.0+156.0.15 to 156.5.0+156.0.28, and download-cef 3.0.0 to 3.0.1, whose upstream fix 2c769e9 accepts a CEF builds index above the old 10 MiB JSON limit. No other package changed. Re-reviewed 2026-12-03: bumps cookie 0.18.2 to 0.18.3 (RUSTSEC-2026-0594) and url 2.5.7 to 2.5.9 with form_urlencoded 1.2.2 to 1.2.3 (RUSTSEC-2026-0592); cargo --locked resolves and tests pass. Re-reviewed 2026-12-04 (Dependabot #207 napi 3.16.2, #208 magnus 0.9.4, #209 keyring-core 1.1.0): dependency patch/minor bumps only; cargo --locked resolves and tests pass.",
       "pages": [
@@ -2053,7 +2053,7 @@
     },
     {
       "source": "crates/browser/Cargo.toml",
-      "sha256": "c58e5ce5370842ddd6adeae3b615b31551e9a1939f77ba97540ca2f6bf1d5cf7",
+      "sha256": "42825c0e7db30d8c9ef3461aca6a55a95bc03f5bd8705610c4539b94ccdc0d06",
       "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session, url 2.5.9 pin bump for RUSTSEC-2026-0592; independent agent review pending)",
       "notes": "Read complete file: browser default feature emptiness/native-ui binary gate or separate Windows pinned sandbox bootstrap composition; documented source/ABI/private sibling DLL and limited security-switch fixture boundaries. Manifest or pure/refusal fixture source does not qualify current native process, artifact authentication or OS sandbox. 2026-12-03: pinned url bumped from 2.5.7 to 2.5.9 for RUSTSEC-2026-0592.",
       "pages": [
@@ -2125,7 +2125,7 @@
     },
     {
       "source": "crates/browser/native/desktop/Cargo.toml",
-      "sha256": "a0ac37a4c013c7bee02f5896ef49dfe815f09077fbccbf3e60f48999eda94fa4",
+      "sha256": "076b466f0c9446d05f8405833aaad1226e401e2f4647cb705ffeb4c5dac87d91",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Manifest for humanymous-cef-desktop (Rust 1.99.1, edition 2024, publish=false, cdylib+rlib, unsafe_code denied by default). On Windows only, it depends on humanymous-browser with native-ui, cef-rs pinned by git revision with the sandbox feature, meari-native window support, winit 0.31 beta, windows 0.62.2 Win32 features, and serde. Meari itself is an unconditional git dependency. An empty native-pilot-tests feature gates the process tests, and humanymous-platform testing is a Windows dev-dependency. Composition only; it is not native execution or sandbox qualification. Re-reviewed 2026-11-25 (issue #190): the cef git rev is now bacdb41c17f30f4eca4a6f747586fbf7f280ab90 (156.5.0+156.0.28) with the same default-features=false and sandbox feature; nothing else changed. The new bindings are not yet compiled on Windows here; the windows-x64 CEF job qualifies them.",
       "pages": [
@@ -2386,7 +2386,7 @@
     },
     {
       "source": "crates/browser/src/main.rs",
-      "sha256": "a15a9d700a1df74845bc0321de1f37b5434259f3f81ef3f30b7dd1f28ea8c926",
+      "sha256": "2fd7a6162130653c37e31ee5a1794e82df65aa88ba22bf737cfa4e01ab939975",
       "reviewer": "codex/rust-pages",
       "notes": "Management-preview entrypoint, optional1..600 second lifetime, synthetic CEF NOT READY window title; does not launch a target browser.",
       "pages": [
@@ -2458,7 +2458,7 @@
     },
     {
       "source": "crates/browser/src/ui.rs",
-      "sha256": "f52b04c30455f0ed389e21d220f6d035a7257ed21d0064dbc2a881ef03af32ed",
+      "sha256": "da5b58c95cd31c136c4f106c4389d539fd4af49a9419134509af016c190ad220",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Builds the Meari-typed native management shell for the research browser: tab strip, toolbar (back, forward, home, reload, stop, address input, go, status badge), dock controls and right/bottom research inspector tabs whose text states that observers, page-exposure experiments and server evidence are not connected. It also supplies CSS whose metrics share Rust viewport constants. Page pixels are owned by the CEF child and not simulated. Tests drive the real document through AccessKit actions and key/IME events: dock state changes, roving tab focus, address edits and Korean IME commit produce no navigation, file or callback side effects. They are not real AT or OS input.",
       "pages": [

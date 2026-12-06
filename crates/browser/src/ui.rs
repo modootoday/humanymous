@@ -92,6 +92,8 @@ pub struct DemoPreview {
     pub core_status: String,
     /// Bounded single-line status summary from AdminPlane health check.
     pub admin_status: String,
+    /// Human-readable active window renderer policy (e.g. `GPU-preferred (Auto)`).
+    pub renderer_label: String,
 }
 
 impl Default for DemoPreview {
@@ -103,6 +105,7 @@ impl Default for DemoPreview {
             admin_reachable: false,
             core_status: "Not probed (offline standalone preview)".into(),
             admin_status: "Not probed (offline standalone preview)".into(),
+            renderer_label: "CPU (VelloCpu)".into(),
         }
     }
 }
@@ -288,6 +291,17 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                     .to_owned(),
             ),
         };
+        let (renderer_badge_cls, renderer_badge_txt, renderer_detail) = match preview {
+            Some(p) if p.renderer_label.contains("GPU") => {
+                ("pill pill-ok", "GPU AUTO", p.renderer_label.clone())
+            }
+            Some(p) => ("pill pill-off", "CPU", p.renderer_label.clone()),
+            None => (
+                "pill pill-off",
+                "CPU",
+                "CPU (VelloCpu standalone default)".to_owned(),
+            ),
+        };
         vec![element(
             "div",
             &[("className", "preview-panel")],
@@ -346,6 +360,27 @@ fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Compo
                                 "span",
                                 &[("className", "status-detail")],
                                 vec![text(&admin_detail)],
+                            ),
+                        ],
+                    ),
+                    element(
+                        "div",
+                        &[("className", "status-row")],
+                        vec![
+                            element(
+                                "span",
+                                &[("className", "status-name")],
+                                vec![text("Renderer")],
+                            ),
+                            element(
+                                "span",
+                                &[("className", renderer_badge_cls)],
+                                vec![text(renderer_badge_txt)],
+                            ),
+                            element(
+                                "span",
+                                &[("className", "status-detail")],
+                                vec![text(&renderer_detail)],
                             ),
                         ],
                     ),
