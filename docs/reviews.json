@@ -2386,7 +2386,7 @@
     },
     {
       "source": "crates/browser/src/main.rs",
-      "sha256": "143c1ed1c74498cfa24a4b18bd58ce9d88509ae5cf790628a0b02e3ebb2106e8",
+      "sha256": "a15a9d700a1df74845bc0321de1f37b5434259f3f81ef3f30b7dd1f28ea8c926",
       "reviewer": "codex/rust-pages",
       "notes": "Management-preview entrypoint, optional1..600 second lifetime, synthetic CEF NOT READY window title; does not launch a target browser.",
       "pages": [
@@ -2458,7 +2458,7 @@
     },
     {
       "source": "crates/browser/src/ui.rs",
-      "sha256": "88c71a27771e83f12c045a665c28d33fa87df98926974c4a1b65ef5073204521",
+      "sha256": "f52b04c30455f0ed389e21d220f6d035a7257ed21d0064dbc2a881ef03af32ed",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Builds the Meari-typed native management shell for the research browser: tab strip, toolbar (back, forward, home, reload, stop, address input, go, status badge), dock controls and right/bottom research inspector tabs whose text states that observers, page-exposure experiments and server evidence are not connected. It also supplies CSS whose metrics share Rust viewport constants. Page pixels are owned by the CEF child and not simulated. Tests drive the real document through AccessKit actions and key/IME events: dock state changes, roving tab focus, address edits and Korean IME commit produce no navigation, file or callback side effects. They are not real AT or OS input.",
       "pages": [
@@ -2486,7 +2486,7 @@
     },
     {
       "source": "crates/browser/src/window_chrome.rs",
-      "sha256": "69b8c584ca8a730d927626595b3523724eb6d6bdad5ed10ba65e759c4ee3dd1c",
+      "sha256": "1b7069aafa423de7f7edc0f3de09f0aa63fbc81df6f06a367c35ace8dd892369",
       "reviewer": "codex/rust-pages",
       "notes": "Named labelled local controls, disabled preview state, app-owned resize regions, bounded16-event command projection; synthetic AccessKit and Enter tests do not qualify native window cleanup or OS accessibility.",
       "pages": [

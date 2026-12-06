@@ -77,8 +77,39 @@ pub(crate) fn navigation_button(
 }
 
 /// Browser-first native shell. Actual page pixels are owned by the CEF child.
+/// Loopback-only preview snapshot of a locally running `humanymous demo` server.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DemoPreview {
+    /// Loopback Core URL (e.g. `http://127.0.0.1:8080`).
+    pub core_url: String,
+    /// Loopback AdminPlane URL (e.g. `http://127.0.0.1:8445`).
+    pub admin_url: String,
+    /// Whether the loopback Core health endpoint answered cleanly.
+    pub core_reachable: bool,
+    /// Whether the loopback AdminPlane health endpoint answered cleanly.
+    pub admin_reachable: bool,
+    /// Bounded single-line status summary from Core health check.
+    pub core_status: String,
+    /// Bounded single-line status summary from AdminPlane health check.
+    pub admin_status: String,
+}
+
+impl Default for DemoPreview {
+    fn default() -> Self {
+        Self {
+            core_url: "http://127.0.0.1:8080".into(),
+            admin_url: "http://127.0.0.1:8445".into(),
+            core_reachable: false,
+            admin_reachable: false,
+            core_status: "Not probed (offline standalone preview)".into(),
+            admin_status: "Not probed (offline standalone preview)".into(),
+        }
+    }
+}
+
+/// Browser-first native shell. Actual page pixels are owned by the CEF child.
 pub fn component() -> Component {
-    component_with_window_controls(false)
+    component_with_options(false, None)
 }
 
 pub(crate) fn native_states() -> Vec<meari::domain::state_program::StateBinding> {
@@ -92,7 +123,31 @@ pub(crate) fn native_states() -> Vec<meari::domain::state_program::StateBinding>
 
 /// Native pilot variant with owned window commands enabled.
 pub fn component_with_window_controls(enabled: bool) -> Component {
-    fn inspector(prefix: &str, dock: &str) -> Node {
+    component_with_options(enabled, None)
+}
+
+/// Standalone preview variant enriched with observed loopback `humanymous demo` status.
+pub fn component_with_preview(preview: &DemoPreview) -> Component {
+    component_with_options(false, Some(preview))
+}
+
+fn component_with_options(enabled: bool, preview: Option<&DemoPreview>) -> Component {
+    let demo_live = preview.is_some_and(|p| p.core_reachable || p.admin_reachable);
+    let server_summary = match preview {
+        Some(p) if p.core_reachable || p.admin_reachable => format!(
+            "Loopback demo connected · Core ({}): {} · AdminPlane ({}): {}",
+            p.core_url, p.core_status, p.admin_url, p.admin_status
+        ),
+        Some(p) => format!(
+            "No local demo listener detected at {} or {}. Run `humanymous demo --print-dev-tokens` to connect.",
+            p.core_url, p.admin_url
+        ),
+        None => {
+            "Not integrated. No verified server verdict, receipt or origin effect is available."
+                .to_owned()
+        }
+    };
+    let inspector = |prefix: &str, dock: &str| -> Node {
         let tabs = [
             (
                 "diagnostics",
@@ -109,8 +164,8 @@ pub fn component_with_window_controls(enabled: bool) -> Component {
             (
                 "audit",
                 "Server",
-                "Optional server evidence",
-                "Not integrated. No verified server verdict, receipt or origin effect is available.",
+                "Loopback demo & server evidence",
+                server_summary.as_str(),
             ),
         ];
         let triggers = tabs
@@ -164,12 +219,166 @@ pub fn component_with_window_controls(enabled: bool) -> Component {
                 element(
                     "p",
                     &[("className", "muted")],
-                    vec![text("Local fixture · bounded native pilot")],
+                    vec![text(if demo_live {
+                        "Loopback humanymous demo telemetry · bounded native shell"
+                    } else {
+                        "Local fixture · bounded native pilot"
+                    })],
                 ),
-                element("Tabs", &[("defaultValue", "diagnostics")], children),
+                element(
+                    "Tabs",
+                    &[(
+                        "defaultValue",
+                        if demo_live { "audit" } else { "diagnostics" },
+                    )],
+                    children,
+                ),
             ],
         )
-    }
+    };
+    let (badge_class, badge_text) = if enabled {
+        ("mode-badge local", "LOCAL ONLY")
+    } else if demo_live {
+        ("mode-badge live", "DEMO CONNECTED")
+    } else {
+        ("mode-badge preview", "PREVIEW")
+    };
+    let address_default = if enabled {
+        crate::internal_urls::NEW_TAB_URL.to_owned()
+    } else if let Some(p) = preview.filter(|p| p.core_reachable) {
+        format!("{}/demo", p.core_url)
+    } else {
+        "about:blank".to_owned()
+    };
+    let standalone_content = if enabled {
+        vec![]
+    } else {
+        let (core_badge_cls, core_badge_txt, core_detail) = match preview {
+            Some(p) if p.core_reachable => (
+                "pill pill-ok",
+                "CONNECTED",
+                format!("{}/demo · {}", p.core_url, p.core_status),
+            ),
+            Some(p) => (
+                "pill pill-off",
+                "OFFLINE",
+                format!("{} · {}", p.core_url, p.core_status),
+            ),
+            None => (
+                "pill pill-off",
+                "STANDALONE",
+                "Native CEF surface is not attached in the standalone controls preview.".to_owned(),
+            ),
+        };
+        let (admin_badge_cls, admin_badge_txt, admin_detail) = match preview {
+            Some(p) if p.admin_reachable => (
+                "pill pill-ok",
+                "CONNECTED",
+                format!("{}/_humanymous/admin/console · {}", p.admin_url, p.admin_status),
+            ),
+            Some(p) => (
+                "pill pill-off",
+                "OFFLINE",
+                format!("{} · {}", p.admin_url, p.admin_status),
+            ),
+            None => (
+                "pill pill-off",
+                "NOT PROBED",
+                "Launch with `humanymous demo --print-dev-tokens` to inspect live loopback services."
+                    .to_owned(),
+            ),
+        };
+        vec![element(
+            "div",
+            &[("className", "preview-panel")],
+            vec![element(
+                "div",
+                &[("className", "preview-card")],
+                vec![
+                    element(
+                        "h1",
+                        &[("className", "preview-heading")],
+                        vec![text("humanymous research browser (Meari native shell)")],
+                    ),
+                    element(
+                        "p",
+                        &[("className", "preview-sub")],
+                        vec![text(
+                            "Native CEF surface is not attached in standalone mode. Use the inspector dock (Right / Bottom) or connect a local loopback demo server.",
+                        )],
+                    ),
+                    element(
+                        "div",
+                        &[("className", "status-row")],
+                        vec![
+                            element(
+                                "span",
+                                &[("className", "status-name")],
+                                vec![text("Demo Core")],
+                            ),
+                            element(
+                                "span",
+                                &[("className", core_badge_cls)],
+                                vec![text(core_badge_txt)],
+                            ),
+                            element(
+                                "span",
+                                &[("className", "status-detail")],
+                                vec![text(&core_detail)],
+                            ),
+                        ],
+                    ),
+                    element(
+                        "div",
+                        &[("className", "status-row")],
+                        vec![
+                            element(
+                                "span",
+                                &[("className", "status-name")],
+                                vec![text("Admin Console")],
+                            ),
+                            element(
+                                "span",
+                                &[("className", admin_badge_cls)],
+                                vec![text(admin_badge_txt)],
+                            ),
+                            element(
+                                "span",
+                                &[("className", "status-detail")],
+                                vec![text(&admin_detail)],
+                            ),
+                        ],
+                    ),
+                    element(
+                        "div",
+                        &[("className", "cmd-box")],
+                        vec![
+                            element(
+                                "div",
+                                &[("className", "cmd-title")],
+                                vec![text("Unified CLI commands")],
+                            ),
+                            element(
+                                "p",
+                                &[("className", "cmd-line")],
+                                vec![text("humanymous demo --print-dev-tokens")],
+                            ),
+                            element(
+                                "p",
+                                &[("className", "cmd-line")],
+                                vec![text("humanymous check --input site-observation.json")],
+                            ),
+                            element(
+                                "p",
+                                &[("className", "cmd-line")],
+                                vec![text("humanymous init --framework electron --dry-run")],
+                            ),
+                        ],
+                    ),
+                ],
+            )],
+        )]
+    };
     Component {
         hook_order: vec![],
         states: native_states(),
@@ -181,7 +390,7 @@ pub fn component_with_window_controls(enabled: bool) -> Component {
             &[
                 ("id", "browser-shell"),
                 ("className", "browser-shell"),
-                ("defaultValue", "hidden"),
+                ("defaultValue", if demo_live { "right" } else { "hidden" }),
             ],
             vec![
                 element(
@@ -243,14 +452,7 @@ pub fn component_with_window_controls(enabled: bool) -> Component {
                             "Input",
                             &[
                                 ("id", "address"),
-                                (
-                                    "defaultValue",
-                                    if enabled {
-                                        crate::internal_urls::NEW_TAB_URL
-                                    } else {
-                                        "about:blank"
-                                    },
-                                ),
+                                ("defaultValue", &address_default),
                                 (
                                     "aria-label",
                                     if enabled {
@@ -274,9 +476,14 @@ pub fn component_with_window_controls(enabled: bool) -> Component {
                             &[
                                 ("role", "status"),
                                 ("id", "navigation-status"),
-                                ("className", "mode-badge"),
+                                ("className", badge_class),
                             ],
-                            vec![text(if enabled { "LOCAL ONLY" } else { "NOT READY" })],
+                            vec![text(badge_text)],
+                        ),
+                        element(
+                            "span",
+                            &[("className", "dock-label")],
+                            vec![text("Inspector")],
                         ),
                         element(
                             "TabsList",
@@ -292,7 +499,7 @@ pub fn component_with_window_controls(enabled: bool) -> Component {
                                         ("value", "hidden"),
                                         ("aria-label", "Hide analysis panel"),
                                     ],
-                                    vec![text("Page")],
+                                    vec![text("Off")],
                                 ),
                                 element(
                                     "TabsTrigger",
@@ -322,17 +529,7 @@ pub fn component_with_window_controls(enabled: bool) -> Component {
                         ("className", "content-reservation"),
                         ("aria-label", "Native Chromium content surface"),
                     ],
-                    if enabled {
-                        vec![]
-                    } else {
-                        vec![element(
-                            "p",
-                            &[("className", "muted"), ("style", "padding:20px")],
-                            vec![text(
-                                "Native CEF surface is not attached in the standalone controls preview.",
-                            )],
-                        )]
-                    },
+                    standalone_content,
                 ),
                 inspector("", "right"),
                 inspector("bottom-", "bottom"),
@@ -383,17 +580,25 @@ body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:1
 .window-button:hover{background:#344259} #window-close:hover{background:#b6293b}
 .nav-button{display:flex;align-items:center;justify-content:center} svg{pointer-events:none;flex-shrink:0}
 .toolbar{height:__BAR__px;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#202b3d;border-bottom:1px solid #344259}
-.nav-button{width:30px;height:30px;padding:0;border:0;border-radius:5px;background:transparent;color:#8592a8;font-size:18px}
+.nav-button{width:30px;height:30px;padding:0;border:0;border-radius:5px;background:transparent;color:#d8e7fb;font-size:18px}
+.nav-button:not(:disabled):hover{background:#344259;color:#ffffff}
+.nav-button:disabled{color:#4d5c73;opacity:0.42}
 .nav-button.reload{width:30px}
 .nav-button.tab-close{position:absolute;right:4px;top:2px;width:28px;height:28px;border-radius:14px;color:#c6d0df}
 .tab-close svg{width:14px;height:14px}
-.tab-close:hover,#tab-new:hover{background:#3a485e;color:#ffffff}
+.tab-close:not(:disabled):hover,#tab-new:not(:disabled):hover{background:#3a485e;color:#ffffff}
 #tab-new{flex-shrink:0;border-radius:15px;color:#d9e2ef}
 .page-tab:focus-visible,.tab-close:focus-visible,#tab-new:focus-visible{outline:2px solid #9bbcff;outline-offset:-2px}
 .address{flex:1;min-width:120px;height:34px;padding:5px 12px;border:1px solid #43536e;border-radius:18px;background:#101925;color:#edf3ff}
-.mode-badge{max-width:210px;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#9fbbc7;white-space:nowrap;padding:0 6px}
-.dock-controls{display:flex;gap:2px;height:32px;padding:2px;background:#101925;border-radius:6px}
-.dock-controls button{height:28px;padding:3px 8px;border:0;border-radius:4px;background:#202f45;color:#d8e7fb;font-size:12px}
+.mode-badge{flex-shrink:0;font-size:10px;font-weight:600;letter-spacing:0.04em;white-space:nowrap;padding:3px 9px;border-radius:10px;border:1px solid #415572;background:#1c293c;color:#9fbbc7}
+.mode-badge.live{background:#123834;border-color:#2c7a70;color:#6cddca}
+.mode-badge.preview{background:#2d2516;border-color:#685226;color:#f0c674}
+.mode-badge.local{background:#172b47;border-color:#345b8f;color:#90c5ff}
+.dock-label{flex-shrink:0;font-size:11px;color:#93a5be;margin-left:4px;white-space:nowrap}
+.dock-controls{flex-shrink:0;display:flex;gap:2px;height:32px;padding:2px;background:#101925;border-radius:6px;border:1px solid #2b3a50}
+.dock-controls button{height:26px;padding:2px 9px;border:0;border-radius:4px;background:transparent;color:#9fb2cb;font-size:12px}
+.dock-controls button:hover{background:#1e2c42;color:#e8edf7}
+.dock-controls button[aria-selected="true"]{background:#2c5282;color:#ffffff;font-weight:600}
 .resize-hit{position:absolute;z-index:20}
 .resize-n{top:0;left:__EDGE__px;right:__EDGE__px;height:__EDGE__px;cursor:ns-resize}
 .resize-s{bottom:0;left:__EDGE__px;right:__EDGE__px;height:__EDGE__px;cursor:ns-resize}
@@ -404,14 +609,28 @@ body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:1
 .resize-sw{left:0;bottom:0;width:__EDGE__px;height:__EDGE__px;cursor:nesw-resize}
 .resize-se{right:0;bottom:0;width:__EDGE__px;height:__EDGE__px;cursor:nwse-resize}
 button:not(:disabled){cursor:pointer} button:disabled{cursor:not-allowed} input{cursor:text}
-.content-reservation{position:absolute;left:0;right:0;top:__TOP__px;bottom:0;background:#202b3d;padding:0}
+.content-reservation{position:absolute;left:0;right:0;top:__TOP__px;bottom:0;background:#16202e;padding:0;overflow:auto}
+.preview-panel{padding:28px;max-width:740px}
+.preview-card{background:#1b2638;border:1px solid #2f4059;border-radius:12px;padding:22px 24px}
+.preview-heading{margin:0 0 8px 0;font-size:18px;font-weight:600;color:#edf3ff}
+.preview-sub{margin:0 0 18px 0;font-size:13px;line-height:1.5;color:#9cb0ca}
+.status-row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;border-radius:8px;background:#121b28;border:1px solid #26354c}
+.status-name{width:110px;font-size:12px;font-weight:600;color:#d6e3f5;flex-shrink:0}
+.status-detail{font-size:12px;color:#93a6c0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:9px;letter-spacing:0.04em;flex-shrink:0}
+.pill-ok{background:#123834;color:#6cddca;border:1px solid #2c7a70}
+.pill-off{background:#253042;color:#9aaec7;border:1px solid #3c4d66}
+.cmd-box{margin-top:16px;padding:14px 16px;border-radius:8px;background:#0e1520;border:1px solid #243347}
+.cmd-title{font-size:11px;font-weight:600;color:#6cddca;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
+.cmd-line{margin:4px 0;font-family:monospace;font-size:12px;color:#dce7f7}
 .inspector{position:absolute;background:#131d2c;border:1px solid #344259;padding:16px;overflow:auto;z-index:2}
 .inspector-right{top:__TOP__px;right:__EDGE__px;bottom:__EDGE__px;width:32vw;max-width:__RIGHT__px}
 .inspector-bottom{left:__EDGE__px;right:__EDGE__px;bottom:__EDGE__px;height:40vh;max-height:__BOTTOM__px}
 .inspector-title{font-size:15px;font-weight:600;color:#e9f3ff}
 .inspector h2{font-size:14px;margin-top:20px}.inspector p{line-height:1.5;font-size:13px}
 .muted{color:#92a4bc;font-size:12px}.analysis-tabs{display:flex;gap:3px;margin-top:14px}
-.analysis-tabs button{padding:7px 8px;background:#24354e;color:#e7f0ff;border:0;border-radius:4px;font-size:12px}
+.analysis-tabs button{padding:7px 10px;background:#1d2b40;color:#b8c8df;border:0;border-radius:4px;font-size:12px}
+.analysis-tabs button[aria-selected="true"]{background:#2c5282;color:#ffffff;font-weight:600}
 "#.replace("__TABS__", &TAB_STRIP_DIP.to_string())
             .replace("__BAR__", &TOOLBAR_DIP.to_string())
             .replace("__TOP__", &CHROME_TOP_DIP.to_string())
@@ -425,6 +644,23 @@ button:not(:disabled){cursor:pointer} button:disabled{cursor:not-allowed} input{
 pub fn document(width: u32, height: u32) -> Result<InteractiveDocument, String> {
     InteractiveDocument::new(
         component(),
+        management_styles(),
+        Viewport {
+            width,
+            height,
+            dark: true,
+        },
+    )
+}
+
+/// Build the standalone preview document with observed loopback `humanymous demo` status.
+pub fn document_with_preview(
+    width: u32,
+    height: u32,
+    preview: &DemoPreview,
+) -> Result<InteractiveDocument, String> {
+    InteractiveDocument::new(
+        component_with_preview(preview),
         management_styles(),
         Viewport {
             width,
@@ -592,5 +828,64 @@ mod tests {
                 .any(|value| value.contains("한글"))
         );
         assert!(doc.activation_requests.is_empty());
+    }
+
+    #[test]
+    fn standalone_preview_hides_duplicate_window_controls() {
+        fn has_hidden_window_controls(node: &Node) -> Option<bool> {
+            if let NodeKind::Element {
+                attributes,
+                children,
+                ..
+            } = &node.kind
+            {
+                if attributes.iter().any(|a| {
+                    a.name == "className" && a.value == Value::String("window-controls".into())
+                }) {
+                    return Some(
+                        attributes
+                            .iter()
+                            .any(|a| a.name == "hidden" && a.value == Value::Bool(true)),
+                    );
+                }
+                for child in children {
+                    if let Some(found) = has_hidden_window_controls(child) {
+                        return Some(found);
+                    }
+                }
+            }
+            None
+        }
+        assert_eq!(has_hidden_window_controls(&component().root), Some(true));
+        assert_eq!(
+            has_hidden_window_controls(&component_with_window_controls(true).root),
+            Some(false)
+        );
+    }
+
+    #[test]
+    fn demo_preview_opens_right_inspector_when_connected() {
+        let preview = DemoPreview {
+            core_reachable: true,
+            admin_reachable: true,
+            core_status: "HTTP/1.1 200 OK".into(),
+            admin_status: "HTTP/1.1 200 OK".into(),
+            ..DemoPreview::default()
+        };
+        let doc = document_with_preview(1100, 720, &preview).unwrap();
+        assert_eq!(inspector_dock(&doc), crate::viewport::InspectorDock::Right);
+        let status = doc
+            .renderer
+            .document
+            .get_element_by_id("navigation-status")
+            .unwrap();
+        assert_eq!(
+            doc.renderer
+                .document
+                .get_node(status)
+                .unwrap()
+                .text_content(),
+            "DEMO CONNECTED"
+        );
     }
 }
