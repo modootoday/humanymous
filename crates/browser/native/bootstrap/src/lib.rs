@@ -26,7 +26,8 @@ fn run(sandbox_info: *mut u8) -> i32 {
     if sandbox_info.is_null() {
         return 78;
     }
-    if std::env::args().any(|arg| forbidden_switch(&arg)) {
+    let raw_args: Vec<String> = std::env::args().collect();
+    if has_forbidden_args(&raw_args) {
         return 78;
     }
     let _ = cef::api_hash(cef::sys::CEF_API_VERSION_LAST, 0);
@@ -53,6 +54,15 @@ fn run(sandbox_info: *mut u8) -> i32 {
     }
 }
 
+fn has_forbidden_args<S: AsRef<str>>(args: &[S]) -> bool {
+    let gpu_subprocess = args.iter().any(|arg| arg.as_ref() == "--type=gpu-process");
+    args.iter().any(|arg| {
+        let arg = arg.as_ref();
+        let switch = arg.split('=').next().unwrap_or(arg).to_ascii_lowercase();
+        forbidden_switch(arg) || (!gpu_subprocess && switch == "--disable-win32k-lockdown")
+    })
+}
+
 fn forbidden_switch(arg: &str) -> bool {
     let switch = arg.split('=').next().unwrap_or(arg).to_ascii_lowercase();
     [
@@ -60,7 +70,6 @@ fn forbidden_switch(arg: &str) -> bool {
         "--no-sandbox-and-elevated",
         "--allow-no-sandbox-job",
         "--disable-namespace-sandbox",
-        "--disable-win32k-lockdown",
         "--disable-web-security",
         "--disable-site-isolation-trials",
         "--single-process",
@@ -122,14 +131,26 @@ mod tests {
             "--remote-debugging-port=9222",
             "--remote-debugging-pipe",
         ] {
-            assert!(super::forbidden_switch(arg));
+            assert!(super::has_forbidden_args(&[arg]), "failed to deny {arg}");
+            assert!(
+                super::has_forbidden_args(&["--type=renderer", arg]),
+                "failed to deny {arg} on renderer"
+            );
         }
+        assert!(!super::has_forbidden_args(&[
+            "--type=gpu-process",
+            "--disable-win32k-lockdown",
+        ]));
+        assert!(super::has_forbidden_args(&[
+            "--type=gpu-process",
+            "--disable-gpu-sandbox",
+        ]));
         for arg in [
             "--type=renderer",
             "--module=humanymous_cef_bootstrap",
             "--lang=en-US",
         ] {
-            assert!(!super::forbidden_switch(arg));
+            assert!(!super::has_forbidden_args(&[arg]));
         }
     }
 }

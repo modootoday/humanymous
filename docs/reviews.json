@@ -2098,9 +2098,9 @@
     },
     {
       "source": "crates/browser/native/bootstrap/src/lib.rs",
-      "sha256": "9b2f8829c3cb2838abce040c8ba57387d9a3583d98e184181a8970eb1643c234",
+      "sha256": "c8194515944d0bb2c25b2dc78ddf1d4b0a17e58bbaec8459765dcaf2fd369a69",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Windows-only CEF bootstrap entry RunConsoleMain called by upstream bootstrapc.exe: catches panics (exit 101), refuses null sandbox pointers and security-weakening switches (exit 78), executes CEF subprocesses, and loads humanymous_cef_desktop.dll with restricted search flags. Re-reviewed 2026-12-07: hardened sandbox probe and breach rejection boundary; unit tests pass (2/2), while live CEF runtime remains unprovisioned.",
+      "notes": "Windows-only CEF bootstrap entry RunConsoleMain called by upstream bootstrapc.exe: catches panics (exit 101), refuses null sandbox pointers and security-weakening switches (exit 78), executes CEF subprocesses, and loads humanymous_cef_desktop.dll with restricted search flags. Scopes --disable-win32k-lockdown denial to browser/renderer/non-GPU processes so Chromium's --type=gpu-process runs while renderer win32k lockdown and GPU sandbox stay enforced.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
