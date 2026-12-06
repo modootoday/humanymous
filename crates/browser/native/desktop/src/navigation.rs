@@ -158,6 +158,21 @@ pub fn initialize(state: &Shared) -> io::Result<()> {
         .begin(Route::NewTab, "creation_requested")?;
     Ok(())
 }
+fn reset_browse_observation(state: &mut crate::child::State, target: &BrowseTarget) {
+    let url = target.url();
+    let origin = target.origin_label();
+    let is_internal = matches!(target, BrowseTarget::Internal(_));
+    let is_https = url.starts_with("https://");
+    let is_loopback_http = target.is_loopback_http();
+    state
+        .observation
+        .reset_for_navigation(url, &origin, is_internal, is_https, is_loopback_http);
+    if !state.demo_core_addr.is_some_and(|addr| {
+        humanymous_browser::passive_inspector::url_matches_socket_addr(url, addr)
+    }) {
+        state.demo_session_id = None;
+    }
+}
 pub fn initialize_browse(state: &Shared, target: &BrowseTarget) -> io::Result<()> {
     let mut state = state
         .lock()
@@ -165,6 +180,7 @@ pub fn initialize_browse(state: &Shared, target: &BrowseTarget) -> io::Result<()
     if state.revoked || state.closed {
         return Err(io::Error::other("navigation unavailable"));
     }
+    reset_browse_observation(&mut state, target);
     state.active_target = Some(target.clone());
     state.pending_internal_route = match target {
         BrowseTarget::Internal(route) => Some(*route),
@@ -191,6 +207,7 @@ pub fn queue_url(
         if state.revoked || state.closed {
             return Err(io::Error::other("navigation unavailable"));
         }
+        reset_browse_observation(&mut state, &target);
         state.active_target = Some(target.clone());
         state.pending_internal_route = match &target {
             BrowseTarget::Internal(route) => Some(*route),
@@ -301,11 +318,21 @@ wrap_load_handler! {
             let Ok(route)=internal_urls::classify(&url) else { return; };
             if let Ok(mut state)=self.state.lock() && !state.revoked && !state.closed { state.navigation.commit(route); }
         }
-        fn on_load_end(&self,_browser:Option<&mut Browser>,frame:Option<&mut Frame>,status:i32) {
+        fn on_load_end(&self,browser:Option<&mut Browser>,frame:Option<&mut Frame>,status:i32) {
             let Some(frame)=frame.filter(|f|f.is_main()==1) else { return; };
             let url = CefString::from(&frame.url()).to_string();
             let browse_mode = self.state.lock().is_ok_and(|s| s.browse_mode);
             if browse_mode {
+                let ssl = browser
+                    .and_then(|b| b.host())
+                    .and_then(|h| h.visible_navigation_entry())
+                    .and_then(|entry| entry.sslstatus())
+                    .map(|ssl| {
+                        (
+                            ssl.is_secure_connection() == 1,
+                            ssl.cert_status() == CertStatus::NONE,
+                        )
+                    });
                 if let Ok(mut state) = self.state.lock() && state.is_live() {
                     if let Ok(target) = browse_urls::classify_navigation_url(&url) {
                         let fallback = target.fallback_title();
@@ -317,6 +344,11 @@ wrap_load_handler! {
                     state.live_url = url;
                     state.loading_web = false;
                     state.last_http_status = Some(status);
+                    state.observation.http_status = Some(status);
+                    if let Some((secure, valid)) = ssl {
+                        state.observation.ssl_secure = Some(secure);
+                        state.observation.cert_valid = Some(valid);
+                    }
                     state.pending_internal_route = None;
                     state.pending_host_history = false;
                     state.metadata_epoch = state.metadata_epoch.saturating_add(1);
@@ -463,6 +495,9 @@ fn browse_denied(state: &Shared, message: String) {
     if let Ok(mut state) = state.lock()
         && state.is_live()
     {
+        state.observation.blocked_navigations =
+            state.observation.blocked_navigations.saturating_add(1);
+        state.observation.last_blocked = Some("navigation".to_owned());
         state.browse_notice = Some(message);
         state.metadata_epoch = state.metadata_epoch.saturating_add(1);
     }
@@ -501,7 +536,11 @@ wrap_request_handler! {
                         });
                         if host_requested || frame_is_internal {
                             if let Ok(mut state) = self.state.lock() && state.is_live() {
-                                state.active_target = Some(BrowseTarget::Internal(route));
+                                let target = BrowseTarget::Internal(route);
+                                if state.observation.url != target.url() {
+                                    reset_browse_observation(&mut state, &target);
+                                }
+                                state.active_target = Some(target);
                                 state.pending_internal_route = None;
                                 state.browse_notice = None;
                                 state.metadata_epoch = state.metadata_epoch.saturating_add(1);
@@ -513,7 +552,11 @@ wrap_request_handler! {
                     }
                     Ok(BrowseTarget::Web(web_url)) => {
                         if let Ok(mut state) = self.state.lock() && state.is_live() {
-                            state.active_target = Some(BrowseTarget::Web(web_url));
+                            let target = BrowseTarget::Web(web_url);
+                            if state.observation.url != target.url() {
+                                reset_browse_observation(&mut state, &target);
+                            }
+                            state.active_target = Some(target);
                             state.pending_internal_route = None;
                             state.pending_host_history = false;
                             state.browse_notice = None;
@@ -599,20 +642,38 @@ wrap_request_handler! {
             if self.browse_mode {
                 let active = self.state.lock().ok().filter(|s| s.is_live()).and_then(|s| s.active_target.clone());
                 let is_subframe = frame.as_ref().is_some_and(|f| f.is_main() == 0);
-                let allowed = download == 0 && request.as_ref().is_some_and(|request| {
-                    let url = CefString::from(&request.url()).to_string();
-                    if navigation == 1 {
-                        if is_subframe {
-                            browse_urls::browse_subframe_allowed(&url, active.as_ref())
-                        } else {
-                            browse_urls::classify_navigation_url(&url).is_ok()
-                                || browse_urls::newtab_browse_action(&url).is_ok()
-                        }
+                let url = request
+                    .as_ref()
+                    .map(|request| CefString::from(&request.url()).to_string())
+                    .unwrap_or_default();
+                let allowed = download == 0 && !url.is_empty() && if navigation == 1 {
+                    if is_subframe {
+                        browse_urls::browse_subframe_allowed(&url, active.as_ref())
                     } else {
-                        browse_urls::browse_subresource_allowed(&url, active.as_ref())
+                        browse_urls::classify_navigation_url(&url).is_ok()
+                            || browse_urls::newtab_browse_action(&url).is_ok()
                     }
-                });
-                if allowed { return None; }
+                } else {
+                    browse_urls::browse_subresource_allowed(&url, active.as_ref())
+                };
+                if allowed {
+                    return Some(BrowseResourceObserver::new(
+                        self.state.clone(),
+                        navigation == 1 && !is_subframe,
+                    ));
+                }
+                if let Ok(mut state) = self.state.lock() && state.is_live() {
+                    state.observation.blocked_requests =
+                        state.observation.blocked_requests.saturating_add(1);
+                    if download != 0 {
+                        state.observation.blocked_downloads =
+                            state.observation.blocked_downloads.saturating_add(1);
+                        state.observation.last_blocked = Some("download".to_owned());
+                    } else {
+                        state.observation.last_blocked = Some("resource".to_owned());
+                    }
+                    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                }
                 if let Some(disable) = disable { *disable = 1; }
                 return Some(BlockResource::new());
             }
@@ -626,6 +687,143 @@ wrap_request_handler! {
             if allowed { return None; }
             if let Some(disable)=disable { *disable=1; }
             Some(BlockResource::new())
+        }
+    }
+}
+fn response_header(response: &Response, name: &str) -> Option<String> {
+    let raw = CefString::from(&response.header_by_name(Some(&CefString::from(name)))).to_string();
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        None
+    } else if trimmed.len() <= 512 {
+        Some(trimmed.to_owned())
+    } else {
+        Some(trimmed.chars().take(512).collect())
+    }
+}
+
+wrap_resource_request_handler! {
+    struct BrowseResourceObserver { state: Shared, is_main_nav: bool, }
+    impl ResourceRequestHandler {
+        fn on_before_resource_load(&self, _browser: Option<&mut Browser>, frame: Option<&mut Frame>, request: Option<&mut Request>, _callback: Option<&mut Callback>) -> ReturnValue {
+            if let Some(request) = request {
+                let url = CefString::from(&request.url()).to_string();
+                let is_main_subresource = !self.is_main_nav && frame.as_ref().is_none_or(|f| f.is_main() == 1);
+                if (!self.is_main_nav || is_main_subresource)
+                    && let Ok(mut state) = self.state.lock()
+                    && state.is_live()
+                {
+                    state.observation.record_subresource(&url);
+                    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                }
+            }
+            ReturnValue::CONTINUE
+        }
+        fn on_resource_redirect(&self, _browser: Option<&mut Browser>, frame: Option<&mut Frame>, _request: Option<&mut Request>, _response: Option<&mut Response>, _new_url: Option<&mut CefString>) {
+            if self.is_main_nav
+                && frame.as_ref().is_none_or(|f| f.is_main() == 1)
+                && let Ok(mut state) = self.state.lock()
+                && state.is_live()
+            {
+                state.observation.redirect_hops = state.observation.redirect_hops.saturating_add(1);
+                state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+            }
+        }
+        fn on_resource_response(&self, _browser: Option<&mut Browser>, frame: Option<&mut Frame>, request: Option<&mut Request>, response: Option<&mut Response>) -> i32 {
+            let Some(response) = response else { return 0; };
+            let url = request
+                .as_ref()
+                .map(|r| CefString::from(&r.url()).to_string())
+                .unwrap_or_default();
+            let status = response.status();
+            let is_main = self.is_main_nav && frame.as_ref().is_none_or(|f| f.is_main() == 1);
+            if is_main {
+                let hsts = response_header(response, "strict-transport-security");
+                let csp_val = response_header(response, "content-security-policy");
+                let csp_ro = response_header(response, "content-security-policy-report-only");
+                let xfo = response_header(response, "x-frame-options");
+                let nosniff = response_header(response, "x-content-type-options")
+                    .is_some_and(|v| v.to_ascii_lowercase().contains("nosniff"));
+                let referrer = response_header(response, "referrer-policy");
+                let coop = response_header(response, "cross-origin-opener-policy").is_some()
+                    || response_header(response, "cross-origin-embedder-policy").is_some();
+                let cache_no_store = response_header(response, "cache-control")
+                    .is_some_and(|v| v.to_ascii_lowercase().contains("no-store"));
+                let rate_signal = response_header(response, "retry-after").is_some()
+                    || response_header(response, "x-ratelimit-limit").is_some()
+                    || response_header(response, "ratelimit-limit").is_some();
+                let leaked_internal = response_header(response, "x-humanymous-score").is_some()
+                    || response_header(response, "x-humanymous-debug").is_some()
+                    || response_header(response, "x-humanymous-internal").is_some();
+                let proto = response_header(response, "x-humanymous-protocol");
+                let verdict = response_header(response, "x-humanymous-verdict");
+                let req_id = response_header(response, "x-humanymous-request-id");
+                let policy = response_header(response, "x-humanymous-policy");
+                let cf_mitigated = response_header(response, "cf-mitigated");
+                let set_cookie = response_header(response, "set-cookie");
+                let frame_ancestors = csp_val
+                    .as_deref()
+                    .is_some_and(|v| contains_ascii_ignore_case(v, "frame-ancestors"));
+
+                if let Ok(mut state) = self.state.lock() && state.is_live() {
+                    state.last_http_status = Some(status);
+                    state.observation.http_status = Some(status);
+                    let h = &mut state.observation.headers;
+                    h.hsts = hsts;
+                    h.csp = csp_val.is_some();
+                    h.csp_report_only = csp_ro.is_some();
+                    h.xfo_or_frame_ancestors = xfo.is_some() || frame_ancestors;
+                    h.nosniff = nosniff;
+                    h.referrer_policy = referrer;
+                    h.coop_or_coep = coop;
+                    h.cache_no_store = cache_no_store;
+                    h.rate_limit_signal = rate_signal;
+                    h.leaked_internal_headers = leaked_internal;
+                    h.has_hardened_cookie = set_cookie
+                        .as_deref()
+                        .is_some_and(humanymous_browser::passive_inspector::cookie_is_hardened);
+                    h.humanymous_protocol = proto.clone();
+                    h.humanymous_verdict = verdict;
+                    h.humanymous_request_id = req_id;
+                    h.humanymous_policy = policy;
+                    if cf_mitigated.is_some() {
+                        h.edge_challenge_hint = Some("Cloudflare Mitigated".to_owned());
+                        state.observation.has_equivalent_defense = true;
+                        state.observation.push_defense("Cloudflare Challenge");
+                    }
+                    if proto.is_some() {
+                        state.observation.has_humanymous_endpoints = true;
+                    }
+                    if state
+                        .demo_core_addr
+                        .is_some_and(|addr| humanymous_browser::passive_inspector::url_matches_socket_addr(&url, addr))
+                    {
+                        state.observation.has_humanymous_endpoints = true;
+                        if let Some(cookie) = set_cookie.as_deref()
+                            && let Some(sid) = humanymous_browser::passive_inspector::extract_loopback_hsid(cookie)
+                        {
+                            state.demo_session_id = Some(sid);
+                        }
+                    }
+                    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                }
+            } else if !url.is_empty()
+                && (url.contains("/api/collect") || url.contains("/api/session"))
+                && let Ok(mut state) = self.state.lock()
+                && state.is_live()
+                && state
+                    .demo_core_addr
+                    .is_some_and(|addr| humanymous_browser::passive_inspector::url_matches_socket_addr(&url, addr))
+            {
+                if state.demo_session_id.is_none()
+                    && let Some(cookie) = response_header(response, "set-cookie")
+                    && let Some(sid) = humanymous_browser::passive_inspector::extract_loopback_hsid(&cookie)
+                {
+                    state.demo_session_id = Some(sid);
+                }
+                state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+            }
+            0
         }
     }
 }

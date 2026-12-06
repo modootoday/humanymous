@@ -24,6 +24,8 @@ pub mod ui_navigation;
 
 /// Pure navigation tickets and strict diagnostic-probe accounting.
 pub mod navigation;
+/// Passive structured humanymous Research Inspector evaluation (UI-44).
+pub mod passive_inspector;
 
 /// Bounded actual-engine history snapshot validation.
 pub mod history;

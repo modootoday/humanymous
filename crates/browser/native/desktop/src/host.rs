@@ -547,7 +547,7 @@ pub(super) fn run(
 ) -> Result<CleanExit, Box<dyn std::error::Error>> {
     use crate::mode::LaunchMode;
     let browse_mode = launch_mode.is_browse();
-    let (pilot_seconds, internal_probe_requested, cancel_immediately, initial_url, preview) =
+    let (pilot_seconds, internal_probe_requested, cancel_immediately, initial_url, browse_cfg) =
         match &launch_mode {
             LaunchMode::Pilot(cfg) => (
                 Some(cfg.pilot_seconds),
@@ -561,12 +561,14 @@ pub(super) fn run(
                 false,
                 false,
                 cfg.initial_url.clone(),
-                Some(cfg.preview.clone()),
+                Some(cfg.as_ref().clone()),
             ),
         };
+    let demo_core_addr = browse_cfg.as_ref().map(|c| c.core_addr);
+    let preview = browse_cfg.as_ref().map(|c| &c.preview);
     let event_loop = EventLoop::builder().build()?;
     let document = if browse_mode {
-        let doc = humanymous_browser::ui::document_for_cef_browse(1280, 800, preview.as_ref())
+        let doc = humanymous_browser::ui::document_for_cef_browse(1280, 800, preview)
             .map_err(io::Error::other)?;
         NativeDocumentHandle::new(doc, 1)?
     } else {
@@ -628,6 +630,7 @@ pub(super) fn run(
             ..Default::default()
         },
         browse_mode,
+        demo_core_addr,
         process_info_status: "not_run",
         ..Default::default()
     }));
@@ -652,6 +655,7 @@ pub(super) fn run(
         inventory.clone(),
         timings.clone(),
         browse_mode,
+        demo_core_addr,
     )?;
     event_loop.run_app(Pilot {
         driver,
@@ -659,7 +663,7 @@ pub(super) fn run(
             document.clone(),
             state.clone(),
             browse_mode,
-            preview,
+            browse_cfg.as_ref(),
         ),
         document,
         dock: humanymous_browser::viewport::InspectorDock::Hidden,

@@ -42,6 +42,9 @@ pub struct State {
     pub last_http_status: Option<i32>,
     pub browse_notice: Option<String>,
     pub metadata_epoch: u64,
+    pub observation: humanymous_browser::passive_inspector::PageObservationInput,
+    pub demo_core_addr: Option<std::net::SocketAddr>,
+    pub demo_session_id: Option<String>,
 }
 impl State {
     pub fn is_live(&self) -> bool {
@@ -212,16 +215,21 @@ wrap_client! {
         fn request_handler(&self) -> Option<RequestHandler> { Some(crate::navigation::request_handler(self.state.clone(), self.uri.clone(), self.state.lock().is_ok_and(|s| s.browse_mode))) }
         fn permission_handler(&self) -> Option<PermissionHandler> { Some(DenyPermissions::new()) }
         fn dialog_handler(&self) -> Option<DialogHandler> { Some(DenyFiles::new()) }
-        fn download_handler(&self) -> Option<DownloadHandler> { Some(DenyDownloads::new()) }
+        fn download_handler(&self) -> Option<DownloadHandler> { Some(DenyDownloads::new(self.state.clone())) }
     }
 }
 // Explicit denial also covers builtin WebUI export actions and both CEF styles.
 wrap_download_handler! {
-    struct DenyDownloads;
+    struct DenyDownloads { state: Shared, }
     impl DownloadHandler {
         fn can_download(&self, _browser: Option<&mut Browser>, _url: Option<&CefString>, _method: Option<&CefString>) -> i32 { 0 }
         fn on_before_download(&self, _browser: Option<&mut Browser>, _item: Option<&mut DownloadItem>, _name: Option<&CefString>, _callback: Option<&mut BeforeDownloadCallback>) -> i32 {
             // CEF: handled=true with callback released without continuation cancels.
+            if let Ok(mut state) = self.state.lock() && state.is_live() && state.browse_mode {
+                state.observation.blocked_downloads = state.observation.blocked_downloads.saturating_add(1);
+                state.observation.last_blocked = Some("download".to_owned());
+                state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+            }
             1
         }
         fn on_download_updated(&self, _browser: Option<&mut Browser>, _item: Option<&mut DownloadItem>, callback: Option<&mut DownloadItemCallback>) {
@@ -388,7 +396,14 @@ wrap_life_span_handler! {
             _target_disposition: WindowOpenDisposition, _user_gesture: i32,
             _popup_features: Option<&PopupFeatures>, _window_info: Option<&mut WindowInfo>,
             _client: Option<&mut Option<Client>>, _settings: Option<&mut BrowserSettings>,
-            _extra_info: Option<&mut Option<DictionaryValue>>, _no_javascript_access: Option<&mut i32>) -> i32 { 1 }
+            _extra_info: Option<&mut Option<DictionaryValue>>, _no_javascript_access: Option<&mut i32>) -> i32 {
+            if let Ok(mut state) = self.state.lock() && state.is_live() && state.browse_mode {
+                state.observation.blocked_popups = state.observation.blocked_popups.saturating_add(1);
+                state.observation.last_blocked = Some("popup".to_owned());
+                state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+            }
+            1
+        }
     }
 }
 pub struct CefChild {

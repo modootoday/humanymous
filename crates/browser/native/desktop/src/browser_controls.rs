@@ -3,12 +3,17 @@ use crate::child::{SandboxDenialVerdict, Shared};
 use humanymous_browser::{
     browse_urls::{self, BrowseTarget},
     internal_urls,
+    passive_inspector::{self, ServerJoinObservation},
     tabs::Command,
     ui::DemoPreview,
-    ui_navigation::{self, ImeGuard, InspectorSnapshot, Intent},
+    ui_navigation::{self, ImeGuard, Intent},
 };
 use meari_native::infrastructure::native_host::NativeDocumentHandle;
-use std::io;
+use std::{
+    io,
+    net::SocketAddr,
+    time::{Duration, Instant},
+};
 use winit::{
     event::{ElementState, Ime, WindowEvent},
     keyboard::{Key, ModifiersState, NamedKey},
@@ -20,6 +25,9 @@ pub struct Controls {
     document: NativeDocumentHandle,
     state: Shared,
     browse_mode: bool,
+    core_addr: Option<SocketAddr>,
+    admin_addr: Option<SocketAddr>,
+    renderer_label: String,
     preview: Option<DemoPreview>,
     cursor: usize,
     ime: ImeGuard,
@@ -29,6 +37,9 @@ pub struct Controls {
     last_url: String,
     last_badge: String,
     last_metadata_epoch: u64,
+    last_report_poll: Option<Instant>,
+    last_report_verdict_seen: bool,
+    force_refresh: bool,
     controls: Option<humanymous_browser::history::Controls>,
     probe: Option<probe::Probe>,
 }
@@ -42,13 +53,16 @@ impl Controls {
         self.last_url.clear();
         self.last_badge.clear();
         self.last_metadata_epoch = 0;
+        self.last_report_poll = None;
+        self.last_report_verdict_seen = false;
+        self.force_refresh = true;
         self.controls = None;
     }
     pub fn new(
         document: NativeDocumentHandle,
         state: Shared,
         browse_mode: bool,
-        preview: Option<DemoPreview>,
+        browse_cfg: Option<&crate::mode::BrowseConfig>,
     ) -> Self {
         let probe_enabled =
             !browse_mode && std::env::args().any(|a| a == "--native-internal-probe");
@@ -56,7 +70,12 @@ impl Controls {
             document,
             state,
             browse_mode,
-            preview,
+            core_addr: browse_cfg.map(|c| c.core_addr),
+            admin_addr: browse_cfg.map(|c| c.admin_addr),
+            renderer_label: browse_cfg
+                .map(|c| c.renderer_label.clone())
+                .unwrap_or_default(),
+            preview: browse_cfg.map(|c| c.preview.clone()),
             cursor: 0,
             ime: ImeGuard::default(),
             modifiers: ModifiersState::default(),
@@ -65,6 +84,9 @@ impl Controls {
             last_url: String::new(),
             last_badge: String::new(),
             last_metadata_epoch: 0,
+            last_report_poll: None,
+            last_report_verdict_seen: false,
+            force_refresh: true,
             controls: None,
             probe: probe_enabled.then(probe::Probe::default),
         }
@@ -130,6 +152,18 @@ impl Controls {
             Intent::Stop => Command::Stop,
             Intent::Home => Command::Home,
             Intent::Reload => Command::Reload,
+            Intent::RefreshInspector => {
+                if let (Some(core), Some(admin)) = (self.core_addr, self.admin_addr) {
+                    self.preview = Some(crate::mode::probe_demo_preview(
+                        core,
+                        admin,
+                        &self.renderer_label,
+                    ));
+                }
+                self.last_report_poll = None;
+                self.force_refresh = true;
+                return Ok(());
+            }
             Intent::Open(address) if self.browse_mode => {
                 match browse_urls::classify_user_input(&address) {
                     Ok(BrowseTarget::Internal(route)) => Command::Open(route),
@@ -239,6 +273,8 @@ impl Controls {
             epoch,
             probe_count,
             denial_observed,
+            mut observation,
+            demo_sid,
         ) = {
             let state = self
                 .state
@@ -260,6 +296,8 @@ impl Controls {
                 state.metadata_epoch,
                 state.file_probes.len(),
                 denial,
+                state.observation.clone(),
+                state.demo_session_id.clone(),
             )
         };
         if self.controls != Some(controls) {
@@ -307,84 +345,120 @@ impl Controls {
                 .map_err(io::Error::other)?;
             self.last_badge = badge;
         }
-        if epoch != self.last_metadata_epoch {
-            let target_url = if live_url.is_empty() {
-                active_target
-                    .as_ref()
-                    .map_or("humanymous://newtab/", BrowseTarget::url)
-            } else {
-                live_url.as_str()
-            };
-            let status_text = http_status
-                .map(|code| format!("HTTP {code}"))
-                .unwrap_or_else(|| {
-                    if controls.loading {
-                        "loading".to_owned()
-                    } else {
-                        "committed".to_owned()
-                    }
+        let target_url = if live_url.is_empty() {
+            active_target
+                .as_ref()
+                .map_or("humanymous://newtab/", BrowseTarget::url)
+        } else {
+            live_url.as_str()
+        };
+        let on_loopback_demo = self
+            .core_addr
+            .is_some_and(|addr| passive_inspector::url_matches_socket_addr(target_url, addr));
+        let periodic_demo_poll = on_loopback_demo
+            && !self.last_report_verdict_seen
+            && self
+                .last_report_poll
+                .is_none_or(|t| t.elapsed() >= Duration::from_millis(1500));
+
+        if epoch != self.last_metadata_epoch || self.force_refresh || periodic_demo_poll {
+            if observation.url.is_empty() {
+                if let Some(target) = &active_target {
+                    observation.url = target.url().to_owned();
+                    observation.origin = target.origin_label();
+                    observation.is_internal = matches!(target, BrowseTarget::Internal(_));
+                    observation.is_https = target.url().starts_with("https://");
+                    observation.is_loopback_http = target.is_loopback_http();
+                } else {
+                    observation.url = target_url.to_owned();
+                    observation.origin = "humanymous://newtab".to_owned();
+                    observation.is_internal = true;
+                }
+            }
+            observation.loading = controls.loading;
+            observation.browse_notice = browse_notice;
+            observation.page_title = page_title;
+            if observation.http_status.is_none() {
+                observation.http_status = http_status;
+            }
+            observation.sandbox_probes = probe_count;
+            observation.sandbox_access_denied = denial_observed;
+
+            let demo_core_url = self.preview.as_ref().map_or_else(
+                || "http://127.0.0.1:8080".to_owned(),
+                |p| p.core_url.clone(),
+            );
+            let demo_core_reachable = self.preview.as_ref().is_some_and(|p| p.core_reachable);
+            let demo_core_status = self
+                .preview
+                .as_ref()
+                .map_or_else(|| "not checked".to_owned(), |p| p.core_status.clone());
+            let demo_admin_url = self.preview.as_ref().map_or_else(
+                || "http://127.0.0.1:8445".to_owned(),
+                |p| p.admin_url.clone(),
+            );
+            let demo_admin_reachable = self.preview.as_ref().is_some_and(|p| p.admin_reachable);
+            let demo_admin_status = self
+                .preview
+                .as_ref()
+                .map_or_else(|| "not checked".to_owned(), |p| p.admin_status.clone());
+
+            observation.server_join = if on_loopback_demo {
+                self.last_report_poll = Some(Instant::now());
+                let report = demo_sid.as_deref().and_then(|sid| {
+                    self.core_addr
+                        .and_then(|addr| crate::mode::fetch_demo_session_report(addr, sid))
                 });
-            let engine_summary = if let Some(msg) = &browse_notice {
-                format!("{msg} · Active URL: {target_url}")
-            } else if page_title.is_empty() {
-                format!("URL: {target_url} ({status_text})")
+                let verdict_present = report.as_ref().is_some_and(|r| r.verdict.is_some());
+                self.last_report_verdict_seen = verdict_present;
+                ServerJoinObservation::LoopbackDemo {
+                    core_url: demo_core_url,
+                    core_status: demo_core_status,
+                    admin_url: demo_admin_url,
+                    admin_status: demo_admin_status,
+                    session_masked: demo_sid.as_deref().map(passive_inspector::mask_session_id),
+                    verdict: report.as_ref().and_then(|r| r.verdict.clone()),
+                    risk_score: report.as_ref().and_then(|r| r.risk_score),
+                    hard_rule_fired: report.as_ref().and_then(|r| r.hard_rule_fired.clone()),
+                    policy_version: report.as_ref().and_then(|r| r.policy_version.clone()),
+                    client_signals: report.as_ref().map_or(0, |r| r.client_signals),
+                    network_signals: report.as_ref().map_or(0, |r| r.network_signals),
+                }
+            } else if observation.headers.humanymous_protocol.is_some()
+                || observation.headers.humanymous_verdict.is_some()
+                || observation.headers.humanymous_request_id.is_some()
+            {
+                self.last_report_verdict_seen = false;
+                ServerJoinObservation::HeaderReceipt {
+                    protocol: observation.headers.humanymous_protocol.clone(),
+                    verdict: observation.headers.humanymous_verdict.clone(),
+                    request_id: observation.headers.humanymous_request_id.clone(),
+                    policy: observation.headers.humanymous_policy.clone(),
+                    demo_summary: format!(
+                        "Core ({demo_core_url}): {demo_core_status} · Admin ({demo_admin_url}): {demo_admin_status}"
+                    ),
+                }
             } else {
-                format!("{page_title} · {target_url} ({status_text})")
+                self.last_report_verdict_seen = false;
+                ServerJoinObservation::NotIntegrated {
+                    demo_core_url,
+                    demo_core_reachable,
+                    demo_core_status,
+                    demo_admin_url,
+                    demo_admin_reachable,
+                    demo_admin_status,
+                }
             };
-            let sandbox_summary = if denial_observed {
-                format!(
-                    "Sandbox: no_sandbox=0; renderer file probe ACCESS_DENIED ({probe_count} probe(s))."
-                )
-            } else {
-                format!("Sandbox: no_sandbox=0; renderer file probes observed: {probe_count}.")
-            };
-            let demo_suffix = match &self.preview {
-                Some(p) if p.core_reachable || p.admin_reachable => format!(
-                    "Loopback demo connected · Core ({}): {} · AdminPlane ({}): {}",
-                    p.core_url, p.core_status, p.admin_url, p.admin_status
-                ),
-                Some(p) => format!("Loopback demo offline ({} / {}).", p.core_url, p.admin_url),
-                None => "Loopback demo offline.".to_owned(),
-            };
-            let (exposure_summary, server_summary) = match &active_target {
-                Some(BrowseTarget::Internal(route)) => (
-                    format!(
-                        "Internal read-only page ({}). Zero external network subresources allowed.",
-                        route.url()
-                    ),
-                    format!("not_integrated (local route) · {demo_suffix}"),
-                ),
-                Some(t) => (
-                    format!(
-                        "Untrusted site origin: {}. Zero filesystem, download, or native IPC privilege.",
-                        t.origin_label()
-                    ),
-                    format!(
-                        "not_integrated (no verified server receipt for {}) · {demo_suffix}",
-                        t.origin_label()
-                    ),
-                ),
-                None => (
-                    "No active page exposure receipt.".to_owned(),
-                    format!("not_integrated · {demo_suffix}"),
-                ),
-            };
+
+            let vm = passive_inspector::evaluate_passive(&observation);
             let stamp = self.document.stamp().map_err(io::Error::other)?;
             self.document
                 .try_reproject(&stamp, |doc| {
-                    ui_navigation::update_inspector(
-                        doc,
-                        &InspectorSnapshot {
-                            engine: &engine_summary,
-                            sandbox: &sandbox_summary,
-                            exposure: &exposure_summary,
-                            server: &server_summary,
-                        },
-                    )
-                    .map_err(io::Error::other)
+                    ui_navigation::update_inspector_view(doc, &vm).map_err(io::Error::other)
                 })
                 .map_err(io::Error::other)?;
             self.last_metadata_epoch = epoch;
+            self.force_refresh = false;
         }
         Ok(())
     }

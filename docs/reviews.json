@@ -2143,18 +2143,18 @@
     },
     {
       "source": "crates/browser/native/desktop/src/browser_controls.rs",
-      "sha256": "74a1450d08b464c542e02bcbea88ec5ac8b43c95ab314bf175fbf3efa07bff74",
+      "sha256": "92aafbcb124a463d05de737e7d46240d58e6cc0268f217e781b6a6b782767072",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Native Meari window controls for CEF child tabs: binds tab-strip, address input, Back/Forward/Reload/Stop/Home, dock toggles, and Inspector sections; interactive browse mode syncs live HTTP/local state and aria-labels without phantom claims.",
+      "notes": "Native Meari window controls for CEF child tabs: handles RefreshInspector intents, joins loopback demo GET /api/report/{sid} verdicts on demand without probing external origins, and projects InspectorViewModel.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/child.rs",
-      "sha256": "c83e249add9eb7a8e4aee16f7e457afdfeef8eed650948ff6119278ce867e6e6",
+      "sha256": "d363effea19d09583f17253de5757ac9eecb47dd57008bf183be407077049e4b",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "CEF child browser controller wrapping Browser/Client lifecycle, DisplayHandler (address/title sync), request/download blocking, and per-tab interactive browse state (active target, HTTP status, history pending flag) with pilot mode preserved.",
+      "notes": "CEF child browser controller holding per-tab PageObservationInput, loopback demo SocketAddr, and ephemeral in-memory session id while counting blocked downloads and popups.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2179,9 +2179,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/host.rs",
-      "sha256": "ac483039fd33e35b0176e9aa630d008d91bfb0e9df5eb7d03b4cf12b24d63dff",
+      "sha256": "a5aaf3ba1ae10ad563d04a619fb12b0885996830af2a8bfacf8c53e8ca721ed2",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Windows CEF desktop message loop hosting frameless chrome, multi-tab child bounds synchronization across dock/DPI transitions, pilot report gating, and interactive browse mode event dispatch.",
+      "notes": "Windows CEF desktop message loop wiring LaunchMode BrowseConfig loopback demo addresses into State, Sessions, and Controls alongside frameless chrome and multi-tab child synchronization.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2233,9 +2233,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/mode.rs",
-      "sha256": "f9e7134b312983296caf498eb9a23996eb84b3083f83b04c83bc7335ec81b8bd",
+      "sha256": "8eea7f3fe164142c0d004e119658637f44f44e51ce52a14b6c4a67448d68fbae",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "LaunchMode and BrowseConfig parser separating strict CI Pilot invocations (--native-internal-probe / --native-cancel-before-created) from user InteractiveBrowse sessions (--browse), including bounded loopback humanymous demo health probe and unit tests.",
+      "notes": "LaunchMode/BrowseConfig parser and bounded loopback GET /api/report/{sid} verifier with non-loopback refusal and unit test.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2259,9 +2259,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/navigation.rs",
-      "sha256": "e568dda1f765a6a10ea2f027c228fc10ae991d492049f00a301d6671669334a7",
+      "sha256": "ebb8e456af048717d503d23d237de0124083fc05d3375fd869ecfea5a6bc6372",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "CEF navigation and resource guard handling both strict Pilot internal routes and InteractiveBrowse HTTPS/loopback HTTP/local routes: admits main-frame history restores safely, blocks dangerous schemes and untrusted subframes, and records bounded receipts.",
+      "notes": "CEF navigation and BrowseResourceObserver passive request/redirect/response/SSL collector recording allowlisted security headers, first/third-party subresources, X-Humanymous-* receipts, and NavigationEntry cert status.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2304,9 +2304,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/tab_sessions.rs",
-      "sha256": "93795f8fd5df43e5fdf960c609ffd14e2a35afcc5816dfea7effb4aa9ae133e0",
+      "sha256": "d92ad7a29d6182ee9aa0f4dccafa343df1d29c17e62b693798c34521f30be286",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Per-tab CEF session manager coordinating tab creation, switching, closing, address bar OpenUrl navigation, dock synchronization, and live sanitized tab titles in interactive browse mode.",
+      "notes": "Per-tab CEF session manager forwarding loopback demo_core_addr to newly created tabs and coordinating tab creation, switching, closing, and dynamic titles.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2393,9 +2393,9 @@
     },
     {
       "source": "crates/browser/src/lib.rs",
-      "sha256": "b9b1673fe02b42b3e8a28cf32ebf6a9e405159dc1229a8b910dca5f3f0265778",
+      "sha256": "28e6de6d2aca13430faf5031eab557724bc3c337ac9412eef06763078e9fcbdd",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Browser crate module root (forbid(unsafe_code)) exporting pure navigation, history, internal_urls, browse_urls, tabs, policy, viewport, and optional native-ui shell modules.",
+      "notes": "Browser crate module root (forbid(unsafe_code)) exporting pure navigation, history, internal_urls, browse_urls, passive_inspector, tabs, policy, viewport, and optional native-ui shell modules.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2437,6 +2437,14 @@
       ]
     },
     {
+      "source": "crates/browser/src/passive_inspector.rs",
+      "sha256": "5b2f4b845591ac178dee73fbdadde47d0e42322bc758bb493d18a123a0560204",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "notes": "Pure passive humanymous Research Inspector model and 7-pillar evaluation engine (forbid(unsafe_code), UI-44): classifies passive TLS/header hygiene, 1st/3rd-party subresources, blocked counters, 7-pillar posture with honest NOT_OBSERVABLE bounds, masked loopback hsid, and strict not_integrated fallback.",
+      "pages": [
+        "docs/reference/native-browser.md"
+      ]
+    },    {
       "source": "crates/browser/src/policy.rs",
       "sha256": "2e9e7c402a989ce68a59128f8cd34f6db30f8ad67c28cdbb8b4cdad1f7e41626",
       "reviewer": "codex/rust-pages",
@@ -2483,9 +2491,9 @@
     },
     {
       "source": "crates/browser/src/ui.rs",
-      "sha256": "0b897d3d903ba8b713a2a51f105987b97cb5f80d707745add4fa0062f6f63a07",
+      "sha256": "70098eeaf1ca21732073e7c07e3a515d6d5e6ce68cb50bcd12af988b2d941677",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Meari UI component tree supporting both StandaloneShell preview and CEF SANDBOXED interactive shell, unified Inspector dock (Off/Right/Bottom) preserving Engine/Page exposure/Server sub-tabs, and stable Inspector paragraph IDs.",
+      "notes": "Meari UI component tree supporting StandaloneShell and CEF SANDBOXED interactive shell, unified Off/Right/Bottom dock preserving sub-tabs, and structured 3-plane scrollable Inspector cards with manual Refresh button.",
       "pages": [
         "docs/reference/native-browser.md",
         "docs/help/challenge-accessibility.md"
@@ -2493,9 +2501,9 @@
     },
     {
       "source": "crates/browser/src/ui_navigation.rs",
-      "sha256": "55900a05aca700d1c33f68ff5da6571bc3f5403abd44dc57eb49c7cd1d651ec4",
+      "sha256": "3004e5df32fbcaf51f2ed7144c186861dec1b625447c202ac71027b964e7cd58",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Shell UI state synchronization (StandaloneShell, committed_url, InspectorSnapshot, update_inspector) updating address bar, status badge, navigation buttons, and Inspector text/aria-labels while preserving unified dock state; includes unit tests.",
+      "notes": "Shell UI state synchronization (StandaloneShell, committed_url, update_inspector_view, Intent::RefreshInspector) projecting passive 3-plane Inspector rows, pill tones, and aria-labels through retained Meari DOM.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
