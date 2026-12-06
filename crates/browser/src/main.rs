@@ -2,10 +2,30 @@
 //! listeners and never launches or probes external targets.
 #![forbid(unsafe_code)]
 
-use humanymous_browser::ui::{DemoPreview, document_with_preview};
-use meari_native::infrastructure::window::WindowRendererChoice;
-use std::io::{Read, Write};
+use humanymous_browser::{
+    tabs::Command,
+    ui::{DemoPreview, document_with_preview},
+    ui_navigation::{self, Intent, StandaloneShell},
+};
+use meari_native::{
+    application::WindowOptions,
+    infrastructure::{
+        native_host::{
+            CloseDecision, CloseRequest, HostEffects, HostLifecycle, HostStamp, HostTurn,
+            IntentAdmission, NativeDocumentHandle, NativeHostRuntime, NativeWindowHost,
+        },
+        window::{
+            NativeWindowDriver, WindowRendererChoice,
+            loop_api::{
+                ActiveEventLoop, ApplicationHandler, ControlFlow, EventLoop, WindowEvent, WindowId,
+            },
+        },
+    },
+};
+use std::cell::{Cell, RefCell};
+use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream};
+use std::rc::Rc;
 use std::time::Duration;
 
 fn parse_loopback(flag: &str, raw: &str) -> Result<SocketAddr, String> {
@@ -70,6 +90,213 @@ fn probe_loopback_health(addr: SocketAddr, path: &str) -> (bool, String) {
     } else {
         (true, status_line.to_owned())
     }
+}
+
+struct StandaloneHost {
+    document: NativeDocumentHandle,
+    shell: StandaloneShell,
+    pending: Rc<RefCell<Vec<Intent>>>,
+    close_requested: Rc<Cell<bool>>,
+}
+
+impl NativeWindowHost for StandaloneHost {
+    type Error = io::Error;
+    type CloseCheckpoint = ();
+
+    fn admit_callback(
+        &mut self,
+        _: &HostStamp,
+        _: &meari::application::host_callbacks::PendingCallback,
+    ) -> IntentAdmission<Self::Error> {
+        IntentAdmission::Rejected(io::Error::other(
+            "standalone preview has no target callback bridge",
+        ))
+    }
+
+    fn after_dispatch(&mut self, turn: HostTurn) -> io::Result<HostEffects> {
+        let extra = std::mem::take(&mut *self.pending.borrow_mut());
+        let has_dom_intents = self
+            .document
+            .try_with(|doc| ui_navigation::has_intents_since(doc, self.shell.cursor()))
+            .unwrap_or(false);
+        if extra.is_empty() && !has_dom_intents {
+            return Ok(HostEffects::default());
+        }
+        let (outcome, receipt) = self
+            .document
+            .try_reproject(&turn.stamp, |doc| self.shell.apply_document(doc, &extra))
+            .map_err(|error| {
+                io::Error::other(format!("standalone shell update failed: {error}"))
+            })?;
+        if outcome.close_window {
+            self.close_requested.set(true);
+        }
+        Ok(HostEffects {
+            redraw: outcome.handled,
+            committed: Some(receipt),
+        })
+    }
+
+    fn close(&mut self, _: CloseRequest<Self::CloseCheckpoint>) -> CloseDecision<(), Self::Error> {
+        CloseDecision::HostCleanupComplete { checkpoint: () }
+    }
+}
+
+struct StandaloneApp {
+    driver: NativeWindowDriver,
+    document: NativeDocumentHandle,
+    pending: Rc<RefCell<Vec<Intent>>>,
+    close_requested: Rc<Cell<bool>>,
+    modifiers: [bool; 4],
+    errors: Rc<RefCell<Vec<String>>>,
+}
+
+impl StandaloneApp {
+    fn check_close_or_exit(&mut self, event_loop: &dyn ActiveEventLoop) {
+        if self.close_requested.replace(false) {
+            let _ = self.driver.wake_handle().request_close();
+        }
+        if matches!(
+            self.document.lifecycle(),
+            HostLifecycle::Closed | HostLifecycle::ForcedIncomplete
+        ) {
+            event_loop.exit();
+        }
+    }
+}
+
+impl Drop for StandaloneApp {
+    fn drop(&mut self) {
+        *self.errors.borrow_mut() = self.driver.presentation_errors();
+    }
+}
+
+impl ApplicationHandler for StandaloneApp {
+    fn can_create_surfaces(&mut self, event_loop: &dyn ActiveEventLoop) {
+        self.driver.can_create_surfaces(event_loop);
+    }
+
+    fn destroy_surfaces(&mut self, event_loop: &dyn ActiveEventLoop) {
+        self.driver.destroy_surfaces(event_loop);
+    }
+
+    fn window_event(&mut self, event_loop: &dyn ActiveEventLoop, id: WindowId, event: WindowEvent) {
+        let mut queued = false;
+        match &event {
+            WindowEvent::ModifiersChanged(modifiers) => {
+                let state = modifiers.state();
+                self.modifiers = [
+                    state.control_key(),
+                    state.alt_key(),
+                    state.shift_key(),
+                    state.meta_key(),
+                ];
+            }
+            WindowEvent::Focused(false) => {
+                self.modifiers = [false; 4];
+            }
+            WindowEvent::KeyboardInput { event: key, .. }
+                if key.state.is_pressed() && !key.repeat =>
+            {
+                let [ctrl, alt, shift, meta] = self.modifiers;
+                let text = key.logical_key.to_text();
+                let vk = match text {
+                    Some("\t") => 0x09,
+                    Some(t) if t.len() == 1 => u32::from(t.as_bytes()[0].to_ascii_uppercase()),
+                    _ => 0,
+                };
+                if let Some(cmd) =
+                    humanymous_browser::tabs::shortcut(vk, ctrl, alt, shift, meta, key.repeat)
+                    && matches!(
+                        cmd,
+                        Command::New | Command::Close | Command::Cycle(_) | Command::Address
+                    )
+                {
+                    self.pending.borrow_mut().push(Intent::Tab(cmd));
+                    queued = true;
+                } else if !ctrl && !alt && !meta && text == Some("\r") {
+                    let focused = self
+                        .document
+                        .try_with(ui_navigation::address_focused)
+                        .unwrap_or(false);
+                    if focused
+                        && let Ok(Some(addr)) = self.document.try_with(ui_navigation::address)
+                    {
+                        self.pending.borrow_mut().push(Intent::Open(addr));
+                        queued = true;
+                    }
+                }
+            }
+            _ => {}
+        }
+        self.driver.window_event(event_loop, id, event);
+        if queued {
+            let _ = self.driver.wake_handle().wake();
+        }
+        self.check_close_or_exit(event_loop);
+    }
+
+    fn proxy_wake_up(&mut self, event_loop: &dyn ActiveEventLoop) {
+        self.driver.proxy_wake_up(event_loop);
+        self.check_close_or_exit(event_loop);
+    }
+
+    fn about_to_wait(&mut self, event_loop: &dyn ActiveEventLoop) {
+        self.driver.about_to_wait(event_loop);
+        self.check_close_or_exit(event_loop);
+    }
+}
+
+fn run_standalone(
+    preview: &DemoPreview,
+    seconds: Option<u64>,
+    title: &str,
+    renderer_choice: WindowRendererChoice,
+) -> Result<(), String> {
+    let document = document_with_preview(1100, 720, preview)?;
+    let handle = NativeDocumentHandle::new(document, 1).map_err(|error| error.to_string())?;
+    let pending = Rc::new(RefCell::new(Vec::new()));
+    let close_requested = Rc::new(Cell::new(false));
+    let host = StandaloneHost {
+        document: handle.clone(),
+        shell: StandaloneShell::new(Some(preview)),
+        pending: pending.clone(),
+        close_requested: close_requested.clone(),
+    };
+    let runtime = Rc::new(RefCell::new(NativeHostRuntime::new(handle.clone(), host)));
+    println!("native_window_pid={}", std::process::id());
+    let event_loop = EventLoop::builder().build().map_err(|e| e.to_string())?;
+    event_loop.set_control_flow(ControlFlow::Wait);
+    let driver = NativeWindowDriver::attach_with_renderer(
+        &event_loop,
+        runtime,
+        WindowOptions {
+            title: title.into(),
+        },
+        renderer_choice,
+    )?;
+    if let Some(seconds) = seconds {
+        let wake = driver.wake_handle();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_secs(seconds.clamp(1, 600)));
+            let _ = wake.request_close();
+        });
+    }
+    let errors = Rc::new(RefCell::new(Vec::new()));
+    let app = StandaloneApp {
+        driver,
+        document: handle,
+        pending,
+        close_requested,
+        modifiers: [false; 4],
+        errors: errors.clone(),
+    };
+    event_loop.run_app(app).map_err(|e| e.to_string())?;
+    let collected = errors.borrow();
+    if !collected.is_empty() {
+        return Err(collected.join("; "));
+    }
+    Ok(())
 }
 
 fn main() -> Result<(), String> {
@@ -155,14 +382,7 @@ fn main() -> Result<(), String> {
     } else {
         "humanymous research browser | standalone preview"
     };
-    meari_native::infrastructure::window::show_with_renderer(
-        document_with_preview(1100, 720, &preview)?,
-        seconds,
-        meari_native::application::WindowOptions {
-            title: title.into(),
-        },
-        renderer_choice,
-    )
+    run_standalone(&preview, seconds, title, renderer_choice)
 }
 
 #[cfg(test)]
