@@ -29,12 +29,13 @@ fn cli(options: &Options) -> io::Result<Value> {
     let before = names(root)?;
     let mut rows = Vec::new();
     for (action, dry, valid) in [
-        ("doctor", false, true),
+        ("verify", false, true),
         ("install", true, true),
-        ("doctor", false, false),
+        ("verify", false, false),
     ] {
         let mut command = Command::new(binary(&options.binaries, "humanymous"));
         command
+            .arg("artifact")
             .arg(action)
             .arg("--artifact")
             .arg(&artifact)
@@ -55,7 +56,7 @@ fn cli(options: &Options) -> io::Result<Value> {
         let output = capture(&mut command, b"", Duration::from_secs(15), 65536)?;
         assert(
             output.status.success() == valid,
-            "CLI doctor/dry-run/digest prerequisite mismatch",
+            "CLI artifact verify/dry-run/digest prerequisite mismatch",
         )?;
         assert(
             names(root)? == before && evidence::digest(&artifact)? == digest,
