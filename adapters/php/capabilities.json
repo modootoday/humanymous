@@ -1,0 +1,19 @@
+{
+  "schema": "humanymous.php-capabilities/1",
+  "adapter": "humanymous.php",
+  "version": "0.1.0-experimental.1",
+  "profile": "php-psr",
+  "headerMode": "php-psr-normalized",
+  "implementation": "safe-rust-psr-bridge",
+  "implementationOwner": "crates/adapter-php",
+  "rawTls": false,
+  "originalH2": false,
+  "rawHeaderOrder": false,
+  "completeBody": true,
+  "streamingRequest": false,
+  "upgrade": false,
+  "challengeRecovery": false,
+  "localManagement": false,
+  "packagePublished": false,
+  "releaseQualifiedTuples": []
+}

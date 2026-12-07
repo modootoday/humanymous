@@ -6,7 +6,7 @@ verify: manual
 created: 2026-11-07T07:08:28Z
 updated: 2026-11-07T07:36:39Z
 rel:
-  governs: [crates/framework-adapter/**, crates/python-adapter/**, crates/ruby-adapter/**, adapters/python/**, adapters/ruby/**]
+  governs: [crates/adapter-framework/**, crates/adapter-python/**, crates/adapter-ruby/**, adapters/python/**, adapters/ruby/**]
   depends_on: [sot:root/adapter-service-contract, sot:root/server-adapter-expansion, sot:root/rust-migration, sot:root/program-roadmap, sot:root/delivery, sot:root/structural-development]
 ---
 
@@ -380,7 +380,7 @@ this narrow source invariant/regression closure. Capacity64, scoring and policy
 remain unchanged. Native SDK/HTTP/lifecycle/product qualification is separate.
 
 The L4 role consumes one common contract documented in
-crates/framework-adapter/CONSUMER-CONTRACT.md version0.3, draft for independent
+crates/adapter-framework/CONSUMER-CONTRACT.md version0.3, draft for independent
 review. It consolidates the accepted existing request/admission/deadline/
 Authority semantics, lower-provider ownership, per-language ABI/server/GC/GVL
 obligations and separate L0-L5 promotion evidence. It grants no new native API,

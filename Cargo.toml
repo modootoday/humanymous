@@ -7,10 +7,10 @@ members = [
   "crates/sdk/humanymous-runtime",
   "crates/collector",
   # Native host and framework boundaries.
-  "crates/apache-adapter", "crates/apache-adapter/native",
-  "crates/dotnet-adapter", "crates/dotnet-adapter/export", "crates/framework-adapter",
-  "crates/go-adapter", "crates/native-abi", "crates/native-abi/export", "crates/nginx-adapter",
-  "crates/node-adapter", "crates/python-adapter", "crates/ruby-adapter",
+  "crates/adapter-apache", "crates/adapter-apache/native",
+  "crates/adapter-dotnet", "crates/adapter-dotnet/export", "crates/adapter-framework",
+  "crates/adapter-go", "crates/native-abi", "crates/native-abi/export", "crates/adapter-nginx",
+  "crates/adapter-node", "crates/adapter-php", "crates/adapter-python", "crates/adapter-ruby",
   # Desktop and native operating-system integration.
   "crates/browser", "crates/browser/native/bootstrap", "crates/browser/native/desktop",
   "crates/cli",

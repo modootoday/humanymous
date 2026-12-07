@@ -199,7 +199,7 @@ pub(crate) fn image(value: &Value, sha: &str, manifest: &str) -> Result<String> 
             && value[0]["Config"]["Labels"]["org.humanymous.source-manifest-sha256"] == manifest
             && value[0]["Config"]["Cmd"]
                 == json!([
-                    "/source/target/debug/humanymous-node-package",
+                    "/source/target/debug/humanymous-adapter-node-package",
                     "run-host-tests"
                 ]),
         "Node image actor/source/command contract mismatch",
@@ -592,7 +592,7 @@ mod tests {
     }
     #[test]
     fn image_identity_cannot_substitute_other_actor_or_source() {
-        let value = json!([{"Id":format!("sha256:{}","a".repeat(64)),"Config":{"User":"65532:65532","Labels":{"org.opencontainers.image.revision":"source","org.humanymous.source-manifest-sha256":"manifest"},"Cmd":["/source/target/debug/humanymous-node-package","run-host-tests"]}}]);
+        let value = json!([{"Id":format!("sha256:{}","a".repeat(64)),"Config":{"User":"65532:65532","Labels":{"org.opencontainers.image.revision":"source","org.humanymous.source-manifest-sha256":"manifest"},"Cmd":["/source/target/debug/humanymous-adapter-node-package","run-host-tests"]}}]);
         assert!(image(&value, "source", "manifest").is_ok());
         assert!(image(&value, "stale", "manifest").is_err());
         let mut elevated = value;

@@ -31,18 +31,18 @@ jobs:
     - name: Validate safe lifecycle and replay units
       run: cargo test --locked -p humanymous-adapter-apache --lib
     - name: Validate strict receipt and engine units
-      run: cargo test --locked -p humanymous-apache-native --features pilot --bin humanymous-apache-pilot
+      run: cargo test --locked -p humanymous-adapter-apache-native --features pilot --bin humanymous-adapter-apache-pilot
     - name: Check Linux pilot targets
-      run: cargo check --locked -p humanymous-apache-native --features pilot --all-targets
+      run: cargo check --locked -p humanymous-adapter-apache-native --features pilot --all-targets
     - name: Deny safe crate Clippy warnings
       run: cargo clippy --locked -p humanymous-adapter-apache --all-targets -- -D warnings
     - name: Deny native pilot Clippy warnings
-      run: cargo clippy --locked -p humanymous-apache-native --features pilot --all-targets -- -D warnings
+      run: cargo clippy --locked -p humanymous-adapter-apache-native --features pilot --all-targets -- -D warnings
     - name: Build actual ABI and execute all 45 MPM scenarios
       id: pilot
       timeout-minutes: 42
-      run: cargo run --locked -p humanymous-apache-native --features pilot --bin humanymous-apache-pilot -- coordinate --bundle "$RUNNER_TEMP/apache-native"
+      run: cargo run --locked -p humanymous-adapter-apache-native --features pilot --bin humanymous-adapter-apache-pilot -- coordinate --bundle "$RUNNER_TEMP/apache-native"
     - name: Verify owned ledger cleanup
       if: ${{ always() && steps.pilot.outcome != 'skipped' && steps.pilot.outcome != '' }}
       timeout-minutes: 3
-      run: cargo run --locked -p humanymous-apache-native --features pilot --bin humanymous-apache-pilot -- coordinate-cleanup --bundle "$RUNNER_TEMP/apache-native"
+      run: cargo run --locked -p humanymous-adapter-apache-native --features pilot --bin humanymous-adapter-apache-pilot -- coordinate-cleanup --bundle "$RUNNER_TEMP/apache-native"

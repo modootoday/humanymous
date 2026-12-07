@@ -1,7 +1,7 @@
 # Rust nginx adapter (experimental Linux component)
 
 New authored module and tests are Rust1.99.1/edition2024 in
-`crates/nginx-adapter`. The official pinned ngx-rust SDK binds a pinned upstream
+`crates/adapter-nginx`. The official pinned ngx-rust SDK binds a pinned upstream
 nginx C engine; it does not turn nginx into a Rust engine. The native module is
 Linux HTTP1.1 only initially. No default production-qualified tuple is claimed.
 

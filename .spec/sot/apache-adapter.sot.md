@@ -6,7 +6,7 @@ verify: manual
 created: 2026-11-07T07:26:00Z
 updated: 2026-11-07T13:04:07Z
 rel:
-  governs: [crates/apache-adapter/**, adapters/apache/**, .github/workflows/apache-validation.yml]
+  governs: [crates/adapter-apache/**, adapters/apache/**, .github/workflows/apache-validation.yml]
   depends_on: [sot:root/rust-migration, sot:root/adapter-service-contract]
   evidence: [evidence:root/20261107130407]
 ---
@@ -33,7 +33,7 @@ Node24 workflow source fix a545ba2a has actionlint proof, not a new hosted recei
 
 ### Ownership, progress and blockers
 
-Migration inputs: crates/apache-adapter/**, adapters/apache/** and the individually
+Migration inputs: crates/adapter-apache/**, adapters/apache/** and the individually
 delegated .github/workflows/apache-validation.yml. Root owns common Cargo/lock/
 toolchain and destination path mapping; Delivery owns common workflow policy,
 Pages public docs, lower providers their contracts. Current input dirty list is
@@ -87,8 +87,8 @@ Audit, Integrity and framework changes since b400 are not covered by its receipt
 3. Fmt first; scoped safe lifecycle/replay and coordinator units, negative
    visibility/role-feature checks, check and warnings-denied Clippy. Current
    pre-migration reference selectors are cargo test --locked -p
-   humanymous-apache-adapter --lib and cargo test --locked -p
-   humanymous-apache-native --features pilot --bin humanymous-apache-pilot;
+   humanymous-adapter-apache --lib and cargo test --locked -p
+   humanymous-adapter-apache-native --features pilot --bin humanymous-adapter-apache-pilot;
    root supplies their consolidated equivalents. Tests were not rerun here.
 4. Check an extracted-package consumer/default and unsupported target profiles;
    verify no external source escape or accidental native dependency/export.

@@ -31,6 +31,7 @@ success (`test/AGENTS.md`, rule `60-e2e-docker-only`, SoT
 | python host scaffold | `adapters/python/compose.yaml` | `humanymous-python-pilot` | `host-pilot` | none | image-required (`not_run`) | future adapter-conformance |
 | ruby host scaffold | `adapters/ruby/compose.yaml` | `humanymous-ruby-pilot` | `host-pilot` | none | image-required (`not_run`) | future adapter-conformance |
 | dotnet host scaffold | `adapters/dotnet/compose.yaml` | `humanymous-dotnet-pilot` | `host-pilot` | none | image-required (`not_run`); Windows tuples separate | future adapter-conformance |
+| php host scaffold | `adapters/php/compose.yaml` | `humanymous-php-pilot` | `host-pilot` | none | image-required (`not_run`) | future adapter-conformance |
 | native ABI scaffold | `adapters/native/compose.yaml` | `humanymous-native-abi` | `abi-pilot` | none | image-required (`not_run`) | future ABI component |
 
 Lab mirrors (include only): `deployments/lab/adapters/<name>/`.

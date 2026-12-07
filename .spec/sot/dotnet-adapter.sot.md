@@ -6,7 +6,7 @@ created: 2026-11-07T07:30:00Z
 updated: 2026-11-18T00:00:00Z
 verify: manual
 rel:
-  governs: [crates/dotnet-adapter/**, adapters/dotnet/**]
+  governs: [crates/adapter-dotnet/**, adapters/dotnet/**]
   depends_on: [sot:root/rust-migration, sot:root/adapter-service-contract, sot:root/adapter-authority, sot:root/server-adapter-expansion]
 ---
 
@@ -177,7 +177,7 @@ prevents full qualification; ignored tests and exit2 are never blanket success.
 Only typed bounded allowlisted facts/hashes may be logged publicly. Private raw
 logs/outcomes stay runner-local with bounded handoff before ordinary-owned cleanup.
 The cross-owner manifest/environment/timeouts and cleanup proposal is recorded in
-crates/dotnet-adapter/INTEGRATION.md and remains under review before hook code.
+crates/adapter-dotnet/INTEGRATION.md and remains under review before hook code.
 
 Official actions/setup-dotnet v5 resolved on2026-11-07 to full commit
 26b0ec14cb23fa6904739307f278c14f94c95bf1. Its action.yml uses Node24 with

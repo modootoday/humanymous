@@ -6,7 +6,7 @@ created: 2026-11-07T00:40:00Z
 updated: 2026-11-07T05:25:00Z
 verify: manual
 rel:
-  governs: [adapters/nginx/**, crates/nginx-adapter/**]
+  governs: [adapters/nginx/**, crates/adapter-nginx/**]
   depends_on: [sot:root/adapter-service-contract, sot:root/adapter-authority]
 ---
 
@@ -33,7 +33,7 @@ Earlier NOT_RUN notes below describe historical source-only checkpoints.
 ## Rust native replacement contract v0.2
 
 The accepted current implementation target is Rust1.99.1/edition2024, package
-humanymous-nginx-adapter, Linux HTTP1.1 only initially. The njs rule below is the
+humanymous-adapter-nginx, Linux HTTP1.1 only initially. The njs rule below is the
 historical b1e10ae mock pilot, not the current native contract or proof of it.
 Preserve those source files separately without adding foreign-language code.
 

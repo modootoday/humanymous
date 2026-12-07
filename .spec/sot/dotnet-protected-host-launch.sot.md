@@ -6,7 +6,7 @@ created: 2026-11-18T00:00:00Z
 updated: 2026-11-19T18:00:00Z
 verify: manual
 rel:
-  governs: [crates/dotnet-adapter/tests/hosted/retained.rs]
+  governs: [crates/adapter-dotnet/tests/hosted/retained.rs]
   depends_on: [sot:root/dotnet-adapter, sot:root/structural-development, sot:root/delivery, sot:root/cross-os-runners, sot:root/native-security, plan:root/20261107115350]
 ---
 
@@ -60,7 +60,7 @@ asserts in both branches. State after this version:
   validation is the authority (4.1, 7).
 - Windows package is not wired and stays undeclared (4.1, 7).
 
-Scope: how `Host::start()` in `crates/dotnet-adapter/tests/hosted/retained.rs`
+Scope: how `Host::start()` in `crates/adapter-dotnet/tests/hosted/retained.rs`
 gets protected host admission; who holds custody of the process tree, account,
 private root and failure handoff; how the consumer associates its launch
 context with the exact producer; and which evidence would turn the dotnet
@@ -91,8 +91,8 @@ below are the positional ones from run 44154451544. They are not identities.
 
 | Row | Harness | Ignored tests |
 |-----|---------|---------------|
-| 24 (every native OS) | `crates/dotnet-adapter/tests/hosted.rs` | `actual_kestrel_engine_audit_body_gc_and_shutdown`, `generic::actual_generic_abi_only_process` |
-| 72 (Linux) / 73 (Windows) | `crates/dotnet-adapter/tests/package.rs` | `sdk_package_and_real_host_matrix` |
+| 24 (every native OS) | `crates/adapter-dotnet/tests/hosted.rs` | `actual_kestrel_engine_audit_body_gc_and_shutdown`, `generic::actual_generic_abi_only_process` |
+| 72 (Linux) / 73 (Windows) | `crates/adapter-dotnet/tests/package.rs` | `sdk_package_and_real_host_matrix` |
 
 ## 2. Vocabulary
 
@@ -165,7 +165,7 @@ below are the positional ones from run 44154451544. They are not identities.
 ### 3.2 Launch API shape
 
 ```rust
-// crates/dotnet-adapter/tests/hosted/retained.rs (L4, safe Rust)
+// crates/adapter-dotnet/tests/hosted/retained.rs (L4, safe Rust)
 impl Host {
     /// Borrows the one process-wide Admission (built on first call from the
     /// creator channel) and refuses BEFORE Command on any missing gate.
@@ -410,7 +410,7 @@ Common to every pilot:
    with its existing exact two-frame, PID-bound receipt.
 3. Unit evidence in the same change: pure tests for every row of the 3.3
    refusal table, the envelope codec bounds, derived-admission narrowing and
-   budget non-renewal. Plus `cargo test --locked -p humanymous-dotnet-adapter`,
+   budget non-renewal. Plus `cargo test --locked -p humanymous-adapter-dotnet`,
    fmt and strict Clippy.
 
 **Rows 72/73 (package harness), per OS:** row 24's facts, plus all of these.

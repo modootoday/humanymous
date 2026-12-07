@@ -1,7 +1,7 @@
 # Experimental Go HTTP origin compatibility
 
 External Go applications consume the shared Rust HTTP Gate. There is no new Go
-SDK. Rust deployment contracts live in crates/go-adapter; all authorization,
+SDK. Rust deployment contracts live in crates/adapter-go; all authorization,
 request parsing, durable audit and forwarding stay in the existing runtime.
 
 net/http, chi, Gin and Echo qualify as separate hosts. Fiber/fasthttp require

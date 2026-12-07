@@ -6,7 +6,7 @@ This candidate has no qualified Kestrel/JIT or NativeAOT host tuple. Actual GC
 stress, clean package installation and product gates remain NOT_RUN. Do not
 install it as a qualified Kestrel protection package.
 
-The Rust request core lives in crates/dotnet-adapter. It owns bounded binary body
+The Rust request core lives in crates/adapter-dotnet. It owns bounded binary body
 copies, EOF sealing, cancellation and one authenticated authority handoff.
 
 An explicitly approved three-source C# candidate now supplies LibraryImport/

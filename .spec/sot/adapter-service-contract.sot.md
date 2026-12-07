@@ -6,7 +6,7 @@ created: 2026-11-06T22:15:00Z
 updated: 2026-11-08T15:57:00Z
 verify: manual
 rel:
-  governs: [adapters/node/**, adapters/contracts/**, crates/node-adapter/**]
+  governs: [adapters/node/**, adapters/contracts/**, crates/adapter-node/**]
   depends_on: [sot:root/adapter-ecosystem, sot:root/adapter-authority]
 ---
 
@@ -35,7 +35,7 @@ remote transport, capture upload or admin method exists in this version.
 New authored implementation and tests use Rust1.99.1/edition2024. Existing
 adapters/node/src and test JavaScript/TypeScript are historical oracle/legacy
 artifacts, not permission to add or alter foreign source. Native implementation
-is humanymous-node-adapter using pinned napi3.16.1/napi-derive3.7.0/napi-build2.6.0.
+is humanymous-adapter-node using pinned napi3.16.1/napi-derive3.7.0/napi-build2.6.0.
 Upstream macro-generated FFI is separate from safe authored Rust. No eval,
 embedded script string, generated application wrapper or JSON subprocess bridge
 substitutes for real framework callbacks. Node/Bun load the `.node` artifact;
