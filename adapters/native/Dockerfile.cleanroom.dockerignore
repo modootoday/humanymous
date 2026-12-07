@@ -1,0 +1,13 @@
+**
+!Cargo.toml
+!Cargo.lock
+!rust-toolchain.toml
+!crates/**
+!docs/tooling/**
+!scripts/ci/delivery/**
+!skills/agent-maintenance/**
+!test/lab/runner/**
+!test/lab/runtime/**
+!adapters/native/**
+**/target/**
+**/.build-cache/**

@@ -17,3 +17,22 @@ services:
     security_opt: [no-new-privileges:true]
     pids_limit: 128
     mem_limit: 1g
+  native-pilot-lts:
+    profiles: [lts]
+    image: ${HUMANYMOUS_NGINX_LTS_IMAGE:-humanymous/nginx-native-lts:local}
+    build:
+      context: ../..
+      dockerfile: adapters/nginx/Dockerfile.lts
+      target: lab
+      args:
+        HUMANYMOUS_SOURCE_REV: ${HUMANYMOUS_SOURCE_REV:?exact checkout SHA required}
+        HUMANYMOUS_SOURCE_MANIFEST: ${HUMANYMOUS_SOURCE_MANIFEST:?frozen source manifest SHA256 required}
+    network_mode: none
+    user: "65532:65532"
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=128m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 1g

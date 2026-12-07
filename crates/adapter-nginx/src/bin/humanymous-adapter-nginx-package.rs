@@ -21,15 +21,25 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if !version.status.success() || version.stderr.len() > 8192 {
         return Err("nginx engine build identity unavailable".into());
     }
+    let engine_build = String::from_utf8(version.stderr)?;
+    let nginx = engine_build
+        .lines()
+        .next()
+        .and_then(|line| line.strip_prefix("nginx version: nginx/"))
+        .ok_or("unrecognized nginx -V version line")?
+        .to_owned();
+    let nginx_source_sha256 = package::pinned_source_sha256(&nginx)
+        .ok_or("unpinned nginx release version")?
+        .to_owned();
     let manifest = Manifest {
         schema: "humanymous.nginx.package/0.1".into(),
         package: "humanymous-adapter-nginx".into(),
         target: package::TARGET.into(),
         rust: "1.99.1".into(),
-        nginx: "1.30.6".into(),
-        nginx_source_sha256: package::NGINX_SOURCE_SHA256.into(),
+        nginx,
+        nginx_source_sha256,
         sdk_revision: package::SDK_REV.into(),
-        engine_build: String::from_utf8(version.stderr)?,
+        engine_build,
         source_revision: option_env!("HUMANYMOUS_SOURCE_REV").unwrap_or("").into(),
         source_manifest: option_env!("HUMANYMOUS_SOURCE_MANIFEST")
             .unwrap_or("")

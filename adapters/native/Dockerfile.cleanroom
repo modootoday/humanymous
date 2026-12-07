@@ -1,0 +1,43 @@
+# syntax=docker/dockerfile:1.7
+FROM rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c AS build
+RUN apt-get update
+RUN apt-get install -y --no-install-recommends gcc g++ clang ca-certificates
+RUN rustup component add clippy --toolchain 1.99.1
+ENV RUSTUP_TOOLCHAIN=1.99.1
+ARG CARGO_BUILD_JOBS=1
+ENV CARGO_BUILD_JOBS=$CARGO_BUILD_JOBS
+ARG HUMANYMOUS_SOURCE_REV=unknown
+ARG HUMANYMOUS_SOURCE_MANIFEST=unknown
+ENV HUMANYMOUS_SOURCE_REV=$HUMANYMOUS_SOURCE_REV
+ENV HUMANYMOUS_SOURCE_MANIFEST=$HUMANYMOUS_SOURCE_MANIFEST
+WORKDIR /src
+COPY . /src
+RUN --mount=type=cache,id=native-abi-target,target=/src/target --mount=type=cache,id=native-abi-registry,target=/usr/local/cargo/registry --mount=type=cache,id=native-abi-git,target=/usr/local/cargo/git cargo test --locked -p humanymous-native-abi -p humanymous-native-abi-export --all-targets
+RUN --mount=type=cache,id=native-abi-target,target=/src/target --mount=type=cache,id=native-abi-registry,target=/usr/local/cargo/registry --mount=type=cache,id=native-abi-git,target=/usr/local/cargo/git cargo clippy --locked -p humanymous-native-abi -p humanymous-native-abi-export --all-targets -- -D warnings
+RUN --mount=type=cache,id=native-abi-target,target=/src/target --mount=type=cache,id=native-abi-registry,target=/usr/local/cargo/registry --mount=type=cache,id=native-abi-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-native-abi-export
+RUN --mount=type=cache,id=native-abi-target,target=/src/target install -D /src/target/release/libhumanymous_native_abi_export.so /out/lib/libhumanymous_native_abi_export.so
+RUN --mount=type=cache,id=native-abi-target,target=/src/target --mount=type=cache,id=native-abi-registry,target=/usr/local/cargo/registry --mount=type=cache,id=native-abi-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-native-abi-export --example native_abi_cleanroom_pilot
+RUN --mount=type=cache,id=native-abi-target,target=/src/target install -D /src/target/release/examples/native_abi_cleanroom_pilot /out/cleanroom-pilot
+RUN --mount=type=cache,id=native-abi-registry,target=/usr/local/cargo/registry --mount=type=cache,id=native-abi-git,target=/usr/local/cargo/git --mount=type=cache,id=native-abi-cbindgen-target,target=/tmp/cbindgen-target cargo install --locked --version 0.29.4 cbindgen --root /out/cbindgen-root --target-dir /tmp/cbindgen-target
+RUN /out/cbindgen-root/bin/cbindgen --version > /out/cbindgen.version
+RUN mkdir -p /out/include /out/bin
+RUN /out/cbindgen-root/bin/cbindgen --config /src/adapters/native/cbindgen.toml --crate humanymous-native-abi-export --output /out/include/native-abi-v1.h
+RUN gcc -std=c11 -Wall -Wextra -Werror /src/adapters/native/demos/c-cpp/demo_surface.c -ldl -o /out/bin/demo_c11_gcc
+RUN clang -std=c11 -Wall -Wextra -Werror /src/adapters/native/demos/c-cpp/demo_surface.c -ldl -o /out/bin/demo_c11_clang
+RUN g++ -std=c++17 -Wall -Wextra -Werror -I/out/include /src/adapters/native/demos/c-cpp/demo_surface_cpp17.cpp -L/out/lib -Wl,-rpath,/opt/native-abi/lib -lhumanymous_native_abi_export -o /out/bin/demo_cpp17_gpp
+RUN clang++ -std=c++17 -Wall -Wextra -Werror -I/out/include /src/adapters/native/demos/c-cpp/demo_surface_cpp17.cpp -L/out/lib -Wl,-rpath,/opt/native-abi/lib -lhumanymous_native_abi_export -o /out/bin/demo_cpp17_clangpp
+RUN install -D /src/Cargo.lock /out/source-Cargo.lock
+
+FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS lab
+RUN apt-get update
+RUN apt-get install -y --no-install-recommends gcc g++ clang libc6-dev libstdc++-12-dev
+RUN rm -rf /var/lib/apt/lists/*
+COPY --from=build /out/lib/libhumanymous_native_abi_export.so /opt/native-abi/lib/libhumanymous_native_abi_export.so
+COPY --from=build /out/include/native-abi-v1.h /opt/native-abi/include/native-abi-v1.h
+COPY --from=build /out/bin /opt/native-abi/bin
+COPY --from=build /out/cbindgen.version /opt/native-abi/cbindgen.version
+COPY --from=build /out/source-Cargo.lock /opt/native-abi/source-Cargo.lock
+COPY --from=build /out/cleanroom-pilot /opt/native-abi/cleanroom-pilot
+USER 65532:65532
+ENV HUMANYMOUS_NATIVE_ABI_OWNED_DOCKER=1
+ENTRYPOINT ["/opt/native-abi/cleanroom-pilot"]

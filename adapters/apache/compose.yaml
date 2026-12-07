@@ -10,6 +10,8 @@ services:
       args:
         HUMANYMOUS_SOURCE_REV: ${HUMANYMOUS_SOURCE_REV:?exact checkout SHA required}
         HUMANYMOUS_SOURCE_MANIFEST_SHA256: ${HUMANYMOUS_SOURCE_MANIFEST_SHA256:?frozen source manifest SHA256 required}
+    environment:
+      HUMANYMOUS_APACHE_IMAGE: ${HUMANYMOUS_APACHE_IMAGE_DIGEST:-${HUMANYMOUS_APACHE_IMAGE}}
     network_mode: none
     user: "65532:65532"
     read_only: true

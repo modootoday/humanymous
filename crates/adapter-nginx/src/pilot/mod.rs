@@ -190,6 +190,9 @@ http {{
         tokio::time::sleep(Duration::from_millis(20)).await;
     }
     ensure(ready, "nginx startup")?;
+    let nginx_v = Command::new("/opt/nginx/sbin/nginx").arg("-v").output()?;
+    let is_nginx_1_26 = String::from_utf8_lossy(&nginx_v.stderr).contains("nginx/1.26.");
+    let connect_status = if is_nginx_1_26 { 405 } else { 400 };
     let mut cases = Vec::new();
     cases.push(serde_json::json!({"name":"nginx-startup-private-credential-ACL","public_mode_rejected":true,"origin_delta":0}));
     for (name, method, target, extra, status) in [
@@ -229,13 +232,19 @@ http {{
             400,
         ),
         ("duplicate-host", "GET", "/echo", "Host: evil.test\r\n", 400),
-        ("connect", "CONNECT", "/echo", "", 400),
+        ("connect", "CONNECT", "/echo", "", connect_status),
         ("rewritten-dot-target", "GET", "/echo/../echo", "", 400),
     ] {
         let before = origin.count();
         let result = origin::request(port, method, target, &[], extra)
             .map_err(|error| format!("case {name}: {error}"))?;
-        ensure(result.status == status, "negative status")?;
+        if result.status != status {
+            return Err(format!(
+                "case {name} negative status: expected {status}, got {}",
+                result.status
+            )
+            .into());
+        }
         ensure(origin.count() == before, "negative origin effect")?;
         if name == "challenge" {
             ensure(

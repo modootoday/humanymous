@@ -12,6 +12,20 @@ pub const SDK_REV: &str = "ebbcd514ee7a336fa4b622232170d8a16763a9ca";
 /// Exact upstream nginx source archive.
 pub const NGINX_SOURCE_SHA256: &str =
     "3cf46f5ed7504d460125866b7bea99fb357f31d887e2e63b35503310e9b8b6c8";
+/// Supported nginx 1.26 LTS release.
+pub const NGINX_LTS_VERSION: &str = "1.26.3";
+/// Exact upstream nginx 1.26.3 LTS source archive.
+pub const NGINX_LTS_SOURCE_SHA256: &str =
+    "69ee2b237744036e61d24b836668aad3040dda461fe6f570f1787eab570c75aa";
+
+/// Return the pinned upstream source archive SHA256 for a supported nginx release.
+pub fn pinned_source_sha256(version: &str) -> Option<&'static str> {
+    match version {
+        "1.30.6" => Some(NGINX_SOURCE_SHA256),
+        NGINX_LTS_VERSION => Some(NGINX_LTS_SOURCE_SHA256),
+        _ => None,
+    }
+}
 
 /// One regular artifact, committed by exact bytes rather than its mutable name.
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -67,20 +81,19 @@ impl Manifest {
     /// Reject contradictory provenance or attempts to promote metadata to trust.
     pub fn validate(&self) -> Result<(), &'static str> {
         crate::report::source_identity(&self.source_revision, &self.source_manifest)?;
+        let expected_sha = pinned_source_sha256(&self.nginx);
+        let expected_prefix = format!("nginx version: nginx/{}\n", self.nginx);
         if self.schema != "humanymous.nginx.package/0.1"
             || self.package != "humanymous-adapter-nginx"
             || self.target != TARGET
             || self.rust != "1.99.1"
-            || self.nginx != "1.30.6"
-            || self.nginx_source_sha256 != NGINX_SOURCE_SHA256
+            || expected_sha != Some(self.nginx_source_sha256.as_str())
             || self.sdk_revision != SDK_REV
             || self.abi_load_qualified
             || self.signed_release
             || !digest(&self.cargo_lock_sha256)
             || self.engine_build.len() > 8192
-            || !self
-                .engine_build
-                .starts_with("nginx version: nginx/1.30.6\n")
+            || !self.engine_build.starts_with(&expected_prefix)
             || !self.engine_build.contains("--with-compat")
             || !self.engine_build.contains("--with-threads")
             || !self.engine_build.contains("--without-http_rewrite_module")
@@ -172,6 +185,24 @@ mod tests {
                 .matches(&value.module, &value.engine, &value.cargo_lock_sha256)
                 .is_ok()
         );
+    }
+    #[test]
+    fn lts_1_26_3_provenance_roundtrip_and_mismatch_rejection() {
+        let mut lts = fixture();
+        lts.nginx = NGINX_LTS_VERSION.into();
+        lts.nginx_source_sha256 = NGINX_LTS_SOURCE_SHA256.into();
+        lts.engine_build = "nginx version: nginx/1.26.3\nconfigure arguments: --with-compat --with-threads --without-http_rewrite_module --without-http_gzip_module\n".into();
+        let parsed = Manifest::parse(&serde_json::to_vec(&lts).unwrap()).unwrap();
+        assert_eq!(parsed.nginx, "1.26.3");
+        // Cross-version source hash mismatch must fail closed.
+        let mut swapped = lts.clone();
+        swapped.nginx_source_sha256 = NGINX_SOURCE_SHA256.into();
+        assert!(swapped.validate().is_err());
+        // Unpinned nginx version must fail closed.
+        let mut unpinned = lts;
+        unpinned.nginx = "1.25.0".into();
+        unpinned.engine_build = "nginx version: nginx/1.25.0\nconfigure arguments: --with-compat --with-threads --without-http_rewrite_module --without-http_gzip_module\n".into();
+        assert!(unpinned.validate().is_err());
     }
     #[test]
     fn mismatch_or_unsigned_metadata_promotion_rejects() {

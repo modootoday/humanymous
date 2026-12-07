@@ -1,0 +1,46 @@
+# syntax=docker/dockerfile:1.7
+FROM rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c AS build
+RUN apt-get update
+RUN apt-get install -y --no-install-recommends clang libclang-dev ca-certificates
+# External upstream nginx 1.26 LTS engine; no authored C source or configure script.
+ADD --checksum=sha256:69ee2b237744036e61d24b836668aad3040dda461fe6f570f1787eab570c75aa https://nginx.org/download/nginx-1.26.3.tar.gz /tmp/nginx.tar.gz
+RUN tar -xzf /tmp/nginx.tar.gz -C /opt
+WORKDIR /opt/nginx-1.26.3
+RUN ./configure --prefix=/opt/nginx --with-compat --with-threads --without-http_rewrite_module --without-http_gzip_module
+RUN make -j2
+RUN make install
+WORKDIR /src
+RUN rustup component add clippy --toolchain 1.99.1
+ENV RUSTUP_TOOLCHAIN=1.99.1
+ARG CARGO_BUILD_JOBS=1
+ENV CARGO_BUILD_JOBS=$CARGO_BUILD_JOBS
+COPY . /src
+ENV NGINX_SOURCE_DIR=/opt/nginx-1.26.3
+ENV NGINX_BUILD_DIR=/opt/nginx-1.26.3/objs
+ARG HUMANYMOUS_SOURCE_REV=unknown
+ARG HUMANYMOUS_SOURCE_MANIFEST=unknown
+ENV HUMANYMOUS_SOURCE_REV=$HUMANYMOUS_SOURCE_REV
+ENV HUMANYMOUS_SOURCE_MANIFEST=$HUMANYMOUS_SOURCE_MANIFEST
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target --mount=type=cache,id=nginx-lts-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-lts-git,target=/usr/local/cargo/git cargo test --locked -p humanymous-adapter-nginx --lib
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target --mount=type=cache,id=nginx-lts-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-lts-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-adapter-nginx --features export-modules && ls -la /src/target/release && install -D /src/target/release/libhumanymous_adapter_nginx.so /out/libhumanymous_adapter_nginx.so
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target --mount=type=cache,id=nginx-lts-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-lts-git,target=/usr/local/cargo/git cargo clippy --locked -p humanymous-adapter-nginx --features export-modules --lib -- -D warnings
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target --mount=type=cache,id=nginx-lts-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-lts-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-adapter-nginx --features pilot --bin humanymous-adapter-nginx-pilot
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target install -D /src/target/release/humanymous-adapter-nginx-pilot /out/humanymous-adapter-nginx-pilot
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target --mount=type=cache,id=nginx-lts-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-lts-git,target=/usr/local/cargo/git cargo clippy --locked -p humanymous-adapter-nginx --features pilot --bin humanymous-adapter-nginx-pilot -- -D warnings
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target --mount=type=cache,id=nginx-lts-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-lts-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-runtime --features authority --bin humanymous-authority
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target install -D /src/target/release/humanymous-authority /out/humanymous-authority
+RUN install -D /src/Cargo.lock /out/Cargo.lock
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target --mount=type=cache,id=nginx-lts-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-lts-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-adapter-nginx --features package --bin humanymous-adapter-nginx-package
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target --mount=type=cache,id=nginx-lts-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-lts-git,target=/usr/local/cargo/git cargo clippy --locked -p humanymous-adapter-nginx --features package --bin humanymous-adapter-nginx-package -- -D warnings
+RUN --mount=type=cache,id=nginx-lts-target,target=/src/target /src/target/release/humanymous-adapter-nginx-package /out/libhumanymous_adapter_nginx.so /opt/nginx/sbin/nginx /out/Cargo.lock /out/package-manifest.json
+
+FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS lab
+COPY --from=build /opt/nginx /opt/nginx
+COPY --from=build /out/libhumanymous_adapter_nginx.so /opt/nginx/modules/libhumanymous_adapter_nginx.so
+COPY --from=build /out/humanymous-adapter-nginx-pilot /opt/pilot
+COPY --from=build /out/humanymous-authority /opt/authority
+COPY --from=build /out/Cargo.lock /opt/nginx/source-Cargo.lock
+COPY --from=build /out/package-manifest.json /opt/nginx/modules/package-manifest.json
+USER 65532:65532
+ENV HUMANYMOUS_NGINX_OWNED_DOCKER=1
+ENTRYPOINT ["/opt/pilot"]

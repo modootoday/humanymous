@@ -224,7 +224,7 @@ fn startup(
     std::fs::write(
         &path,
         format!(
-            "ServerRoot /opt/httpd\nDefaultRuntimeDir {base}\nServerName example.test\nListen 127.0.0.1:{port}\nLoadModule mpm_{mpm}_module modules/mod_mpm_{mpm}.so\nLoadModule unixd_module modules/mod_unixd.so\nLoadModule authz_core_module modules/mod_authz_core.so\nLoadModule proxy_module modules/mod_proxy.so\nLoadModule proxy_http_module modules/mod_proxy_http.so\nLoadModule humanymous_module modules/libhumanymous_apache_native.so\nUser #{uid}\nGroup #{gid}\nPidFile {base}/httpd.pid\nErrorLog {base}/httpd-error.log\nLogLevel error\nTimeout 2\nKeepAlive Off\nHumanymousConfig {private}\nProxyRequests Off\nProxyAddHeaders Off\nProxyPass / http://127.0.0.1:{origin}/\n<Location />\nRequire all granted\n</Location>\n",
+            "ServerRoot /opt/httpd\nDefaultRuntimeDir {base}\nServerName example.test\nListen 127.0.0.1:{port}\nLoadModule mpm_{mpm}_module modules/mod_mpm_{mpm}.so\nLoadModule unixd_module modules/mod_unixd.so\nLoadModule authz_core_module modules/mod_authz_core.so\nLoadModule proxy_module modules/mod_proxy.so\nLoadModule proxy_http_module modules/mod_proxy_http.so\nLoadModule humanymous_module modules/libhumanymous_adapter_apache_native.so\nUser #{uid}\nGroup #{gid}\nPidFile {base}/httpd.pid\nErrorLog {base}/httpd-error.log\nLogLevel error\nTimeout 2\nKeepAlive Off\nHumanymousConfig {private}\nProxyRequests Off\nProxyAddHeaders Off\nProxyPass / http://127.0.0.1:{origin}/\n<Location />\nRequire all granted\n</Location>\n",
             base = base.display(),
             private = private.display()
         ),
@@ -234,8 +234,8 @@ fn startup(
         std::fs::write(
             &path,
             config.replace(
-                "libhumanymous_apache_native.so",
-                "libhumanymous_apache_probe.so",
+                "libhumanymous_adapter_apache_native.so",
+                "libhumanymous_adapter_apache_probe.so",
             ),
         )?;
     }
@@ -579,8 +579,8 @@ pub fn run() -> Result<(), Error> {
         .count();
     let report = serde_json::json!({"schema":"humanymous.apache.pilot/0.1","status":if failed==0&&not_run==0&&diagnostic_closed{"passed"}else{"incomplete"},
         "qualification":"actual-httpd/shared-authority-WAL; synthetic frozen ALLOW fixture; component only",
-        "sourceCommit":source,"sourceManifestSha256":source_manifest,"imageDigest":image,"moduleSha256":hash(Path::new("/opt/httpd/modules/libhumanymous_apache_native.so"))?,
-        "probeModuleSha256":hash(Path::new("/opt/httpd/modules/libhumanymous_apache_probe.so"))?,
+        "sourceCommit":source,"sourceManifestSha256":source_manifest,"imageDigest":image,"moduleSha256":hash(Path::new("/opt/httpd/modules/libhumanymous_adapter_apache_native.so"))?,
+        "probeModuleSha256":hash(Path::new("/opt/httpd/modules/libhumanymous_adapter_apache_probe.so"))?,
         "httpdSha256":hash(Path::new("/opt/httpd/bin/httpd"))?,"abiReceiptSha256":hash(Path::new("/opt/httpd/modules/apache-abi-production.json"))?,
         "lockSha256":hash(Path::new("/opt/httpd/source-Cargo.lock"))?,
         "engineVersionObservation":version,"cases":cases,"requiredScenarioCount":45,"passed":passed,"failed":failed,"not_run":not_run,
