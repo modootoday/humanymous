@@ -191,6 +191,7 @@ fn allowed(path: &str) -> bool {
                 | "adapters/go/compiler-input.json"
                 | "adapters/go/upstream-fixtures.json"
                 | "adapters/go/Dockerfile.fixture"
+                | "adapters/native/pilot-contract.json"
         )
         || ((path.starts_with("crates/") || path.starts_with("test/lab/"))
             && matches!(extension, "rs" | "toml" | "lock" | "json"))
@@ -384,6 +385,7 @@ mod tests {
             "deployments/humanymous-runtime.example.json",
             "deployments/k8s/secret.example.yaml",
             "deployments/lab/compose.deployment.yaml",
+            "adapters/native/pilot-contract.json",
             "docs/reviews.json",
             "crates/sdk/humanymous-runtime/assets/console/console.html",
             "crates/sdk/humanymous-runtime/assets/console/styles/00-layers.css",
