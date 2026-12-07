@@ -1,19 +1,63 @@
-// demo.js — the public "score your browser" demo. Reuses the exact same client
-// detection pipeline as loader.js, but renders a polished, READ-ONLY verdict view
-// (no launcher, no target field, self-scoring only). Public-safe by construction:
-// it can only score THIS browser and show recorded bot fixtures.
+// demo.js — the public "score your browser" demo. Reuses the exact same Rust
+// WebAssembly collector (crates/collector) as loader.js, but renders a
+// polished, READ-ONLY verdict view (no launcher, no target field, self-scoring
+// only). Public-safe by construction: it can only score THIS browser and show
+// recorded bot fixtures.
 
-import { guardSnapshot } from './injector.js';
-import { startCollector, behaviorSummary } from './collector.js';
-import { probeEnvironment } from './env.js';
-import { collectAdvanced, computeFingerprintId } from './advanced.js';
+import { nativeRefs } from './injector.js';
 import { postReport } from './transport.js';
 import { initRIT } from './rit.js';
 import { solveAndSubmit } from './pow.js';
 
+let collectorModulePromise = null;
+let collectorStartPromise = null;
+let activeCollector = null;
+
+async function loadWasm() {
+  if (!collectorModulePromise) {
+    collectorModulePromise = (async () => {
+      const mod = await import('/static/detector.js');
+      const resp = await nativeRefs.fetch('/static/detector.wasm', {
+        credentials: 'same-origin',
+      });
+      if (!resp.ok) {
+        throw new Error('detector.wasm HTTP ' + resp.status);
+      }
+      await mod.default({ module_or_path: resp });
+      return mod;
+    })().catch((err) => {
+      collectorModulePromise = null;
+      throw err;
+    });
+  }
+  return collectorModulePromise;
+}
+
+async function ensureCollector() {
+  if (activeCollector) return activeCollector;
+  if (!collectorStartPromise) {
+    collectorStartPromise = (async () => {
+      const mod = await loadWasm();
+      const collector = new mod.BrowserCollector();
+      try {
+        collector.enable_guard_hooks();
+      } catch (err) {
+        try { collector.stop(); } catch (_) {}
+        try { collector.free(); } catch (_) {}
+        throw err;
+      }
+      activeCollector = collector;
+      return collector;
+    })().finally(() => {
+      collectorStartPromise = null;
+    });
+  }
+  return collectorStartPromise;
+}
+
 // Begin observing behavior immediately so there is a human profile by the time
 // the visitor presses Score.
-startCollector();
+ensureCollector().catch(() => {});
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -63,36 +107,24 @@ function signalLabel(id) {
     .replace(/[._-]+/g, ' ');
 }
 
-async function loadWasm() {
-  const go = new Go();
-  const resp = await fetch('/static/detector.wasm');
-  const bytes = await resp.arrayBuffer();
-  const { instance } = await WebAssembly.instantiate(bytes, go.importObject);
-  go.run(instance); // registers window.__hmDetect
-}
-
 async function scoreBrowser(onProgress) {
   onProgress && onProgress('Establishing a session…');
   await initRIT();
   onProgress && onProgress('Loading the detector…');
-  await loadWasm();
+  const collector = await ensureCollector();
 
-  onProgress && onProgress('Inspecting client properties, fingerprints, and integrity…');
-  const report = JSON.parse(window.__hmDetect ? window.__hmDetect() : '{}');
-  report.environment = await probeEnvironment();
+  let report;
   try {
-    report.advanced = await Promise.race([collectAdvanced(), new Promise((r) => setTimeout(() => r({ probed: false }), 2500))]);
-  } catch (_) {}
-  try { report.fingerprintId = await computeFingerprintId(); } catch (_) {}
-  const g = guardSnapshot();
-  report.guard = {
-    reported: true, evalUsed: g.evalUsed, funcCtor: g.funcCtor, scriptInjected: g.scriptInjected,
-    protoPolluted: g.protoPolluted, nativeHooked: g.nativeHooked, consoleDisabled: g.consoleDisabled,
-  };
+    onProgress && onProgress('Watching your behavior…');
+    await new Promise((r) => setTimeout(r, 1500)); // short observation window
 
-  onProgress && onProgress('Watching your behavior…');
-  await new Promise((r) => setTimeout(r, 1500)); // short observation window
-  report.behavior = behaviorSummary();
+    onProgress && onProgress('Inspecting client properties, fingerprints, and integrity…');
+    report = JSON.parse(await collector.report_json());
+  } finally {
+    if (activeCollector === collector) activeCollector = null;
+    try { collector.stop(); } catch (_) {}
+    try { collector.free(); } catch (_) {}
+  }
 
   onProgress && onProgress('Scoring across seven detection stages…');
   let verdict = await postReport(report);

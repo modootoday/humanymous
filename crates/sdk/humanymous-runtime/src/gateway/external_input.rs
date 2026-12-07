@@ -213,15 +213,22 @@ impl Writer {
     }
 }
 
+/// Validate raw detector WASM bytes against size policy (non-empty and at most
+/// [`MAX_DETECTOR_BYTES`]).
+pub(crate) fn validate_detector_bytes(bytes: &[u8]) -> Result<(), Refusal> {
+    if bytes.is_empty() || bytes.len() as u64 > MAX_DETECTOR_BYTES {
+        return Err(Refusal::Detector);
+    }
+    Ok(())
+}
+
 fn read_detector(path: &Path) -> Result<Vec<u8>, Refusal> {
     let file = File::open(path).map_err(|_| Refusal::Detector)?;
     let mut bytes = Vec::new();
     file.take(MAX_DETECTOR_BYTES + 1)
         .read_to_end(&mut bytes)
         .map_err(|_| Refusal::Detector)?;
-    if bytes.is_empty() || bytes.len() as u64 > MAX_DETECTOR_BYTES {
-        return Err(Refusal::Detector);
-    }
+    validate_detector_bytes(&bytes)?;
     Ok(bytes)
 }
 

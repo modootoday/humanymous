@@ -1350,3 +1350,68 @@ async fn tls_connection_owns_its_client_hello() {
             .any(|s| s.id == "l5.tls.not_observed")
     );
 }
+
+#[test]
+fn wasm_collector_load_and_validate_fails_closed_on_invalid_inputs() {
+    let dir = TempDir::new("wasm-validate");
+    assert!(wasm_collector::load_and_validate(&dir.0).is_none());
+
+    dir.write("detector.js", b"export default function init() {}\n");
+    assert!(wasm_collector::load_and_validate(&dir.0).is_none());
+
+    // Empty wasm refused.
+    dir.write("detector_bg.wasm", b"");
+    assert!(wasm_collector::load_and_validate(&dir.0).is_none());
+
+    // Invalid wasm magic refused.
+    dir.write("detector_bg.wasm", b"not-wasm");
+    assert!(wasm_collector::load_and_validate(&dir.0).is_none());
+
+    // Oversized wasm refused (> MAX_DETECTOR_BYTES).
+    let mut oversized = Vec::with_capacity(external_input::MAX_DETECTOR_BYTES as usize + 1);
+    oversized.extend_from_slice(b"\0asm");
+    oversized.resize(external_input::MAX_DETECTOR_BYTES as usize + 1, 0);
+    dir.write("detector_bg.wasm", &oversized);
+    assert!(wasm_collector::load_and_validate(&dir.0).is_none());
+
+    // Empty or non-UTF-8 JS refused.
+    dir.write("detector_bg.wasm", b"\0asm\x01\x00\x00\x00");
+    dir.write("detector.js", b"");
+    assert!(wasm_collector::load_and_validate(&dir.0).is_none());
+    dir.write("detector.js", b"\xff\xfe");
+    assert!(wasm_collector::load_and_validate(&dir.0).is_none());
+
+    // Valid bundle accepted.
+    dir.write("detector.js", b"export default async function() {}\n");
+    let bundle = wasm_collector::load_and_validate(&dir.0).expect("valid bundle");
+    assert_eq!(bundle.wasm, b"\0asm\x01\x00\x00\x00");
+    assert_eq!(bundle.js, b"export default async function() {}\n");
+}
+
+#[test]
+fn static_asset_prefers_web_dir_and_gates_demo_root() {
+    let bare = web();
+    let bare_server = server(&bare.text(), false);
+    assert_eq!(
+        get(&bare_server, external_input::DETECTOR_PATH, &[]).status,
+        404
+    );
+    assert_eq!(get(&bare_server, wasm_collector::JS_PATH, &[]).status, 404);
+
+    let explicit = web();
+    explicit.write("detector.wasm", b"\0asm\x01\x00\x00\x00");
+    explicit.write("detector.js", b"export const ok = true;\n");
+    let explicit_server = server(&explicit.text(), false);
+    let wasm = get(&explicit_server, external_input::DETECTOR_PATH, &[]);
+    assert_eq!(wasm.status, 200);
+    assert_eq!(wasm.header("Content-Type"), Some("application/wasm"));
+    assert_eq!(wasm.body, b"\0asm\x01\x00\x00\x00");
+
+    let js = get(&explicit_server, wasm_collector::JS_PATH, &[]);
+    assert_eq!(js.status, 200);
+    assert_eq!(
+        js.header("Content-Type"),
+        Some("text/javascript; charset=utf-8")
+    );
+    assert_eq!(js.body, b"export const ok = true;\n");
+}

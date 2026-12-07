@@ -5,9 +5,10 @@
 use super::http::{
     Request, Response, clean, clean_mux_path, escape_path, escaped_path, http_date, unescape,
 };
-use super::{Connection, CoreServer, Now, PassRequest, State, timestamp};
+use super::{Connection, CoreServer, Now, PassRequest, State, timestamp, wasm_collector};
 use crate::gateway::control_plane;
 use crate::gateway::demo;
+use crate::gateway::external_input;
 use crate::gateway::logging::{Completion, HttpVersion, observe};
 use crate::gateway::operations::mlcorrect::operator_authorized;
 use crate::gateway::pass_flow::StoreBackend;
@@ -548,6 +549,37 @@ impl CoreServer {
         Ok(())
     }
 
+    fn static_asset(&self, path: &str, query: &str) -> resource::Response {
+        let reply = static_file(&self.config.web_dir, path, query);
+        if reply.status != 404 {
+            return reply;
+        }
+        if path != external_input::DETECTOR_PATH && path != wasm_collector::JS_PATH {
+            return reply;
+        }
+        let web_dir = Path::new(&self.config.web_dir);
+        if !wasm_collector::is_demo_web_root(web_dir) {
+            return reply;
+        }
+        let Some(bundle) = self
+            .wasm_collector
+            .get_or_init(|| wasm_collector::resolve(web_dir))
+            .as_ref()
+        else {
+            return reply;
+        };
+        let body = if path == external_input::DETECTOR_PATH {
+            bundle.wasm.clone()
+        } else {
+            bundle.js.clone()
+        };
+        resource::Response {
+            status: 200,
+            headers: vec![("Content-Type", resource::mime_type(path).to_owned())],
+            body,
+        }
+    }
+
     fn route(&self, ctx: &Ctx<'_>) -> (resource::Response, Early) {
         let method = ctx.request.method.as_str();
         let route = match dispatch(ctx.request) {
@@ -569,10 +601,7 @@ impl CoreServer {
             Route::Trace => (self.trace(ctx), Vec::new()),
             Route::Traffic => (self.traffic(ctx), Vec::new()),
             Route::Resource => self.resource(ctx),
-            Route::Static => (
-                static_file(&self.config.web_dir, &ctx.path, &ctx.query),
-                Vec::new(),
-            ),
+            Route::Static => (self.static_asset(&ctx.path, &ctx.query), Vec::new()),
             Route::Healthz => (self.healthz(), Vec::new()),
         }
     }
