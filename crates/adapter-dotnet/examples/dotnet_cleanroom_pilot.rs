@@ -242,6 +242,27 @@ fn host_config(endpoint: &str, credential: &str, server: &Value) -> Value {
     })
 }
 
+fn random_32() -> [u8; 32] {
+    use std::collections::hash_map::RandomState;
+    use std::hash::{BuildHasher, Hasher};
+    let mut out = [0u8; 32];
+    for chunk in out.as_chunks_mut::<8>().0 {
+        let word = RandomState::new().build_hasher().finish().to_le_bytes();
+        chunk.copy_from_slice(&word);
+    }
+    out
+}
+
+fn hex_32(bytes: &[u8; 32]) -> String {
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    let mut s = String::with_capacity(64);
+    for &b in bytes {
+        s.push(HEX[(b >> 4) as usize] as char);
+        s.push(HEX[(b & 0x0f) as usize] as char);
+    }
+    s
+}
+
 fn verify_target(
     label: &str,
     pilot: &Path,
@@ -280,6 +301,8 @@ fn verify_target(
     let prod_dir = TempDir::new("hm-dotnet-prod");
     let prod_sock = prod_dir.0.join("auth.sock");
     let (peer, server) = peer_identity();
+    let prod_key = random_32();
+    let prod_seed = random_32();
     let auth_cfg = json!({
         "adapter": "aspnetcore",
         "endpoint": prod_sock.to_string_lossy(),
@@ -289,8 +312,8 @@ fn verify_target(
         "audit": {
             "directory": prod_dir.0,
             "node_id": "dotnet-cleanroom-prod",
-            "hmac_key_hex": "aa".repeat(32),
-            "signing_seed_hex": "bb".repeat(32),
+            "hmac_key_hex": hex_32(&prod_key),
+            "signing_seed_hex": hex_32(&prod_seed),
             "allow_new": true,
             "trusted_head": null
         },
@@ -355,6 +378,8 @@ fn verify_target(
     // 3. Real Authority engine with frozen ALLOW / CHALLENGE / DENY fixtures.
     let synth_dir = TempDir::new("hm-dotnet-synth");
     let synth_sock = synth_dir.0.join("synth.sock");
+    let synth_key = random_32();
+    let synth_seed = random_32();
     let synth_cfg_val = json!({
         "adapter": "aspnetcore",
         "endpoint": synth_sock.to_string_lossy(),
@@ -364,8 +389,8 @@ fn verify_target(
         "audit": {
             "directory": synth_dir.0,
             "node_id": "dotnet-cleanroom-synth",
-            "hmac_key_hex": "aa".repeat(32),
-            "signing_seed_hex": "bb".repeat(32),
+            "hmac_key_hex": hex_32(&synth_key),
+            "signing_seed_hex": hex_32(&synth_seed),
             "allow_new": true,
             "trusted_head": null
         },
@@ -380,8 +405,8 @@ fn verify_target(
         Wal::open(&synth_dir.0, WalOptions::default()).unwrap(),
         AuditConfig {
             node_id: "dotnet-cleanroom-synth".into(),
-            hmac_key: vec![0xaa; 32],
-            signing_seed: [0xbb; 32],
+            hmac_key: synth_key.to_vec(),
+            signing_seed: synth_seed,
             checkpoint_every: 1,
             witness: None,
         },
@@ -472,8 +497,8 @@ fn verify_target(
         Wal::open(&synth_dir.0, WalOptions::default()).unwrap(),
         AuditConfig {
             node_id: "dotnet-cleanroom-synth".into(),
-            hmac_key: vec![0xaa; 32],
-            signing_seed: [0xbb; 32],
+            hmac_key: synth_key.to_vec(),
+            signing_seed: synth_seed,
             checkpoint_every: 1,
             witness: None,
         },

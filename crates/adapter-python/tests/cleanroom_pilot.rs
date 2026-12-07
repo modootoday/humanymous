@@ -97,13 +97,39 @@ impl Evidence for ScenarioEvidence {
     }
 }
 
-fn audit_log(directory: &Path, node_id: &str, create: bool) -> Log {
+#[derive(Clone, Copy)]
+struct AuditKeys {
+    hmac_key: [u8; 32],
+    signing_seed: [u8; 32],
+}
+
+impl AuditKeys {
+    fn random_32() -> [u8; 32] {
+        use std::collections::hash_map::RandomState;
+        use std::hash::{BuildHasher, Hasher};
+        let mut out = [0u8; 32];
+        for chunk in out.as_chunks_mut::<8>().0 {
+            let word = RandomState::new().build_hasher().finish().to_le_bytes();
+            chunk.copy_from_slice(&word);
+        }
+        out
+    }
+
+    fn generate() -> Self {
+        Self {
+            hmac_key: Self::random_32(),
+            signing_seed: Self::random_32(),
+        }
+    }
+}
+
+fn audit_log(directory: &Path, node_id: &str, keys: AuditKeys, create: bool) -> Log {
     Log::open(
         Wal::open(directory, WalOptions::default()).unwrap(),
         AuditConfig {
             node_id: node_id.into(),
-            hmac_key: vec![0xaa; 32],
-            signing_seed: [0xbb; 32],
+            hmac_key: keys.hmac_key.to_vec(),
+            signing_seed: keys.signing_seed,
             checkpoint_every: 1,
             witness: None,
         },
@@ -125,7 +151,7 @@ fn env_path(var: &str, default: &str) -> PathBuf {
     path
 }
 
-fn authority_config(directory: &Directory, node: &str, profile: &str) -> Value {
+fn authority_config(directory: &Directory, node: &str, profile: &str, keys: AuditKeys) -> Value {
     json!({
         "adapter": profile,
         "endpoint": directory.0.join("authority.sock"),
@@ -151,8 +177,8 @@ fn authority_config(directory: &Directory, node: &str, profile: &str) -> Value {
         "audit": {
             "directory": directory.0,
             "node_id": node,
-            "hmac_key_hex": "aa".repeat(32),
-            "signing_seed_hex": "bb".repeat(32),
+            "hmac_key_hex": hex::encode(keys.hmac_key),
+            "signing_seed_hex": hex::encode(keys.signing_seed),
             "allow_new": true,
             "trusted_head": null
         },
@@ -167,12 +193,13 @@ fn authority_config(directory: &Directory, node: &str, profile: &str) -> Value {
 fn start_production_authority(
     directory: &Directory,
     profile: &str,
+    keys: AuditKeys,
 ) -> (OwnedChild, String, String) {
     let bin = env_path(
         "HUMANYMOUS_AUTHORITY_BIN",
         "/usr/local/bin/humanymous-authority",
     );
-    let config = authority_config(directory, "py-cleanroom-prod", profile);
+    let config = authority_config(directory, "py-cleanroom-prod", profile, keys);
     let mut child = OwnedChild(
         Command::new(bin)
             .stdin(Stdio::piped())
@@ -214,6 +241,7 @@ fn start_production_authority(
 struct FixtureAuthority {
     endpoint: String,
     credential: String,
+    keys: AuditKeys,
     observed: Arc<Mutex<Vec<(String, Vec<[String; 2]>)>>>,
     runtime: tokio::runtime::Runtime,
     service: tokio::task::JoinHandle<std::io::Result<()>>,
@@ -221,10 +249,11 @@ struct FixtureAuthority {
 
 impl FixtureAuthority {
     fn start(directory: &Directory, node: &str, profile: &str) -> Self {
-        let value = authority_config(directory, node, profile);
+        let keys = AuditKeys::generate();
+        let value = authority_config(directory, node, profile, keys);
         let config: Configuration = serde_json::from_value(value.clone()).unwrap();
         let observed = Arc::new(Mutex::new(Vec::new()));
-        let audit = audit_log(&directory.0, node, true);
+        let audit = audit_log(&directory.0, node, keys, true);
         let authority = Authority::new(
             config,
             Default::default(),
@@ -249,6 +278,7 @@ impl FixtureAuthority {
         Self {
             endpoint: value["endpoint"].as_str().unwrap().to_owned(),
             credential,
+            keys,
             observed,
             runtime,
             service,
@@ -263,7 +293,9 @@ impl FixtureAuthority {
         self.service.abort();
         let _ = self.runtime.block_on(self.service);
         self.runtime.shutdown_timeout(Duration::from_secs(2));
-        audit_log(&directory.0, node, false).records().unwrap()
+        audit_log(&directory.0, node, self.keys, false)
+            .records()
+            .unwrap()
     }
 }
 
@@ -423,7 +455,8 @@ fn run_server_matrix(asgi: bool, frameworks: &[&str]) {
         // 1. Real humanymous-authority binary (ApplicationHttp -> CHALLENGE 409)
         {
             let dir = Directory::new();
-            let (authority, endpoint, credential) = start_production_authority(&dir, profile);
+            let keys = AuditKeys::generate();
+            let (authority, endpoint, credential) = start_production_authority(&dir, profile, keys);
             let (server, port) = spawn_server(&dir, asgi, framework, &endpoint, &credential);
             let wire = post(port, "/api", &[0, 255, 42], "");
             assert!(
@@ -438,7 +471,7 @@ fn run_server_matrix(asgi: bool, frameworks: &[&str]) {
             drop(server);
             drop(authority);
             assert_eq!(
-                audit_log(&dir.0, "py-cleanroom-prod", false)
+                audit_log(&dir.0, "py-cleanroom-prod", keys, false)
                     .records()
                     .unwrap()
                     .len(),

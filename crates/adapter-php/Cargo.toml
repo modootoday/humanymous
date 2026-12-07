@@ -7,6 +7,10 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+default = []
+cleanroom-pilot = []
+
 [dependencies]
 humanymous-adapter-framework = { path = "../adapter-framework" }
 humanymous-core.workspace = true

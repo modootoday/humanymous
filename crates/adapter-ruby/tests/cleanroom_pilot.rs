@@ -108,13 +108,49 @@ fn env_path(var: &str, default: &str) -> PathBuf {
     path
 }
 
-fn audit_log(directory: &Path, node_id: &str, create: bool) -> Log {
+#[derive(Clone, Copy)]
+struct AuditKeys {
+    hmac_key: [u8; 32],
+    signing_seed: [u8; 32],
+}
+
+impl AuditKeys {
+    fn random_32() -> [u8; 32] {
+        use std::collections::hash_map::RandomState;
+        use std::hash::{BuildHasher, Hasher};
+        let mut out = [0u8; 32];
+        for chunk in out.as_chunks_mut::<8>().0 {
+            let word = RandomState::new().build_hasher().finish().to_le_bytes();
+            chunk.copy_from_slice(&word);
+        }
+        out
+    }
+
+    fn hex_32(bytes: &[u8; 32]) -> String {
+        const HEX: &[u8; 16] = b"0123456789abcdef";
+        let mut s = String::with_capacity(64);
+        for &b in bytes {
+            s.push(HEX[(b >> 4) as usize] as char);
+            s.push(HEX[(b & 0x0f) as usize] as char);
+        }
+        s
+    }
+
+    fn generate() -> Self {
+        Self {
+            hmac_key: Self::random_32(),
+            signing_seed: Self::random_32(),
+        }
+    }
+}
+
+fn audit_log(directory: &Path, node_id: &str, keys: AuditKeys, create: bool) -> Log {
     Log::open(
         Wal::open(directory, WalOptions::default()).unwrap(),
         AuditConfig {
             node_id: node_id.into(),
-            hmac_key: vec![0xaa; 32],
-            signing_seed: [0xbb; 32],
+            hmac_key: keys.hmac_key.to_vec(),
+            signing_seed: keys.signing_seed,
             checkpoint_every: 1,
             witness: None,
         },
@@ -124,7 +160,7 @@ fn audit_log(directory: &Path, node_id: &str, create: bool) -> Log {
     .unwrap()
 }
 
-fn authority_config(directory: &Directory, node: &str) -> Value {
+fn authority_config(directory: &Directory, node: &str, keys: AuditKeys) -> Value {
     json!({
         "adapter": "ruby-rack",
         "endpoint": directory.0.join("authority.sock"),
@@ -150,8 +186,8 @@ fn authority_config(directory: &Directory, node: &str) -> Value {
         "audit": {
             "directory": directory.0,
             "node_id": node,
-            "hmac_key_hex": "aa".repeat(32),
-            "signing_seed_hex": "bb".repeat(32),
+            "hmac_key_hex": AuditKeys::hex_32(&keys.hmac_key),
+            "signing_seed_hex": AuditKeys::hex_32(&keys.signing_seed),
             "allow_new": true,
             "trusted_head": null
         },
@@ -163,12 +199,15 @@ fn authority_config(directory: &Directory, node: &str) -> Value {
     })
 }
 
-fn start_production_authority(directory: &Directory) -> (OwnedChild, String, String) {
+fn start_production_authority(
+    directory: &Directory,
+    keys: AuditKeys,
+) -> (OwnedChild, String, String) {
     let bin = env_path(
         "HUMANYMOUS_AUTHORITY_BIN",
         "/usr/local/bin/humanymous-authority",
     );
-    let config = authority_config(directory, "rb-cleanroom-prod");
+    let config = authority_config(directory, "rb-cleanroom-prod", keys);
     let mut child = OwnedChild(
         Command::new(bin)
             .stdin(Stdio::piped())
@@ -416,7 +455,8 @@ fn rack_and_sinatra_cleanroom_against_real_authority() {
         // 1. Real humanymous-authority subprocess -> CHALLENGE 409 + 0 origin effects + audit
         {
             let dir = Directory::new();
-            let (authority, endpoint, credential) = start_production_authority(&dir);
+            let keys = AuditKeys::generate();
+            let (authority, endpoint, credential) = start_production_authority(&dir, keys);
             let (server, port) = spawn_ruby_server(&dir, framework, &endpoint, &credential);
             let wire = post(port, "/api", &[0, 255, 42], "");
             assert!(
@@ -431,7 +471,7 @@ fn rack_and_sinatra_cleanroom_against_real_authority() {
             drop(server);
             drop(authority);
             assert_eq!(
-                audit_log(&dir.0, "rb-cleanroom-prod", false)
+                audit_log(&dir.0, "rb-cleanroom-prod", keys, false)
                     .records()
                     .unwrap()
                     .len(),
@@ -446,12 +486,13 @@ fn rack_and_sinatra_cleanroom_against_real_authority() {
         // 2. Real Authority + Engine::default() + Log (ALLOW / CHALLENGE / DENY / negative routes)
         {
             let dir = Directory::new();
-            let auth_val = authority_config(&dir, "rb-cleanroom-matrix");
+            let keys = AuditKeys::generate();
+            let auth_val = authority_config(&dir, "rb-cleanroom-matrix", keys);
             let auth_cfg: AuthorityConfiguration =
                 serde_json::from_value(auth_val.clone()).unwrap();
             auth_cfg.validate().unwrap();
             let observed = Arc::new(Mutex::new(Vec::new()));
-            let log = audit_log(&dir.0, "rb-cleanroom-matrix", true);
+            let log = audit_log(&dir.0, "rb-cleanroom-matrix", keys, true);
             let runtime = tokio::runtime::Builder::new_multi_thread()
                 .worker_threads(2)
                 .enable_all()
@@ -544,7 +585,7 @@ fn rack_and_sinatra_cleanroom_against_real_authority() {
             service.abort();
             let _ = runtime.block_on(service);
             runtime.shutdown_timeout(Duration::from_secs(2));
-            let records = audit_log(&dir.0, "rb-cleanroom-matrix", false)
+            let records = audit_log(&dir.0, "rb-cleanroom-matrix", keys, false)
                 .records()
                 .unwrap();
             assert_eq!(records.len(), 3);

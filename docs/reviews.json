@@ -988,9 +988,9 @@
     },
     {
       "source": "adapters/php/Dockerfile.pilot",
-      "sha256": "317aa6bd614d363be5fe40003eb919d8044416c9cecefb16c736455695ef1ca8",
+      "sha256": "419a1ac15b9eb76e1b86e43aca9e88645f904bc84da468d8b518401fe817ad76",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Clean-room PHP 8.3 and PHP 8.4 PSR-7/PSR-15 (HumanymousMiddleware + nyholm/psr7) component pilot under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false.",
+      "notes": "Clean-room PHP 8.3 and PHP 8.4 PSR-7/PSR-15 (HumanymousMiddleware + nyholm/psr7) component pilot under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false. Re-reviewed 2026-12-08: gates cleanroom_psr15 behind opt-in cleanroom-pilot feature so default-feature native probes keep clean coverage accounting.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/how-to/verify-the-image.md"
@@ -2014,9 +2014,9 @@
     },
     {
       "source": "crates/adapter-dotnet/examples/dotnet_cleanroom_pilot.rs",
-      "sha256": "d8526127185e99ba62eea6c1f45b1c295b130b4414840e1021f74a52f0affd73",
+      "sha256": "8f81252ddc174a2b8eee52b1e02a22b088cba3025fa154d77aed6d0d634cef7b",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Forbid-unsafe Rust clean-room pilot harness exercising generic_abi and Kestrel HostPilot against real humanymous-authority across .NET 8.0 JIT, .NET 10.0.403 JIT, and NativeAOT; verifies ALLOW/CHALLENGE/DENY and fail-closed 503.",
+      "notes": "Forbid-unsafe Rust clean-room pilot harness exercising generic_abi and Kestrel HostPilot against real humanymous-authority across .NET 8.0 JIT, .NET 10.0.403 JIT, and NativeAOT; verifies ALLOW/CHALLENGE/DENY and fail-closed 503. Re-reviewed 2026-12-08: CodeQL/Clippy remediation applied (runtime audit key generation, non_root bool output, bounded injector allocation, Unix clippy cleanup).",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/developer.md"
@@ -2589,12 +2589,12 @@
     {
       "source": "crates/adapter-php/Cargo.toml",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Manifest for humanymous-adapter-php and binary humanymous-adapter-php-pilot (publish=false, workspace lints) depending on humanymous-adapter-framework, humanymous-core, and humanymous-runtime authority.",
+      "notes": "Manifest for humanymous-adapter-php and binary humanymous-adapter-php-pilot (publish=false, workspace lints) depending on humanymous-adapter-framework, humanymous-core, and humanymous-runtime authority. Re-reviewed 2026-12-08: gates cleanroom_psr15 behind opt-in cleanroom-pilot feature so default-feature native probes keep clean coverage accounting.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/integrator.md"
       ],
-      "sha256": "0860513fd09834d9ea3bd001d987a40cbf8d441f4e86cbc6380d9e0a89cdfa6d"
+      "sha256": "ba87941168efdac24f6831fdc2dff85b268ee6e9e91af96e3099574202e7ad26"
     },
     {
       "source": "crates/adapter-php/src/bin/humanymous-adapter-php-pilot.rs",
@@ -2628,9 +2628,9 @@
     },
     {
       "source": "crates/adapter-php/tests/cleanroom_psr15.rs",
-      "sha256": "6c8d1eb9359af553398538767cd937109ef98a9e52afc315b45975b79b2b2405",
+      "sha256": "858ead120bc219ad0d1b6a22aa83aa62c754fe5bc046d7e824f5846e76c7deb7",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Clean-room PHP PSR-7/PSR-15 integration test verifying ALLOW/CHALLENGE/DENY verdicts and fail-closed 503 missing-authority enforcement under isolated execution.",
+      "notes": "Clean-room PHP PSR-7/PSR-15 integration test verifying ALLOW/CHALLENGE/DENY verdicts and fail-closed 503 missing-authority enforcement under isolated execution. Re-reviewed 2026-12-08: CodeQL/Clippy remediation applied (runtime audit key generation, non_root bool output, bounded injector allocation, Unix clippy cleanup). Re-reviewed 2026-12-08: gates cleanroom_psr15 behind opt-in cleanroom-pilot feature so default-feature native probes keep clean coverage accounting.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/developer.md"
@@ -2755,9 +2755,9 @@
     },
     {
       "source": "crates/adapter-python/tests/cleanroom_pilot.rs",
-      "sha256": "58bc5bdefabb8acf2d595bb00adc694f10d9cf3a2c249b8e7a8e58d0262e90cf",
+      "sha256": "0fde1845aa9bacdf26d1b60967eb708f970062a1a4a418d30d5eb535e86d5c58",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Clean-room Python 3.12/3.13 integration test verifying wheel/sdist install, Waitress WSGI and Uvicorn ASGI verdicts, and fail-closed 503 missing-authority enforcement.",
+      "notes": "Clean-room Python 3.12/3.13 integration test verifying wheel/sdist install, Waitress WSGI and Uvicorn ASGI verdicts, and fail-closed 503 missing-authority enforcement. Re-reviewed 2026-12-08: CodeQL/Clippy remediation applied (runtime audit key generation, non_root bool output, bounded injector allocation, Unix clippy cleanup).",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/developer.md"
@@ -2945,9 +2945,9 @@
     },
     {
       "source": "crates/adapter-ruby/tests/cleanroom_pilot.rs",
-      "sha256": "a1512118f1c0e569c85c5e9a7bf1f872cd5c88b3d5a70591290c428333109eb1",
+      "sha256": "773b0d7a5eb50cbb9ff19e772e073ca7aaf58d5d156432dff26c43ff0be455d8",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Clean-room Ruby 3.3/3.4 integration test verifying gem install, Rack::Lint and Sinatra verdicts, and fail-closed 503 missing-authority enforcement.",
+      "notes": "Clean-room Ruby 3.3/3.4 integration test verifying gem install, Rack::Lint and Sinatra verdicts, and fail-closed 503 missing-authority enforcement. Re-reviewed 2026-12-08: CodeQL/Clippy remediation applied (runtime audit key generation, non_root bool output, bounded injector allocation, Unix clippy cleanup).",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/developer.md"
@@ -5267,9 +5267,9 @@
     },
     {
       "source": "crates/native-abi/export/examples/native_abi_cleanroom_pilot.rs",
-      "sha256": "38cd73fefbaacfd6575f1323f2288f870cc0e9276f29d4c8446348f0cfeaac15",
+      "sha256": "b899586d7112ea619ae6bd611dd342f10406955ba0d9d271379567146c450e59",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Forbid-unsafe Rust clean-room pilot executing compiled gcc/clang C11 and g++/clang++ C++17 consumers against humanymous_native_abi_v1; verifies layout, bounds, and a11y_preserved=true.",
+      "notes": "Forbid-unsafe Rust clean-room pilot executing compiled gcc/clang C11 and g++/clang++ C++17 consumers against humanymous_native_abi_v1; verifies layout, bounds, and a11y_preserved=true. Re-reviewed 2026-12-08: CodeQL/Clippy remediation applied (runtime audit key generation, non_root bool output, bounded injector allocation, Unix clippy cleanup).",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/developer.md"
@@ -10152,9 +10152,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/inject.rs",
-      "sha256": "a461f63f578a9b74f899514849d8d261a53e39bace613cdc2c84a234827a14e5",
-      "reviewer": "claude agent first-pass review 2026-11-18 (Claude Code session; owner sample pending)",
-      "notes": "Streaming single-pass HTML loader injector (port of internal/gate/inject.go, SoT-20): an io::Read wrapper that inserts a snippet exactly once right after the first <head ...> tag, else before </head>, else before <body (case-insensitive; like the oracle, <head also matches <header). It is add-only and idempotent: the <!--hmn-injected--> marker causes pass-through (already_present), and with no point within a 64 KiB look-ahead (HR-27a), non-HTML or an upstream error the bytes pass through unchanged (point_not_found), with the upstream error surfaced after buffered bytes. Callers must force identity encoding upstream. Reader page coverage is indirect.",
+      "sha256": "b1ce8aaf05413b57e8d89568b3407d7c940bdb6086b57fe2d17bd19fd7dc4253",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Streaming single-pass HTML loader injector (port of internal/gate/inject.go, SoT-20): an io::Read wrapper that inserts a snippet exactly once right after the first <head ...> tag, else before </head>, else before <body (case-insensitive; like the oracle, <head also matches <header). It is add-only and idempotent: the <!--hmn-injected--> marker causes pass-through (already_present), and with no point within a 64 KiB look-ahead (HR-27a), non-HTML or an upstream error the bytes pass through unchanged (point_not_found), with the upstream error surfaced after buffered bytes. Callers must force identity encoding upstream. Reader page coverage is indirect. Re-reviewed 2026-12-08: CodeQL/Clippy remediation applied (runtime audit key generation, non_root bool output, bounded injector allocation, Unix clippy cleanup).",
       "pages": [
         "docs/reference/gate-origin-contract.md",
         "docs/reference/supported-topologies.md"

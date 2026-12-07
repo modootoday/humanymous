@@ -82,7 +82,7 @@ impl<R: Read> Injector<R> {
         let lookahead = std::mem::take(&mut self.lookahead);
         match at {
             Some(index) => {
-                let mut out = Vec::with_capacity(lookahead.len() + self.snippet.len());
+                let mut out = Vec::new();
                 out.extend_from_slice(&lookahead[..index]);
                 out.extend_from_slice(&self.snippet);
                 out.extend_from_slice(&lookahead[index..]);

@@ -24,7 +24,7 @@ RUN cargo build --locked -p humanymous-adapter-php --bin humanymous-adapter-php-
 RUN cargo test --locked -p humanymous-adapter-php --test authority_integration --no-run && \
     find /source/target/debug/deps -maxdepth 1 -type f -executable -name 'authority_integration-*' -exec cp {} /usr/local/bin/humanymous-php-authority-integration \; && \
     chmod 0755 /usr/local/bin/humanymous-php-authority-integration && \
-    cargo test --locked -p humanymous-adapter-php --test cleanroom_psr15 --no-run && \
+    cargo test --locked -p humanymous-adapter-php --features cleanroom-pilot --test cleanroom_psr15 --no-run && \
     find /source/target/debug/deps -maxdepth 1 -type f -executable -name 'cleanroom_psr15-*' -exec cp {} /usr/local/bin/humanymous-php-cleanroom-pilot \; && \
     chmod 0755 /usr/local/bin/humanymous-php-cleanroom-pilot
 

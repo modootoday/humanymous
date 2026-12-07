@@ -17,7 +17,7 @@ fn lower_hex(s: &str, len: usize) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-fn non_root_uid() -> Result<u32, &'static str> {
+fn ensure_non_root() -> Result<(), &'static str> {
     let status = fs::read_to_string("/proc/self/status").map_err(|_| "proc status unavailable")?;
     for line in status.lines() {
         if let Some(rest) = line.strip_prefix("Uid:")
@@ -27,7 +27,7 @@ fn non_root_uid() -> Result<u32, &'static str> {
             if uid == 0 {
                 return Err("non-root clean-room actor required");
             }
-            return Ok(uid);
+            return Ok(());
         }
     }
     Err("effective uid absent")
@@ -119,7 +119,7 @@ fn run() -> Result<(), String> {
     if std::env::var("HUMANYMOUS_NATIVE_ABI_OWNED_DOCKER").as_deref() != Ok("1") {
         return Err("explicit HUMANYMOUS_NATIVE_ABI_OWNED_DOCKER=1 marker required".into());
     }
-    let uid = non_root_uid()?;
+    ensure_non_root()?;
     let source_rev = option_env!("HUMANYMOUS_SOURCE_REV").unwrap_or("");
     let source_manifest = option_env!("HUMANYMOUS_SOURCE_MANIFEST").unwrap_or("");
     if !lower_hex(source_rev, 40) || !lower_hex(source_manifest, 64) {
@@ -190,8 +190,7 @@ fn run() -> Result<(), String> {
     let lock_sha256 = sha256_file(LOCK_PATH)?;
 
     println!(
-        "{{\"schema\":\"humanymous.native-abi.cleanroom/0.1\",\"status\":\"passed\",\"full_product_qualified\":false,\"uid\":{},\"source_revision\":\"{}\",\"source_manifest\":\"{}\",\"cargo_lock_sha256\":\"{}\",\"abi_library_sha256\":\"{}\",\"header_sha256\":\"{}\",\"cbindgen\":\"{}\",\"gcc\":\"{}\",\"clang\":\"{}\",\"runs\":[{{\"compiler\":\"gcc-c11\",\"output\":{}}},{{\"compiler\":\"clang-c11\",\"output\":{}}},{{\"compiler\":\"g++-cpp17\",\"output\":{}}},{{\"compiler\":\"clang++-cpp17\",\"output\":{}}}]}}",
-        uid,
+        "{{\"schema\":\"humanymous.native-abi.cleanroom/0.1\",\"status\":\"passed\",\"full_product_qualified\":false,\"non_root\":true,\"source_revision\":\"{}\",\"source_manifest\":\"{}\",\"cargo_lock_sha256\":\"{}\",\"abi_library_sha256\":\"{}\",\"header_sha256\":\"{}\",\"cbindgen\":\"{}\",\"gcc\":\"{}\",\"clang\":\"{}\",\"runs\":[{{\"compiler\":\"gcc-c11\",\"output\":{}}},{{\"compiler\":\"clang-c11\",\"output\":{}}},{{\"compiler\":\"g++-cpp17\",\"output\":{}}},{{\"compiler\":\"clang++-cpp17\",\"output\":{}}}]}}",
         source_rev,
         source_manifest,
         lock_sha256,

@@ -1,6 +1,6 @@
 //! Clean-room Docker verification for PHP 8.3 / 8.4 PSR-7/PSR-15
 //! `HumanymousMiddleware` + `humanymous-adapter-php-pilot` against real `humanymous-authority`.
-#![cfg(unix)]
+#![cfg(all(feature = "cleanroom-pilot", unix))]
 #![forbid(unsafe_code)]
 
 use base64::{Engine, engine::general_purpose::STANDARD};
@@ -22,7 +22,7 @@ use std::{
     fs,
     io::{BufRead, BufReader, Read, Write},
     os::unix::fs::{DirBuilderExt, PermissionsExt},
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Child, Command, Stdio},
     sync::{
         Arc, Mutex,
@@ -59,8 +59,10 @@ impl Drop for OwnedChild {
     }
 }
 
+type ObservedRequests = Arc<Mutex<Vec<(String, Vec<[String; 2]>)>>>;
+
 struct ScenarioEvidence {
-    observed: Arc<Mutex<Vec<(String, Vec<[String; 2]>)>>>,
+    observed: ObservedRequests,
 }
 
 impl Evidence for ScenarioEvidence {
@@ -106,13 +108,32 @@ fn env_path(var: &str, default: &str) -> PathBuf {
     path
 }
 
-fn audit_log(directory: &PathBuf, node_id: &str, create: bool) -> Log {
+#[derive(Clone, Copy)]
+struct AuditKeys {
+    hmac_key: [u8; 32],
+    signing_seed: [u8; 32],
+}
+
+impl AuditKeys {
+    fn generate() -> Self {
+        let mut hmac_key = [0u8; 32];
+        let mut signing_seed = [0u8; 32];
+        getrandom::fill(&mut hmac_key).unwrap();
+        getrandom::fill(&mut signing_seed).unwrap();
+        Self {
+            hmac_key,
+            signing_seed,
+        }
+    }
+}
+
+fn audit_log(directory: &Path, node_id: &str, keys: AuditKeys, create: bool) -> Log {
     Log::open(
         Wal::open(directory, WalOptions::default()).unwrap(),
         AuditConfig {
             node_id: node_id.into(),
-            hmac_key: vec![0xaa; 32],
-            signing_seed: [0xbb; 32],
+            hmac_key: keys.hmac_key.to_vec(),
+            signing_seed: keys.signing_seed,
             checkpoint_every: 1,
             witness: None,
         },
@@ -122,7 +143,7 @@ fn audit_log(directory: &PathBuf, node_id: &str, create: bool) -> Log {
     .unwrap()
 }
 
-fn authority_config(directory: &Directory, node: &str) -> Value {
+fn authority_config(directory: &Directory, node: &str, keys: AuditKeys) -> Value {
     json!({
         "adapter": "php-psr",
         "endpoint": directory.0.join("authority.sock"),
@@ -148,8 +169,8 @@ fn authority_config(directory: &Directory, node: &str) -> Value {
         "audit": {
             "directory": directory.0,
             "node_id": node,
-            "hmac_key_hex": "aa".repeat(32),
-            "signing_seed_hex": "bb".repeat(32),
+            "hmac_key_hex": hex::encode(keys.hmac_key),
+            "signing_seed_hex": hex::encode(keys.signing_seed),
             "allow_new": true,
             "trusted_head": null
         },
@@ -180,12 +201,15 @@ fn write_adapter_config(directory: &Directory, endpoint: &str, credential: &str)
     path
 }
 
-fn start_production_authority(directory: &Directory) -> (OwnedChild, String, String) {
+fn start_production_authority(
+    directory: &Directory,
+    keys: AuditKeys,
+) -> (OwnedChild, String, String) {
     let bin = env_path(
         "HUMANYMOUS_AUTHORITY_BIN",
         "/usr/local/bin/humanymous-authority",
     );
-    let config = authority_config(directory, "php-cleanroom-prod");
+    let config = authority_config(directory, "php-cleanroom-prod", keys);
     let mut child = OwnedChild(
         Command::new(bin)
             .stdin(Stdio::piped())
@@ -224,28 +248,30 @@ fn start_production_authority(directory: &Directory) -> (OwnedChild, String, Str
     )
 }
 
-fn dispatch_php(
-    php_bin: &PathBuf,
-    dispatcher: &PathBuf,
-    pilot_bin: &PathBuf,
-    config_path: &PathBuf,
-    effect_file: &PathBuf,
-    method: &str,
-    target: &str,
+struct PhpDispatch<'a> {
+    php_bin: &'a Path,
+    dispatcher: &'a Path,
+    pilot_bin: &'a Path,
+    config_path: &'a Path,
+    effect_file: &'a Path,
+    method: &'a str,
+    target: &'a str,
     headers: Value,
-    body: &[u8],
-) -> Value {
+    body: &'a [u8],
+}
+
+fn dispatch_php(req: PhpDispatch<'_>) -> Value {
     let payload = json!({
-        "pilotBinary": pilot_bin,
-        "configPath": config_path,
-        "effectFile": effect_file,
-        "method": method,
-        "target": target,
-        "headers": headers,
-        "bodyBase64": STANDARD.encode(body),
+        "pilotBinary": req.pilot_bin,
+        "configPath": req.config_path,
+        "effectFile": req.effect_file,
+        "method": req.method,
+        "target": req.target,
+        "headers": req.headers,
+        "bodyBase64": STANDARD.encode(req.body),
     });
-    let mut child = Command::new(php_bin)
-        .arg(dispatcher)
+    let mut child = Command::new(req.php_bin)
+        .arg(req.dispatcher)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -316,26 +342,27 @@ fn php_psr15_cleanroom_against_real_authority() {
     // 2. Real humanymous-authority subprocess -> CHALLENGE 409 + 0 origin effects + audit record
     {
         let dir = Directory::new();
-        let (authority, endpoint, credential) = start_production_authority(&dir);
+        let keys = AuditKeys::generate();
+        let (authority, endpoint, credential) = start_production_authority(&dir, keys);
         let config_path = write_adapter_config(&dir, &endpoint, &credential);
         let effect_file = dir.0.join("effects.jsonl");
-        let resp = dispatch_php(
-            &php_bin,
-            &dispatcher_php,
-            &pilot_bin,
-            &config_path,
-            &effect_file,
-            "POST",
-            "/api",
-            json!({"Host": "example.test", "Content-Length": "3"}),
-            &[0, 255, 42],
-        );
+        let resp = dispatch_php(PhpDispatch {
+            php_bin: &php_bin,
+            dispatcher: &dispatcher_php,
+            pilot_bin: &pilot_bin,
+            config_path: &config_path,
+            effect_file: &effect_file,
+            method: "POST",
+            target: "/api",
+            headers: json!({"Host": "example.test", "Content-Length": "3"}),
+            body: &[0, 255, 42],
+        });
         let status = resp["status"].as_u64().unwrap();
         assert!(status == 409 || status == 403, "unexpected status {status}");
         assert!(!effect_file.exists(), "non-ALLOW reached PSR-15 handler");
         drop(authority);
         assert_eq!(
-            audit_log(&dir.0, "php-cleanroom-prod", false)
+            audit_log(&dir.0, "php-cleanroom-prod", keys, false)
                 .records()
                 .unwrap()
                 .len(),
@@ -350,11 +377,12 @@ fn php_psr15_cleanroom_against_real_authority() {
     // 3. Real Authority + Engine::default() + Log (ALLOW / CHALLENGE / DENY / negative cases)
     {
         let dir = Directory::new();
-        let auth_val = authority_config(&dir, "php-cleanroom-matrix");
+        let keys = AuditKeys::generate();
+        let auth_val = authority_config(&dir, "php-cleanroom-matrix", keys);
         let auth_cfg: AuthorityConfiguration = serde_json::from_value(auth_val.clone()).unwrap();
         auth_cfg.validate().unwrap();
         let observed = Arc::new(Mutex::new(Vec::new()));
-        let log = audit_log(&dir.0, "php-cleanroom-matrix", true);
+        let log = audit_log(&dir.0, "php-cleanroom-matrix", keys, true);
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
@@ -381,15 +409,15 @@ fn php_psr15_cleanroom_against_real_authority() {
         let effect_file = dir.0.join("effects.jsonl");
         let body = [0u8, 255, 13, 10, 42];
 
-        let allow = dispatch_php(
-            &php_bin,
-            &dispatcher_php,
-            &pilot_bin,
-            &config_path,
-            &effect_file,
-            "POST",
-            "/api?q=1",
-            json!({
+        let allow = dispatch_php(PhpDispatch {
+            php_bin: &php_bin,
+            dispatcher: &dispatcher_php,
+            pilot_bin: &pilot_bin,
+            config_path: &config_path,
+            effect_file: &effect_file,
+            method: "POST",
+            target: "/api?q=1",
+            headers: json!({
                 "Host": "example.test",
                 "Content-Length": body.len().to_string(),
                 "X-Pilot-Scenario": "allow",
@@ -397,8 +425,8 @@ fn php_psr15_cleanroom_against_real_authority() {
                 "X-Forwarded-For": "203.0.113.9",
                 "X-App-Custom": "kept"
             }),
-            &body,
-        );
+            body: &body,
+        });
         assert_eq!(allow["status"], 201);
         assert_eq!(
             STANDARD
@@ -408,58 +436,58 @@ fn php_psr15_cleanroom_against_real_authority() {
         );
         assert_eq!(allow["headers"]["x-app-custom"], json!(["kept"]));
 
-        let challenge = dispatch_php(
-            &php_bin,
-            &dispatcher_php,
-            &pilot_bin,
-            &config_path,
-            &effect_file,
-            "POST",
-            "/api",
-            json!({"Host": "example.test", "Content-Length": "2", "X-Pilot-Scenario": "challenge"}),
-            b"hi",
-        );
+        let challenge = dispatch_php(PhpDispatch {
+            php_bin: &php_bin,
+            dispatcher: &dispatcher_php,
+            pilot_bin: &pilot_bin,
+            config_path: &config_path,
+            effect_file: &effect_file,
+            method: "POST",
+            target: "/api",
+            headers: json!({"Host": "example.test", "Content-Length": "2", "X-Pilot-Scenario": "challenge"}),
+            body: b"hi",
+        });
         assert_eq!(challenge["status"], 409);
 
-        let deny = dispatch_php(
-            &php_bin,
-            &dispatcher_php,
-            &pilot_bin,
-            &config_path,
-            &effect_file,
-            "POST",
-            "/api",
-            json!({"Host": "example.test", "Content-Length": "2", "X-Pilot-Scenario": "deny"}),
-            b"hi",
-        );
+        let deny = dispatch_php(PhpDispatch {
+            php_bin: &php_bin,
+            dispatcher: &dispatcher_php,
+            pilot_bin: &pilot_bin,
+            config_path: &config_path,
+            effect_file: &effect_file,
+            method: "POST",
+            target: "/api",
+            headers: json!({"Host": "example.test", "Content-Length": "2", "X-Pilot-Scenario": "deny"}),
+            body: b"hi",
+        });
         assert_eq!(deny["status"], 403);
 
         for target in ["/unknown", "/_humanymous/admin"] {
-            let bad = dispatch_php(
-                &php_bin,
-                &dispatcher_php,
-                &pilot_bin,
-                &config_path,
-                &effect_file,
-                "POST",
+            let bad = dispatch_php(PhpDispatch {
+                php_bin: &php_bin,
+                dispatcher: &dispatcher_php,
+                pilot_bin: &pilot_bin,
+                config_path: &config_path,
+                effect_file: &effect_file,
+                method: "POST",
                 target,
-                json!({"Host": "example.test", "Content-Length": "2"}),
-                b"hi",
-            );
+                headers: json!({"Host": "example.test", "Content-Length": "2"}),
+                body: b"hi",
+            });
             assert_eq!(bad["status"], 403);
         }
 
-        let upgrade = dispatch_php(
-            &php_bin,
-            &dispatcher_php,
-            &pilot_bin,
-            &config_path,
-            &effect_file,
-            "GET",
-            "/api",
-            json!({"Host": "example.test", "Upgrade": "websocket", "Connection": "Upgrade"}),
-            b"",
-        );
+        let upgrade = dispatch_php(PhpDispatch {
+            php_bin: &php_bin,
+            dispatcher: &dispatcher_php,
+            pilot_bin: &pilot_bin,
+            config_path: &config_path,
+            effect_file: &effect_file,
+            method: "GET",
+            target: "/api",
+            headers: json!({"Host": "example.test", "Upgrade": "websocket", "Connection": "Upgrade"}),
+            body: b"",
+        });
         assert_eq!(upgrade["status"], 400);
 
         let effects = fs::read_to_string(&effect_file).unwrap();
@@ -487,7 +515,7 @@ fn php_psr15_cleanroom_against_real_authority() {
         service.abort();
         let _ = runtime.block_on(service);
         runtime.shutdown_timeout(Duration::from_secs(2));
-        let records = audit_log(&dir.0, "php-cleanroom-matrix", false)
+        let records = audit_log(&dir.0, "php-cleanroom-matrix", keys, false)
             .records()
             .unwrap();
         assert_eq!(records.len(), 3);
@@ -506,17 +534,17 @@ fn php_psr15_cleanroom_against_real_authority() {
         let missing = dir.0.join("missing.sock");
         let config_path = write_adapter_config(&dir, missing.to_str().unwrap(), &"a".repeat(32));
         let effect_file = dir.0.join("effects.jsonl");
-        let resp = dispatch_php(
-            &php_bin,
-            &dispatcher_php,
-            &pilot_bin,
-            &config_path,
-            &effect_file,
-            "POST",
-            "/api",
-            json!({"Host": "example.test", "Content-Length": "2"}),
-            b"ok",
-        );
+        let resp = dispatch_php(PhpDispatch {
+            php_bin: &php_bin,
+            dispatcher: &dispatcher_php,
+            pilot_bin: &pilot_bin,
+            config_path: &config_path,
+            effect_file: &effect_file,
+            method: "POST",
+            target: "/api",
+            headers: json!({"Host": "example.test", "Content-Length": "2"}),
+            body: b"ok",
+        });
         assert_eq!(resp["status"], 503);
         assert!(!effect_file.exists());
         println!(
