@@ -111,11 +111,13 @@ fn names(value: &Value) -> io::Result<Vec<String>> {
         .collect()
 }
 
-pub(super) fn declared(
+pub(super) fn declared_for_scope(
     entry: &Value,
     packages: &Packages,
     os: &str,
     arch: &str,
+    scope: super::Scope,
+    listed_count: usize,
 ) -> io::Result<Declared> {
     let mut found = Declared::default();
     let Some(name) = packages.name(entry) else {
@@ -133,6 +135,16 @@ pub(super) fn declared(
     };
     for pilot in declarations["pilots"].as_array().into_iter().flatten() {
         if !selects(pilot) {
+            continue;
+        }
+        // Feature-gated integration test targets (e.g. `watchdog_boundary` under
+        // `service-pilot,runtime-service-pilot`) compile zero tests in default
+        // workspace discovery; skip them only when workspace discovery compiled 0 tests.
+        let feature_gated_test = pilot["kind"] == "test"
+            && pilot["cargo"]
+                .as_array()
+                .is_some_and(|args| args.iter().any(|arg| arg == "--features"));
+        if scope == super::Scope::Workspace && listed_count == 0 && feature_gated_test {
             continue;
         }
         let id = pilot["id"]
@@ -176,6 +188,16 @@ pub(super) fn declared(
         ));
     }
     Ok(found)
+}
+
+#[cfg(test)]
+pub(super) fn declared(
+    entry: &Value,
+    packages: &Packages,
+    os: &str,
+    arch: &str,
+) -> io::Result<Declared> {
+    declared_for_scope(entry, packages, os, arch, super::Scope::Workspace, 0)
 }
 
 /// The observed ignored names must equal the declared names exactly.
@@ -414,5 +436,43 @@ mod tests {
         let first = duplicated["tests"][0].clone();
         duplicated["tests"].as_array_mut().unwrap().push(first);
         assert!(check(&duplicated, Some(&sha)).is_err());
+    }
+    #[test]
+    fn watchdog_boundary_is_accounted_in_native_scope_and_skipped_when_uncompiled_in_workspace() {
+        let packages = Packages::fixture();
+        let entry = json!({"package_id":"opaque-humanymous-cli","kind":["test"],"target":"watchdog_boundary"});
+        for (os, arch) in [
+            ("linux", "x86_64"),
+            ("macos", "aarch64"),
+            ("windows", "x86_64"),
+        ] {
+            // In Workspace scope without service-pilot features, Cargo compiles 0 tests.
+            assert!(
+                declared_for_scope(
+                    &entry,
+                    &packages,
+                    os,
+                    arch,
+                    super::super::Scope::Workspace,
+                    0
+                )
+                .unwrap()
+                .is_empty()
+            );
+            // In Native scope (and whenever tests are compiled), the pilot is strictly required.
+            for (scope, count) in [
+                (super::super::Scope::Native, 1),
+                (super::super::Scope::Native, 0),
+                (super::super::Scope::Workspace, 1),
+            ] {
+                let found = declared_for_scope(&entry, &packages, os, arch, scope, count).unwrap();
+                assert_eq!(found.ids, ["cli-watchdog-boundary"]);
+                assert_eq!(
+                    found.ignored,
+                    ["final_delivery_watchdog_with_retained_unread_pipes"]
+                );
+                assert_eq!(found.receipt_tests.len(), 1);
+            }
+        }
     }
 }

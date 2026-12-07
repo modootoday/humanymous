@@ -85,7 +85,8 @@ mod tests {
     impl Scratch {
         fn new() -> Self {
             use std::os::unix::fs::PermissionsExt;
-            let path = std::env::temp_dir().join(format!(
+            let base = fs::canonicalize(std::env::temp_dir()).unwrap();
+            let path = base.join(format!(
                 "humanymous-cli-custody-{}-{}",
                 std::process::id(),
                 COUNTER.fetch_add(1, Ordering::Relaxed)
