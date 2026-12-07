@@ -2143,18 +2143,18 @@
     },
     {
       "source": "crates/browser/native/desktop/src/browser_controls.rs",
-      "sha256": "92aafbcb124a463d05de737e7d46240d58e6cc0268f217e781b6a6b782767072",
-      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Native Meari window controls for CEF child tabs: handles RefreshInspector intents, joins loopback demo GET /api/report/{sid} verdicts on demand without probing external origins, and projects InspectorViewModel.",
+      "sha256": "8b35840a3a66cde1529ffe2cffd44b4b8ef50f9e997d017a9cc5da6b4b9d4f1e",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Native Meari window controls for CEF child tabs: handles RefreshInspector and CopySanitizedJson (RSRCH-12 clipboard export in InteractiveBrowse only), joins loopback demo GET /api/report/{sid} verdicts on demand without probing external origins, and projects UI-45 InspectorViewModel.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
       "source": "crates/browser/native/desktop/src/child.rs",
-      "sha256": "d363effea19d09583f17253de5757ac9eecb47dd57008bf183be407077049e4b",
-      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "CEF child browser controller holding per-tab PageObservationInput, loopback demo SocketAddr, and ephemeral in-memory session id while counting blocked downloads and popups.",
+      "sha256": "d5c40fcc2d528732f16741f874663885c85c8535ec7d14923ee292ef48d0a5c1",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "CEF child browser controller holding per-tab PageObservationInput, loopback demo SocketAddr, and ephemeral in-memory session id while counting blocked downloads and popups and updating UI-45 passive inspection state.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2233,13 +2233,14 @@
     },
     {
       "source": "crates/browser/native/desktop/src/mode.rs",
-      "sha256": "8eea7f3fe164142c0d004e119658637f44f44e51ce52a14b6c4a67448d68fbae",
-      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "LaunchMode/BrowseConfig parser and bounded loopback GET /api/report/{sid} verifier with non-loopback refusal and unit test.",
+      "sha256": "db1e835fa61cd33b5ed65b074f150e65b220d2233efd25e8920399fcf539d554",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "LaunchMode/BrowseConfig parser and bounded loopback GET /api/report/{sid} verifier using passive_inspector::parse_loopback_report_json with non-loopback refusal and unit tests.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
-    },    {
+    },
+    {
       "source": "crates/browser/native/desktop/src/measured_input.rs",
       "sha256": "1b1e08e9136bda44a727211e82af6afd6db1345468e7b7af057386d27455fbeb",
       "reviewer": "codex/rust-pages",
@@ -2259,9 +2260,9 @@
     },
     {
       "source": "crates/browser/native/desktop/src/navigation.rs",
-      "sha256": "ebb8e456af048717d503d23d237de0124083fc05d3375fd869ecfea5a6bc6372",
-      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "CEF navigation and BrowseResourceObserver passive request/redirect/response/SSL collector recording allowlisted security headers, first/third-party subresources, X-Humanymous-* receipts, and NavigationEntry cert status.",
+      "sha256": "0f8d75b2e3ccc382f7daa0c1973b9cf1d2444eb8835dd2145a0218be38afed8a",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "CEF navigation and BrowseResourceObserver passive collector recording Client Hints, edge/bot-defense headers, multi-Set-Cookie defense cookie metadata without buffering raw cookie strings, bounded 24-entry sanitized timeline, X-Humanymous-* receipts, and NavigationEntry cert status.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -2346,7 +2347,8 @@
       "pages": [
         "docs/reference/native-browser.md"
       ]
-    },    {
+    },
+    {
       "source": "crates/browser/src/frame_geometry.rs",
       "sha256": "b93347578ecea469c6bb28a37a54eb34cefcd3d4c149fa2fa07e74bd171adc1e",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
@@ -2393,8 +2395,8 @@
     },
     {
       "source": "crates/browser/src/lib.rs",
-      "sha256": "28e6de6d2aca13430faf5031eab557724bc3c337ac9412eef06763078e9fcbdd",
-      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
+      "sha256": "49288008e1887219b64879c3b07b26990187f10d77cb81416075e6dff0e51fba",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
       "notes": "Browser crate module root (forbid(unsafe_code)) exporting pure navigation, history, internal_urls, browse_urls, passive_inspector, tabs, policy, viewport, and optional native-ui shell modules.",
       "pages": [
         "docs/reference/native-browser.md"
@@ -2438,13 +2440,14 @@
     },
     {
       "source": "crates/browser/src/passive_inspector.rs",
-      "sha256": "5b2f4b845591ac178dee73fbdadde47d0e42322bc758bb493d18a123a0560204",
-      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Pure passive humanymous Research Inspector model and 7-pillar evaluation engine (forbid(unsafe_code), UI-44): classifies passive TLS/header hygiene, 1st/3rd-party subresources, blocked counters, 7-pillar posture with honest NOT_OBSERVABLE bounds, masked loopback hsid, and strict not_integrated fallback.",
+      "sha256": "1f4f362ad5703989e1a1b890a1f007b51be50d76c5c8d4e1345bc408a305b31f",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Pure passive humanymous Research Inspector model and 7-pillar evaluation engine (forbid(unsafe_code), UI-44/UI-45): classifies passive TLS/header/Client-Hints hygiene, bot-defense cookie names+flags with value discard, 24-entry sanitized timeline, RSRCH-10 observer disclosure, RSRCH-12 sanitized JSON export, Next-Step CLI guide, loopback demo report parsing, and masked hsid.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
-    },    {
+    },
+    {
       "source": "crates/browser/src/policy.rs",
       "sha256": "2e9e7c402a989ce68a59128f8cd34f6db30f8ad67c28cdbb8b4cdad1f7e41626",
       "reviewer": "codex/rust-pages",
@@ -2491,9 +2494,9 @@
     },
     {
       "source": "crates/browser/src/ui.rs",
-      "sha256": "70098eeaf1ca21732073e7c07e3a515d6d5e6ce68cb50bcd12af988b2d941677",
-      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Meari UI component tree supporting StandaloneShell and CEF SANDBOXED interactive shell, unified Off/Right/Bottom dock preserving sub-tabs, and structured 3-plane scrollable Inspector cards with manual Refresh button.",
+      "sha256": "501bab577c5f7bd8cbd749a4f94fbcfb5da8c565a611e8f356e8c69d7da8420b",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Meari UI component tree supporting StandaloneShell and CEF SANDBOXED interactive shell, unified Off/Right/Bottom dock preserving sub-tabs, UI-45 passive forensics cards across Engine/Page exposure/Server tabs, Copy sanitized JSON (#inspector-copy-json), and Next-Step CLI guide.",
       "pages": [
         "docs/reference/native-browser.md",
         "docs/help/challenge-accessibility.md"
@@ -2501,9 +2504,9 @@
     },
     {
       "source": "crates/browser/src/ui_navigation.rs",
-      "sha256": "3004e5df32fbcaf51f2ed7144c186861dec1b625447c202ac71027b964e7cd58",
-      "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Shell UI state synchronization (StandaloneShell, committed_url, update_inspector_view, Intent::RefreshInspector) projecting passive 3-plane Inspector rows, pill tones, and aria-labels through retained Meari DOM.",
+      "sha256": "a16a08e6cf265f69ffa5944fa1e0d059e05fc6ab9f90d8fa9748d62f4a5a1bb9",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Shell UI state synchronization (StandaloneShell, committed_url, update_inspector_view, Intent::RefreshInspector, Intent::CopySanitizedJson) projecting passive 3-plane UI-45 Inspector rows, pill tones, and aria-labels through retained Meari DOM.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -3541,9 +3544,9 @@
     },
     {
       "source": "crates/defender/src/lab/isolation.rs",
-      "sha256": "f5872402e54c92ae3b151a85877b5436e9219c62d0061dadec7f221aabd8bbc3",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Network-isolation precondition for the owned lab: on Linux it reads /proc/self/net/dev, route and ipv6_route and accepts only a namespace whose sole interface is lo with no IPv4 routes and only lo IPv6 routes, and it requires the runtime child to share the supervisor's network namespace; every non-Linux build fails closed with a message requiring isolated Linux Docker execution. Tests cover malformed, missing and extra interfaces or routes being refused. Re-reviewed 2026-11-19 (owner decision #152-2): the IPv6 half is a pure ipv6() judgement returning Ipv6Evidence. A readable ipv6_route must be ten-field lines with device lo (LoopbackRoutesOnly). A not-found ipv6_route is StackAbsent only when /proc/self/net/if_inet6 and /proc/sys/net/ipv6 are also not found; permission or other read errors on any of the three, non-UTF-8 or malformed lines, a non-loopback route, or a missing route table beside a present address table or sysctl tree all fail closed. The interface and IPv4 route checks are unchanged. Tests cover each accepted and refused case. Re-reviewed 2026-11-19 (PR #154 review): a readable route table with only lo routes is refused when if_inet6 or /proc/sys/net/ipv6 is not found, because the kernel exposes all three or none; new tests pin the three partial shapes and an empty route table beside an absent stack.",
+      "sha256": "ae6cc7f5a0c1ba8816962ec8dc35c167a482ca0e62b0838c2adf93650f62ca21",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Network-isolation precondition for the owned lab: on Linux it reads /proc/self/net/dev, route and ipv6_route and accepts only a namespace whose sole interface is lo with no IPv4 routes and only lo IPv6 routes; every non-Linux build fails closed. 2026-12-07: gated std::io::{self, ErrorKind} import under #[cfg(any(target_os = \"linux\", test))] for zero-warning Windows clippy.",
       "pages": [
         "docs/explanation/red-catalog-architecture.md",
         "docs/how-to/self-validation-red-team.md"
@@ -9432,9 +9435,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/core_server.rs",
-      "sha256": "f8316326314aa35104cc72d03e2bf933f2501b718d0eb68e1b55b3f8e0c51c98",
-      "reviewer": "claude agent first-pass review 2026-11-19 (Claude Code author session, owner decision B01 #1 lane G; independent agent review pending)",
-      "notes": "Core server composition root (legacy cmd/server server.go/main.go at 981d25c): Config with explicit limits, master key of at least 32 bytes, explicit trusted-proxy CIDRs; one Mutex<State> holding the session store, traffic log, correlation registry, rate limiter and fingerprint tracker; monotone tick and minute GC; builders for intel, live feed, external-input receipts, operational logger and the lane C PassRoutes mount point. Connection carries the per-connection ClientHello, wire order and H2 abuse flag (no address registry). Re-reviewed 2026-11-19 (PR #150 review fixes on claude/fm11-bulk): module doc: the Pass routes 404 until a PassRoutes adapter is mounted (an open follow-up neither lane owns), and /static/ refuses backslash, colon, NUL, Windows device names and non-Normal components with 404 on every OS (Go refused them only on Windows, as 500). Re-reviewed 2026-11-19 (FM11 lane F): PassRequest carries the legacy passFP and the request time; PassRoutes::handle takes a pass_flow::Backend over the locked Core state; Refusal::Pass; CoreServer::with_pass_flow mounts gateway::pass_flow through core_server::pass::PassMount with the Core master key and web root, MotorEvidence::Off only and an optional step-up TokenKey; module doc records the mount, the accessibility default, the absent feedPassOutcome consumer (B09) and the Pass-only fail-closed answers. Re-reviewed 2026-11-19 for owner decision B01 #1 (lane G): declares the role module.",
+      "sha256": "ce9922e24b12d9a298188b1836680bf71fc4b9d1c051e4b52fa6c5d1cd2cb405",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Core server composition root with explicit limits, PassMount, and optional demo Rust WASM collector bundle cache (wasm_collector module) for loopback demo roots.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/reference/supported-topologies.md"
@@ -9511,9 +9514,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/core_server/routes.rs",
-      "sha256": "ad248722ed4077766d8dc5bb571239eb167c143147c6984c372a91a38c74a91e",
-      "reviewer": "claude agent first-pass review 2026-11-19 (Claude Code author session, FM11 lane A; independent agent review pending)",
-      "notes": "Go 1.22 mux dispatch (subtree and clean-path 307 redirects), security headers, FileServer redirects without listing, page/demo/session/report/csp/pow/trace/traffic/res/healthz handlers, ensureSession, traffic middleware and panic recovery through the operational logger. explain/counters/mlcorrect/playground are not mounted (B09). Re-reviewed 2026-11-19 (PR #150 review fixes on claude/fm11-bulk): dispatch matches Go's URL.EscapedPath and writes each 307 Location as Go's url.URL{Path}.String() (escape of the cleaned escaped path; the subtree redirect escapes cleanPath(URL.Path)+'/'), so a literal backslash leaves as %255C (checked against Go 1.26 net/http); static_file passes the cleaned name through local_name, which refuses backslash, colon, NUL, Windows device names (on Windows) and any non-Normal std::path component before the join, answering 404. Re-reviewed 2026-11-19 (FM11 lane F): the Pass route computes passFP from the connection's own ClientHello (ja4_stable) and the trust-gated client_subnet, locks the Core state, and calls the mounted PassRoutes with a StoreBackend over the collector store, frozen engine and live feed; a handler panic is caught before the state guard drops (no poisoning) and re-raised to the observability layer; file_response is shared with the Pass page.",
+      "sha256": "93e5aca2a13b6043170f23c262eefb87e272c1114df3caef38664a6c426bd7b0",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Go 1.22 mux dispatch, security headers, static file server refusing unsafe path syntax, and /static/detector.{wasm,js} bridge falling back only on demo web roots to reproducibly built Rust WASM collector bytes.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/reference/supported-topologies.md"
@@ -9541,9 +9544,19 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/core_server/tests.rs",
-      "sha256": "60800a71606dcbbca5315139cb11ae59055ee32dee3b7613f49d33f5427832e9",
-      "reviewer": "claude agent first-pass review 2026-11-19 (Claude Code author session, owner decision B01 #1 lane G; independent agent review pending)",
-      "notes": "Replays the Go capture (50 HTTP cases, RIT kernels and steps, fp churn, WebRTC, stored sessions, traffic records, rate run) and tests framing, loopback plaintext and TLS sockets, the connection cap, logging and panic recovery, receipts, the live feed and the Pass mount point. Named deviations are asserted explicitly. Re-reviewed 2026-11-19 (PR #150 review fixes on claude/fm11-bulk): adds static_local_name_refuses_os_path_syntax, static_file_server_refuses_backslash_and_drive_targets (a real file above the root, %5C, literal backslash, drive and colon targets, Unix files named with backslash and colon, all 404; normal files still 200), redirect_location_escapes_like_go_url_string (Locations captured from Go 1.26) and plaintext_budget_is_one_deadline_for_a_trickling_peer (serve_connection returns within the budget plus drain while a peer trickles one byte every 40 ms). Re-reviewed 2026-11-19 (FM11 lane F): the stub and panicking PassRoutes take the new Backend argument; TempDir, limits and options are shared with core_server::pass::tests; no assertion changed. Re-reviewed 2026-11-19 for owner decision B01 #1 (lane G): Options literals set public false; behaviour unchanged.",
+      "sha256": "2acbc04ae83eb9e39e7c731c83a4fa1d3a5a234921219484a7466c2674e462ba",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Replays Go capture cases and tests framing, loopback TLS, connection cap, Pass mount, static path refusal, and demo WASM collector validation/fallback gating.",
+      "pages": [
+        "docs/reference/production-vs-reference.md",
+        "docs/reference/supported-topologies.md"
+      ]
+    },
+    {
+      "source": "crates/sdk/humanymous-runtime/src/gateway/core_server/wasm_collector.rs",
+      "sha256": "1852a7ed4e20d652cbf36df854a50da933c2577c58eca0006218dec746af9679",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Reproducible Rust WASM collector builder/loader for demo web roots (humanymous-collector wasm32-unknown-unknown + pinned wasm-bindgen --target web), validating \\0asm magic, MAX_DETECTOR_BYTES, and UTF-8 JS while failing closed when absent.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/reference/supported-topologies.md"
@@ -9643,9 +9656,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/external_input.rs",
-      "sha256": "b62a84bb21ce25ef0286cd50fd1d573103da41fe450096853552371e705ddbec",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Lab-only external-input score receipt writer, ported from legacy external_input_receipt.go. It is disabled unless an absolute, real, non-symlink directory is configured, and it reads and hashes web_dir detector.wasm (8 MiB max). For a canonical external-input/<run>/<profile> label it builds a core.score.json receipt binding run ids, a session reference (truncated SHA-256, never the raw id), the server-authoritative score and verdict, the detector hash, a report digest and a trace digest. It refuses reports without WASM evidence, never recomputes the score, and publishes exclusively by temp-file sync plus hard link with no overwrite. No consumer outside the module was found.",
+      "sha256": "3a5a80c6bb7d9cd31f6b5f1e2a17ced3a9a05dcfe3fadc989b471bbf92d033b4",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Lab-only external-input score receipt writer validating non-empty detector.wasm <= 8 MiB via shared pub(crate) validate_detector_bytes helper and publishing core.score.json via sync + hard link without overwrite.",
       "pages": [
         "docs/how-to/run-virtual-usb-lab.md",
         "docs/how-to/detection-observatory.md"
@@ -10274,9 +10287,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/service.rs",
-      "sha256": "7bd2493a4c51345213b4d38c9ed327a19cd4cc5e13f30793afca9225d862a983",
-      "reviewer": "gemini agent first-pass review 2026-12-03 (Antigravity session, served admin audit-chain wiring; independent agent review pending)",
-      "notes": "OS-independent ServiceHost lifecycle: read_configuration (64 KiB budget, validated), and bind variants for plain, witness, management, witnessed recovery, settings, TLS and resource operator. bind_inner validates config and TLS, requires management plus witnessed settings for an operator, opens or recovers sealed audit (never recovery without a witness), restores settings, binds the listener and builds the readiness profile. run/run_report serve application and management, then flush audit, and report drain or flush failure rather than Stopped. Blocking I/O needs an external supervisor deadline. Re-reviewed 2026-11-18: opens the IP reputation store at bind (never fails startup), reports it in readiness, installs it in the application and management handler, and runs a 60 s change-detected reload on the blocking pool. Re-reviewed 2026-11-18 for the B02 binary wiring: bind_inner refuses a configuration whose tls request is set when no rustls server configuration is supplied (\"TLS listener requested without a certificate configuration\"), before audit custody is opened, so a TLS request never degrades to plaintext. bind_tls with a configuration that has no tls field is unchanged for embedders. Merge 2026-11-19 (PR #131 claude/b02-binary-wiring 8798db87, with stacked PR #68 and PR #69, into the merge train claude/fm11-train-2, which carries PR #74, PR #135, PR #140, PR #141, PR #143, PR #144 and PR #146 on codex/rust 6dc75989): the merged file is the train's service.rs plus B02's refusal of a TLS request without a certificate configuration; nothing else changed. Re-reviewed 2026-11-19 for owner decision B01 #1 (lane G): binds the optional loopback admin service after IP intel and before readiness, installs its shared ban store and epoch on the application (startup refused when the edge ban gate cannot be enforced), reports admin_listen and profile.admin_listener only when configured, and joins the admin listener in the lifecycle. 2026-11-20: with the admin listener, bind installs the admin service's SignedPolicy on the Application (owner decision #8), so served records carry the configVersion the admin policy view reports; a test-only config_version accessor reads it. 2026-11-20: the serving Engine is built before the admin listener so the admin model lifecycle shares its inference Runtime; the same Engine is handed to the Application. 2026-11-21 (B25): the credentials object's files are loaded before readiness (a refusal stops startup), their facts join the profile before it is shared, and the gates are installed once the Application exists. 2026-11-21: credential installation errors now stop startup. 2026-11-21 (owner decision #8 standalone): without the admin listener bind installs standalone_signed_policy(): BootPolicy defaults (no presets, monitor off, legacy rate defaults) under a random 32-byte per-process key with a kill-switch flag that stays off and an empty overlay slot. 2026-11-22 (owner decision #3): with the admin listener's settings engine, the service installs its active-overlay slot as the request path's gate-mode source. 2026-11-22 (owner decision #2): installs the sweep gate from the optional recon_sweep object and reports profile.recon_sweep; refused bounds stop startup. 2026-11-22 (owner decision #7): reports profile.inject when the inject object is configured. 2026-11-24: installs the verdict fast path from verdict_fast_path and reports profile.verdict_fast_path. 2026-11-24: reports profile.pass when configured. 2026-12-03: passes Arc<Mutex<SealedAudit>> directly into AdminService::bind so the admin listener shares the sealed audit chain.",
+      "sha256": "9bebca6196cc5aa80b08d78a04ce517f28cf05df075230a7a0db735fa35b8919",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "ServiceHost startup/readiness/gate wiring with admin plane and sealed audit chain. 2026-12-07: narrowed test-only config_version() helper to #[cfg(all(test, unix))] matching gateway::tests::service cfg.",
       "pages": [
         "docs/reference/on-call-quick-reference.md",
         "docs/standards/draft-v0/validation/implementation-map.md",
@@ -10787,9 +10800,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/tests/edge.rs",
-      "sha256": "328e0c2ea4c135822d79251183a51bfeb357d004144167f44eb6d0285184908e",
-      "reviewer": "claude agent review 2026-11-19 (Claude Code session; owner sample pending)",
-      "notes": "FM11 slice 18 served-path tests on real loopback listeners with a counting origin, a PROXY v2 edge and an admin plane sharing the ban store: Go TestProxyBlocksSpoofedTrustHeaders, TestAutoBanEndToEnd, TestFingerprintAutoBan, TestConsoleBanManagement, TestWargameR162 (unix, retained signed permit from a real control ledger), TestSecurityHeadersAddOnly and TestReadinessProbe, compared with the oracle capture edge-gates-go-golden.json; plus monitor demotion, fail-closed audit, client-address and configuration refusals. Fixture data only; no detection change. Re-reviewed 2026-11-19 (FM11 slice 18 review follow-up): adds spoof_gate_monitor_strips_forged_headers_before_scoring (forged Cf-Connecting-Ip, XFF, Forwarded and X-Real-Ip leave the monitor/shadow/off decision equal to the clean ALLOW, while an unstripped True-Client-Ip control fires HR-24), HEAD probe and HEAD spoof-refusal checks against the Go captures; the poisoned-epoch probe reads Decision::Probe. Re-reviewed 2026-11-19 (FM11 lane B, composite sweep): ban_store and edge_config helpers are shared with the maintenance tests (pub(super)); test behaviour is unchanged. 2026-11-22 (owner decision #3): ports Go TestSettingsGateBanMonitorIsAuditOnly (overlay gate.ban monitor over a configured enforce: no block, no ban, would_auto_ban monitor record; cleared overlay restores enforce) and adds the unnamed-gate and spoof_header overlay tests. 2026-11-22 (owner decision #7): served-path inject tests (loader once with identity upstream, no-store and reframed length; Go skip branches; Go TestSettingsInjectMonitorLeavesHTMLUntouched). 2026-11-23 (route presets): monitor/off pass-through with mode monitor and unchanged scoring; preset validation, readiness and the off-injection refusal.",
+      "sha256": "a285c989f3f731b7747d1668d299f6f6843749e0bed53c90723f25aad28f9047",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "FM11 served-path edge tests with counting origin, PROXY v2 edge, and admin plane. 2026-12-07: gated dual_control::super::* import and Admin::plane field for zero-warning Windows clippy; test behavior unchanged.",
       "pages": [
         "docs/reference/gate-origin-contract.md"
       ]
@@ -12814,9 +12827,9 @@
     },
     {
       "source": "web/js/demo.js",
-      "sha256": "378eb68cf284b3ea0f0c3f53c0df6cb47d6ebe92c358af3f44b475266ccc973a",
-      "reviewer": "codex/rust-pages",
-      "notes": "Existing browser assets still include Go WASM loader/runtime paths and historical demonstrations. Reader pages do not offer these as the new Rust installation or verified UI, and browser/accessibility parity remains a migration gate. Reviewed canonical LF checkout bytes under the user-requested root .gitattributes; semantics unchanged by line-ending normalization.",
+      "sha256": "aeb95fc6c1b6b44d1ba559fa20c85f3c3943c297813423e1bc773a48ce932fe4",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Interactive demo client script loading Rust WASM BrowserCollector via /static/detector.js and /static/detector.wasm, enabling guard hooks, submitting report_json() to /api/collect, and polling /api/report/{sid}.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/help/challenge-accessibility.md",
@@ -12880,9 +12893,9 @@
     },
     {
       "source": "web/js/loader.js",
-      "sha256": "75d1016875f54b1704460f560238e7e692bff68559a618ea5009a4b85acfb0b5",
-      "reviewer": "codex/rust-pages",
-      "notes": "Existing browser assets still include Go WASM loader/runtime paths and historical demonstrations. Reader pages do not offer these as the new Rust installation or verified UI, and browser/accessibility parity remains a migration gate. Reviewed canonical LF checkout bytes under the user-requested root .gitattributes; semantics unchanged by line-ending normalization.",
+      "sha256": "a75f984a51b6bb751fc771915e69d90b57c9d2e69f53238bc1cde1129f79d385",
+      "reviewer": "gemini agent review 2026-12-07 (Antigravity swarm session; owner sample pending)",
+      "notes": "Root page detector loader instantiating Rust WASM BrowserCollector from /static/detector.js and /static/detector.wasm, running guard hooks, and submitting report_json() to /api/collect with cleanup.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/help/challenge-accessibility.md",

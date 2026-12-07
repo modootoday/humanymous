@@ -3033,15 +3033,15 @@ mod tests {
             "client": {
                 "signals": [
                     {"id": "l1.navigator.webdriver", "layer": "L1", "verdict": "BOT", "score": 12.0},
-                    {"id": "l2.canvas.noise", "layer": "L2", "verdict": "OK", "score": 0.0},
-                    {"id": "l3.eval.hook", "layer": "L3", "verdict": "SUSPICIOUS", "score": 5.0},
-                    {"id": "l4.pointer.linear", "layer": "L4", "verdict": "BOT", "score": 9.5}
+                    {"id": "l2.adv.no_widevine", "layer": "L2", "verdict": "OK", "score": 0.0},
+                    {"id": "l3.integrity.native_tostring", "layer": "L3", "verdict": "SUSPICIOUS", "score": 5.0},
+                    {"id": "l4.mouse.straightness", "layer": "L4", "verdict": "BOT", "score": 9.5}
                 ]
             },
             "network": {
                 "ja4": "t13d1516h2_8daaf6152771_e5627efa2ab1",
                 "signals": [
-                    {"id": "l5.tls.ja4_mismatch", "layer": "L5", "verdict": "BOT", "score": 18.0}
+                    {"id": "l5.http2.engine_mismatch", "layer": "L5", "verdict": "BOT", "score": 18.0}
                 ]
             },
             "crosschecks": [
@@ -3053,7 +3053,7 @@ mod tests {
                 "hardRuleFired": "hr.ja4_ua_mismatch",
                 "policyVersion": "v2.frozen",
                 "topContributors": [
-                    {"id": "l5.tls.ja4_mismatch", "score": 18.0},
+                    {"id": "l5.http2.engine_mismatch", "score": 18.0},
                     {"id": "l1.navigator.webdriver", "score": 12.0}
                 ]
             }
@@ -3070,7 +3070,7 @@ mod tests {
         assert_eq!(parsed.network_signals, 1);
         assert_eq!(parsed.layer_coverage.counts, [1, 1, 1, 1, 1, 1, 1]);
         assert_eq!(parsed.top_contributors.len(), 2);
-        assert_eq!(parsed.top_contributors[0].id, "l5.tls.ja4_mismatch");
+        assert_eq!(parsed.top_contributors[0].id, "l5.http2.engine_mismatch");
         assert_eq!(parsed.crosschecks.len(), 1);
         assert!(!parsed.crosschecks[0].consistent);
         assert_eq!(parsed.session_stage, LoopbackSessionStage::Scored);
