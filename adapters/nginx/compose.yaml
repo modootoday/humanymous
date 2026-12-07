@@ -17,6 +17,10 @@ services:
     security_opt: [no-new-privileges:true]
     pids_limit: 128
     mem_limit: 1g
+    labels:
+      org.humanymous.evidence: nginx-component-pilot
+      org.humanymous.nginx_version: "1.30.6"
+      org.humanymous.full_product_qualified: "false"
   native-pilot-lts:
     profiles: [lts]
     image: ${HUMANYMOUS_NGINX_LTS_IMAGE:-humanymous/nginx-native-lts:local}
@@ -36,3 +40,7 @@ services:
     security_opt: [no-new-privileges:true]
     pids_limit: 128
     mem_limit: 1g
+    labels:
+      org.humanymous.evidence: nginx-lts-component-pilot
+      org.humanymous.nginx_version: "1.26.3"
+      org.humanymous.full_product_qualified: "false"

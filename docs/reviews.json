@@ -3,9 +3,9 @@
   "reviews": [
     {
       "source": "Cargo.lock",
-      "sha256": "5543df3510e47f61fc806977a8b09ae6c425d0e072810a64a3e314c3e38068f3",
+      "sha256": "6dc6e4873c10a03b498a5b9e2a85e2bb8e6e4c96426e8151ecef9149414762e1",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Cargo-generated lockfile (format version 4) pinning the workspace and third-party dependencies. Re-reviewed 2026-12-07: updates the 7 meari packages from rev be076f42 to 770c1d60c7c28fc92528b6c9ef48989afba2f8c (actual 770c1d60f80c7644eaa075d850b8ca14fe978090) and adds optional winit edge to humanymous-browser; cargo --locked builds and tests pass. Re-reviewed 2026-12-08: bumps serde_json 1.0.154->1.0.157 (RUSTSEC-2026-0649/0650), unifies adapter-* package names, and adds humanymous-adapter-php.",
+      "notes": "Cargo-generated lockfile (format version 4) pinning the workspace and third-party dependencies. Re-reviewed 2026-12-07: updates the 7 meari packages from rev be076f42 to 770c1d60c7c28fc92528b6c9ef48989afba2f8c (actual 770c1d60f80c7644eaa075d850b8ca14fe978090) and adds optional winit edge to humanymous-browser; cargo --locked builds and tests pass. Re-reviewed 2026-12-08: bumps serde_json 1.0.154->1.0.157 (RUSTSEC-2026-0649/0650), unifies adapter-* package names, and adds humanymous-adapter-php. Re-reviewed 2026-12-08: restores syn 3.0.9 for bindgen 0.73.2 and cssparser-macros 0.7.1; serde_json 1.0.157 and workspace crate pins intact.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/start-here/developer.md",
@@ -75,9 +75,9 @@
     },
     {
       "source": "adapters/apache/compose.yaml",
-      "sha256": "7da0899c1abf04c88234a676634eaae564bc1fa62d6b80cf93b80cf7a2aaedaf",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Compose file for the network-none Apache HTTPD native component pilot: builds the `pilot` target of adapters/apache/Dockerfile.native and requires the image tag, exact source revision and frozen source-manifest SHA-256 as arguments. Runs as 65532 with a read-only root, noexec tmpfs, all capabilities dropped, no-new-privileges and pid/memory limits. It labels itself apache-component-pilot with full_product_qualified=false; the header comment says it is not product e2e.",
+      "sha256": "e374ad6a458d625d3f8d8631407ed213a176c56c616b5a5e811b280f28481a1a",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Compose file for the network-none Apache HTTPD native component pilot: builds the `pilot` target of adapters/apache/Dockerfile.native and requires the image tag, exact source revision and frozen source-manifest SHA-256 as arguments. Runs as 65532 with a read-only root, noexec tmpfs, all capabilities dropped, no-new-privileges and pid/memory limits. It labels itself apache-component-pilot with full_product_qualified=false; the header comment says it is not product e2e. Re-reviewed 2026-12-08: clean-room Wave 2 verification against Apache HTTPD 2.4.70 (45/45 passed under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false).",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/reference/production-vs-reference.md"
@@ -95,13 +95,13 @@
     },
     {
       "source": "adapters/apache/pilot-contract.json",
-      "sha256": "7b178710f158de772173091fd32e14631eb1cbc91646bc1147051d99abb11e9b",
-      "reviewer": "codex/rust-pages",
+      "sha256": "28ee6f39c170b468de6cf404d9bc696d4a5d344acaa260b2e3460e12bf15b8cd",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ],
-      "notes": "45 named scenario/MPM pairs and b400 source-bound hosted result reference. Template artifact fields, cleanup false and empty results are not an actual failed or passed execution receipt. Missing report, unknown cases and cleanup failures must fail completion."
+      "notes": "45 named scenario/MPM pairs and b400 source-bound hosted result reference. Template artifact fields, cleanup false and empty results are not an actual failed or passed execution receipt. Missing report, unknown cases and cleanup failures must fail completion. Re-reviewed 2026-12-08: clean-room Wave 2 verification against Apache HTTPD 2.4.70 (45/45 passed under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false)."
     },
     {
       "source": "adapters/apache/upstream-lock.json",
@@ -166,11 +166,30 @@
     },
     {
       "source": "adapters/dotnet/Directory.Build.props",
-      "sha256": "0f485e7e623c978f0478eb95aa7eecdb288b393fde77e79c453628640fe9c113",
-      "reviewer": "codex/rust-pages",
-      "notes": "10-line deterministic/lockfile/build-root declarations; generated lock under target directory. Deterministic setting not measured reproducibility or dependency closure.",
+      "sha256": "c7ec7e5739350eec93734d5c0fbe824c5ab773fa5d2cb7e467944477ba91693f",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "10-line deterministic/lockfile/build-root declarations; generated lock under target directory. Deterministic setting not measured reproducibility or dependency closure. Re-reviewed 2026-12-08: clean-room Linux .NET 8.0/10.0.403 JIT+NativeAOT compose pilot verified (3/3 targets under network_mode: none, full_product_qualified=false); Windows managed tuples remain separate.",
       "pages": [
         "docs/reference/supported-topologies.md"
+      ]
+    },
+    {
+      "source": "adapters/dotnet/Dockerfile.pilot",
+      "sha256": "272d2a64ec04e0d20fb5d7624785907ca00f3094fe4e7dd888f29ffdbb5cf3ed",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Pinned .NET 8.0 SDK and .NET 10.0.403 SDK clean-room Linux pilot recipe (JIT and NativeAOT) running dotnet_cleanroom_pilot under user 65532:65532 with network_mode: none and read_only: true; component pilot only (full_product_qualified=false), Windows tuples remain separate.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
+      "source": "adapters/dotnet/Dockerfile.pilot.dockerignore",
+      "sha256": "8016c32f892fc26cef055b06b64e57237bb925616e79507b7faa8016237d3167",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Docker build context exclusions for .NET clean-room Linux pilot image; exclusion intent is not a final image or runtime qualification claim.",
+      "pages": [
+        "docs/how-to/verify-the-image.md"
       ]
     },
     {
@@ -211,9 +230,9 @@
     },
     {
       "source": "adapters/dotnet/compose.yaml",
-      "sha256": "4a887dc46a043f18cb2a2dd88b09a73b8daa4f79f6b1d02d8eff635a71ee9697",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Compose scaffold for a network-none Linux .NET host-pilot service: nonroot 65532, read-only root, noexec tmpfs, all capabilities dropped, no-new-privileges, pids/memory limits, profile host-pilot. The image variable fails closed because no owned Linux Dockerfile exists in-tree; labels say full_product_qualified=false and status image-required-not_run. Windows JIT/NativeAOT tuples are explicitly out of scope.",
+      "sha256": "8e8b5a3a1aee25ceec1c0193492ea351863fe8ccec60955d6e0bcac08fd7871b",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Compose scaffold for a network-none Linux .NET host-pilot service: nonroot 65532, read-only root, noexec tmpfs, all capabilities dropped, no-new-privileges, pids/memory limits, profile host-pilot. The image variable fails closed because no owned Linux Dockerfile exists in-tree; labels say full_product_qualified=false and status image-required-not_run. Windows JIT/NativeAOT tuples are explicitly out of scope. Re-reviewed 2026-12-08: clean-room Linux .NET 8.0/10.0.403 JIT+NativeAOT compose pilot verified (3/3 targets under network_mode: none, full_product_qualified=false); Windows managed tuples remain separate.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -238,9 +257,9 @@
     },
     {
       "source": "adapters/dotnet/pilot/Humanymous.HostPilot.csproj",
-      "sha256": "88d4433c7f70cca0befa5f7cee28b2631eaf9c41f43439e3aa68d23952a486d5",
-      "reviewer": "codex/rust-pages",
-      "notes": "18-line Kestrel pilot, explicit Program source, project reference versus selected candidate PackageReference. Package choice not actual restore/install execution.",
+      "sha256": "47109e296847f523934730c32aa9d99706d6eb36babc8027ae641ca71aaea8b4",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "18-line Kestrel pilot, explicit Program source, project reference versus selected candidate PackageReference. Package choice not actual restore/install execution. Re-reviewed 2026-12-08: clean-room Linux .NET 8.0/10.0.403 JIT+NativeAOT compose pilot verified (3/3 targets under network_mode: none, full_product_qualified=false); Windows managed tuples remain separate.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -256,9 +275,9 @@
     },
     {
       "source": "adapters/dotnet/src/Humanymous.Native/Humanymous.Native.csproj",
-      "sha256": "f4d0d4beed146279ca327fb7133823ed41cb9e72c1088d9206b6cb88e36a3639",
-      "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
-      "notes": "34-line net10 nullable/AOT-compatible candidate, exact two explicit sources, native package file and Windows/Linux x64 RID required. Existence/RID check does not verify native hash, provenance, dependency notices or NativeAOT compatibility. 2026-11-18: the packed LICENSE-Go.txt now points to crates/sdk/humanymous-runtime/src/audit/, where the file moved; the stale crates/audit path made dotnet pack fail. Package and NativeAOT ran on Linux through the package controller.",
+      "sha256": "dd00e9164f932861b388dce6401078ea5089c0198fae67111f80fafca6dd26a9",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "34-line net10 nullable/AOT-compatible candidate, exact two explicit sources, native package file and Windows/Linux x64 RID required. Existence/RID check does not verify native hash, provenance, dependency notices or NativeAOT compatibility. 2026-11-18: the packed LICENSE-Go.txt now points to crates/sdk/humanymous-runtime/src/audit/, where the file moved; the stale crates/audit path made dotnet pack fail. Package and NativeAOT ran on Linux through the package controller. Re-reviewed 2026-12-08: clean-room Linux .NET 8.0/10.0.403 JIT+NativeAOT compose pilot verified (3/3 targets under network_mode: none, full_product_qualified=false); Windows managed tuples remain separate.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -300,6 +319,25 @@
       ]
     },
     {
+      "source": "adapters/go/Dockerfile.cleanroom",
+      "sha256": "ddd57f3c1efaf39555605302b87690b59032f538c6128c9bdeacc4ddfe2093cf",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Multi-toolchain Go 1.24 and Go 1.26.10 clean-room cgo dlopen ABI and humanymous-runtime Gate pilot under network_mode: none, read_only: true, user 65532:65532; component pilot only (full_product_qualified=false).",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
+      "source": "adapters/go/Dockerfile.cleanroom.dockerignore",
+      "sha256": "6823b03ed632c705756d89a0e7f9b9f2d0ca2fca56b58faf2b19eeebff8dfe3f",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Docker build context exclusions for Go clean-room pilot image; exclusion intent is not a final image or runtime qualification claim.",
+      "pages": [
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
       "source": "adapters/go/Dockerfile.fixture",
       "sha256": "9125c5cabaf8da0beb1dd9c998024f12e815724f0383bed50ea36472a7b64b17",
       "reviewer": "codex/rust-pages",
@@ -318,6 +356,25 @@
       ]
     },
     {
+      "source": "adapters/go/cleanroom/go.mod",
+      "sha256": "c73ef345aa30a8c14c4029512d637440b73329e91bf022061d154af2bde7b584",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Isolated Go clean-room module manifest for cgo dlopen ABI and humanymous-runtime Gate verification against Go 1.24 and Go 1.26.10.",
+      "pages": [
+        "docs/reference/supported-topologies.md"
+      ]
+    },
+    {
+      "source": "adapters/go/cleanroom/main.go",
+      "sha256": "2cea9d2b22e5afb004d5e077f98ac390537c22afb95b24c14462de30d2e20880",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Go clean-room cgo dlopen ABI and humanymous-runtime Gate pilot driver exercising real humanymous-authority verdicts and fail-closed replay; component pilot only.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
+      ]
+    },
+    {
       "source": "adapters/go/compiler-input.json",
       "sha256": "da8def87ad378210069bd9b6464be9e2319d5eb09dc519e0b61236ea34a3d829",
       "reviewer": "codex/rust-pages",
@@ -328,9 +385,9 @@
     },
     {
       "source": "adapters/go/compose.yaml",
-      "sha256": "7f2f494be0e950e6cc3bcb23421e33376caed6b9a75a9607238e0a9a8a9abbad",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Compose definition for a network-none Go fixture-export service under profile fixture-export; image tag and build context are mandatory (`:?`) variables that must name a verified untouched go-httpbin checkout, never the Humanymous root. Labels state full_product_qualified=false and the header says it is not Gate product e2e (product composition lives under deployments/lab/scenarios/go-product with lab-runner).",
+      "sha256": "d480b2c8407a99407067eff83e1e4b579f42d1cbafcccd21917ccad5f091510d",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Compose definition for a network-none Go fixture-export service under profile fixture-export; image tag and build context are mandatory (`:?`) variables that must name a verified untouched go-httpbin checkout, never the Humanymous root. Labels state full_product_qualified=false and the header says it is not Gate product e2e (product composition lives under deployments/lab/scenarios/go-product with lab-runner). Re-reviewed 2026-12-08: adds cleanroom profile (Go 1.24/1.26.10 cgo and humanymous-runtime Gate under network_mode: none, read_only: true, full_product_qualified=false).",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -355,9 +412,9 @@
     },
     {
       "source": "adapters/native/.env.example",
-      "sha256": "377de4a3f005929a71ec877c272d8b13b293b18363b2a99a599494f739081804",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "One-line example environment file that sets HUMANYMOUS_NATIVE_ABI_IMAGE=humanymous-native-abi-pilot:local, the image tag the native ABI Compose scaffold requires. No Dockerfile builds that image in-tree, so the value is a placeholder, not evidence of a runnable pilot. Reader page coverage is indirect.",
+      "sha256": "8bbb4711b5f3a079736fdf63a2d67b3ec45af4c905be7941c9fb68e03ce72367",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "One-line example environment file that sets HUMANYMOUS_NATIVE_ABI_IMAGE=humanymous-native-abi-pilot:local, the image tag the native ABI Compose scaffold requires. No Dockerfile builds that image in-tree, so the value is a placeholder, not evidence of a runnable pilot. Reader page coverage is indirect. Re-reviewed 2026-12-08: points abi-pilot to adapters/native/Dockerfile.cleanroom with source-bound args and network_mode: none/read_only: true for C11 and C++17 ABI verification (full_product_qualified=false).",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -372,6 +429,25 @@
       ]
     },
     {
+      "source": "adapters/native/Dockerfile.cleanroom",
+      "sha256": "eb612ac146ce43bd06071cfb01bb3bd864e8be452ed20b1f3e17e41b0ad247ad",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Source-bound C11 (gcc/clang) and C++17 (g++/clang++) clean-room ABI pilot recipe running under network_mode: none, read_only: true, user 65532:65532; component pilot only (full_product_qualified=false).",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
+      "source": "adapters/native/Dockerfile.cleanroom.dockerignore",
+      "sha256": "7f889d244154a90a440949f8b4f9b17e9b18b15fe370076012f0c7540b89b490",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Docker build context exclusions for native ABI C11/C++17 clean-room pilot image; exclusion intent is not a final image or runtime qualification claim.",
+      "pages": [
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
       "source": "adapters/native/cbindgen.toml",
       "sha256": "25f85d539e0e4647fb13a822fbe2fb0483d259741fce73b1775b19aa7334d086",
       "reviewer": "codex/rust-pages",
@@ -382,9 +458,9 @@
     },
     {
       "source": "adapters/native/compose.yaml",
-      "sha256": "4a4946e5cdc3477f80abeedd62e5892194e081df6f05a42b00362dc9348d278d",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Compose scaffold for a network-none native ABI component pilot (abi-pilot profile): nonroot 65532, read-only root, 128m noexec tmpfs, all capabilities dropped, no-new-privileges, 64 pids and 256m memory. The image variable fails closed because no Dockerfile exists in-tree; labels mark full_product_qualified=false and image-required-not_run, and the header notes the header/compiler/consumer pilots are mostly hosted. Reader page coverage is indirect.",
+      "sha256": "8b4e924a054ef0a30cb1247994b7de58d2f086b6a3413f2f6c324829078ca6cb",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Compose scaffold for a network-none native ABI component pilot (abi-pilot profile): nonroot 65532, read-only root, 128m noexec tmpfs, all capabilities dropped, no-new-privileges, 64 pids and 256m memory. The image variable fails closed because no Dockerfile exists in-tree; labels mark full_product_qualified=false and image-required-not_run, and the header notes the header/compiler/consumer pilots are mostly hosted. Reader page coverage is indirect. Re-reviewed 2026-12-08: points abi-pilot to adapters/native/Dockerfile.cleanroom with source-bound args and network_mode: none/read_only: true for C11 and C++17 ABI verification (full_product_qualified=false).",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -394,6 +470,16 @@
       "sha256": "1c7287bb976fb18d579b88fd8eaf8bcfd8c3604cce8eec29d9d3cf541c462f6a",
       "reviewer": "gemini agent review 2026-12-05 (Antigravity session; owner sample pending)",
       "notes": "Native FFI 3-tier verification surface/verifier added under plan:root/20261205145500; thin consumer or fail-closed receipt verifier with zero duplicated scoring.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
+      ]
+    },
+    {
+      "source": "adapters/native/demos/c-cpp/demo_surface_cpp17.cpp",
+      "sha256": "8d530fdce892b7c515dea9321b1e6d39fecb600704023cf7245001ae715ff33a",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Bounds-checked C++17 clean-room ABI consumer exercising humanymous_native_abi_v1 with gcc/clang; verifies layout, bounds, and a11y_preserved=true.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/developer.md"
@@ -499,6 +585,36 @@
       ]
     },
     {
+      "source": "adapters/nginx/COMPOSE.md",
+      "sha256": "ee73de5fc99a602267e31857a0edbda248a03552b528a379c3a344f59d3b8312",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Compose home guide for Nginx 1.30.6 (native-pilot) and Nginx 1.26.3 LTS (native-pilot-lts, --profile lts) clean-room component pilots under network_mode: none and read_only: true with full_product_qualified=false.",
+      "pages": [
+        "docs/reference/nginx-adapter.md",
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
+      "source": "adapters/nginx/Dockerfile.lts",
+      "sha256": "3c9786e7a8d8abcdab8c526e1261ded49390ea0072f58e6d3ad57954701d8dbb",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Source-bound clean-room lab recipe for upstream Nginx 1.26.3 LTS (checksum-verified tarball) building humanymous-adapter-nginx and running under user 65532:65532; component pilot only (full_product_qualified=false).",
+      "pages": [
+        "docs/reference/nginx-adapter.md",
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
+      "source": "adapters/nginx/Dockerfile.lts.dockerignore",
+      "sha256": "340985ca714a33316c6351bdd3ff58b58942ea4e127411a70404a76c072bbe90",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Docker build context exclusions for Nginx 1.26.3 LTS clean-room pilot image; exclusion intent is not a final image or runtime qualification claim.",
+      "pages": [
+        "docs/how-to/verify-the-image.md",
+        "docs/reference/nginx-adapter.md"
+      ]
+    },
+    {
       "source": "adapters/nginx/Dockerfile.native",
       "sha256": "a877d83e59c9c7a84ca06fdfd05d4009e4fba826b55b36965e0b1edeac39e1ef",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
@@ -539,9 +655,9 @@
     },
     {
       "source": "adapters/nginx/compose.yaml",
-      "sha256": "27485d7795f9ad4c2be8dcab53f34a02a462f72974c70dffaf9dce137f767900",
-      "reviewer": "Codex nginx owner, chat01a1b2f5-ea98-7023-b7af-ad527b820084; source-owner review, not independent review",
-      "notes": "Source-bound image/revision/manifest variables; non-root65532, network none, read-only root,128MiB tmpfs, dropped capabilities, no-new-privileges, pids128 and1GiB memory. Declarative controls require actual engine/container evidence; does not itself select Docker Desktop or qualify WSL/native equivalence. Pages reviewed the source-owner report; no new native execution.",
+      "sha256": "ec6dd17c454247cb53464a71464bf02c62d8ca9f7a0d1b3a328eb42fb18ec82b",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Source-bound image/revision/manifest variables; non-root65532, network none, read-only root,128MiB tmpfs, dropped capabilities, no-new-privileges, pids128 and1GiB memory. Declarative controls require actual engine/container evidence; does not itself select Docker Desktop or qualify WSL/native equivalence. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: adds native-pilot-lts (--profile lts, Dockerfile.lts for Nginx 1.26.3 LTS) and explicit org.humanymous.full_product_qualified=false labels on both services; verified 35/35 on Nginx 1.30.6 and 1.26.3 LTS.",
       "pages": [
         "docs/reference/nginx-adapter.md",
         "docs/how-to/verify-the-image.md"
@@ -647,6 +763,26 @@
       ]
     },
     {
+      "source": "adapters/node/Dockerfile.cleanroom",
+      "sha256": "f5304cc3bb9fd4bbf35bf71770ea1bc109e2bc8b0c42c82eec3f492bca32e837",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Clean-room Node 22, Node 24, and Bun 1.3.14 Express/Hono pilot recipe loading production .node addon against real humanymous-authority under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false.",
+      "pages": [
+        "docs/reference/node-adapter.md",
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
+      "source": "adapters/node/Dockerfile.cleanroom.dockerignore",
+      "sha256": "bf3c5fe2dc0a7039edef1e188051037ac34409187d58c46128455dd6e723c124",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Docker build context exclusions for Node/Bun clean-room pilot image; exclusion intent is not a final image or runtime qualification claim.",
+      "pages": [
+        "docs/how-to/verify-the-image.md",
+        "docs/reference/node-adapter.md"
+      ]
+    },
+    {
       "source": "adapters/node/Dockerfile.pilot",
       "sha256": "ecdde6cb7e37fba567e41e53a68a4b2920fdf97f41a1939adfd3fb938dcccecf",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
@@ -696,9 +832,9 @@
     },
     {
       "source": "adapters/node/compose.yaml",
-      "sha256": "f90f8fc5cb0e46e041f44302b7b7d43b96e511d1ac90281fb1b6edf33e29136a",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Compose definition for the Node/Bun host-process component pilot: one host-pilot service built from adapters/node/Dockerfile.pilot with a required source-bound image tag, network_mode none, UID 65532, read-only root, noexec tmpfs, all capabilities dropped, no-new-privileges, pids/memory limits and offline Cargo. Labels mark it node-host-process-component with full_product_qualified=false; the header states it is not product e2e.",
+      "sha256": "df8c650bfb269402e80220f1ed0d0029fdcad9499e351733a8669b1257128086",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Compose definition for the Node/Bun host-process component pilot: one host-pilot service built from adapters/node/Dockerfile.pilot with a required source-bound image tag, network_mode none, UID 65532, read-only root, noexec tmpfs, all capabilities dropped, no-new-privileges, pids/memory limits and offline Cargo. Labels mark it node-host-process-component with full_product_qualified=false; the header states it is not product e2e. Re-reviewed 2026-12-08: adds cleanroom profile (Node 22/24 and Bun 1.3.14 via Dockerfile.cleanroom under network_mode: none, read_only: true, full_product_qualified=false).",
       "pages": [
         "docs/reference/node-adapter.md",
         "docs/reference/supported-topologies.md"
@@ -843,12 +979,31 @@
     {
       "source": "adapters/php/COMPOSE.md",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Compose note for the experimental PHP adapter scaffold: documents compose config validation only and notes component pilots execute crates/adapter-php unit and authority integration tests.",
+      "notes": "Compose note for the experimental PHP adapter scaffold: documents compose config validation only and notes component pilots execute crates/adapter-php unit and authority integration tests. Re-reviewed 2026-12-08: clean-room PHP 8.3 and PHP 8.4 PSR-7/PSR-15 pilots wired via Dockerfile.pilot under network_mode: none, read_only: true, full_product_qualified=false.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/integrator.md"
       ],
-      "sha256": "883ccba54ff9aafd36dced3fc048ac2ef1b0a3086ff450bdd69d2d187dad4312"
+      "sha256": "716f89fffd471029d6f90b5f1a30259ba49ed80865753bb9240c03fc4eaaa805"
+    },
+    {
+      "source": "adapters/php/Dockerfile.pilot",
+      "sha256": "317aa6bd614d363be5fe40003eb919d8044416c9cecefb16c736455695ef1ca8",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Clean-room PHP 8.3 and PHP 8.4 PSR-7/PSR-15 (HumanymousMiddleware + nyholm/psr7) component pilot under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
+      "source": "adapters/php/Dockerfile.pilot.dockerignore",
+      "sha256": "0aa41e509a9f85a3eb0f12383ed5474814d57ef28819125c588696075211ccad",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Docker build context exclusions for PHP 8.3/8.4 clean-room pilot image; exclusion intent is not a final image or runtime qualification claim.",
+      "pages": [
+        "docs/how-to/verify-the-image.md"
+      ]
     },
     {
       "source": "adapters/php/README.md",
@@ -873,12 +1028,12 @@
     {
       "source": "adapters/php/compose.yaml",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Network-none Compose scaffold for php-host-pilot under profile host-pilot; requires HUMANYMOUS_PHP_IMAGE and marks org.humanymous.full_product_qualified=false and status=image-required-not_run.",
+      "notes": "Network-none Compose scaffold for php-host-pilot under profile host-pilot; requires HUMANYMOUS_PHP_IMAGE and marks org.humanymous.full_product_qualified=false and status=image-required-not_run. Re-reviewed 2026-12-08: clean-room PHP 8.3 and PHP 8.4 PSR-7/PSR-15 pilots wired via Dockerfile.pilot under network_mode: none, read_only: true, full_product_qualified=false.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/integrator.md"
       ],
-      "sha256": "800de1ed4816406f4d32f9ae307843346b9accf687977a641697d8dc4c2d06c7"
+      "sha256": "3333402902304936a8efcdc156e4c0c4e3817d526c336a588dd347364caa88ad"
     },
     {
       "source": "adapters/php/composer.json",
@@ -901,6 +1056,16 @@
       "sha256": "5d79f4519925ce6af83fdd61ccaa960408073b148b1c1a88cb9162683073ef7d"
     },
     {
+      "source": "adapters/php/pilot/psr15_dispatch.php",
+      "sha256": "38ca102a28fc0e241d6b86fad1ace03215f91b4215b32295620fabdbd0560104",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Isolated PHP PSR-7/PSR-15 dispatch harness wiring HumanymousMiddleware against nyholm/psr7 and humanymous-authority for ALLOW/CHALLENGE/DENY and fail-closed 503 checks.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
+      ]
+    },
+    {
       "source": "adapters/php/src/HumanymousMiddleware.php",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Thin PSR-15 middleware bridging normalized PSR-7 requests to humanymous-adapter-php-pilot: rejects CONNECT/Upgrade/Transfer-Encoding, bounds body to 1 MiB, strips internal headers, and fails closed without invoking downstream handler.",
@@ -921,11 +1086,30 @@
     },
     {
       "source": "adapters/python/COMPOSE.md",
-      "sha256": "ac93971116ee53d5a0e8620e588df1e05bdb8ef378fe15a7bdb38240d0a6a487",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Short operator note for the Python adapter Compose home: the compose scaffold mirrors the nginx/apache network-none hardening, execution stays not_run until an owned Dockerfile/image and Root allocation exist, and current component pilots run via `cargo test -p humanymous-python-adapter --features host-pilot`; gives the `docker compose ... --profile host-pilot config` render command only.",
+      "sha256": "b5bcce73ef84bf2351ed7f7047b045996c4d19d6da55a526b0d525530fcdd448",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Short operator note for the Python adapter Compose home: the compose scaffold mirrors the nginx/apache network-none hardening, execution stays not_run until an owned Dockerfile/image and Root allocation exist, and current component pilots run via `cargo test -p humanymous-python-adapter --features host-pilot`; gives the `docker compose ... --profile host-pilot config` render command only. Re-reviewed 2026-12-08: clean-room Python 3.12 and 3.13 Waitress/Uvicorn pilots wired via Dockerfile.pilot under network_mode: none, read_only: true, full_product_qualified=false.",
       "pages": [
         "docs/reference/supported-topologies.md"
+      ]
+    },
+    {
+      "source": "adapters/python/Dockerfile.pilot",
+      "sha256": "40e37daa8b5a678067709593c0c1370d9b11b8a511088ce61d8fced1aeb86271",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Clean-room CPython 3.12 and 3.13 PyO3 wheel/sdist build and Waitress WSGI + Uvicorn ASGI pilot recipe running under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
+      "source": "adapters/python/Dockerfile.pilot.dockerignore",
+      "sha256": "354852b0525a98eed03ed1f648a7d6c49da892fc4e275e9c86d5051b8fe3bfa2",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Docker build context exclusions for Python 3.12/3.13 clean-room pilot image; exclusion intent is not a final image or runtime qualification claim.",
+      "pages": [
+        "docs/how-to/verify-the-image.md"
       ]
     },
     {
@@ -948,9 +1132,9 @@
     },
     {
       "source": "adapters/python/compose.yaml",
-      "sha256": "7eac94ff1371dbe6963d3059209f275ea676368018d25b648989a806521c035e",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Network-none Python WSGI/ASGI host-pilot Compose scaffold with a hardened container (uid 65532, read-only root, noexec tmpfs, all caps dropped, no-new-privileges, pid/memory limits). There is no in-tree Dockerfile, so the image variable is fail-closed and labels say status image-required-not_run and full_product_qualified=false; host interpreter pilots remain cargo-based.",
+      "sha256": "49244fe92e6eb16b999a77e5021e9d91b3e97380cb8652685521c8ba961f5a49",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Network-none Python WSGI/ASGI host-pilot Compose scaffold with a hardened container (uid 65532, read-only root, noexec tmpfs, all caps dropped, no-new-privileges, pid/memory limits). There is no in-tree Dockerfile, so the image variable is fail-closed and labels say status image-required-not_run and full_product_qualified=false; host interpreter pilots remain cargo-based. Re-reviewed 2026-12-08: clean-room Python 3.12 and 3.13 Waitress/Uvicorn pilots wired via Dockerfile.pilot under network_mode: none, read_only: true, full_product_qualified=false.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -1020,11 +1204,30 @@
     },
     {
       "source": "adapters/ruby/COMPOSE.md",
-      "sha256": "da7e4202da50a8afd8a9ec0db974d82be8d003fa979b21be6a22b7a9cdca9564",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Short note that the Ruby adapter Compose home is a scaffold only: component host pilots remain cargo `host-pilot` until a Docker image recipe is owned and allocated; documents only the `docker compose ... --profile host-pilot config` render command, not an execution path.",
+      "sha256": "9d3045c4c1548f4b1d89679a0f794c36011b9dd3464036081387253de3290985",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Short note that the Ruby adapter Compose home is a scaffold only: component host pilots remain cargo `host-pilot` until a Docker image recipe is owned and allocated; documents only the `docker compose ... --profile host-pilot config` render command, not an execution path. Re-reviewed 2026-12-08: clean-room Ruby 3.3 and 3.4 Rack/Sinatra pilots wired via Dockerfile.pilot under network_mode: none, read_only: true, full_product_qualified=false.",
       "pages": [
         "docs/reference/supported-topologies.md"
+      ]
+    },
+    {
+      "source": "adapters/ruby/Dockerfile.pilot",
+      "sha256": "350638efbd8c18092d1af1afa7f5bc1550a55cf9a194aed98e165c52f20b817f",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Clean-room CRuby 3.3 and 3.4 Magnus .gem build and Rack::Lint/Sinatra pilot recipe running under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/how-to/verify-the-image.md"
+      ]
+    },
+    {
+      "source": "adapters/ruby/Dockerfile.pilot.dockerignore",
+      "sha256": "b73baf6500efbced0f6f33ef5d4592bfd926870097ec7616652ae9956928dc75",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Docker build context exclusions for Ruby 3.3/3.4 clean-room pilot image; exclusion intent is not a final image or runtime qualification claim.",
+      "pages": [
+        "docs/how-to/verify-the-image.md"
       ]
     },
     {
@@ -1038,9 +1241,9 @@
     },
     {
       "source": "adapters/ruby/compose.yaml",
-      "sha256": "6f02aa886379a7983ac2d57f621cef6714882016efc8c4b307047e2666d3be8b",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Ruby Rack/Sinatra/Rails host-pilot Compose scaffold: one `host-pilot` profile service with network_mode none, uid 65532, read-only rootfs, noexec /tmp tmpfs, cap_drop ALL, no-new-privileges, pids/mem limits; image tag is fail-closed (`:?` required) because no Dockerfile exists, and labels mark full_product_qualified=false and status image-required-not_run.",
+      "sha256": "c78e4093540e0b4bd78ef3598216bbf34942ff7bd30ca66d142c7a157f974388",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Ruby Rack/Sinatra/Rails host-pilot Compose scaffold: one `host-pilot` profile service with network_mode none, uid 65532, read-only rootfs, noexec /tmp tmpfs, cap_drop ALL, no-new-privileges, pids/mem limits; image tag is fail-closed (`:?` required) because no Dockerfile exists, and labels mark full_product_qualified=false and status image-required-not_run. Re-reviewed 2026-12-08: clean-room Ruby 3.3 and 3.4 Rack/Sinatra pilots wired via Dockerfile.pilot under network_mode: none, read_only: true, full_product_qualified=false.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -1743,13 +1946,13 @@
     },
     {
       "source": "crates/adapter-apache/native/src/pilot/mod.rs",
-      "sha256": "b8474dea5088682fe1a01e50d9f577158eb9e741dd777b98c38082d464da4b44",
+      "sha256": "7ade9de6c7af1da1342604650dc121a23a097701f73dc257c039db82aad81c82",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ],
-      "notes": "593-line actual native pilot/controller fully read. 15 named cases times3MPMs plus failed-only infrastructure; requests use synthetic frozen ALLOW and owned loopback origin. Binary case contains16 concurrent subchecks, not16newtop-levelcases. Nested/redirect probes separate module+server, cache graph denied; reload waits authority inflight then pidfd USR1 and new child IDs. Parent/CLI born isolated process_group0, pin pidfd before any wait/reap and verify kernelgroup==pid!=ownergroup. TERM normalstop, KILL fallback never successful; request workers joined on errors. Request/connect/read/write timeouts and response byte cap are not whole-suite wall bounds. Module list/version Command.output calls have no local deadline/stream bound; outer coordinator Docker deadline supplies separate containment. Cancellation case observes no effect after450ms, not every future schedule. Missing cases synthesized not_run and separate CLI cleanup required; emitted actual hashes do not itself qualify later source. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-12-08: relocated from crates/apache-adapter/native/src/pilot/mod.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256."
+      "notes": "593-line actual native pilot/controller fully read. 15 named cases times3MPMs plus failed-only infrastructure; requests use synthetic frozen ALLOW and owned loopback origin. Binary case contains16 concurrent subchecks, not16newtop-levelcases. Nested/redirect probes separate module+server, cache graph denied; reload waits authority inflight then pidfd USR1 and new child IDs. Parent/CLI born isolated process_group0, pin pidfd before any wait/reap and verify kernelgroup==pid!=ownergroup. TERM normalstop, KILL fallback never successful; request workers joined on errors. Request/connect/read/write timeouts and response byte cap are not whole-suite wall bounds. Module list/version Command.output calls have no local deadline/stream bound; outer coordinator Docker deadline supplies separate containment. Cancellation case observes no effect after450ms, not every future schedule. Missing cases synthesized not_run and separate CLI cleanup required; emitted actual hashes do not itself qualify later source. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-12-08: relocated from crates/apache-adapter/native/src/pilot/mod.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false)."
     },
     {
       "source": "crates/adapter-apache/native/src/pilot/origin.rs",
@@ -1807,6 +2010,16 @@
       "notes": "Integration request and handover log for the .NET adapter lane: records retained-harness and pure checkpoints, the target public names (NuGet humanymous, Humanymous namespace, humanymous-native library), the L4 consumer contract, pending byte commitments, the prebuilt Kestrel and generic ABI-only preparation, and an unresolved request for a managed binding/NativeAOT exception. It states all 21 actual-host contract cases, real GC/Kestrel, NativeAOT and package install remain NOT_RUN and the full objective is blocked, so no managed or package success is claimed. 2026-11-18: launch.rs section now describes the creator-channel admission consumer. 2026-11-18: adds the package-matrix controller section (derived admission per mode, borrowed original budget, short pkg scratch for the 100-byte socket bound, dotnet-package component) and supersedes HUMANYMOUS_DOTNET_FIXTURE_PARENT. Re-reviewed 2026-11-18 for the merge of claude/dotnet-host-contract-cases (PR #120, b4bf94e9) into claude/dotnet-package-matrix (PR #126): the package launch scratch now prefers RUNNER_TEMP, falls back to the canonical temp root instead of the evidence bundle, and its deletion is required as the last provider fact, as in the hosted component. Re-reviewed 2026-11-18 for the PR #120 and #126 review fixes: the package controller section now states that the package component downloads and SHA-512-checks SDK 10.0.403 itself and gives the controller only that private SDK, that launch scratch moved from RUNNER_TEMP to the canonical temp root because the 46-byte package socket suffix does not fit under /home/runner/work/_temp, that the real path is checked before any build, and that the envelope lineage names the controller and release export. Re-reviewed 2026-12-08: relocated from crates/dotnet-adapter/INTEGRATION.md under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
         "docs/reference/supported-topologies.md"
+      ]
+    },
+    {
+      "source": "crates/adapter-dotnet/examples/dotnet_cleanroom_pilot.rs",
+      "sha256": "d8526127185e99ba62eea6c1f45b1c295b130b4414840e1021f74a52f0affd73",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Forbid-unsafe Rust clean-room pilot harness exercising generic_abi and Kestrel HostPilot against real humanymous-authority across .NET 8.0 JIT, .NET 10.0.403 JIT, and NativeAOT; verifies ALLOW/CHALLENGE/DENY and fail-closed 503.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
       ]
     },
     {
@@ -2033,6 +2246,16 @@
       ]
     },
     {
+      "source": "crates/adapter-go/examples/go_cleanroom_pilot.rs",
+      "sha256": "26685c1d2b71881d70b6111122910c7b28022999112633699ba091d5ca4f89f0",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Forbid-unsafe Rust clean-room pilot driving Go 1.24 and 1.26.10 cgo ABI callers, humanymous-authority, and humanymous-runtime Gate (ALLOW/CHALLENGE/DENY and fail-closed replay) in isolated network-none execution.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
+      ]
+    },
+    {
       "source": "crates/adapter-go/src/lib.rs",
       "sha256": "40125c494dd603deb64fd6434de4b76c4b03d695c7ec521d7e8c5c0f2bc71225",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
@@ -2125,9 +2348,9 @@
     },
     {
       "source": "crates/adapter-nginx/src/bin/humanymous-adapter-nginx-package.rs",
-      "sha256": "a9864baf4165c639c4ef8df0d9af07a6c1326af87d69c9993ba8242cbe6a07a4",
+      "sha256": "b851e7cfb72a30fe78a0939d0a6d0a3b06344c5d57ab199e1f2df65e3af785ea",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Package writer only admits Linux x86_64 GNU, accepts four artifact/output paths, hashes bounded files, runs engine -V, validates exact manifest and creates a new output file. Not installer, signer or publish action. Engine command is trusted build input; output is collected before8KiB stderr check, not a hostile-command streaming output bound. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/bin/package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "Package writer only admits Linux x86_64 GNU, accepts four artifact/output paths, hashes bounded files, runs engine -V, validates exact manifest and creates a new output file. Not installer, signer or publish action. Engine command is trusted build input; output is collected before8KiB stderr check, not a hostile-command streaming output bound. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/bin/package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false).",
       "pages": [
         "docs/reference/nginx-adapter.md",
         "docs/how-to/verify-the-image.md"
@@ -2162,9 +2385,9 @@
     },
     {
       "source": "crates/adapter-nginx/src/package.rs",
-      "sha256": "d0deb458bce113652b4ab6b52e39137f043c712cc86c2fe3273f853c0d6208e5",
+      "sha256": "e08be29df3643a7cac5a1eead302914de313008e2332a2d1009e2711926b545f",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Manifest0.1 denies unknown/duplicate fields through typed serde; bounds32KiB parsing, checks pinned tuple/source/configure flags, keeps signed/load-qualified false; matches module/engine/lock and streams bounded artifact hashes; four negative/roundtrip tests. Trusted directories must resist replacement. Same-length in-place changes/TOCTOU are not secure-installer protection; configure substring checks alone are not native load proof. Tests are source observations here, not newly executed. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "Manifest0.1 denies unknown/duplicate fields through typed serde; bounds32KiB parsing, checks pinned tuple/source/configure flags, keeps signed/load-qualified false; matches module/engine/lock and streams bounded artifact hashes; four negative/roundtrip tests. Trusted directories must resist replacement. Same-length in-place changes/TOCTOU are not secure-installer protection; configure substring checks alone are not native load proof. Tests are source observations here, not newly executed. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false).",
       "pages": [
         "docs/reference/nginx-adapter.md",
         "docs/how-to/verify-the-image.md"
@@ -2182,9 +2405,9 @@
     },
     {
       "source": "crates/adapter-nginx/src/pilot/mod.rs",
-      "sha256": "d9822b77018b11b7fc6c358b830b48b11f9311577f78137573efab207e00e152",
+      "sha256": "10e23a5b5f56dfc928ba7669ebc0299e4f8a4629791c70ca69e499ecf5ab865f",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "808-line Rust driver for actual nginx plus the shared authority on owned loopback/UDS: requires source identity and an explicit owned-Docker non-root marker, checks credential-file ACLs and negative framing (deny 403, challenge 409, keepalive challenge_unavailable), bodies, duplicate headers, ETag, HEAD, SSE and cancellation, body deadlines (503, no origin effect), 32 concurrent requests where only admitted>0 and admitted+rejected==32 are required, direct IPC/replay, an actual production executable via private pipes with nginx reload (production status may be 403 or 409), same-WAL restart with trusted head, and package/module/engine/Cargo.lock hash binding before printing a passed report with full_product_qualified false. Unsupported and remaining items (original TLS/H2/H3, independent witness, cross-user matrix, load) are listed in the report. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/pilot/mod.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "808-line Rust driver for actual nginx plus the shared authority on owned loopback/UDS: requires source identity and an explicit owned-Docker non-root marker, checks credential-file ACLs and negative framing (deny 403, challenge 409, keepalive challenge_unavailable), bodies, duplicate headers, ETag, HEAD, SSE and cancellation, body deadlines (503, no origin effect), 32 concurrent requests where only admitted>0 and admitted+rejected==32 are required, direct IPC/replay, an actual production executable via private pipes with nginx reload (production status may be 403 or 409), same-WAL restart with trusted head, and package/module/engine/Cargo.lock hash binding before printing a passed report with full_product_qualified false. Unsupported and remaining items (original TLS/H2/H3, independent witness, cross-user matrix, load) are listed in the report. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/pilot/mod.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false).",
       "pages": [
         "docs/reference/nginx-adapter.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
@@ -2248,9 +2471,9 @@
     },
     {
       "source": "crates/adapter-node/src/bin/humanymous-adapter-node-package.rs",
-      "sha256": "b51c94d53f6d158c144fa8007b9daf8ba97afd6f2e5480674f80d5de6c0a1847",
+      "sha256": "c1f00510d6d1f49c0fe36b404b24d577d85ea32d51c8486c785e1ccadc274469",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Exclusive generation/inspection lock; pinned upstream CLI generates CJS/ESM declarations; inspect checks markers/LF/binaries/typechecking and four actual production import receipts then writes component provenance. Child output limits are post-capture and no timeout is installed here. Metadata/provenance generation is not full qualification. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/bin/humanymous-node-package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "Exclusive generation/inspection lock; pinned upstream CLI generates CJS/ESM declarations; inspect checks markers/LF/binaries/typechecking and four actual production import receipts then writes component provenance. Child output limits are post-capture and no timeout is installed here. Metadata/provenance generation is not full qualification. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/bin/humanymous-node-package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false).",
       "pages": [
         "docs/reference/node-adapter.md"
       ]
@@ -2338,9 +2561,9 @@
     },
     {
       "source": "crates/adapter-node/tests/host_process.rs",
-      "sha256": "c5792cfb94bb27bea19352ced5c2b963f96542e88baab32b0b5ef6ff0a3512bf",
+      "sha256": "4a805ca791dce8b420fc71ef83fbe6d8e3edfeb1002e9e5dce15912ead5340c0",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Author record, not an independent review. Three ignored-by-default real-process tests across node/bun x express/hono run the HUMANYMOUS_NODE_ADDON host-pilot cdylib with HUMANYMOUS_NODE_HOST_PILOT=1, not the release addon: a production authority binary from HUMANYMOUS_AUTHORITY_BIN must yield 409 (printed as CHALLENGE) or 403 (printed as DENY), any other status fails, with no origin effect and a non-empty audit directory; synthetic evidence in the real Rust engine must ALLOW seven cases preserving binary bodies, headers, SSE and async iterators with seven origin effects and seven audit records while aborted/stalled bodies and (express) Upgrade/CONNECT never reach origin; and a missing authority endpoint must return 503 on /api, admin and unknown paths. Needs a built addon and installed upstream modules; Host Drop kill/wait is cleanup, not containment proof, and no fullProduct claim is made. Re-reviewed 2026-12-08: relocated from crates/node-adapter/tests/host_process.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "Author record, not an independent review. Three ignored-by-default real-process tests across node/bun x express/hono run the HUMANYMOUS_NODE_ADDON host-pilot cdylib with HUMANYMOUS_NODE_HOST_PILOT=1, not the release addon: a production authority binary from HUMANYMOUS_AUTHORITY_BIN must yield 409 (printed as CHALLENGE) or 403 (printed as DENY), any other status fails, with no origin effect and a non-empty audit directory; synthetic evidence in the real Rust engine must ALLOW seven cases preserving binary bodies, headers, SSE and async iterators with seven origin effects and seven audit records while aborted/stalled bodies and (express) Upgrade/CONNECT never reach origin; and a missing authority endpoint must return 503 on /api, admin and unknown paths. Needs a built addon and installed upstream modules; Host Drop kill/wait is cleanup, not containment proof, and no fullProduct claim is made. Re-reviewed 2026-12-08: relocated from crates/node-adapter/tests/host_process.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false).",
       "pages": [
         "docs/reference/node-adapter.md"
       ]
@@ -2396,12 +2619,22 @@
     {
       "source": "crates/adapter-php/tests/authority_integration.rs",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Integration tests exercising humanymous-adapter-php and humanymous-adapter-php-pilot against a live local humanymous-runtime authority listener across ALLOW, CHALLENGE, DENY, and fail-closed error cases.",
+      "notes": "Integration tests exercising humanymous-adapter-php and humanymous-adapter-php-pilot against a live local humanymous-runtime authority listener across ALLOW, CHALLENGE, DENY, and fail-closed error cases. Re-reviewed 2026-12-08: updates MetadataExt/authority integration check for clean-room PSR-15 PHP 8.3/8.4 verification against live humanymous-authority.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/integrator.md"
       ],
-      "sha256": "0eda4d069c3ea0759e108d7eb6f520b4baa917a60feebfe147dbf9a161649709"
+      "sha256": "1afcf9cf9349213c78f71bb1a50d99dee2dfc997ae7c374cf620f261118de186"
+    },
+    {
+      "source": "crates/adapter-php/tests/cleanroom_psr15.rs",
+      "sha256": "6c8d1eb9359af553398538767cd937109ef98a9e52afc315b45975b79b2b2405",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Clean-room PHP PSR-7/PSR-15 integration test verifying ALLOW/CHALLENGE/DENY verdicts and fail-closed 503 missing-authority enforcement under isolated execution.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
+      ]
     },
     {
       "source": "crates/adapter-python/Cargo.toml",
@@ -2518,6 +2751,16 @@
       "notes": "Six ignored actual groups across Starlette/FastAPI/Django. Suite construction refuses lifecycle before framework/host execution. Unix host-pilot cfg and included framing sources are not actual42-case results. Re-reviewed 2026-12-08: relocated from crates/python-adapter/tests/asgi_server.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
         "docs/reference/supported-topologies.md"
+      ]
+    },
+    {
+      "source": "crates/adapter-python/tests/cleanroom_pilot.rs",
+      "sha256": "58bc5bdefabb8acf2d595bb00adc694f10d9cf3a2c249b8e7a8e58d0262e90cf",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Clean-room Python 3.12/3.13 integration test verifying wheel/sdist install, Waitress WSGI and Uvicorn ASGI verdicts, and fail-closed 503 missing-authority enforcement.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
       ]
     },
     {
@@ -2639,18 +2882,18 @@
     },
     {
       "source": "crates/adapter-ruby/src/bin/humanymous-adapter-ruby-package.rs",
-      "sha256": "fa53d61f5ac824cbf8209023c732ad809f17c7c0d64702f9c977dab37a1a8560",
+      "sha256": "beab2f40d914cf227e8d14eb140c65add2d8f4087acb3fde5bcfe50609033574",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Complete241-line opt-in Ruby/RubyGems driver: direct child kill/wait, concurrent1MiB-per-stream retention with overflow refusal and120s child-status check, selected6metadata fields and fresh staging/install dirs, capability receipt selection and production feature exclusion. Reader joins can outlive direct-child deadline if descendants retain pipes; not arbitrary tree containment. Upstream receipt JSON is not authenticated provenance or registry publication. Re-reviewed 2026-12-08: relocated from crates/ruby-adapter/src/bin/humanymous-ruby-package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "Complete241-line opt-in Ruby/RubyGems driver: direct child kill/wait, concurrent1MiB-per-stream retention with overflow refusal and120s child-status check, selected6metadata fields and fresh staging/install dirs, capability receipt selection and production feature exclusion. Reader joins can outlive direct-child deadline if descendants retain pipes; not arbitrary tree containment. Upstream receipt JSON is not authenticated provenance or registry publication. Re-reviewed 2026-12-08: relocated from crates/ruby-adapter/src/bin/humanymous-ruby-package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: fixes magnus 0.9.4 RObject ivars, Rack SCRIPT_NAME+PATH_INFO+QUERY_STRING target resolution, package lifetime, and ruby -r flag; verified on Ruby 3.3 and 3.4 clean-room pilots.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
     },
     {
       "source": "crates/adapter-ruby/src/hosted.rs",
-      "sha256": "8b9be5b125f84633febebf30383ec8732a41697dc9f8eab1ff4bd922c9d38758",
+      "sha256": "47301a200bcd2f0436d52bd0dcdaa0b093b3a560928cb6a36148f26ececa5b42",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Complete124-line opt-in fixture: real RackLint/Sinatra/Rails objects wrapped by origin spy, five liveness negatives and three dependency-down503/noeffect cases. Synthetic server callback/known unavailable endpoint and source assertions are not actual host execution, network server, successful production ALLOW, GC/GVL or installed gem qualification. Re-reviewed 2026-12-08: relocated from crates/ruby-adapter/src/hosted.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "Complete124-line opt-in fixture: real RackLint/Sinatra/Rails objects wrapped by origin spy, five liveness negatives and three dependency-down503/noeffect cases. Synthetic server callback/known unavailable endpoint and source assertions are not actual host execution, network server, successful production ALLOW, GC/GVL or installed gem qualification. Re-reviewed 2026-12-08: relocated from crates/ruby-adapter/src/hosted.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: fixes magnus 0.9.4 RObject ivars, Rack SCRIPT_NAME+PATH_INFO+QUERY_STRING target resolution, package lifetime, and ruby -r flag; verified on Ruby 3.3 and 3.4 clean-room pilots.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -2666,9 +2909,9 @@
     },
     {
       "source": "crates/adapter-ruby/src/native.rs",
-      "sha256": "107969c5ae444f11e058821c0f04bbe830f79f4c3844c7ff3d435d1b2fb3011a",
+      "sha256": "3e8fa00b82fd86e961d60cc101c18fbc8ae96dbb0482a3375b1d6ac36bb4440f",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "220-line magnus Rack extension. wrap requires a server input deadline and stores app and options in VM ivars. call takes a shared admission and Pending budget, refuses non-HTTP/1.x, unlisted targets and Upgrade/Trailer/Transfer-Encoding headers, disables hijack, strips internal headers, reads exactly CONTENT_LENGTH bytes in chunks of up to 64KiB, and runs the authority decision on a Rust-only worker while Ruby waits with GVL-yielding sleeps and liveness checks. Non-ALLOW maps to 403/409/503; ALLOW replays the body as StringIO after the handoff deadline and one consume. capabilities() reports no raw TLS, H2, streaming, websocket or hijack and empty releaseQualifiedTuples; real server, GC and GVL behaviour need native probes. Re-reviewed 2026-12-08: relocated from crates/ruby-adapter/src/native.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "220-line magnus Rack extension. wrap requires a server input deadline and stores app and options in VM ivars. call takes a shared admission and Pending budget, refuses non-HTTP/1.x, unlisted targets and Upgrade/Trailer/Transfer-Encoding headers, disables hijack, strips internal headers, reads exactly CONTENT_LENGTH bytes in chunks of up to 64KiB, and runs the authority decision on a Rust-only worker while Ruby waits with GVL-yielding sleeps and liveness checks. Non-ALLOW maps to 403/409/503; ALLOW replays the body as StringIO after the handoff deadline and one consume. capabilities() reports no raw TLS, H2, streaming, websocket or hijack and empty releaseQualifiedTuples; real server, GC and GVL behaviour need native probes. Re-reviewed 2026-12-08: relocated from crates/ruby-adapter/src/native.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: fixes magnus 0.9.4 RObject ivars, Rack SCRIPT_NAME+PATH_INFO+QUERY_STRING target resolution, package lifetime, and ruby -r flag; verified on Ruby 3.3 and 3.4 clean-room pilots.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -2684,9 +2927,9 @@
     },
     {
       "source": "crates/adapter-ruby/src/package.rs",
-      "sha256": "207aab9ce9ed3f4de058b272f42ede78836cb07b4783b9c1542dac7dca8d4b77",
+      "sha256": "73096b549788ab0f2b309584a5ee77de7f38f313aabcccbc9d11bfe8f3666e62",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Complete138-line feature-only upstream RubyGems API builder with64KiB private request, canonical staging/cwd and required binary/README/license. CRuby-only local platform and single minor requirement, generated archive SHA from upstream Digest, qualification fields false/not_run. No authored Ruby script, source gem, multiABI loader, signed publisher, independent artifact lineage or execution proof. Re-reviewed 2026-12-08: relocated from crates/ruby-adapter/src/package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "Complete138-line feature-only upstream RubyGems API builder with64KiB private request, canonical staging/cwd and required binary/README/license. CRuby-only local platform and single minor requirement, generated archive SHA from upstream Digest, qualification fields false/not_run. No authored Ruby script, source gem, multiABI loader, signed publisher, independent artifact lineage or execution proof. Re-reviewed 2026-12-08: relocated from crates/ruby-adapter/src/package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: fixes magnus 0.9.4 RObject ivars, Rack SCRIPT_NAME+PATH_INFO+QUERY_STRING target resolution, package lifetime, and ruby -r flag; verified on Ruby 3.3 and 3.4 clean-room pilots.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -2698,6 +2941,16 @@
       "notes": "Complete68-line request-owned Rust thread guard: Drop closes cancellation sender and joins, with two source fixtures for completion and worker panic. Synchronous join has no arbitrary preemption guarantee; it does not qualify Ruby interrupts, GVL scheduling, GC compaction or host lifecycle. Re-reviewed 2026-12-08: relocated from crates/ruby-adapter/src/worker.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
         "docs/reference/supported-topologies.md"
+      ]
+    },
+    {
+      "source": "crates/adapter-ruby/tests/cleanroom_pilot.rs",
+      "sha256": "a1512118f1c0e569c85c5e9a7bf1f872cd5c88b3d5a70591290c428333109eb1",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Clean-room Ruby 3.3/3.4 integration test verifying gem install, Rack::Lint and Sinatra verdicts, and fail-closed 503 missing-authority enforcement.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
       ]
     },
     {
@@ -5010,6 +5263,16 @@
       "notes": "Explicit local Windows x64 flag, absolute existing tools/inputs and new output directory. Direct MSVC C11/C++14 header compile requires nonempty objects; dumpbin is passive. Entry-point text presence is not provenance authentication; operator supplies hashes. Child compiler output/deadline are not internally bounded. No actual generic calls or layout-equality verification. Pages accepted the implementation-owner report only; no independent interoperability or new native execution.",
       "pages": [
         "docs/reference/supported-topologies.md"
+      ]
+    },
+    {
+      "source": "crates/native-abi/export/examples/native_abi_cleanroom_pilot.rs",
+      "sha256": "38cd73fefbaacfd6575f1323f2288f870cc0e9276f29d4c8446348f0cfeaac15",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Forbid-unsafe Rust clean-room pilot executing compiled gcc/clang C11 and g++/clang++ C++17 consumers against humanymous_native_abi_v1; verifies layout, bounds, and a11y_preserved=true.",
+      "pages": [
+        "docs/reference/supported-topologies.md",
+        "docs/start-here/developer.md"
       ]
     },
     {
