@@ -1,0 +1,71 @@
+# Clean-room Ruby (CRuby 3.3 / 3.4) Magnus native gem, Rack::Lint, and Sinatra::Base pilot.
+# Component/authority host lifecycle acceptance only; full product lab is separate.
+ARG RUBY_IMAGE=ruby:3.3-slim-bookworm@sha256:b5a2eaadcdde89e3ccbe9113ba23c9e890a6381f4e928bc76e3c91423a325452
+FROM ${RUBY_IMAGE} AS rb
+RUN ruby -v && gem install --no-document rack:3.2.8 sinatra:4.2.1 rackup:2.3.1 webrick:1.9.2
+
+FROM rust:1.99.1-slim-bookworm@sha256:f2c004e3d2d8b547e8cf7ffbc29205385f4e71d23e53e4e383065db5e9f822cd AS builder
+ENV CARGO_BUILD_JOBS=1
+ENV CARGO_INCREMENTAL=0
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends clang libclang-dev pkg-config libyaml-0-2 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=rb /usr/local /usr/local
+RUN ldconfig && ruby -v
+
+WORKDIR /source
+COPY Cargo.toml Cargo.lock rust-toolchain.toml LICENSE ./
+COPY crates/ ./crates/
+COPY docs/tooling/ ./docs/tooling/
+COPY test/lab/runner/ ./test/lab/runner/
+COPY test/lab/runtime/ ./test/lab/runtime/
+COPY scripts/ci/delivery/ ./scripts/ci/delivery/
+COPY skills/agent-maintenance/ ./skills/agent-maintenance/
+COPY adapters/ruby/ ./adapters/ruby/
+
+ENV LD_LIBRARY_PATH=/usr/local/lib
+
+RUN cargo build --locked -p humanymous-runtime --features authority --bin humanymous-authority && \
+    cp /source/target/debug/humanymous-authority /usr/local/bin/humanymous-authority
+
+RUN cargo build --locked -p humanymous-adapter-ruby --bin humanymous-adapter-ruby-package && \
+    cp /source/target/debug/humanymous-adapter-ruby-package /usr/local/bin/humanymous-adapter-ruby-package
+
+RUN mkdir -p /out/prod /out/packager /out/host && \
+    cargo build --locked --release -p humanymous-adapter-ruby --features native && \
+    cp /source/target/release/libhumanymous_ruby.so /out/prod/humanymous_ruby.so && \
+    cargo build --locked -p humanymous-adapter-ruby --features package-tool && \
+    cp /source/target/debug/libhumanymous_ruby.so /out/packager/humanymous_ruby.so && \
+    cargo build --locked -p humanymous-adapter-ruby --features host-pilot && \
+    cp /source/target/debug/libhumanymous_ruby.so /out/host/humanymous_ruby.so
+
+RUN cargo test --locked -p humanymous-adapter-ruby --features host-pilot --test cleanroom_pilot --no-run && \
+    find /source/target/debug/deps -maxdepth 1 -type f -executable -name 'cleanroom_pilot-*' -exec cp {} /usr/local/bin/humanymous-ruby-cleanroom-pilot \; && \
+    chmod 0755 /usr/local/bin/humanymous-ruby-cleanroom-pilot
+
+FROM ${RUBY_IMAGE} AS runtime
+COPY --from=builder /usr/local/lib/ruby /usr/local/lib/ruby
+COPY --from=builder /usr/local/bundle /usr/local/bundle
+COPY --from=builder /out /out
+COPY --from=builder /source/adapters/ruby /source/adapters/ruby
+COPY --from=builder /source/LICENSE /source/LICENSE
+COPY --from=builder /usr/local/bin/humanymous-authority /usr/local/bin/humanymous-authority
+COPY --from=builder /usr/local/bin/humanymous-adapter-ruby-package /usr/local/bin/humanymous-adapter-ruby-package
+COPY --from=builder /usr/local/bin/humanymous-ruby-cleanroom-pilot /usr/local/bin/humanymous-ruby-cleanroom-pilot
+RUN ldconfig && mkdir -p /source/target/ruby-native/install && chown -R 65532:65532 /source/target/ruby-native
+
+ENV LD_LIBRARY_PATH=/usr/local/lib
+ENV HUMANYMOUS_AUTHORITY_BIN=/usr/local/bin/humanymous-authority
+ENV HUMANYMOUS_RUBY_BIN=/usr/local/bin/ruby
+ENV HUMANYMOUS_RUBY_PACKAGE_BIN=/usr/local/bin/humanymous-adapter-ruby-package
+ENV HUMANYMOUS_RUBY_PROD_SO=/out/prod/humanymous_ruby.so
+ENV HUMANYMOUS_RUBY_PACKAGER_SO=/out/packager/humanymous_ruby.so
+ENV HUMANYMOUS_RUBY_HOST_SO=/out/host/humanymous_ruby.so
+ENV HUMANYMOUS_RUBY_METADATA=/source/adapters/ruby/package.json
+ENV HUMANYMOUS_RUBY_README=/source/adapters/ruby/README.md
+ENV HUMANYMOUS_LICENSE=/source/LICENSE
+
+USER 65532:65532
+CMD ["/usr/local/bin/humanymous-ruby-cleanroom-pilot", "--include-ignored", "--nocapture", "--test-threads=1"]

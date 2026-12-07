@@ -1,20 +1,46 @@
-# Python WSGI/ASGI component pilot scaffold (network-none).
-# No owned Dockerfile yet — image tag is fail-closed until a source-bound image exists.
-# Host interpreter pilots remain cargo host-pilot; this stack is for future Docker parity.
+# Python WSGI/ASGI clean-room component pilot (network-none). Not product e2e.
+# Project: docker compose -p humanymous-python-pilot -f adapters/python/compose.yaml …
 services:
   host-pilot:
-    image: ${HUMANYMOUS_PYTHON_IMAGE:?source-bound local image tag required — no Dockerfile in-tree yet}
+    image: ${HUMANYMOUS_PYTHON_IMAGE:-humanymous-python-pilot:py312}
+    build:
+      context: ../..
+      dockerfile: adapters/python/Dockerfile.pilot
+      args:
+        PYTHON_IMAGE: python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
     network_mode: none
     user: "65532:65532"
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,mode=1777,size=256m
+      - /source/target/python-native/install:rw,exec,nosuid,nodev,mode=1777,size=64m
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    pids_limit: 128
-    mem_limit: 512m
-    profiles: [host-pilot]
+    pids_limit: 256
+    mem_limit: 1g
     labels:
-      org.humanymous.evidence: python-host-pilot-scaffold
+      org.humanymous.evidence: python-wsgi-asgi-cleanroom-pilot
+      org.humanymous.python_major_minor: "3.12"
       org.humanymous.full_product_qualified: "false"
-      org.humanymous.status: image-required-not_run
+
+  host-pilot-py313:
+    image: ${HUMANYMOUS_PYTHON313_IMAGE:-humanymous-python-pilot:py313}
+    build:
+      context: ../..
+      dockerfile: adapters/python/Dockerfile.pilot
+      args:
+        PYTHON_IMAGE: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+    network_mode: none
+    user: "65532:65532"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=256m
+      - /source/target/python-native/install:rw,exec,nosuid,nodev,mode=1777,size=64m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 1g
+    labels:
+      org.humanymous.evidence: python-wsgi-asgi-cleanroom-pilot
+      org.humanymous.python_major_minor: "3.13"
+      org.humanymous.full_product_qualified: "false"

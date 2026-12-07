@@ -139,8 +139,9 @@ fn build(ruby: &Path, packager: &Path, stage: &Path, metadata: &Path) -> Result<
     .map_err(|e| e.to_string())?;
     let mut command = Command::new(ruby);
     command
-        .arg("--require")
+        .arg("-r")
         .arg(packager)
+        .args(["-e", ""])
         .current_dir(&stage)
         .env("HUMANYMOUS_NATIVE_GEM_PACKAGE_REQUEST", request)
         .env("HUMANYMOUS_NATIVE_CAPABILITY_RECEIPT", "1");
@@ -181,7 +182,7 @@ fn install(ruby: &Path, gem: &Path) -> Result<(), String> {
     run(command)?;
     let mut command = Command::new(ruby);
     command
-        .args(["--require", "humanymous_ruby"])
+        .args(["-r", "humanymous_ruby", "-e", ""])
         .env("GEM_HOME", &directory)
         .env("GEM_PATH", &directory)
         .env_remove("RUBYLIB")

@@ -120,10 +120,14 @@ fn start_authority(client_pid: u32) -> LiveAuthority {
     getrandom::fill(&mut seed).unwrap();
 
     #[cfg(unix)]
-    let (endpoint, peer) = (
-        dir.0.join("decision.sock").to_string_lossy().into_owned(),
-        json!({"kind": "unix", "uid": rustix::process::geteuid().as_raw()}),
-    );
+    let (endpoint, peer) = {
+        use std::os::unix::fs::MetadataExt;
+        let uid = fs::metadata(&dir.0).unwrap().uid();
+        (
+            dir.0.join("decision.sock").to_string_lossy().into_owned(),
+            json!({"kind": "unix", "uid": uid}),
+        )
+    };
     #[cfg(windows)]
     let (endpoint, peer) = {
         let sid = humanymous_runtime::native_security::process::current_identity()

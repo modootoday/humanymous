@@ -4,7 +4,7 @@ use humanymous_adapter_framework::{
 };
 use humanymous_core::integrity::adapter::AdapterProfile;
 use humanymous_runtime::authority::client::Verdict;
-use magnus::{Error, RClass, RHash, RString, Ruby, Value, function, method, prelude::*};
+use magnus::{Error, RClass, RHash, RObject, RString, Ruby, Value, function, method, prelude::*};
 use std::sync::Arc;
 mod liveness;
 use crate::worker::DecisionWorker;
@@ -37,13 +37,39 @@ fn wrap(ruby: &Ruby, app: Value, options: String) -> Result<Value, Error> {
     let module: magnus::RModule = ruby.class_object().const_get("Humanymous")?;
     let class: RClass = module.const_get("Rack")?;
     let wrapper: Value = class.new_instance(())?;
+    let obj =
+        RObject::from_value(wrapper).ok_or_else(|| failure(ruby, "wrapper must be an Object"))?;
     // VM ivars root app/config across GC and compaction. No Ruby Value in Rust heap.
-    wrapper.ivar_set("@app", app)?;
-    wrapper.ivar_set("@options", options)?;
+    obj.ivar_set("@app", app)?;
+    obj.ivar_set("@options", options)?;
     Ok(wrapper)
 }
+fn request_target(env: RHash) -> Result<String, Error> {
+    if let Some(path_val) = env.get("PATH_INFO") {
+        let script = env
+            .get("SCRIPT_NAME")
+            .map(String::try_convert)
+            .transpose()?
+            .unwrap_or_default();
+        let path = String::try_convert(path_val)?;
+        let query = env
+            .get("QUERY_STRING")
+            .map(String::try_convert)
+            .transpose()?
+            .unwrap_or_default();
+        let mut target = format!("{script}{path}");
+        if !query.is_empty() {
+            target.push('?');
+            target.push_str(&query);
+        }
+        return Ok(target);
+    }
+    env.fetch("REQUEST_URI")
+}
 fn call(ruby: &Ruby, wrapper: Value, original: RHash) -> Result<Value, Error> {
-    let options: String = wrapper.ivar_get("@options")?;
+    let obj =
+        RObject::from_value(wrapper).ok_or_else(|| failure(ruby, "wrapper must be an Object"))?;
+    let options: String = obj.ivar_get("@options")?;
     let c = Arc::new(Configuration::parse(&options).map_err(|e| failure(ruby, e))?);
     let _admission = Admission::acquire().map_err(|e| failure(ruby, e))?;
     let pending = Arc::new(Pending::new(&c).map_err(|e| failure(ruby, e))?);
@@ -52,7 +78,7 @@ fn call(ruby: &Ruby, wrapper: Value, original: RHash) -> Result<Value, Error> {
         return reject(ruby, 503);
     }
     let method: String = env.fetch("REQUEST_METHOD")?;
-    let target: String = env.fetch("REQUEST_URI")?;
+    let target = request_target(env)?;
     let authority: String = env.fetch("HTTP_HOST")?;
     let protocol: String = env.fetch("SERVER_PROTOCOL")?;
     if !["HTTP/1.0", "HTTP/1.1"].contains(&protocol.as_str()) || !c.permits_target(&target) {
@@ -169,7 +195,7 @@ fn call(ruby: &Ruby, wrapper: Value, original: RHash) -> Result<Value, Error> {
     let binary = ruby.str_from_slice(&body);
     let replay: Value = io.new_instance((binary,))?;
     env.aset("rack.input", replay)?;
-    let app: Value = wrapper.ivar_get("@app")?;
+    let app: Value = obj.ivar_get("@app")?;
     let call = ruby.intern("call");
     if liveness::disconnected(ruby, env)? {
         return reject(ruby, 503);

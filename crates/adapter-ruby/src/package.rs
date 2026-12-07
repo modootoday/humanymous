@@ -15,7 +15,7 @@ pub fn from_private_request(ruby: &Ruby) -> Result<(), Error> {
     let Some(path) = std::env::var_os("HUMANYMOUS_NATIVE_GEM_PACKAGE_REQUEST") else {
         return Ok(());
     };
-    let error = |s: &str| Error::new(ruby.exception_runtime_error(), s);
+    let error = |s: &str| super::failure(ruby, s);
     let file =
         std::fs::File::open(path).map_err(|_| error("native gem package request unavailable"))?;
     let mut data = Vec::new();
@@ -56,7 +56,7 @@ struct Metadata {
     homepage: String,
 }
 pub fn build(ruby: &Ruby, staging: String, metadata_json: String) -> Result<String, Error> {
-    let error = |s: &str| Error::new(ruby.exception_runtime_error(), s);
+    let error = |s: &str| super::failure(ruby, s);
     let m: Metadata =
         serde_json::from_str(&metadata_json).map_err(|_| error("invalid gem metadata"))?;
     if m.name.is_empty()

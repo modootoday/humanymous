@@ -1,19 +1,46 @@
-# Ruby Rack/Sinatra/Rails component pilot scaffold (network-none).
-# No owned Dockerfile yet — image tag is fail-closed until a source-bound image exists.
+# Ruby Rack/Sinatra clean-room component pilot (network-none). Not product e2e.
+# Project: docker compose -p humanymous-ruby-pilot -f adapters/ruby/compose.yaml …
 services:
   host-pilot:
-    image: ${HUMANYMOUS_RUBY_IMAGE:?source-bound local image tag required — no Dockerfile in-tree yet}
+    image: ${HUMANYMOUS_RUBY_IMAGE:-humanymous-ruby-pilot:ruby33}
+    build:
+      context: ../..
+      dockerfile: adapters/ruby/Dockerfile.pilot
+      args:
+        RUBY_IMAGE: ruby:3.3-slim-bookworm@sha256:b5a2eaadcdde89e3ccbe9113ba23c9e890a6381f4e928bc76e3c91423a325452
     network_mode: none
     user: "65532:65532"
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,mode=1777,size=256m
+      - /source/target/ruby-native/install:rw,exec,nosuid,nodev,mode=1777,size=64m
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    pids_limit: 128
+    pids_limit: 256
     mem_limit: 512m
-    profiles: [host-pilot]
     labels:
-      org.humanymous.evidence: ruby-host-pilot-scaffold
+      org.humanymous.evidence: ruby-rack-sinatra-cleanroom-pilot
+      org.humanymous.ruby_major_minor: "3.3"
       org.humanymous.full_product_qualified: "false"
-      org.humanymous.status: image-required-not_run
+
+  host-pilot-ruby34:
+    image: ${HUMANYMOUS_RUBY34_IMAGE:-humanymous-ruby-pilot:ruby34}
+    build:
+      context: ../..
+      dockerfile: adapters/ruby/Dockerfile.pilot
+      args:
+        RUBY_IMAGE: ruby:3.4-slim-bookworm@sha256:b9ca1b2b1f19a50b4f496c5c3af813151dd03a19ee053c157c4ee569c1e581bb
+    network_mode: none
+    user: "65532:65532"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=256m
+      - /source/target/ruby-native/install:rw,exec,nosuid,nodev,mode=1777,size=64m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 512m
+    labels:
+      org.humanymous.evidence: ruby-rack-sinatra-cleanroom-pilot
+      org.humanymous.ruby_major_minor: "3.4"
+      org.humanymous.full_product_qualified: "false"

@@ -1,0 +1,58 @@
+# Clean-room PHP (8.3 / 8.4) PSR-7/PSR-15 middleware + Rust bridge pilot.
+# Component/authority host lifecycle acceptance only; full product lab is separate.
+ARG PHP_IMAGE=php:8.3-cli-bookworm@sha256:ab657f49471efd8ec265ce14ee20a855e19aee3f3ed3c55910528dab9fa3ffd8
+FROM composer:2@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 AS composer_bin
+
+FROM rust:1.99.1-slim-bookworm@sha256:f2c004e3d2d8b547e8cf7ffbc29205385f4e71d23e53e4e383065db5e9f822cd AS rust_builder
+ENV CARGO_BUILD_JOBS=1
+ENV CARGO_INCREMENTAL=0
+
+WORKDIR /source
+COPY Cargo.toml Cargo.lock rust-toolchain.toml LICENSE ./
+COPY crates/ ./crates/
+COPY docs/tooling/ ./docs/tooling/
+COPY test/lab/runner/ ./test/lab/runner/
+COPY test/lab/runtime/ ./test/lab/runtime/
+COPY scripts/ci/delivery/ ./scripts/ci/delivery/
+COPY skills/agent-maintenance/ ./skills/agent-maintenance/
+COPY adapters/php/ ./adapters/php/
+
+RUN cargo build --locked -p humanymous-runtime --features authority --bin humanymous-authority && \
+    cp /source/target/debug/humanymous-authority /usr/local/bin/humanymous-authority
+RUN cargo build --locked -p humanymous-adapter-php --bin humanymous-adapter-php-pilot && \
+    cp /source/target/debug/humanymous-adapter-php-pilot /usr/local/bin/humanymous-adapter-php-pilot
+RUN cargo test --locked -p humanymous-adapter-php --test authority_integration --no-run && \
+    find /source/target/debug/deps -maxdepth 1 -type f -executable -name 'authority_integration-*' -exec cp {} /usr/local/bin/humanymous-php-authority-integration \; && \
+    chmod 0755 /usr/local/bin/humanymous-php-authority-integration && \
+    cargo test --locked -p humanymous-adapter-php --test cleanroom_psr15 --no-run && \
+    find /source/target/debug/deps -maxdepth 1 -type f -executable -name 'cleanroom_psr15-*' -exec cp {} /usr/local/bin/humanymous-php-cleanroom-pilot \; && \
+    chmod 0755 /usr/local/bin/humanymous-php-cleanroom-pilot
+
+FROM ${PHP_IMAGE} AS runtime
+COPY --from=composer_bin /usr/bin/composer /usr/local/bin/composer
+COPY --from=rust_builder /usr/local/bin/humanymous-authority /usr/local/bin/humanymous-authority
+COPY --from=rust_builder /usr/local/bin/humanymous-adapter-php-pilot /usr/local/bin/humanymous-adapter-php-pilot
+COPY --from=rust_builder /source/target/debug/humanymous-adapter-php-pilot /source/target/debug/humanymous-adapter-php-pilot
+COPY --from=rust_builder /usr/local/bin/humanymous-php-authority-integration /usr/local/bin/humanymous-php-authority-integration
+COPY --from=rust_builder /usr/local/bin/humanymous-php-cleanroom-pilot /usr/local/bin/humanymous-php-cleanroom-pilot
+COPY --from=rust_builder /source/adapters/php /source/adapters/php
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends unzip && \
+    rm -rf /var/lib/apt/lists/* && \
+    php -v && \
+    php -l /source/adapters/php/src/HumanymousMiddleware.php && \
+    php -l /source/adapters/php/pilot/psr15_dispatch.php && \
+    COMPOSER_ALLOW_SUPERUSER=1 composer validate --strict --no-check-publish --working-dir=/source/adapters/php && \
+    mkdir -p /opt/php-pilot && \
+    printf '%s\n' '{"name":"humanymous/php-cleanroom-pilot","repositories":[{"type":"path","url":"/source/adapters/php"}],"require":{"humanymous/psr-middleware":"@dev","nyholm/psr7":"^1.8"},"minimum-stability":"dev","prefer-stable":true}' > /opt/php-pilot/composer.json && \
+    COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --no-progress --working-dir=/opt/php-pilot
+
+ENV HUMANYMOUS_AUTHORITY_BIN=/usr/local/bin/humanymous-authority
+ENV HUMANYMOUS_PHP_BIN=/usr/local/bin/php
+ENV HUMANYMOUS_PHP_PILOT_BIN=/usr/local/bin/humanymous-adapter-php-pilot
+ENV HUMANYMOUS_PHP_MIDDLEWARE=/source/adapters/php/src/HumanymousMiddleware.php
+ENV HUMANYMOUS_PHP_DISPATCHER=/source/adapters/php/pilot/psr15_dispatch.php
+
+USER 65532:65532
+CMD ["/bin/sh", "-c", "/usr/local/bin/humanymous-php-authority-integration --nocapture && /usr/local/bin/humanymous-php-cleanroom-pilot --include-ignored --nocapture --test-threads=1"]
