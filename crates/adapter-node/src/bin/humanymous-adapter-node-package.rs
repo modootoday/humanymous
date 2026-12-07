@@ -110,6 +110,56 @@ fn main() -> Result<(), String> {
                 .ok_or("install-test requires a native npm archive")?;
             install::execute(Path::new(&archive))?;
         }
+        "run-cleanroom-tests" => {
+            for (label, bin) in [("node22", "node22"), ("node24", "node"), ("bun", "bun")] {
+                let output = Command::new(bin)
+                    .arg("--version")
+                    .stdin(Stdio::null())
+                    .output()
+                    .map_err(|e| format!("{bin} --version: {e}"))?;
+                if !output.status.success() {
+                    return Err(format!("{bin} --version failed: {}", output.status));
+                }
+                println!(
+                    "{}",
+                    serde_json::json!({
+                        "runtime_label": label,
+                        "binary": bin,
+                        "version": String::from_utf8_lossy(&output.stdout).trim()
+                    })
+                );
+                for loader in ["native/index.cjs", "native/index.mjs"] {
+                    production_import(bin, &[loader], &package)?;
+                }
+            }
+            let directory = root.join("target/debug/deps");
+            let mut tests = fs::read_dir(&directory)
+                .map_err(|e| e.to_string())?
+                .filter_map(Result::ok)
+                .map(|entry| entry.path())
+                .filter(|path| {
+                    path.file_name()
+                        .is_some_and(|name| name.to_string_lossy().starts_with("host_process-"))
+                        && if cfg!(windows) {
+                            path.extension().is_some_and(|ext| ext == "exe")
+                        } else {
+                            path.extension().is_none()
+                        }
+                })
+                .collect::<Vec<_>>();
+            if tests.len() != 1 {
+                return Err("one exact fresh native host test binary is required".into());
+            }
+            let binary = tests.pop().expect("one exact test");
+            let status = Command::new(binary)
+                .args(["--include-ignored", "--nocapture", "--test-threads=1"])
+                .current_dir(root)
+                .status()
+                .map_err(|e| e.to_string())?;
+            if !status.success() {
+                return Err(format!("native cleanroom host tests failed: {status}"));
+            }
+        }
         "run-host-tests" => {
             let directory = root.join("target/debug/deps");
             let mut tests = fs::read_dir(&directory)

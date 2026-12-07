@@ -1,9 +1,11 @@
-# .NET Kestrel/host component pilot scaffold (network-none Linux candidate).
-# Windows FDD/JIT and NativeAOT tuples are host/OS pilots — not this Compose file.
-# No owned Linux Dockerfile yet; image tag fail-closed.
+# .NET Kestrel/host component clean-room pilot (network-none Linux).
+# Verifies .NET 8.0 LTS (JIT) and .NET 10.0.403 (JIT + NativeAOT) against real authority.
 services:
   host-pilot:
-    image: ${HUMANYMOUS_DOTNET_IMAGE:?source-bound local image tag required — Linux Dockerfile not in-tree}
+    image: ${HUMANYMOUS_DOTNET_IMAGE:-humanymous-dotnet-cleanroom:local}
+    build:
+      context: ../..
+      dockerfile: adapters/dotnet/Dockerfile.pilot
     network_mode: none
     user: "65532:65532"
     read_only: true
@@ -15,6 +17,5 @@ services:
     mem_limit: 1g
     profiles: [host-pilot]
     labels:
-      org.humanymous.evidence: dotnet-host-pilot-scaffold
+      org.humanymous.evidence: dotnet-cleanroom-multi-version
       org.humanymous.full_product_qualified: "false"
-      org.humanymous.status: image-required-not_run

@@ -18,6 +18,42 @@ use std::{
 
 struct Host(Child);
 const PATHS: &[&str] = &["/api", "/iter", "/sse", "/redirect", "/empty"];
+fn runtimes() -> Vec<String> {
+    match std::env::var("HUMANYMOUS_NODE_RUNTIMES") {
+        Ok(value) if !value.trim().is_empty() => value
+            .split(',')
+            .map(|entry| entry.trim().to_owned())
+            .filter(|entry| !entry.is_empty())
+            .collect(),
+        _ => vec!["node".to_owned(), "bun".to_owned()],
+    }
+}
+struct CleanroomVerdictEvidence;
+impl humanymous_runtime::authority::decision::Evidence for CleanroomVerdictEvidence {
+    fn report(
+        &mut self,
+        request: &humanymous_core::integrity::adapter::ValidatedRequest,
+        _: bool,
+    ) -> Result<
+        humanymous_core::signals::report::SessionReport,
+        humanymous_runtime::authority::Rejection,
+    > {
+        let query = request.request_target().1.split('?').nth(1).unwrap_or("");
+        let text = match query {
+            "verdict=deny" => include_str!(
+                "../../sdk/humanymous-core/tests/scoring/fixtures/frozen/bot-webdriver-cdp-hr9.json"
+            ),
+            "verdict=challenge" => include_str!(
+                "../../sdk/humanymous-core/tests/scoring/fixtures/frozen/go-http-client.json"
+            ),
+            _ => include_str!(
+                "../../sdk/humanymous-core/tests/scoring/fixtures/frozen/human-chrome-allow.json"
+            ),
+        };
+        let fixture: Value = serde_json::from_str(text).unwrap();
+        Ok(serde_json::from_value(fixture["report"].clone()).unwrap())
+    }
+}
 impl Drop for Host {
     fn drop(&mut self) {
         let _ = self.0.kill();
@@ -178,7 +214,8 @@ fn actual_authority_decisions_are_enforced_before_origin() {
         .map(PathBuf::from)
         .expect("actual authority binary required");
     assert!(executable.is_file());
-    for runtime in ["node", "bun"] {
+    for runtime in runtimes() {
+        let runtime = runtime.as_str();
         for framework in ["express", "hono"] {
             let directory = Directory::new();
             let node = spawn_host(runtime);
@@ -263,7 +300,8 @@ fn actual_framework_allow_preserves_binary_body_and_headers() {
     use humanymous_runtime::authority::{
         configuration::Configuration, decision::Authority, transport::Listener,
     };
-    for runtime_name in ["node", "bun"] {
+    for runtime_name in runtimes() {
+        let runtime_name = runtime_name.as_str();
         for framework in ["express", "hono"] {
             let directory = Directory::new();
             let child = spawn_host(runtime_name);
@@ -349,7 +387,7 @@ fn actual_framework_allow_preserves_binary_body_and_headers() {
             let observations = observed.lock().unwrap();
             assert_eq!(
                 observations[0].mode,
-                if framework == "express" && runtime_name == "node" {
+                if framework == "express" && runtime_name != "bun" {
                     "node-raw"
                 } else {
                     "fetch-normalized"
@@ -366,7 +404,7 @@ fn actual_framework_allow_preserves_binary_body_and_headers() {
                     .any(|[name, value]| name.eq_ignore_ascii_case("authorization")
                         && value == "Bearer application-fixture")
             );
-            if framework == "express" && runtime_name == "node" {
+            if framework == "express" && runtime_name != "bun" {
                 let ordered: Vec<_> = captured
                     .iter()
                     .filter(|[name, _]| name.to_ascii_lowercase().starts_with("x-order-"))
@@ -478,12 +516,108 @@ fn actual_framework_allow_preserves_binary_body_and_headers() {
             runtime.shutdown_timeout(Duration::from_secs(2));
             let log = audit_log(&directory.0, "node-synthetic-pilot", false);
             assert_eq!(log.records().unwrap().len(), 7);
+            if std::env::var_os("HUMANYMOUS_NODE_CLEANROOM_VERDICTS").is_some() {
+                verify_cleanroom_verdicts(runtime_name, framework);
+            }
             println!(
                 "{}",
                 json!({"runtime":runtime_name,"framework":framework,"authority":"real-engine-synthetic-evidence","auditRecords":7,"originEffects":7,"allowCases":7,"negativeCases":negative_cases,"binaryBody":"preserved","sse":"preserved","asyncIterator":"preserved","fullProduct":false})
             );
         }
     }
+}
+fn verify_cleanroom_verdicts(runtime_name: &str, framework: &str) {
+    use humanymous_runtime::authority::{
+        configuration::Configuration, decision::Authority, transport::Listener,
+    };
+    let directory = Directory::new();
+    let child = spawn_host(runtime_name);
+    #[cfg(windows)]
+    let (endpoint, peer, server) = {
+        let sid = humanymous_runtime::native_security::process::current_identity()
+            .unwrap()
+            .sid()
+            .to_owned();
+        (
+            format!(
+                r"\\.\pipe\humanymous-cleanroom-{}-{}",
+                std::process::id(),
+                child.id()
+            ),
+            json!({"kind":"windows","sid":sid,"pid":child.id()}),
+            json!({"kind":"windows","sid":sid,"pid":std::process::id()}),
+        )
+    };
+    #[cfg(unix)]
+    let (endpoint, peer, server) = {
+        let uid = humanymous_runtime::native_security::process::current_uid();
+        (
+            directory
+                .0
+                .join("cleanroom.sock")
+                .to_string_lossy()
+                .into_owned(),
+            json!({"kind":"unix","uid":uid}),
+            json!({"kind":"unix","uid":uid}),
+        )
+    };
+    let config_value = service_config(&directory, &endpoint, peer, "node-cleanroom-pilot");
+    let config: Configuration = serde_json::from_value(config_value.clone()).unwrap();
+    let log = audit_log(&directory.0, "node-cleanroom-pilot", true);
+    let authority = Authority::new(
+        config,
+        Default::default(),
+        Box::new(CleanroomVerdictEvidence),
+        Box::new(log),
+    )
+    .unwrap();
+    let credential = authority.credential().to_owned();
+    let config: Configuration = serde_json::from_value(config_value).unwrap();
+    let runtime = tokio::runtime::Builder::new_multi_thread()
+        .worker_threads(2)
+        .enable_all()
+        .build()
+        .unwrap();
+    let listener = {
+        let _guard = runtime.enter();
+        Listener::bind(&config).unwrap()
+    };
+    let service = runtime.spawn(listener.serve(authority, 8, 100, 2000));
+    let effect_file = directory.0.join("effects.log");
+    let (host, port) = configure_host(
+        child,
+        framework,
+        &endpoint,
+        &credential,
+        server,
+        Some(effect_file.clone()),
+    );
+    let body = [0, 255, 13, 10, 42];
+    let allow = request(port, "/api?verdict=allow", &body);
+    assert!(allow.starts_with(b"HTTP/1.1 201"));
+    assert_eq!(http::body(&allow), body);
+    let challenge = request(port, "/api?verdict=challenge", &body);
+    assert!(challenge.starts_with(b"HTTP/1.1 409"));
+    assert!(!String::from_utf8_lossy(&challenge).contains("x-origin-effect"));
+    let deny = request(port, "/api?verdict=deny", &body);
+    assert!(deny.starts_with(b"HTTP/1.1 403"));
+    assert!(!String::from_utf8_lossy(&deny).contains("x-origin-effect"));
+    assert_eq!(
+        std::fs::read_to_string(&effect_file)
+            .unwrap()
+            .lines()
+            .count(),
+        1
+    );
+    drop(host);
+    service.abort();
+    runtime.shutdown_timeout(Duration::from_secs(2));
+    let log = audit_log(&directory.0, "node-cleanroom-pilot", false);
+    assert_eq!(log.records().unwrap().len(), 3);
+    println!(
+        "{}",
+        json!({"cleanroom":true,"runtime":runtime_name,"framework":framework,"allow":201,"challenge":409,"deny":403,"originEffects":1,"auditRecords":3})
+    );
 }
 fn request(port: u16, path: &str, body: &[u8]) -> Vec<u8> {
     try_request(port, path, body).unwrap()
@@ -521,7 +655,8 @@ fn actual_framework_failure_paths_never_reach_origin() {
     } else {
         json!({"kind":"unix","uid":0})
     };
-    for runtime in ["node", "bun"] {
+    for runtime in runtimes() {
+        let runtime = runtime.as_str();
         for framework in ["express", "hono"] {
             let (mut host, port) = process(
                 runtime,

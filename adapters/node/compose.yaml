@@ -20,3 +20,23 @@ services:
     labels:
       org.humanymous.evidence: node-host-process-component
       org.humanymous.full_product_qualified: "false"
+  cleanroom:
+    image: ${HUMANYMOUS_NODE_CLEANROOM_IMAGE:-humanymous-node-cleanroom:local}
+    build:
+      context: ../..
+      dockerfile: adapters/node/Dockerfile.cleanroom
+    network_mode: none
+    user: "65532:65532"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=256m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 1g
+    profiles: [cleanroom]
+    environment:
+      CARGO_NET_OFFLINE: "true"
+    labels:
+      org.humanymous.evidence: node-bun-cleanroom-multi-version
+      org.humanymous.full_product_qualified: "false"
