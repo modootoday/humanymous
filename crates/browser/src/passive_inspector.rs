@@ -442,12 +442,17 @@ impl PageObservationInput {
             || path == "/api/collect"
             || path == "/api/session"
             || path == "/static/js/demo.js"
+            || path == "/static/js/loader.js"
+            || path == "/static/detector.js"
+            || path == "/static/detector.wasm"
             || lower_url.contains("humanymous-collector")
             || path.ends_with("collector.wasm")
         {
             self.has_humanymous_endpoints = true;
             if path.contains("collect")
                 || path.ends_with("demo.js")
+                || path.ends_with("loader.js")
+                || path.ends_with("detector.js")
                 || lower_url.contains("collector")
                 || path.ends_with(".wasm")
             {
@@ -506,10 +511,18 @@ impl PageObservationInput {
 
     /// Record one `Set-Cookie` header into sanitized cookie metadata (value discarded immediately).
     pub fn record_defense_cookie(&mut self, raw_set_cookie: &str) {
-        if cookie_is_hardened(raw_set_cookie) {
+        self.record_parsed_cookie(
+            cookie_is_hardened(raw_set_cookie),
+            parse_bot_defense_cookie_meta(raw_set_cookie),
+        );
+    }
+
+    /// Record pre-parsed sanitized cookie flags and metadata (never takes a raw cookie value).
+    pub fn record_parsed_cookie(&mut self, hardened: bool, meta: Option<ObservedCookieMeta>) {
+        if hardened {
             self.headers.has_hardened_cookie = true;
         }
-        let Some(meta) = parse_bot_defense_cookie_meta(raw_set_cookie) else {
+        let Some(meta) = meta else {
             return;
         };
         let lower_name = meta.name.to_ascii_lowercase();
@@ -1200,8 +1213,13 @@ pub fn extract_loopback_hsid(raw_set_cookie: &str) -> Option<String> {
 
 /// Mask session identifier for UI display so full tokens are never surfaced.
 pub fn mask_session_id(sid: &str) -> String {
+    if sid.is_empty() {
+        return "hsid=***".to_owned();
+    }
     if sid.len() <= 8 {
-        return format!("hsid={sid}");
+        let head = sid.chars().next().unwrap_or('*');
+        let tail = sid.chars().last().unwrap_or('*');
+        return format!("hsid={head}***{tail}");
     }
     let head = &sid[..4];
     let tail = &sid[sid.len() - 4..];
@@ -2876,10 +2894,44 @@ mod tests {
             Some("deadbeef01234567")
         );
         assert!(extract_loopback_hsid("hsid=not_hex!; Path=/").is_none());
+        assert_eq!(mask_session_id(""), "hsid=***");
+        assert_eq!(mask_session_id("a"), "hsid=a***a");
+        assert_eq!(mask_session_id("abcd1234"), "hsid=a***4");
+        assert_eq!(mask_session_id("0123456789abcdef"), "hsid=0123...cdef");
         assert!(cookie_is_hardened(
             "hsid=abc; Path=/; HttpOnly; Secure; SameSite=Lax"
         ));
         assert!(!cookie_is_hardened("sid=abc; Path=/; HttpOnly"));
+    }
+
+    #[test]
+    fn wasm_bridge_static_assets_and_long_akamai_cookie_flags_are_detected() {
+        let mut obs = PageObservationInput::default();
+        obs.reset_for_navigation(
+            "http://127.0.0.1:8080/",
+            "http://127.0.0.1:8080",
+            false,
+            false,
+            true,
+        );
+        obs.record_subresource("http://127.0.0.1:8080/static/js/loader.js");
+        obs.record_subresource("http://127.0.0.1:8080/static/detector.js");
+        obs.record_subresource("http://127.0.0.1:8080/static/detector.wasm");
+        assert!(obs.has_humanymous_endpoints);
+        assert!(obs.has_client_collector);
+
+        let long_val = "A".repeat(1200);
+        let raw_abck = format!("_abck={long_val}; Path=/; HttpOnly; Secure; SameSite=Strict");
+        obs.record_defense_cookie(&raw_abck);
+        assert!(obs.headers.has_hardened_cookie);
+        assert_eq!(obs.headers.defense_cookies.len(), 1);
+        assert_eq!(obs.headers.defense_cookies[0].name, "_abck");
+        assert!(obs.headers.defense_cookies[0].http_only);
+        assert!(obs.headers.defense_cookies[0].secure);
+        assert_eq!(
+            obs.headers.defense_cookies[0].same_site.as_deref(),
+            Some("Strict")
+        );
     }
 
     #[test]

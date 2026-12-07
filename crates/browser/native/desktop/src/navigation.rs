@@ -770,7 +770,11 @@ wrap_resource_request_handler! {
             let mut header_map = CefStringMultimap::new();
             response.header_map(Some(&mut header_map));
 
-            let mut set_cookies = Vec::new();
+            let mut parsed_cookies: Vec<(
+                bool,
+                Option<humanymous_browser::passive_inspector::ObservedCookieMeta>,
+                Option<String>,
+            )> = Vec::new();
             let mut hsts = None;
             let mut csp_val = None;
             let mut csp_ro = None;
@@ -800,8 +804,18 @@ wrap_resource_request_handler! {
                 let lower_name = name.to_ascii_lowercase();
                 if lower_name == "set-cookie" {
                     for val in values {
-                        if let Some(bounded) = truncate_header_value(&val) {
-                            set_cookies.push(bounded);
+                        let trimmed = val.trim();
+                        if !trimmed.is_empty() {
+                            // Parse cookie name + attributes directly from the full raw header
+                            // before any truncation, discarding the raw cookie value immediately.
+                            let hardened =
+                                humanymous_browser::passive_inspector::cookie_is_hardened(trimmed);
+                            let meta = humanymous_browser::passive_inspector::parse_bot_defense_cookie_meta(trimmed);
+                            let loopback_hsid =
+                                humanymous_browser::passive_inspector::extract_loopback_hsid(
+                                    trimmed,
+                                );
+                            parsed_cookies.push((hardened, meta, loopback_hsid));
                         }
                     }
                     continue;
@@ -865,14 +879,9 @@ wrap_resource_request_handler! {
                     let is_loopback_demo = state.demo_core_addr.is_some_and(|addr| {
                         humanymous_browser::passive_inspector::url_matches_socket_addr(&url, addr)
                     });
-                    for raw_cookie in &set_cookies {
-                        state.observation.record_defense_cookie(raw_cookie);
-                        if is_loopback_demo
-                            && let Some(sid) =
-                                humanymous_browser::passive_inspector::extract_loopback_hsid(
-                                    raw_cookie,
-                                )
-                        {
+                    for (hardened, meta, loopback_hsid) in parsed_cookies {
+                        state.observation.record_parsed_cookie(hardened, meta);
+                        if is_loopback_demo && let Some(sid) = loopback_hsid {
                             state.demo_session_id = Some(sid);
                         }
                     }
@@ -933,8 +942,19 @@ wrap_resource_request_handler! {
                     state.metadata_epoch = state.metadata_epoch.saturating_add(1);
                 }
             } else if let Ok(mut state) = self.state.lock() && state.is_live() {
-                for raw_cookie in &set_cookies {
-                    state.observation.record_defense_cookie(raw_cookie);
+                let is_loopback_demo = !url.is_empty()
+                    && (url.contains("/api/collect") || url.contains("/api/session"))
+                    && state.demo_core_addr.is_some_and(|addr| {
+                        humanymous_browser::passive_inspector::url_matches_socket_addr(&url, addr)
+                    });
+                for (hardened, meta, loopback_hsid) in parsed_cookies {
+                    state.observation.record_parsed_cookie(hardened, meta);
+                    if is_loopback_demo
+                        && state.demo_session_id.is_none()
+                        && let Some(sid) = loopback_hsid
+                    {
+                        state.demo_session_id = Some(sid);
+                    }
                 }
                 if matches!(status, 403 | 429 | 503) {
                     state.observation.push_security_event(
@@ -945,24 +965,7 @@ wrap_resource_request_handler! {
                     );
                     state.metadata_epoch = state.metadata_epoch.saturating_add(1);
                 }
-                if !url.is_empty()
-                    && (url.contains("/api/collect") || url.contains("/api/session"))
-                    && state.demo_core_addr.is_some_and(|addr| {
-                        humanymous_browser::passive_inspector::url_matches_socket_addr(&url, addr)
-                    })
-                {
-                    if state.demo_session_id.is_none() {
-                        for raw_cookie in &set_cookies {
-                            if let Some(sid) =
-                                humanymous_browser::passive_inspector::extract_loopback_hsid(
-                                    raw_cookie,
-                                )
-                            {
-                                state.demo_session_id = Some(sid);
-                                break;
-                            }
-                        }
-                    }
+                if is_loopback_demo {
                     state.metadata_epoch = state.metadata_epoch.saturating_add(1);
                 }
             }
