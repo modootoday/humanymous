@@ -723,7 +723,7 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
             "Pages source/failure evidence missing",
         )?;
     }
-    if matches!(name, "ci.yml" | "release.yml") {
+    if matches!(name, "ci.yml" | "release.yml" | "pages.yml") {
         caller_permissions(jobs.get("validate").unwrap_or(&Value::Null))?;
     }
     for (id, job) in jobs {
@@ -1019,6 +1019,27 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
                 "registry readiness bypass",
             )?;
         }
+        let npm_steps = jobs["npm"]["steps"]
+            .as_array()
+            .ok_or("release npm steps absent")?;
+        let npm_download = npm_steps.iter().position(|step| {
+            step["uses"]
+                .as_str()
+                .is_some_and(|action| action.starts_with("actions/download-artifact@"))
+                && step["with"]["name"] == "node-native-${{ github.sha }}"
+                && step["with"]["path"] == "."
+        });
+        let npm_publish = npm_steps.iter().position(|step| {
+            step["run"]
+                .as_str()
+                .is_some_and(|run| run.contains("publish-npm"))
+        });
+        require(
+            npm_download
+                .zip(npm_publish)
+                .is_some_and(|(download, publish)| download < publish),
+            "release npm job must download validated node-native artifact before publishing",
+        )?;
     }
     Ok(())
 }
@@ -2142,5 +2163,41 @@ mod tests {
     fn registry_tokens_at_job_scope_cannot_bypass_step_policy() {
         let workflow = json!({"permissions":{"contents":"read"},"on":{"push":null},"jobs":{"x":{"env":{"NPM_TOKEN":"${{ secrets.NPM_TOKEN }}"}}}});
         assert!(document("ci.yml", &workflow).is_err());
+    }
+    #[test]
+    fn pages_caller_requires_validation_actions_read_and_release_npm_downloads_artifact() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let docs = workflows(&root).unwrap();
+        let pages = docs
+            .iter()
+            .find(|(name, _)| name == "pages.yml")
+            .unwrap()
+            .1
+            .clone();
+        assert!(document("pages.yml", &pages).is_ok());
+        let mut missing_actions = pages.clone();
+        missing_actions["jobs"]["validate"]
+            .as_object_mut()
+            .unwrap()
+            .remove("permissions");
+        assert!(document("pages.yml", &missing_actions).is_err());
+
+        let release = docs
+            .iter()
+            .find(|(name, _)| name == "release.yml")
+            .unwrap()
+            .1
+            .clone();
+        assert!(document("release.yml", &release).is_ok());
+        let mut missing_download = release.clone();
+        missing_download["jobs"]["npm"]["steps"]
+            .as_array_mut()
+            .unwrap()
+            .retain(|step| {
+                !step["uses"]
+                    .as_str()
+                    .is_some_and(|action| action.starts_with("actions/download-artifact@"))
+            });
+        assert!(document("release.yml", &missing_download).is_err());
     }
 }
