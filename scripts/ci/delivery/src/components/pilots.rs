@@ -80,7 +80,11 @@ pub fn validate(value: &Value) -> Result<()> {
                             .map(String::as_str)
                             .collect::<Vec<_>>()
                             .as_slice(),
-                        ["--lib"] | ["--lib", "--features", _] | ["--test", _] | ["--bin", _]
+                        ["--lib"]
+                            | ["--lib", "--features", _]
+                            | ["--test", _]
+                            | ["--test", _, "--features", _]
+                            | ["--bin", _]
                     ) && matches!(pilot["privilege"].as_str(), Some("user" | "root")),
                     "pilot cargo selection or privilege invalid",
                 )?;
@@ -446,6 +450,7 @@ pub fn windows_controlled_case(name: &str) -> Option<&'static str> {
         "retained_stop_request_preserves_observed_exit_zero" => "stop-after-zero",
         "missing_grant_refuses_before_workload" => "outer-missing-grant",
         "parent_remains_running_until_original_outer_deadline" => "outer-live-timeout",
+        "final_delivery_watchdog_with_retained_unread_pipes" => "cli-watchdog",
         _ => return None,
     })
 }
@@ -755,7 +760,7 @@ mod tests {
                 seen += 1;
             }
         }
-        assert_eq!(seen, 7);
+        assert_eq!(seen, 8);
         assert_eq!(windows_controlled_case("arbitrary::test"), None);
     }
     #[test]
