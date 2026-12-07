@@ -392,14 +392,21 @@ wrap_life_span_handler! {
             }
         }
         fn on_before_popup(&self, _browser: Option<&mut Browser>, _frame: Option<&mut Frame>,
-            _popup_id: i32, _target_url: Option<&CefString>, _target_frame_name: Option<&CefString>,
+            _popup_id: i32, target_url: Option<&CefString>, _target_frame_name: Option<&CefString>,
             _target_disposition: WindowOpenDisposition, _user_gesture: i32,
             _popup_features: Option<&PopupFeatures>, _window_info: Option<&mut WindowInfo>,
             _client: Option<&mut Option<Client>>, _settings: Option<&mut BrowserSettings>,
             _extra_info: Option<&mut Option<DictionaryValue>>, _no_javascript_access: Option<&mut i32>) -> i32 {
             if let Ok(mut state) = self.state.lock() && state.is_live() && state.browse_mode {
+                let target = target_url.map(ToString::to_string).unwrap_or_default();
                 state.observation.blocked_popups = state.observation.blocked_popups.saturating_add(1);
                 state.observation.last_blocked = Some("popup".to_owned());
+                state.observation.push_security_event(
+                    humanymous_browser::passive_inspector::SecurityEventKind::HostBlock,
+                    None,
+                    &target,
+                    "blocked popup",
+                );
                 state.metadata_epoch = state.metadata_epoch.saturating_add(1);
             }
             1

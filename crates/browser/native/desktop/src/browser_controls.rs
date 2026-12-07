@@ -40,6 +40,7 @@ pub struct Controls {
     last_report_poll: Option<Instant>,
     last_report_verdict_seen: bool,
     force_refresh: bool,
+    last_sanitized_json: String,
     controls: Option<humanymous_browser::history::Controls>,
     probe: Option<probe::Probe>,
 }
@@ -56,6 +57,7 @@ impl Controls {
         self.last_report_poll = None;
         self.last_report_verdict_seen = false;
         self.force_refresh = true;
+        self.last_sanitized_json.clear();
         self.controls = None;
     }
     pub fn new(
@@ -87,6 +89,9 @@ impl Controls {
             last_report_poll: None,
             last_report_verdict_seen: false,
             force_refresh: true,
+            last_sanitized_json: passive_inspector::serialize_sanitized_posture(
+                &passive_inspector::PageObservationInput::default(),
+            ),
             controls: None,
             probe: probe_enabled.then(probe::Probe::default),
         }
@@ -162,6 +167,25 @@ impl Controls {
                 }
                 self.last_report_poll = None;
                 self.force_refresh = true;
+                return Ok(());
+            }
+            Intent::CopySanitizedJson => {
+                let json = self.last_sanitized_json.clone();
+                let copied = self
+                    .document
+                    .try_with(|doc| ui_navigation::copy_to_clipboard(doc, &json))
+                    .map_err(io::Error::other)?;
+                let status_msg = if copied {
+                    "Copied sanitized JSON (RSRCH-12)"
+                } else {
+                    "Clipboard unavailable"
+                };
+                let stamp = self.document.stamp().map_err(io::Error::other)?;
+                self.document
+                    .try_reproject(&stamp, |doc| {
+                        ui_navigation::set_export_status(doc, status_msg).map_err(io::Error::other)
+                    })
+                    .map_err(io::Error::other)?;
                 return Ok(());
             }
             Intent::Open(address) if self.browse_mode => {
@@ -273,6 +297,7 @@ impl Controls {
             epoch,
             probe_count,
             denial_observed,
+            devtools_attached,
             mut observation,
             demo_sid,
         ) = {
@@ -296,6 +321,7 @@ impl Controls {
                 state.metadata_epoch,
                 state.file_probes.len(),
                 denial,
+                state.observer.is_some(),
                 state.observation.clone(),
                 state.demo_session_id.clone(),
             )
@@ -383,6 +409,8 @@ impl Controls {
             }
             observation.sandbox_probes = probe_count;
             observation.sandbox_access_denied = denial_observed;
+            observation.observer_active = true;
+            observation.devtools_process_observer = devtools_attached;
 
             let demo_core_url = self.preview.as_ref().map_or_else(
                 || "http://127.0.0.1:8080".to_owned(),
@@ -411,6 +439,11 @@ impl Controls {
                 });
                 let verdict_present = report.as_ref().is_some_and(|r| r.verdict.is_some());
                 self.last_report_verdict_seen = verdict_present;
+                let default_stage = if demo_sid.is_some() {
+                    passive_inspector::LoopbackSessionStage::SessionIssued
+                } else {
+                    passive_inspector::LoopbackSessionStage::AwaitingSession
+                };
                 ServerJoinObservation::LoopbackDemo {
                     core_url: demo_core_url,
                     core_status: demo_core_status,
@@ -423,6 +456,16 @@ impl Controls {
                     policy_version: report.as_ref().and_then(|r| r.policy_version.clone()),
                     client_signals: report.as_ref().map_or(0, |r| r.client_signals),
                     network_signals: report.as_ref().map_or(0, |r| r.network_signals),
+                    top_contributors: report
+                        .as_ref()
+                        .map_or_else(Vec::new, |r| r.top_contributors.clone()),
+                    crosschecks: report
+                        .as_ref()
+                        .map_or_else(Vec::new, |r| r.crosschecks.clone()),
+                    layer_coverage: report
+                        .as_ref()
+                        .map_or_else(Default::default, |r| r.layer_coverage.clone()),
+                    session_stage: report.as_ref().map_or(default_stage, |r| r.session_stage),
                 }
             } else if observation.headers.humanymous_protocol.is_some()
                 || observation.headers.humanymous_verdict.is_some()
@@ -451,6 +494,7 @@ impl Controls {
             };
 
             let vm = passive_inspector::evaluate_passive(&observation);
+            self.last_sanitized_json = vm.sanitized_json.clone();
             let stamp = self.document.stamp().map_err(io::Error::other)?;
             self.document
                 .try_reproject(&stamp, |doc| {

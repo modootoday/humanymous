@@ -167,6 +167,8 @@ fn reset_browse_observation(state: &mut crate::child::State, target: &BrowseTarg
     state
         .observation
         .reset_for_navigation(url, &origin, is_internal, is_https, is_loopback_http);
+    state.observation.observer_active = true;
+    state.observation.devtools_process_observer = state.observer.is_some();
     if !state.demo_core_addr.is_some_and(|addr| {
         humanymous_browser::passive_inspector::url_matches_socket_addr(url, addr)
     }) {
@@ -498,6 +500,13 @@ fn browse_denied(state: &Shared, message: String) {
         state.observation.blocked_navigations =
             state.observation.blocked_navigations.saturating_add(1);
         state.observation.last_blocked = Some("navigation".to_owned());
+        let target_url = state.observation.url.clone();
+        state.observation.push_security_event(
+            humanymous_browser::passive_inspector::SecurityEventKind::HostBlock,
+            None,
+            &target_url,
+            &message,
+        );
         state.browse_notice = Some(message);
         state.metadata_epoch = state.metadata_epoch.saturating_add(1);
     }
@@ -665,13 +674,21 @@ wrap_request_handler! {
                 if let Ok(mut state) = self.state.lock() && state.is_live() {
                     state.observation.blocked_requests =
                         state.observation.blocked_requests.saturating_add(1);
-                    if download != 0 {
+                    let detail = if download != 0 {
                         state.observation.blocked_downloads =
                             state.observation.blocked_downloads.saturating_add(1);
                         state.observation.last_blocked = Some("download".to_owned());
+                        "blocked download"
                     } else {
                         state.observation.last_blocked = Some("resource".to_owned());
-                    }
+                        "blocked subresource"
+                    };
+                    state.observation.push_security_event(
+                        humanymous_browser::passive_inspector::SecurityEventKind::HostBlock,
+                        None,
+                        &url,
+                        detail,
+                    );
                     state.metadata_epoch = state.metadata_epoch.saturating_add(1);
                 }
                 if let Some(disable) = disable { *disable = 1; }
@@ -690,8 +707,7 @@ wrap_request_handler! {
         }
     }
 }
-fn response_header(response: &Response, name: &str) -> Option<String> {
-    let raw = CefString::from(&response.header_by_name(Some(&CefString::from(name)))).to_string();
+fn truncate_header_value(raw: &str) -> Option<String> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         None
@@ -708,24 +724,38 @@ wrap_resource_request_handler! {
         fn on_before_resource_load(&self, _browser: Option<&mut Browser>, frame: Option<&mut Frame>, request: Option<&mut Request>, _callback: Option<&mut Callback>) -> ReturnValue {
             if let Some(request) = request {
                 let url = CefString::from(&request.url()).to_string();
+                let method = CefString::from(&request.method()).to_string();
                 let is_main_subresource = !self.is_main_nav && frame.as_ref().is_none_or(|f| f.is_main() == 1);
                 if (!self.is_main_nav || is_main_subresource)
                     && let Ok(mut state) = self.state.lock()
                     && state.is_live()
                 {
-                    state.observation.record_subresource(&url);
+                    state.observation.record_subresource_with_method(&url, &method);
                     state.metadata_epoch = state.metadata_epoch.saturating_add(1);
                 }
             }
             ReturnValue::CONTINUE
         }
-        fn on_resource_redirect(&self, _browser: Option<&mut Browser>, frame: Option<&mut Frame>, _request: Option<&mut Request>, _response: Option<&mut Response>, _new_url: Option<&mut CefString>) {
+        fn on_resource_redirect(&self, _browser: Option<&mut Browser>, frame: Option<&mut Frame>, request: Option<&mut Request>, response: Option<&mut Response>, new_url: Option<&mut CefString>) {
             if self.is_main_nav
                 && frame.as_ref().is_none_or(|f| f.is_main() == 1)
                 && let Ok(mut state) = self.state.lock()
                 && state.is_live()
             {
+                let target = new_url
+                    .as_ref()
+                    .map(|u| u.to_string())
+                    .filter(|s| !s.is_empty())
+                    .or_else(|| request.as_ref().map(|r| CefString::from(&r.url()).to_string()))
+                    .unwrap_or_default();
+                let status = response.as_ref().map(|r| r.status());
                 state.observation.redirect_hops = state.observation.redirect_hops.saturating_add(1);
+                state.observation.push_security_event(
+                    humanymous_browser::passive_inspector::SecurityEventKind::RedirectHop,
+                    status,
+                    &target,
+                    "main-frame redirect",
+                );
                 state.metadata_epoch = state.metadata_epoch.saturating_add(1);
             }
         }
@@ -737,30 +767,91 @@ wrap_resource_request_handler! {
                 .unwrap_or_default();
             let status = response.status();
             let is_main = self.is_main_nav && frame.as_ref().is_none_or(|f| f.is_main() == 1);
+            let mut header_map = CefStringMultimap::new();
+            response.header_map(Some(&mut header_map));
+
+            let mut set_cookies = Vec::new();
+            let mut hsts = None;
+            let mut csp_val = None;
+            let mut csp_ro = None;
+            let mut xfo = None;
+            let mut nosniff = false;
+            let mut referrer = None;
+            let mut coop = false;
+            let mut accept_ch = None;
+            let mut critical_ch = None;
+            let mut vary_sec_ch_ua = false;
+            let mut permissions_policy = None;
+            let mut corp = None;
+            let mut cf_ray = None;
+            let mut x_datadome = None;
+            let mut x_px = None;
+            let mut server_timing = None;
+            let mut cache_no_store = false;
+            let mut rate_signal = false;
+            let mut leaked_internal = false;
+            let mut proto = None;
+            let mut verdict = None;
+            let mut req_id = None;
+            let mut policy = None;
+            let mut cf_mitigated = false;
+
+            for (name, values) in header_map {
+                let lower_name = name.to_ascii_lowercase();
+                if lower_name == "set-cookie" {
+                    for val in values {
+                        if let Some(bounded) = truncate_header_value(&val) {
+                            set_cookies.push(bounded);
+                        }
+                    }
+                    continue;
+                }
+                if !is_main {
+                    continue;
+                }
+                let joined = values.join(", ");
+                let Some(val) = truncate_header_value(&joined) else {
+                    continue;
+                };
+                match lower_name.as_str() {
+                    "strict-transport-security" => hsts = Some(val),
+                    "content-security-policy" => csp_val = Some(val),
+                    "content-security-policy-report-only" => csp_ro = Some(val),
+                    "x-frame-options" => xfo = Some(val),
+                    "x-content-type-options" => {
+                        nosniff |= contains_ascii_ignore_case(&val, "nosniff");
+                    }
+                    "referrer-policy" => referrer = Some(val),
+                    "cross-origin-opener-policy" | "cross-origin-embedder-policy" => coop = true,
+                    "accept-ch" => accept_ch = Some(val),
+                    "critical-ch" => critical_ch = Some(val),
+                    "vary" => {
+                        vary_sec_ch_ua |=
+                            humanymous_browser::passive_inspector::vary_contains_sec_ch_ua(&val);
+                    }
+                    "permissions-policy" => permissions_policy = Some(val),
+                    "cross-origin-resource-policy" => corp = Some(val),
+                    "cf-ray" => cf_ray = Some(val),
+                    "x-datadome" => x_datadome = Some(val),
+                    "x-px" => x_px = Some(val),
+                    "server-timing" => server_timing = Some(val),
+                    "cache-control" => {
+                        cache_no_store |= contains_ascii_ignore_case(&val, "no-store");
+                    }
+                    "retry-after" | "x-ratelimit-limit" | "ratelimit-limit" => rate_signal = true,
+                    "x-humanymous-score" | "x-humanymous-debug" | "x-humanymous-internal" => {
+                        leaked_internal = true;
+                    }
+                    "x-humanymous-protocol" => proto = Some(val),
+                    "x-humanymous-verdict" => verdict = Some(val),
+                    "x-humanymous-request-id" => req_id = Some(val),
+                    "x-humanymous-policy" => policy = Some(val),
+                    "cf-mitigated" => cf_mitigated = true,
+                    _ => {}
+                }
+            }
+
             if is_main {
-                let hsts = response_header(response, "strict-transport-security");
-                let csp_val = response_header(response, "content-security-policy");
-                let csp_ro = response_header(response, "content-security-policy-report-only");
-                let xfo = response_header(response, "x-frame-options");
-                let nosniff = response_header(response, "x-content-type-options")
-                    .is_some_and(|v| v.to_ascii_lowercase().contains("nosniff"));
-                let referrer = response_header(response, "referrer-policy");
-                let coop = response_header(response, "cross-origin-opener-policy").is_some()
-                    || response_header(response, "cross-origin-embedder-policy").is_some();
-                let cache_no_store = response_header(response, "cache-control")
-                    .is_some_and(|v| v.to_ascii_lowercase().contains("no-store"));
-                let rate_signal = response_header(response, "retry-after").is_some()
-                    || response_header(response, "x-ratelimit-limit").is_some()
-                    || response_header(response, "ratelimit-limit").is_some();
-                let leaked_internal = response_header(response, "x-humanymous-score").is_some()
-                    || response_header(response, "x-humanymous-debug").is_some()
-                    || response_header(response, "x-humanymous-internal").is_some();
-                let proto = response_header(response, "x-humanymous-protocol");
-                let verdict = response_header(response, "x-humanymous-verdict");
-                let req_id = response_header(response, "x-humanymous-request-id");
-                let policy = response_header(response, "x-humanymous-policy");
-                let cf_mitigated = response_header(response, "cf-mitigated");
-                let set_cookie = response_header(response, "set-cookie");
                 let frame_ancestors = csp_val
                     .as_deref()
                     .is_some_and(|v| contains_ascii_ignore_case(v, "frame-ancestors"));
@@ -768,6 +859,24 @@ wrap_resource_request_handler! {
                 if let Ok(mut state) = self.state.lock() && state.is_live() {
                     state.last_http_status = Some(status);
                     state.observation.http_status = Some(status);
+                    state.observation.observer_active = true;
+                    state.observation.devtools_process_observer = state.observer.is_some();
+
+                    let is_loopback_demo = state.demo_core_addr.is_some_and(|addr| {
+                        humanymous_browser::passive_inspector::url_matches_socket_addr(&url, addr)
+                    });
+                    for raw_cookie in &set_cookies {
+                        state.observation.record_defense_cookie(raw_cookie);
+                        if is_loopback_demo
+                            && let Some(sid) =
+                                humanymous_browser::passive_inspector::extract_loopback_hsid(
+                                    raw_cookie,
+                                )
+                        {
+                            state.demo_session_id = Some(sid);
+                        }
+                    }
+
                     let h = &mut state.observation.headers;
                     h.hsts = hsts;
                     h.csp = csp_val.is_some();
@@ -776,52 +885,86 @@ wrap_resource_request_handler! {
                     h.nosniff = nosniff;
                     h.referrer_policy = referrer;
                     h.coop_or_coep = coop;
+                    h.accept_ch = accept_ch;
+                    h.critical_ch = critical_ch;
+                    h.vary_sec_ch_ua = vary_sec_ch_ua;
+                    h.permissions_policy = permissions_policy;
+                    h.corp = corp;
+                    h.cf_ray = cf_ray;
+                    h.x_datadome = x_datadome.clone();
+                    h.x_px = x_px.clone();
+                    h.server_timing = server_timing;
                     h.cache_no_store = cache_no_store;
                     h.rate_limit_signal = rate_signal;
                     h.leaked_internal_headers = leaked_internal;
-                    h.has_hardened_cookie = set_cookie
-                        .as_deref()
-                        .is_some_and(humanymous_browser::passive_inspector::cookie_is_hardened);
                     h.humanymous_protocol = proto.clone();
                     h.humanymous_verdict = verdict;
                     h.humanymous_request_id = req_id;
                     h.humanymous_policy = policy;
-                    if cf_mitigated.is_some() {
+                    if cf_mitigated {
                         h.edge_challenge_hint = Some("Cloudflare Mitigated".to_owned());
                         state.observation.has_equivalent_defense = true;
                         state.observation.push_defense("Cloudflare Challenge");
                     }
-                    if proto.is_some() {
+                    if x_datadome.is_some() {
+                        state.observation.has_equivalent_defense = true;
+                        state.observation.push_defense("DataDome");
+                    }
+                    if x_px.is_some() {
+                        state.observation.has_equivalent_defense = true;
+                        state.observation.push_defense("PerimeterX");
+                    }
+                    if proto.is_some() || is_loopback_demo {
                         state.observation.has_humanymous_endpoints = true;
                     }
-                    if state
-                        .demo_core_addr
-                        .is_some_and(|addr| humanymous_browser::passive_inspector::url_matches_socket_addr(&url, addr))
-                    {
-                        state.observation.has_humanymous_endpoints = true;
-                        if let Some(cookie) = set_cookie.as_deref()
-                            && let Some(sid) = humanymous_browser::passive_inspector::extract_loopback_hsid(cookie)
-                        {
-                            state.demo_session_id = Some(sid);
+                    if matches!(status, 403 | 429 | 503) {
+                        let detail = if cf_mitigated || x_datadome.is_some() || x_px.is_some() {
+                            format!("HTTP {status} (edge challenge)")
+                        } else {
+                            format!("HTTP {status} challenge/rate-limit")
+                        };
+                        state.observation.push_security_event(
+                            humanymous_browser::passive_inspector::SecurityEventKind::ChallengeResponse,
+                            Some(status),
+                            &url,
+                            &detail,
+                        );
+                    }
+                    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                }
+            } else if let Ok(mut state) = self.state.lock() && state.is_live() {
+                for raw_cookie in &set_cookies {
+                    state.observation.record_defense_cookie(raw_cookie);
+                }
+                if matches!(status, 403 | 429 | 503) {
+                    state.observation.push_security_event(
+                        humanymous_browser::passive_inspector::SecurityEventKind::ChallengeResponse,
+                        Some(status),
+                        &url,
+                        &format!("HTTP {status} subresource challenge"),
+                    );
+                    state.metadata_epoch = state.metadata_epoch.saturating_add(1);
+                }
+                if !url.is_empty()
+                    && (url.contains("/api/collect") || url.contains("/api/session"))
+                    && state.demo_core_addr.is_some_and(|addr| {
+                        humanymous_browser::passive_inspector::url_matches_socket_addr(&url, addr)
+                    })
+                {
+                    if state.demo_session_id.is_none() {
+                        for raw_cookie in &set_cookies {
+                            if let Some(sid) =
+                                humanymous_browser::passive_inspector::extract_loopback_hsid(
+                                    raw_cookie,
+                                )
+                            {
+                                state.demo_session_id = Some(sid);
+                                break;
+                            }
                         }
                     }
                     state.metadata_epoch = state.metadata_epoch.saturating_add(1);
                 }
-            } else if !url.is_empty()
-                && (url.contains("/api/collect") || url.contains("/api/session"))
-                && let Ok(mut state) = self.state.lock()
-                && state.is_live()
-                && state
-                    .demo_core_addr
-                    .is_some_and(|addr| humanymous_browser::passive_inspector::url_matches_socket_addr(&url, addr))
-            {
-                if state.demo_session_id.is_none()
-                    && let Some(cookie) = response_header(response, "set-cookie")
-                    && let Some(sid) = humanymous_browser::passive_inspector::extract_loopback_hsid(&cookie)
-                {
-                    state.demo_session_id = Some(sid);
-                }
-                state.metadata_epoch = state.metadata_epoch.saturating_add(1);
             }
             0
         }
