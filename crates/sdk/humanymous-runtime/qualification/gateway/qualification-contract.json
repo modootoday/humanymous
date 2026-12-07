@@ -7,9 +7,9 @@
   "library": {
     "target": "lib",
     "expected_counts": {
-      "linux": 1004,
-      "macos": 1004,
-      "windows": 948
+      "linux": 1006,
+      "macos": 1006,
+      "windows": 950
     },
     "common_test_names": [
       "gateway::accept::tests::accept_serves_a_real_connection",
@@ -346,6 +346,7 @@
       "gateway::core_server::tests::redirects_preserve_query_and_escape_html",
       "gateway::core_server::tests::resource_is_gated_watermarked_and_signals_recorded",
       "gateway::core_server::tests::rit_canonical_seed_and_mac_match_go",
+      "gateway::core_server::tests::static_asset_prefers_web_dir_and_gates_demo_root",
       "gateway::core_server::tests::static_file_server_follows_go_redirects_without_listing",
       "gateway::core_server::tests::static_file_server_refuses_backslash_and_drive_targets",
       "gateway::core_server::tests::static_local_name_refuses_os_path_syntax",
@@ -353,6 +354,7 @@
       "gateway::core_server::tests::trace_reads_only_for_an_operator_post",
       "gateway::core_server::tests::trusted_proxy_headers_are_ignored_without_an_allowlist",
       "gateway::core_server::tests::verify_rit_sequence_matches_go",
+      "gateway::core_server::tests::wasm_collector_load_and_validate_fails_closed_on_invalid_inputs",
       "gateway::core_server::tests::within_tb_and_parse_uint_match_go",
       "gateway::credential::privacy_pass::tests::challenge_binding_when_configured",
       "gateway::credential::privacy_pass::tests::issuer_configuration_is_strict",
