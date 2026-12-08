@@ -246,7 +246,7 @@ pub fn readiness(root: &Path) -> Result<()> {
         format!("shipping prerequisites:\n{}", failures.join("\n")),
     )
 }
-fn version(root: &Path) -> Result<String> {
+pub(crate) fn version(root: &Path) -> Result<String> {
     let manifest: toml::Value =
         toml::from_str(&fs::read_to_string(root.join("Cargo.toml")).map_err(|e| e.to_string())?)
             .map_err(|e| e.to_string())?;

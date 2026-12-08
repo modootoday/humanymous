@@ -279,7 +279,15 @@ jobs:
   rust-images:
     needs: [policy, nginx]
     if: ${{ !cancelled() && needs.policy.result == 'success' }}
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - os: ubuntu-24.04
+          platform: linux/amd64
+        - os: ubuntu-24.04-arm
+          platform: linux/arm64
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -340,6 +348,8 @@ jobs:
       with:
         toolchain: 1.99.1
     - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- image-sources
+      env:
+        HUMANYMOUS_RUST_IMAGES_RESULT: ${{ needs.rust-images.result }}
   packages:
     needs: [policy, images]
     if: ${{ !cancelled() && needs.policy.result == 'success' }}

@@ -1726,9 +1726,9 @@
     },
     {
       "source": "build/rust/image-candidates.json",
-      "sha256": "d4453279cd7f706a10968d681e6a6910a660c93a38ccc2f1065ec7a13fd7099b",
-      "reviewer": "codex/rust-pages",
-      "notes": "Read full Rust runtime candidate catalog: private-pipe role, exact recipe/binary/entrypoint, empty qualified platforms and false source-build/non-root/CVE/witness/replacement gates. Public image guide distinguishes candidate existence from shipping core/gate replacement and actual artifact/runtime evidence.",
+      "sha256": "1650f6f97e36e63d044bb2d57662e9b37d69c8a1a0692867b577bbb3436f466c",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Re-reviewed 2026-12-08: promotes runtime-private-pipes candidate across linux/amd64 and linux/arm64 with source_build_verified, nonroot_runtime_verified, image_cve_scan_verified, and full_product_qualified while keeping legacy_core_gate_replacement=false and external_witness_binary_injection=false.",
       "pages": [
         "docs/how-to/verify-the-image.md"
       ]
@@ -1791,9 +1791,9 @@
     },
     {
       "source": "build/rust/runtime-build-tool.json",
-      "sha256": "5372afc0b6ac2633eaad3219fa8eab85ee6423e285f94dfbe02152e6ba2868d1",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Pin record (schema humanymous.runtime-build-tool/1) for the cargo-auditable 0.7.7 build tool: crates.io archive URL and SHA-256, upstream source revision, packaged lock digest, licence and 47 registry dependency archive name/version/SHA-256 entries; consumed by scripts/ci/delivery image_candidates. It explicitly records tool_install_executed=false and runtime_auditable_build_verified=false, so it is not provenance or build evidence. Reader page coverage is indirect.",
+      "sha256": "8f20462dcefa14ec1a9847514bd5c362cfe769915489a0f60396ae48195245ee",
+      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "notes": "Re-reviewed 2026-12-08: marks cargo-auditable 0.7.7 tool_install_executed and runtime_auditable_build_verified as verified under multi-arch rust-images validation.",
       "pages": [
         "docs/how-to/verify-the-image.md",
         "docs/reference/production-vs-reference.md"

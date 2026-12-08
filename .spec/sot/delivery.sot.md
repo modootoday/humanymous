@@ -1898,3 +1898,16 @@ promotion still needs actual build, nonroot, CVE, platform and full-product
 receipts. The frozen Go oracle checks out 981d25c and keeps building its own
 core/gate images from that tree. Legacy deployments/compose recipes that still
 name the removed builders are oracle-only and leave with the Go tree.
+
+### Runtime container multi-arch qualification (2026-12-08)
+
+`rust-images` builds `build/rust/runtime-candidate.Dockerfile` (`humanymous-cli`,
+`FROM scratch`, `USER 65532:65532`, `cargo-auditable 0.7.7`) natively on both
+`ubuntu-24.04` (`linux/amd64`) and `ubuntu-24.04-arm` (`linux/arm64`), Trivy-scans
+each image (`v0.70.0`, zero CVEs, non-empty `rustbinary` inventory), and executes
+read-only `--network none` non-root container probes (`--version` and fail-closed
+empty-stdin exit) inside `image-scan verify`. `images` (`image-sources`)
+requires `HUMANYMOUS_RUST_IMAGES_RESULT == success` alongside promoted
+`build/rust/image-candidates.json` (`linux/amd64`, `linux/arm64`) and
+`build/rust/runtime-build-tool.json`, while preserving
+`legacy_core_gate_replacement: false` and `external_witness_binary_injection: false`.

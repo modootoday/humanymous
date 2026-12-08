@@ -940,6 +940,26 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
                 format!("required Rust authority step missing/conditional: {id}"),
             )?;
         }
+        require(
+            jobs["rust-images"]["runs-on"] == "${{ matrix.os }}"
+                && jobs["rust-images"]["strategy"]["fail-fast"] == false
+                && jobs["rust-images"]["strategy"]["matrix"]["include"]
+                    == serde_json::json!([
+                        {"os": "ubuntu-24.04", "platform": "linux/amd64"},
+                        {"os": "ubuntu-24.04-arm", "platform": "linux/arm64"}
+                    ]),
+            "rust-images must verify native linux/amd64 and linux/arm64 runners",
+        )?;
+        require(
+            jobs["images"]["steps"].as_array().is_some_and(|steps| {
+                steps.iter().any(|step| {
+                    step["run"] == "cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- image-sources"
+                        && step["env"]["HUMANYMOUS_RUST_IMAGES_RESULT"]
+                            == "${{ needs.rust-images.result }}"
+                })
+            }),
+            "images gate must enforce multi-arch rust-images pass result",
+        )?;
     }
     if name == "release.yml" {
         require(

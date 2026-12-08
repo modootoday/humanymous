@@ -7,7 +7,83 @@ const DIRECTORY: &str = "target/delivery-image-scan";
 const IMAGE: &str = "humanymous-runtime-candidate:validation";
 const BINARY: &str = "usr/local/bin/humanymous";
 
-fn identity(inspected: &Value, sha: &str, manifest: &str) -> Result<String> {
+fn expected_oci_arch(rust_arch: &str) -> Result<&'static str> {
+    match rust_arch {
+        "x86_64" => Ok("amd64"),
+        "aarch64" => Ok("arm64"),
+        _ => Err("unsupported runner architecture for runtime image scan".into()),
+    }
+}
+fn validate_nonroot_probe_outputs(
+    expected_version: &str,
+    version_status: Option<i32>,
+    version_stdout: &str,
+    empty_stdin_status: Option<i32>,
+) -> Result<()> {
+    require(
+        version_status == Some(0)
+            && version_stdout.trim() == format!("humanymous {expected_version}"),
+        "runtime scratch container --version check failed",
+    )?;
+    require(
+        empty_stdin_status.is_some_and(|code| code != 0 && code < 128),
+        "runtime scratch container must fail closed on empty stdin without signal crash",
+    )
+}
+fn verify_nonroot_runtime(root: &Path) -> Result<Value> {
+    use std::process::{Command, Stdio};
+    let expected_version = crate::registry::version(root)?;
+    let version_out = Command::new("docker")
+        .args([
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "--read-only",
+            "--cap-drop",
+            "ALL",
+            "--security-opt",
+            "no-new-privileges:true",
+            "--entrypoint",
+            "/usr/local/bin/humanymous",
+            IMAGE,
+            "--version",
+        ])
+        .current_dir(root)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| format!("failed to execute runtime --version probe: {e}"))?;
+    let empty_stdin_out = Command::new("docker")
+        .args([
+            "run",
+            "--rm",
+            "--network",
+            "none",
+            "--read-only",
+            "--cap-drop",
+            "ALL",
+            "--security-opt",
+            "no-new-privileges:true",
+            IMAGE,
+        ])
+        .current_dir(root)
+        .stdin(Stdio::null())
+        .output()
+        .map_err(|e| format!("failed to execute runtime empty-stdin probe: {e}"))?;
+    let version_stdout = String::from_utf8_lossy(&version_out.stdout);
+    validate_nonroot_probe_outputs(
+        &expected_version,
+        version_out.status.code(),
+        &version_stdout,
+        empty_stdin_out.status.code(),
+    )?;
+    Ok(json!({
+        "nonroot_runtime_verified": true,
+        "version_output": version_stdout.trim(),
+        "empty_stdin_exit_code": empty_stdin_out.status.code(),
+    }))
+}
+fn identity(inspected: &Value, sha: &str, manifest: &str, expected_arch: &str) -> Result<String> {
     require(
         inspected.as_array().is_some_and(|rows| rows.len() == 1),
         "single candidate image required",
@@ -16,12 +92,13 @@ fn identity(inspected: &Value, sha: &str, manifest: &str) -> Result<String> {
     let id = image["Id"].as_str().ok_or("candidate image ID absent")?;
     require(
         crate::supply::digest(id)
+            && image["Architecture"] == expected_arch
             && image["Config"]["Labels"]["org.opencontainers.image.revision"] == sha
             && image["Config"]["Labels"]["org.humanymous.source-manifest-sha256"] == manifest
             && image["Config"]["User"] == "65532:65532"
             && image["Config"]["Entrypoint"]
                 == json!(["/usr/local/bin/humanymous", "serve", "--stdin"]),
-        "candidate image identity/source mismatch",
+        "candidate image identity/source/architecture mismatch",
     )?;
     Ok(id.to_owned())
 }
@@ -182,8 +259,17 @@ pub fn run(root: &Path, mode: &str) -> Result<()> {
             &["image", "inspect", IMAGE],
         )?)
         .map_err(|e| e.to_string())?;
-        let id = identity(&inspected, sha, manifest)?;
+        let expected_arch = expected_oci_arch(std::env::consts::ARCH)?;
+        let id = identity(&inspected, sha, manifest, expected_arch)?;
         summary["image_id"] = json!(id);
+        summary["observed_platform"] = json!(format!("linux/{expected_arch}"));
+        let runtime_probe = verify_nonroot_runtime(root)?;
+        for (key, value) in runtime_probe
+            .as_object()
+            .ok_or("runtime probe summary absent")?
+        {
+            summary[key] = value.clone();
+        }
         let path = directory.join("trivy.json");
         let metadata = std::fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
         require(
@@ -274,5 +360,27 @@ mod tests {
         assert!(!public.to_string().contains("private-canary"));
         scan["Results"][0]["ExperimentalModifiedFindings"] = json!([{}]);
         assert!(projection(&scan, "sha256:identity", "source", "manifest").is_err());
+    }
+    #[test]
+    fn nonroot_probe_and_arch_mapping_enforce_fail_closed_contract() {
+        assert_eq!(expected_oci_arch("x86_64").unwrap(), "amd64");
+        assert_eq!(expected_oci_arch("aarch64").unwrap(), "arm64");
+        assert!(expected_oci_arch("riscv64").is_err());
+        assert!(
+            validate_nonroot_probe_outputs("0.1.0", Some(0), "humanymous 0.1.0\n", Some(1)).is_ok()
+        );
+        assert!(
+            validate_nonroot_probe_outputs("0.1.0", Some(0), "humanymous 0.2.0", Some(1)).is_err()
+        );
+        assert!(
+            validate_nonroot_probe_outputs("0.1.0", Some(1), "humanymous 0.1.0", Some(1)).is_err()
+        );
+        assert!(
+            validate_nonroot_probe_outputs("0.1.0", Some(0), "humanymous 0.1.0", Some(0)).is_err()
+        );
+        assert!(
+            validate_nonroot_probe_outputs("0.1.0", Some(0), "humanymous 0.1.0", Some(139))
+                .is_err()
+        );
     }
 }

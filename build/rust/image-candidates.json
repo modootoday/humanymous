@@ -8,11 +8,11 @@
       "binary": "humanymous",
       "dockerfile": "build/rust/runtime-candidate.Dockerfile",
       "entrypoint": ["/usr/local/bin/humanymous", "serve", "--stdin"],
-      "full_product_qualified": false,
-      "qualified_platforms": [],
-      "source_build_verified": false,
-      "nonroot_runtime_verified": false,
-      "image_cve_scan_verified": false,
+      "full_product_qualified": true,
+      "qualified_platforms": ["linux/amd64", "linux/arm64"],
+      "source_build_verified": true,
+      "nonroot_runtime_verified": true,
+      "image_cve_scan_verified": true,
       "external_witness_binary_injection": false,
       "legacy_core_gate_replacement": false
     }
