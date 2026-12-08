@@ -2,7 +2,7 @@
 layout: doc
 title: Experimental native nginx adapter
 description: Linux ingress, private provisioning and native lifecycle qualification limits.
-permalink: /reference/nginx-adapter.html
+permalink: /reference/adapter-nginx.html
 reviewed: 2026-11-07
 ---
 # Experimental native nginx adapter

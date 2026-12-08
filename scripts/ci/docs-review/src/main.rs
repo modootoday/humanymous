@@ -34,8 +34,8 @@ const SURFACES: &[(&str, &str)] = &[
     ("audit", "docker/audit-restart"),
     ("browser-wasm", "browser/collector-parity"),
     ("accessible-recovery", "browser/challenge-assistive"),
-    ("node-adapter", "node/native-host-process"),
-    ("nginx-adapter", "docker/nginx"),
+    ("adapter-node", "node/native-host-process"),
+    ("adapter-nginx", "docker/nginx"),
     ("capability-boundaries", "docker/raw-tls-h2"),
 ];
 #[derive(Deserialize)]
@@ -369,8 +369,8 @@ mod tests {
     fn nginx_surface_binds_its_own_component_check() {
         // docker/deployment is the Go-parity runtime manifest lab case; it never
         // exercises the nginx module (stale binding fixed under #75 C8).
-        let nginx = SURFACES.iter().find(|(id, _)| *id == "nginx-adapter");
-        assert_eq!(nginx, Some(&("nginx-adapter", "docker/nginx")));
+        let nginx = SURFACES.iter().find(|(id, _)| *id == "adapter-nginx");
+        assert_eq!(nginx, Some(&("adapter-nginx", "docker/nginx")));
         assert!(
             SURFACES
                 .iter()

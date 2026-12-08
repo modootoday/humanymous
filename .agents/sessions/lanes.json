@@ -28,6 +28,6 @@
     {"id":"adapter-dotnet","kind":"rust","primary_paths":["crates/adapter-dotnet/**","adapters/dotnet/**"]},
     {"id":"network-capture","kind":"rust","primary_paths":["crates/capture/**"]},
     {"id":"root-coordination","kind":"coordination","primary_paths":[".spec/sot/program-roadmap.sot.md",".spec/sot/structural-development.sot.md",".spec/plan/*program-roadmap*.plan.md"]},
-    {"id":"cursor-integration","kind":"rust","primary_paths":["Cargo.toml","Cargo.lock","rust-toolchain.toml","crates/sdk/**","crates/integrations/**","crates/apps/**"]}
+    {"id":"cursor-integration","kind":"rust","primary_paths":["Cargo.toml","Cargo.lock","rust-toolchain.toml","crates/sdk/**","crates/integrations/**"]}
   ]
 }

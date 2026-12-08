@@ -580,7 +580,7 @@
       "reviewer": "codex/rust-pages",
       "notes": "Read the single generated .build-cache exclusion. Ignoring build cache does not accept authored files, refresh source receipts or make generated artifacts qualified.",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/how-to/verify-the-image.md"
       ]
     },
@@ -590,7 +590,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Compose home guide for Nginx 1.30.6 (native-pilot) and Nginx 1.26.3 LTS (native-pilot-lts, --profile lts) clean-room component pilots under network_mode: none and read_only: true with full_product_qualified=false.",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/how-to/verify-the-image.md"
       ]
     },
@@ -600,7 +600,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Source-bound clean-room lab recipe for upstream Nginx 1.26.3 LTS (checksum-verified tarball) building humanymous-adapter-nginx and running under user 65532:65532; component pilot only (full_product_qualified=false).",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/how-to/verify-the-image.md"
       ]
     },
@@ -611,7 +611,7 @@
       "notes": "Docker build context exclusions for Nginx 1.26.3 LTS clean-room pilot image; exclusion intent is not a final image or runtime qualification claim.",
       "pages": [
         "docs/how-to/verify-the-image.md",
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -620,7 +620,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Two-stage nginx native lab image: pins Rust 1.99.1 and Debian bases by digest, checksum-verifies nginx 1.30.6 source and configures it with --with-compat, then runs adapter lib tests, builds the export-modules .so, the pilot and package binaries (each with -D warnings Clippy) and the consolidated humanymous-runtime authority binary, and writes package-manifest.json. The final non-root (65532) stage has /opt/pilot as entrypoint and is a test lab, not a minimal production image; the recipe alone is not evidence of a run. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/how-to/verify-the-image.md"
       ]
     },
@@ -631,7 +631,7 @@
       "notes": "Allowlist includes workspace manifests, crates and selected tooling/lab contexts plus pilot-contract; excludes targets/build-cache. The context still includes broad crates/** and selected tools. Context exclusions alone do not prove final artifact contents, secret absence or execution containment. Pages reviewed the source-owner report; no new native execution.",
       "pages": [
         "docs/how-to/verify-the-image.md",
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -640,7 +640,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Introduces exact813 hosted35 checkpoint and shared profile/client references, but retains old27-member/7unit/16c status-only evidence and old NOT_RUN text. Integration prose is historical reporting, not a new run. Current top and historical tail must not be merged into one denominator. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -649,7 +649,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Documents Linux HTTP1 native bounds, private provisioning, required source/image env, proxy configuration, exact813 success, unsigned package and synthetic ALLOW limits. Explicit Docker commands do not select Windows Desktop context; last16/16 load numbers belong to older measured evidence and are not recovered813 per-case values. No production tuple. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/how-to/verify-the-image.md"
       ]
     },
@@ -659,7 +659,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Source-bound image/revision/manifest variables; non-root65532, network none, read-only root,128MiB tmpfs, dropped capabilities, no-new-privileges, pids128 and1GiB memory. Declarative controls require actual engine/container evidence; does not itself select Docker Desktop or qualify WSL/native equivalence. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: adds native-pilot-lts (--profile lts, Dockerfile.lts for Nginx 1.26.3 LTS) and explicit org.humanymous.full_product_qualified=false labels on both services; verified 35/35 on Nginx 1.30.6 and 1.26.3 LTS.",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/how-to/verify-the-image.md"
       ]
     },
@@ -669,7 +669,7 @@
       "reviewer": "codex/rust-pages",
       "notes": "Read archived Node-only schema limitation and mock nginx-pilot protocol integration request. Public nginx reference identifies those assumptions as historical, superseded by current explicit nginx profile rather than silently treating archive as current shared-service contract. No old foreign-language source edited.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -678,7 +678,7 @@
       "reviewer": "codex/rust-pages",
       "notes": "Read full historical mock-only protocol guide, stale pre-move commands, five-header and64KiB bounds, root worker and fixture credential caveats. Public nginx reference explicitly distinguishes archive from current native instructions and shared authority. Old commands are not endorsed or executed and historical results do not qualify Rust.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -687,7 +687,7 @@
       "reviewer": "codex/rust-pages",
       "notes": "Read historical pinned Python mock fixture/nginx images, local mounts/IPC volume and internal lab network. Current public nginx reference excludes this mock topology from native/full deployment qualification and preserves root/fixture limitations. No historical Compose execution repeated.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -696,7 +696,7 @@
       "reviewer": "codex/rust-pages",
       "notes": "Read entire archived njs gate: fixed five-header sorted/lowercased projection, duplicate/encoding refusal, allowlisted target,64KiB body and private nginx-pilot protocol, reply grammar/scope/expiry checks and internal origin redirect. Public nginx reference distinguishes this from current nginx-raw, ordinary duplicates and encoded-body support. No foreign code edited/executed; mock reply validation is not shared Rust authority or durable replay proof.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -705,7 +705,7 @@
       "reviewer": "codex/rust-pages",
       "notes": "Read root worker, njs gate,64KiB body and time bounds, internal mock IPC with fixed fixture credential and five-header origin projection, no proxy retry/buffering and X-Accel restrictions. Public nginx reference labels all as archived mock conditions, not secure current native provisioning, authenticated shared authority or production support.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -714,7 +714,7 @@
       "reviewer": "codex/rust-pages",
       "notes": "Read complete archived mock Unix authority, synthetic origin/effects counter, duplicate/replay in-memory set, malformed reply modes, socket-disappearance and framing refusal, body/cookie/repeat-header and early SSE-chunk cases. It explicitly reports rust_integration false; public reference limits effects/SSE evidence to that fixture and excludes durable native replay, witness custody, long backpressure and human recovery. No Python authored or executed.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -723,7 +723,7 @@
       "reviewer": "codex/rust-pages",
       "notes": "Read all archived synchronous project/target/reply source cases including duplicate/escaped keys, malformed expiry and scope/unknown field rejection. Public reference treats the corpus as historical private-protocol tests rather than current generic/native vectors. Source case count does not claim a fresh run or Rust qualification.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -732,7 +732,7 @@
       "reviewer": "codex/rust-pages",
       "notes": "Read complete current component report0.2 contract:35unique scenario groups rather than test-harness tests,32requests in concurrency group, exact source/engine/module/lock/package/image identity, strict JSON/group/exit checks and cleanup. Public nginx reference preserves old35group evidence separation, unknown counts on failed/no-report processes, private diagnostic boundaries and full_product_qualified=false. No native/Compose execution performed.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -741,7 +741,7 @@
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Example env file for the Node/Bun host pilot Compose project: sets HUMANYMOUS_NODE_IMAGE to a local tag and lists optional commented HUMANYMOUS_SOURCE_REV/HUMANYMOUS_SOURCE_MANIFEST for source identity binding. Note: the current adapters/node/compose.yaml and Dockerfile.pilot do not consume the two optional source variables.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -750,7 +750,7 @@
       "reviewer": "Codex Go owner delegated read-only Node review; not Node implementation author or external interoperability evaluator",
       "notes": "Ignores dependencies, archives and generated native outputs; ignore rules are not an archive-content or secret-exclusion proof. Pages reviewed the full-file report; no new host execution or release tuple acceptance.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -759,7 +759,7 @@
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Short operator note for the Node adapter Compose home: config/build/run/down commands for the host-pilot service using project humanymous-node-pilot, mirroring the nginx compose layout over the existing Dockerfile.pilot. Explicitly scoped to host-process/authority lifecycle only and not isolated product e2e; project prefix must not collide with the Pages preview.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -768,7 +768,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Clean-room Node 22, Node 24, and Bun 1.3.14 Express/Hono pilot recipe loading production .node addon against real humanymous-authority under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false. Re-reviewed 2026-12-08: updates clean-room addon verification to install and load unmodified 0.1.0 @humanymous/node with symlinked npm CLI.",
       "pages": [
-        "docs/reference/node-adapter.md",
+        "docs/reference/adapter-node.md",
         "docs/how-to/verify-the-image.md"
       ]
     },
@@ -779,7 +779,7 @@
       "notes": "Docker build context exclusions for Node/Bun clean-room pilot image; exclusion intent is not a final image or runtime qualification claim.",
       "pages": [
         "docs/how-to/verify-the-image.md",
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -788,7 +788,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Digest-pinned Node 24, Bun 1.3.14 and Rust 1.99.1 component image: runs npm ci with --ignore-scripts, builds the humanymous-authority binary and the node-adapter host-pilot package binary, builds the napi host-glue addon and compiles the host_process test with --no-run, then sets offline Cargo, nonroot 65532 and CMD run-host-tests. It is component/authority host lifecycle acceptance only; network none and resource bounds must be supplied by the caller, and it is not the full product lab. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256. Re-reviewed 2026-12-08: builds unmodified production @humanymous/node alongside separated pilot-harness N-API module.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -797,7 +797,7 @@
       "reviewer": "codex/rust-pages",
       "notes": "Read deny-by-default context with explicit source/member inputs and package metadata plus target/node_modules/Git/private-evidence/native-binary exclusions. Public Node reference distinguishes build/test container from production runtime; filtering source context does not establish final-image confidentiality or runtime qualification.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -817,7 +817,7 @@
       "reviewer": "Codex Go owner delegated read-only Node review; not Node implementation author or external interoperability evaluator",
       "notes": "Experimental APIs and unknown release tuples are explicit. Claims about pending HEAD/304/cloning tests and memory hold are source-checkpoint history, not current executions. Node>=22 install floor is not the stricter dev-toolchain floor or all-version support. Pages reviewed the full-file report; no new host execution or release tuple acceptance.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -826,7 +826,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Conditional raw Node HTTP1 versus normalized Bun/Fetch capabilities; original TLS/H2/H3, upload streaming, recovery/admin unavailable. Empty releaseQualifiedTuples and required actual receipt remain authoritative. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: sets qualification status to production after separating test-only pilot-harness from the production addon.",
       "pages": [
-        "docs/reference/node-adapter.md",
+        "docs/reference/adapter-node.md",
         "docs/start-here/integrator.md"
       ]
     },
@@ -836,7 +836,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Compose definition for the Node/Bun host-process component pilot: one host-pilot service built from adapters/node/Dockerfile.pilot with a required source-bound image tag, network_mode none, UID 65532, read-only root, noexec tmpfs, all capabilities dropped, no-new-privileges, pids/memory limits and offline Cargo. Labels mark it node-host-process-component with full_product_qualified=false; the header states it is not product e2e. Re-reviewed 2026-12-08: adds cleanroom profile (Node 22/24 and Bun 1.3.14 via Dockerfile.cleanroom under network_mode: none, read_only: true, full_product_qualified=false).",
       "pages": [
-        "docs/reference/node-adapter.md",
+        "docs/reference/adapter-node.md",
         "docs/reference/supported-topologies.md"
       ]
     },
@@ -846,7 +846,7 @@
       "reviewer": "Codex Go owner delegated read-only Node review; not Node implementation author or external interoperability evaluator",
       "notes": "Five groups, twelve distinct rows and sixty required host cases are denominators, not passing results. Four production non-ALLOW,28 synthetic ALLOW,16 synthetic negatives,12 unavailable negatives remain separate; no package/browser/full-product qualification. Pages reviewed the full-file report; no new host execution or release tuple acceptance.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -855,7 +855,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Full3293-line lock read in contiguous chunks with overlap over initially truncated display. Lock v3 pins dev graph/resolved URLs/integrities and optional OS/CPU/libc packages; no runtime dependency block. NAPI CLI3.10.12 requires Node22.13 or other accepted ranges, lzma1.5.3 requires22.20/24.12/25, so install floor>=22 is not build-tool compatibility. Lock integrity is not downloaded-byte, advisory or license-closure verification. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: aligns lockfile version for @humanymous/node to 0.1.0.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -864,7 +864,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Experimental package explicit generated CJS/ESM/types/native/provenance allowlist; Node>=22 metadata, candidate Windows/Linux targets, pinned dev tools. Rust scripts/prepack inspect exist; publishConfig is not publication authorization or package qualification. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256. Re-reviewed 2026-12-08: aligns @humanymous/node version to 0.1.0 and sets releaseStatus production while keeping napi prebuilds scoped.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -873,7 +873,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Test-only npm package manifest for building the separated N-API pilot-harness CDYLIB used exclusively in Node/Bun host-pilot qualification runs.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -1953,7 +1953,7 @@
       "notes": "Version 0.4 provider-reviewed draft of the shared L0 consumer contract for Node/Bun, Python ASGI/WSGI and Ruby Rack: one request lifecycle (Admission before body allocation, one Pending, bounded complete body, shared encode, single decision, consume the bound ALLOW immediately before origin invocation), provider/consumer ownership tables, per-host boundary obligations and L0-L5 promotion gates. It records the CA-HANDOFF-01 source corrections as source-only with required regressions NOT_RUN, and explicitly grants no publication, hosted dispatch or qualified tuple. Re-reviewed 2026-12-08: relocated from crates/framework-adapter/CONSUMER-CONTRACT.md under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
         "docs/reference/supported-topologies.md",
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -1962,7 +1962,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Unpublished manifest (23 lines) for humanymous-framework-adapter, the shared host-framework adapter library: depends on humanymous-runtime with the authority feature, humanymous-core, and workspace serde/serde_json, base64, sha2, hex, getrandom, zeroize and tokio, with workspace lints. It installs no host SDK and adds no separate scoring, IPC or crypto implementation. Re-reviewed 2026-12-08: relocated from crates/framework-adapter/Cargo.toml under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md",
+        "docs/reference/adapter-node.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ]
     },
@@ -1972,7 +1972,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Integration record for the shared framework-adapter context: strict private config, 64-slot acquire-only admission and complete-body envelope projection over the existing Integrity parser and Authority client, with normalized producer profiles for Python ASGI/WSGI, Ruby Rack, Apache and ASP.NET Core, and the Node config/admission migration that requires the Node regression corpus to be rerun. It records six pure units at ac7dc4a9 and Windows CPython 3.12 compile/link-only evidence at 252ad259 (zero runtime tests), an impact map for the humanymous-adapter-<context> rename and the unified `humanymous` public identity, a host ABI inventory, and a proposed facade feature matrix. It states no release-qualified tuple exists and that ASGI Drop-path cancellation (CA-ASGI-DROP-01) has no hard deadline. Re-reviewed 2026-12-08: relocated from crates/framework-adapter/INTEGRATION.md under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md",
+        "docs/reference/adapter-node.md",
         "docs/reference/supported-topologies.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ]
@@ -1983,7 +1983,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Shared strict adapter configuration. deny_unknown_fields applies, and duplicate fields are rejected. It validates the identity alphabet for installation, tenant, origin and revision (128 bytes max), a 1-30000 ms timeout, a body of at most 1 MiB, a 32-256 character URL-safe zeroizing credential, 1-4096 exact routes outside the /_humanymous namespace, and a local Unix socket or named-pipe endpoint. syncInputDeadlineEnforced is optional and defaults to false. permits_target is an exact-path inventory check, not authorization. Tests cover unknown, duplicate, remote-endpoint and missing-credential rejection and exact route matching. Re-reviewed 2026-12-08: relocated from crates/framework-adapter/src/configuration.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2001,7 +2001,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Shared framework-adapter request layer: normalized Observation type, internal_header stripping (x-humanymous-*, x-forwarded-*, forwarded and client-IP headers), Pending with one original wall-clock plus monotonic deadline that rollback cannot extend, and encode() that maps the selected AdapterProfile (Node raw/fetch, ASGI, WSGI, Rack, Apache, ASP.NET Core) to a humanymous.adapter/0.1 envelope with complete body length/SHA-256/Base64, rawTls/originalH2 false and no stream/capture, then re-validates with parse_with_profile before calling the authenticated authority client. Tests cover cross-profile rejection, forged raw/peer flags, short bodies and expired deadlines with synthetic inputs only. Re-reviewed 2026-12-08: relocated from crates/framework-adapter/src/request.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md",
+        "docs/reference/adapter-node.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ]
     },
@@ -2011,7 +2011,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Test-only support. SyntheticEvidence records each validated request's headers and header mode, then returns the frozen human-chrome-allow scoring fixture report. audit_log opens a WAL-backed audit Log with fixed HMAC and signing test keys, checkpoint_every=1 and no witness, creating it on request. It is not shipped evidence production, an independent witness or proof of ordinary-human success. Re-reviewed 2026-12-08: relocated from crates/framework-adapter/tests/support/authority.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md",
+        "docs/reference/adapter-node.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ]
     },
@@ -2104,7 +2104,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Manifest for the unpublished humanymous-nginx-adapter rlib/cdylib: default features empty; native enables the Linux-only optional ngx git dependency pinned to rev ebbcd514, export-modules builds on native, pilot enables humanymous-runtime/audit for the humanymous-nginx-pilot binary, and package gates the humanymous-nginx-package binary. Depends on shared core/runtime(authority) plus serde, crypto and tokio, with unsafe_code denied. Feature declarations do not load nginx or qualify a native tuple or signed package. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/Cargo.toml under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -2113,7 +2113,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Integration delta for the nginx adapter. It first sets out the planned rename of humanymous-nginx-adapter to humanymous-adapter-nginx and public humanymous identity as a coordinated, not yet completed, migration, with a surface-by-surface impact table. It then gives the committed host ABI inventory and the latest hosted qualification: exact 8132117, run 42355168729, 35 groups passed and 0 failed or not run, with local pure 14 tests. It keeps the shared parser/client description and historical P1 source-only NOT_RUN notes, which cannot override the source-bound receipt. Other OS, TLS/H2, streaming and full product remain unqualified. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/INTEGRATION.md under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -2122,17 +2122,17 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Data replica of the nginx pilot contract (schema humanymous.nginx.pilot-contract/0.1): component nginx plus actual authority library qualification with a trusted synthetic ALLOW fixture, full_product_qualified=false. Fixes allowed report fields, 35 required scenario groups (deny/challenge, smuggling and duplicate-header cases, bodies, cancellation, timeouts, replay, UID mismatch, audit failure, outage, reload/restart), Compose build/run/cleanup argv, and consumer rules (exact source/lockfile hashes, exactly one report, zero failed/ignored/not_run, unchanged image ID, sanitized public output). Bytes match the SHA-256 pinned in provenance.json. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/qualification/fixtures/nginx/pilot-contract.json under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/reference/supported-topologies.md"
       ]
     },
     {
       "source": "crates/adapter-nginx/qualification/fixtures/nginx/provenance.json",
-      "sha256": "96ff54e775928f8f76f85b3b87ea2ee13861386be1166d077b226809c6000ab8",
+      "sha256": "bb0f65017c669667cee747b5c66f2320540a48b2852214bb18a76b5f75e17e5a",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Provenance record for the nginx pilot-contract data replica: producer commit, adapters/nginx/pilot-contract.json path, git blob, SHA-256 32be2e8c... and 4030 bytes (both match the current replica), Apache-2.0, and a future canonical owner under crates/apps/humanymous-cli. Requires no automatic digest refresh and a root/CLI gate comparing canonical and replica bytes before qualification; normal SDK builds must not read CLI source. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/qualification/fixtures/nginx/provenance.json under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "Provenance record for the nginx pilot-contract data replica: producer commit, adapters/nginx/pilot-contract.json path, git blob, SHA-256 32be2e8c... and 4030 bytes (both match the current replica), Apache-2.0, and a future canonical owner under crates/apps/humanymous-cli. Requires no automatic digest refresh and a root/CLI gate comparing canonical and replica bytes before qualification; normal SDK builds must not read CLI source. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/qualification/fixtures/nginx/provenance.json under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Updated 2026-12-09: future_canonical_path updated to crates/cli/qualification/adapters/nginx/pilot-contract.json.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -2141,7 +2141,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Package writer only admits Linux x86_64 GNU, accepts four artifact/output paths, hashes bounded files, runs engine -V, validates exact manifest and creates a new output file. Not installer, signer or publish action. Engine command is trusted build input; output is collected before8KiB stderr check, not a hostile-command streaming output bound. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/bin/package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false).",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/how-to/verify-the-image.md"
       ]
     },
@@ -2151,7 +2151,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Read complete Linux-only owned-Docker pilot composition entrypoint, failure propagation and non-Linux exit2 explicitly reporting no tests executed. Public reference does not infer full product e2e from pilot existence or treat unsupported zero-test execution as success. Pilot modules and runtime need their own review/evidence. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/bin/pilot.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -2160,7 +2160,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Exports pure package/report/request modules; scopes unsafe allowance to Linux native module and compile-errors native on non-Linux. This11-line module wiring does not review native.rs callback safety or qualify Linux ABI. Native/request implementations are outside this14-file batch. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/lib.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -2169,7 +2169,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Linux nginx module ABI in a preaccess-phase handler. It accepts only main HTTP/1.1 requests, checks the exact method/path inventory, Host authority and body limit, and rejects upgrade, trailer, TE, expect and gRPC before reading the body. A global slot limit of 16 caps in-flight authority tasks on a lazy 2-worker Tokio runtime started after fork. Pool cleanup deletes timers and cancels tasks; a timer polls results and revalidates the snapshot, and the bound decision is consumed once before proxy continuation. Rejections are 400, 413 and 503, DENY is 403, and CHALLENGE is a 409 no-store JSON response with deferred finalization. Panics map to 503. This is source review, not unsafe-code, race or ABI proof. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/native.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -2178,7 +2178,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Manifest0.1 denies unknown/duplicate fields through typed serde; bounds32KiB parsing, checks pinned tuple/source/configure flags, keeps signed/load-qualified false; matches module/engine/lock and streams bounded artifact hashes; four negative/roundtrip tests. Trusted directories must resist replacement. Same-length in-place changes/TOCTOU are not secure-installer protection; configure substring checks alone are not native load proof. Tests are source observations here, not newly executed. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false).",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/how-to/verify-the-image.md"
       ]
     },
@@ -2188,7 +2188,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Test pilot authority for the nginx driver: binds the real runtime authority Listener/Authority with a real WAL-backed audit Log (fresh random HMAC key and signing seed, checkpoint every record, no witness) and a metered DurableAudit that can be forced to fail; a test-only Evidence provider returns frozen ALLOW, DENY (selenium-hr1) or CHALLENGE (no-client-hr10) fixture reports by path, delays /cancel and /timeout, and uses ApplicationHttp for /production; /capture additionally requires raw_tls. Generated fixture keys, same-user Unix peer and task abortion do not qualify sealed service hosting, independent custody or real browser provenance. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/pilot/authority.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ]
     },
@@ -2198,7 +2198,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "808-line Rust driver for actual nginx plus the shared authority on owned loopback/UDS: requires source identity and an explicit owned-Docker non-root marker, checks credential-file ACLs and negative framing (deny 403, challenge 409, keepalive challenge_unavailable), bodies, duplicate headers, ETag, HEAD, SSE and cancellation, body deadlines (503, no origin effect), 32 concurrent requests where only admitted>0 and admitted+rejected==32 are required, direct IPC/replay, an actual production executable via private pipes with nginx reload (production status may be 403 or 409), same-WAL restart with trusted head, and package/module/engine/Cargo.lock hash binding before printing a passed report with full_product_qualified false. Unsupported and remaining items (original TLS/H2/H3, independent witness, cross-user matrix, load) are listed in the report. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/pilot/mod.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false).",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ]
     },
@@ -2208,7 +2208,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Owned loopback synthetic origin records complete request receipt and audit count before responding; repeated cookies/headers and SSE fixtures; actual EOF/reset counter after downstream cancellation; bounded HTTP1 response parser supports reused challenge connection. Receipt counter is not business commit. Detached listener/handler threads are harness-local until process exit, not a general graceful-join service guarantee. No trailers or arbitrary streaming/backpressure qualification; test response parser is not production ingress. Pages reviewed the source-owner report; no new native execution. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/pilot/origin.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ]
     },
@@ -2218,7 +2218,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Report producer for schema humanymous.nginx.pilot/0.2: completed_groups loads qualification/fixtures/nginx/pilot-contract.json, requires matching schema and an exact unique set of required group names (rejecting missing, unknown and duplicate names), then stamps id=name and result=passed on every case; source_identity requires lowercase 40/64-hex revision and 64-hex manifest. Tests assert 35 groups count as groups, missing/duplicate/unknown names fail and unset or uppercase identities fail. It is producer framing, not an untrusted consumer validator, and executes no cases. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/report.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md",
+        "docs/reference/adapter-nginx.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ]
     },
@@ -2228,7 +2228,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Safe ingress projection for nginx. Configuration parsing is strict: canonical Unix socket endpoint, Unix server principal, scope, exact Host and a monotonic budget, with no Debug and a zeroized credential. It defines the 1 MiB body limit, the reserved /_humanymous namespace and spoofed-header stripping, builds shared-schema envelopes with a fresh UUIDv4 nonce, and reads the private configuration from a no-follow, current-UID, mode-0600 file under a private parent. Unit tests cover binary bodies, duplicate header order, spoof stripping, route, Host and framing rejects, unsafe targets, expiry, nonce freshness and bad config. Supervisor-owned mounts and cleanup are assumptions, not guarantees. Re-reviewed 2026-12-08: relocated from crates/nginx-adapter/src/request.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -2237,7 +2237,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Manifest for the unpublished humanymous-node-adapter cdylib+rlib (edition 2024, Rust 1.99.1): default features empty with optional host-pilot; depends on humanymous-framework-adapter, shared core and runtime(authority), and exact-pinned napi 3.16.1 (napi8, dyn-symbols, tokio_rt), napi-derive 3.7.0 and napi-build 2.6.0; dev-deps add runtime audit/native-security and Windows-only windows-permissions. unsafe_code denied. Build targets are not a qualified OS/runtime matrix. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-12-04 (Dependabot #207): bumps napi to 3.16.2; no surface, contract, or qualification claim change. Re-reviewed 2026-12-08: relocated from crates/node-adapter/Cargo.toml under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2246,7 +2246,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Chronological component receipts have explicit drift and later-source exclusions. Historical Windows52/Linux36 cannot qualify fixed source refactor or package edits. Hosted source813 loader work did not produce missing qualification receipt. Memory hold text is operational history; no fresh execution claimed by this review. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/INTEGRATION.md under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2255,7 +2255,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Only upstream napi_build::setup; does not author loaders, prove ABI or install archive. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/build.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2264,7 +2264,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Manifest for humanymous-adapter-node-pilot-harness CDYLIB exposing test-only Express/Hono fixture origin harnesses outside the production @humanymous/node addon.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2273,7 +2273,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "N-API build setup script using napi_build::setup for the separated humanymous-adapter-node-pilot-harness crate.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2282,7 +2282,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Safe HTTP host request/body/response codec used by the separated Node pilot-harness fixture server.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2291,7 +2291,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Separated host-pilot server harness for Express/Hono/Bun.serve and 1000ms Hono fetch handoff timing probes under HUMANYMOUS_NODE_HOST_PILOT. Startup deferred out of napi_module_register via globalThis.setTimeout(..., 0) to avoid nested dlopen deadlock when loading @humanymous/node.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2300,7 +2300,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "N-API entry point for pilot-harness exporting pilot_harness_ready() plus module_exports registration delegating to inner::register_pilot_harness.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2309,7 +2309,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Test-only Express and Hono fixture route registrations (binary echo, async-iterator, redirect, 204/304 HEAD, SSE stream cancel) for pilot qualification.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2318,7 +2318,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Exclusive generation/inspection lock; pinned upstream CLI generates CJS/ESM declarations; inspect checks markers/LF/binaries/typechecking and four actual production import receipts then writes component provenance. Child output limits are post-capture and no timeout is installed here. Metadata/provenance generation is not full qualification. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/bin/humanymous-node-package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false). Re-reviewed 2026-12-08: adds production artifact checks forbidding pilot-harness leakage and inspecting prebuilt qualification outputs.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2327,7 +2327,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Explicit opt-in,100MiB exact hashed copied archive, fresh offline npm install without scripts/audit/funding/lockfile, package identity/exports plus six production native imports. Generation lineage/framework/full-product explicitly false; source-only no actual clean-install claim. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/bin/humanymous-node-package/install.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: updates clean-room installed package assertions to version 0.1.0 and native-feature=false.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2336,7 +2336,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "NAPI error translation layer that re-exports the shared framework-adapter Configuration, Observation and internal-header predicate and maps framework errors to napi::Error. parse and uuid are production helpers; now and the Node-profile encode, which strips internal headers before encoding, are test-only. Three pure tests check exact binary body and header sanitization, rejection of over-limit body, admin route, peer provenance and Upgrade, and distinct 36-character UUIDs; no host callbacks or IPC. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/envelope.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2345,7 +2345,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Read safe host property/call helpers, no-store JSON response construction, DENY403/CHALLENGE409/error mapping, headersSent refusal, RAII object references and raw header pair conversion. Public reference identifies JSON rather than challenge HTML, separates dependency error from DENY and does not equate reference release with request/response completion or cryptographic erasure. No actual Node/Bun host run claimed. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/host.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2354,7 +2354,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Safe NAPI public Express-owned-server, root middleware, Fetch, explicit HTML and capability APIs. Production-load assertion refuses host-pilot feature; capability output names no release tuples. Shared authority owns decisions. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/lib.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: removes embedded pilot module from production crate and advertises linux-x64-gnu in releaseQualifiedTuples.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2363,7 +2363,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Read owned Express HTTP server composition: guard callback precedes application callback, error response is fail-closed, upgrade/connect listeners reject with no-store 503. Topology reference requires no competing listeners or later protected-route mutation and distinguishes advanced middleware coverage. Downstream guard/host modules and actual host behavior require separate review and execution; this receipt does not establish them. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/server.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2372,7 +2372,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Node-API body ownership for Express and Hono/Fetch: acquires a shared Admission and one request budget at entry, refuses requests already parsed, non-HTTP/1 or already consumed, retains internal-header-stripped observations, pauses and collects the complete body within max_body and the original remaining time (abort, error, client close and timer all cancel to 503), then runs one decision. Non-ALLOW maps to 403/409/503; for ALLOW, Express replays body events and sanitized rawHeaders, Fetch rebuilds a Request with the verified bytes and signal, and consume_handoff checks cancellation and check_handoff before consuming the bound ALLOW immediately before origin invocation. Bun is detected so lowercased rawHeaders are not used as raw evidence; app response streams are not collected and host execution is required to qualify timing. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/stream.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2381,7 +2381,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Read full HtmlHook fields, restricted nonce and local .js path checks and source tests. Documented markup/cspSource as explicit application-owned template outputs, with no nonce generation, script service, CSP installation, response rewriting or authenticated collection guarantee. Reserved-path tag generation does not make that endpoint available. No execution claimed. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/template.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2390,7 +2390,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Author record, not an independent review. Three ignored-by-default real-process tests across node/bun x express/hono run the HUMANYMOUS_NODE_ADDON host-pilot cdylib with HUMANYMOUS_NODE_HOST_PILOT=1, not the release addon: a production authority binary from HUMANYMOUS_AUTHORITY_BIN must yield 409 (printed as CHALLENGE) or 403 (printed as DENY), any other status fails, with no origin effect and a non-empty audit directory; synthetic evidence in the real Rust engine must ALLOW seven cases preserving binary bodies, headers, SSE and async iterators with seven origin effects and seven audit records while aborted/stalled bodies and (express) Upgrade/CONNECT never reach origin; and a missing authority endpoint must return 503 on /api, admin and unknown paths. Needs a built addon and installed upstream modules; Host Drop kill/wait is cleanup, not containment proof, and no fullProduct claim is made. Re-reviewed 2026-12-08: relocated from crates/node-adapter/tests/host_process.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: clean-room Wave 2 adapter pilot/packaging updates verified against live humanymous-authority under network_mode: none (full_product_qualified=false). Re-reviewed 2026-12-08: loads production addon via HUMANYMOUS_NODE_ADDON/LOADER alongside preloaded HUMANYMOUS_NODE_HARNESS_PRELOAD with production load required.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2399,7 +2399,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Bounded test-client HTTP/1.1 response receiver for Node adapter tests: parses headers within 64 KiB, accepts one Content-Length or chunked body up to 2 MiB, treats 204/304 as complete without close, rejects duplicate lengths, non-chunked transfer coding and CL+TE conflicts, and reports incomplete responses with a 512-byte preview. Two tests cover completion without Connection: close and incomplete/conflicting framing. A fixture parser, not ingress authorization or broad HTTP conformance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/tests/support/http.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2408,7 +2408,7 @@
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
       "notes": "Read-only Git/file hashing utility records working/filtered blobs and LF; hashing cannot authenticate execution or substitute for full semantic review. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/tools/source_receipt.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -2779,88 +2779,88 @@
       ]
     },
     {
-      "source": "crates/apps/humanymous-cli/qualification/browser/cef/pilot-contract.json",
+      "source": "crates/cli/qualification/browser/cef/pilot-contract.json",
       "sha256": "eac4fab4466ae524a84dc3f33ffe70e6ab7537025bba9e7d94a93f052aa8f85a",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "CLI-packaged replica (decision L07) of crates/browser/native/desktop/pilot-contract.json: fixes the CEF native pilot contract with four bootstrap-rejection cases (--no-sandbox, --no-sandbox=0, --disable-web-security, --disable-gpu-sandbox) expecting exit 78 and unchanged profile within 10 s, the observation record fields, three plus four named synthetic protocol-preflight tests that start no processes, and positive (exit 0, 7 observations) and cancelled (exit 78) pilot cases. Data only; byte equality is checked by delivery tooling, not native qualification.",
+      "notes": "CLI-packaged replica (decision L07) of crates/browser/native/desktop/pilot-contract.json: fixes the CEF native pilot contract with four bootstrap-rejection cases (--no-sandbox, --no-sandbox=0, --disable-web-security, --disable-gpu-sandbox) expecting exit 78 and unchanged profile within 10 s, the observation record fields, three plus four named synthetic protocol-preflight tests that start no processes, and positive (exit 0, 7 observations) and cancelled (exit 78) pilot cases. Data only; byte equality is checked by delivery tooling, not native qualification. Relocated under crates/cli/qualification in directory structure cleanup Phase 3.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
     },
     {
-      "source": "crates/apps/humanymous-cli/qualification/data-provenance.json",
+      "source": "crates/cli/qualification/data-provenance.json",
       "sha256": "de66ea4c3f44f793e296c08027e2eeb7155011d4657282edcc20c986324bea87",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Provenance manifest (schema humanymous.cli-qualification-data-provenance/1, replica_count 8) for the CLI qualification data replicas: each record maps a destination under qualification/ to its producer path at commit 3137c905, with Git blob, SHA-256, byte size, licence and an explicit-review-only refresh rule. scripts/ci/delivery qualification_data.rs verifies these hashes against the replicas and the producer blobs; the manifest itself states consumer integration and the packaged equality gate are pending. crates/apps/humanymous-cli holds only this data and is not a workspace crate. Reader page coverage is indirect.",
+      "notes": "Provenance manifest (schema humanymous.cli-qualification-data-provenance/1, replica_count 8) for the CLI qualification data replicas: each record maps a destination under qualification/ to its producer path at commit 3137c905, with Git blob, SHA-256, byte size, licence and an explicit-review-only refresh rule. scripts/ci/delivery qualification_data.rs verifies these hashes against the replicas and the producer blobs; the manifest itself states consumer integration and the packaged equality gate are pending. crates/apps/humanymous-cli holds only this data and is not a workspace crate. Reader page coverage is indirect. Relocated under crates/cli/qualification in directory structure cleanup Phase 3.",
       "pages": [
         "docs/how-to/verify-the-image.md",
         "docs/reference/production-vs-reference.md"
       ]
     },
     {
-      "source": "crates/apps/humanymous-cli/qualification/fixtures/collector/pilot.json",
+      "source": "crates/cli/qualification/fixtures/collector/pilot.json",
       "sha256": "4fc199ce5d589303991273b10f775caaebaa954dc18efdb4f8c92486b0fea578",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "CLI-packaged replica (decision L08) of crates/collector/pilot/fixture.json, byte-identical to the runtime's tests/fixtures/gateway/collector-pilot.json: scope, loopback origin/listen ports, the exact selected browser runtime pilot test, session/collect/effect/required-collector routes and expected outcomes (403 CHALLENGE before report, collect 200, required collector 422 without ACK, zero origin effects). States it is an actual browser HTTP session join only; full product needs isolation and witness receipts.",
+      "notes": "CLI-packaged replica (decision L08) of crates/collector/pilot/fixture.json, byte-identical to the runtime's tests/fixtures/gateway/collector-pilot.json: scope, loopback origin/listen ports, the exact selected browser runtime pilot test, session/collect/effect/required-collector routes and expected outcomes (403 CHALLENGE before report, collect 200, required collector 422 without ACK, zero origin effects). States it is an actual browser HTTP session join only; full product needs isolation and witness receipts. Relocated under crates/cli/qualification in directory structure cleanup Phase 3.",
       "pages": [
         "docs/reference/browser-collector.md"
       ]
     },
     {
-      "source": "crates/apps/humanymous-cli/qualification/fixtures/core/scoring/bot-webdriver-cdp-hr9.json",
+      "source": "crates/cli/qualification/fixtures/core/scoring/bot-webdriver-cdp-hr9.json",
       "sha256": "a0c735e3852725d6eb3e07f32805785a372dd057cb01a5e517c4da37b0b207f0",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden bot-webdriver-cdp-hr9.json (byte-identical, SHA-256 bound in data-provenance.json): a Chrome/126 UA report with navigator.webdriver and CDP proxy-leak signals plus three cross-checks; want riskScore 84.4, DENY, HR-9, policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy.",
+      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden bot-webdriver-cdp-hr9.json (byte-identical, SHA-256 bound in data-provenance.json): a Chrome/126 UA report with navigator.webdriver and CDP proxy-leak signals plus three cross-checks; want riskScore 84.4, DENY, HR-9, policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy. Relocated under crates/cli/qualification in directory structure cleanup Phase 3.",
       "pages": [
         "docs/reference/hard-rules-verdicts.md",
         "docs/explanation/detection-engine-internals.md"
       ]
     },
     {
-      "source": "crates/apps/humanymous-cli/qualification/fixtures/core/scoring/go-http-client.json",
+      "source": "crates/cli/qualification/fixtures/core/scoring/go-http-client.json",
       "sha256": "f5a63afa9af0cb18dc507bf8783da1bdfbe776647b0ebd8d656c7a5afa8234c3",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden go-http-client.json (byte-identical, SHA-256 bound in data-provenance.json): a Go-http-client/2.0 report with no client signals; want riskScore 46.4 CHALLENGE (x.non_browser_ua top contributor), no hard rule, policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy.",
+      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden go-http-client.json (byte-identical, SHA-256 bound in data-provenance.json): a Go-http-client/2.0 report with no client signals; want riskScore 46.4 CHALLENGE (x.non_browser_ua top contributor), no hard rule, policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy. Relocated under crates/cli/qualification in directory structure cleanup Phase 3.",
       "pages": [
         "docs/reference/hard-rules-verdicts.md",
         "docs/explanation/detection-engine-internals.md"
       ]
     },
     {
-      "source": "crates/apps/humanymous-cli/qualification/fixtures/core/scoring/human-chrome-allow.json",
+      "source": "crates/cli/qualification/fixtures/core/scoring/human-chrome-allow.json",
       "sha256": "767bff0359ae529a85905966c4031267922b35ba7d04e35d7d048d2208105e92",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden human-chrome-allow.json (byte-identical, SHA-256 bound in data-provenance.json): a Windows Chrome UA report with one client signal and six cross-checks; want riskScore 0 ALLOW with no hard rule, policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy.",
+      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden human-chrome-allow.json (byte-identical, SHA-256 bound in data-provenance.json): a Windows Chrome UA report with one client signal and six cross-checks; want riskScore 0 ALLOW with no hard rule, policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy. Relocated under crates/cli/qualification in directory structure cleanup Phase 3.",
       "pages": [
         "docs/reference/hard-rules-verdicts.md",
         "docs/explanation/detection-engine-internals.md"
       ]
     },
     {
-      "source": "crates/apps/humanymous-cli/qualification/fixtures/core/scoring/no-client-hr10.json",
+      "source": "crates/cli/qualification/fixtures/core/scoring/no-client-hr10.json",
       "sha256": "24171cf678624ea0d4887e9e0b6efa09003dc8ae1f0bfaf17f90cb2bd92b7cfc",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden no-client-hr10.json (byte-identical, SHA-256 bound in data-provenance.json): an all-zero/empty client report with null signals; want riskScore 0 CHALLENGE via HR-10 (missing client), policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy.",
+      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden no-client-hr10.json (byte-identical, SHA-256 bound in data-provenance.json): an all-zero/empty client report with null signals; want riskScore 0 CHALLENGE via HR-10 (missing client), policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy. Relocated under crates/cli/qualification in directory structure cleanup Phase 3.",
       "pages": [
         "docs/reference/hard-rules-verdicts.md",
         "docs/explanation/detection-engine-internals.md"
       ]
     },
     {
-      "source": "crates/apps/humanymous-cli/qualification/fixtures/core/scoring/selenium-hr1.json",
+      "source": "crates/cli/qualification/fixtures/core/scoring/selenium-hr1.json",
       "sha256": "89cca577764e3dc9f65b17f7c68a3a55f9d26d280ed9464ebcd32f52d540ec75",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden selenium-hr1.json (byte-identical, SHA-256 bound in data-provenance.json): a Chrome/126 report with Selenium artifact and webdriver signals; want riskScore 50.3 DENY via HR-1, policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy.",
+      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden selenium-hr1.json (byte-identical, SHA-256 bound in data-provenance.json): a Chrome/126 report with Selenium artifact and webdriver signals; want riskScore 50.3 DENY via HR-1, policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy. Relocated under crates/cli/qualification in directory structure cleanup Phase 3.",
       "pages": [
         "docs/reference/hard-rules-verdicts.md",
         "docs/explanation/detection-engine-internals.md"
       ]
     },
     {
-      "source": "crates/apps/humanymous-cli/qualification/fixtures/core/scoring/ua-tls-h2-hr2.json",
+      "source": "crates/cli/qualification/fixtures/core/scoring/ua-tls-h2-hr2.json",
       "sha256": "b68f591571ff76b6a3f029966585e43530d34c7de8087889f67784e0751f376b",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden ua-tls-h2-hr2.json (byte-identical, SHA-256 bound in data-provenance.json): a Windows Chrome UA report whose UA contradicts JA4/H2 engines and lacks JS; want riskScore 61 DENY via HR-2, policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy.",
+      "notes": "CLI-packaged replica of the frozen humanymous-core scoring golden ua-tls-h2-hr2.json (byte-identical, SHA-256 bound in data-provenance.json): a Windows Chrome UA report whose UA contradicts JA4/H2 engines and lacks JS; want riskScore 61 DENY via HR-2, policy 1.0.0. Data replica only; the scoring assertion is run by the core engine_parity test, not by this copy. Relocated under crates/cli/qualification in directory structure cleanup Phase 3.",
       "pages": [
         "docs/reference/hard-rules-verdicts.md",
         "docs/explanation/detection-engine-internals.md"
@@ -3598,9 +3598,9 @@
     },
     {
       "source": "crates/cli/Cargo.toml",
-      "sha256": "3692b00787a80a39db02cd0f7a83f00904b1f100871e6d23c09d77bb7c6faf21",
+      "sha256": "13eb78ff21036314c4161ebfed1ecfe3c91d044170dfdfc2d0566675c5c589d4",
       "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
-      "notes": "48-line manifest for humanymous-cli (description, readme INTEGRATION.md, publish = [\"crates-io\"] as part of the first crates.io wave; opening the manifest performs no upload) with the humanymous binary and the humanymous-service-fixture binary, which needs the service-pilot feature. runtime-service adds the runtime gateway and authority features plus optional Tokio and zeroize; runtime-service-pilot adds credential-pilot and audit. Windows targets add windows-service, and Windows dev-dependencies add windows-permissions and junction. Features do not prove native execution, deployment support or registry publication. Re-reviewed 2026-11-18: adds the optional ip-intel feature (runtime network feature plus optional ureq =3.5.1) for the IP reputation updater; default features unchanged. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes.",
+      "notes": "48-line manifest for humanymous-cli (description, readme INTEGRATION.md, publish = [\"crates-io\"] as part of the first crates.io wave; opening the manifest performs no upload) with the humanymous binary and the humanymous-service-fixture binary, which needs the service-pilot feature. runtime-service adds the runtime gateway and authority features plus optional Tokio and zeroize; runtime-service-pilot adds credential-pilot and audit. Windows targets add windows-service, and Windows dev-dependencies add windows-permissions and junction. Features do not prove native execution, deployment support or registry publication. Re-reviewed 2026-11-18: adds the optional ip-intel feature (runtime network feature plus optional ureq =3.5.1) for the IP reputation updater; default features unchanged. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Updated 2026-12-09: exclude = [\"qualification\"] added after relocating qualification fixtures under crates/cli/.",
       "pages": [
         "docs/reference/install-requirements.md",
         "docs/reference/cli-config-policy.md",
@@ -8484,9 +8484,9 @@
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
       "notes": "Integration contract and checkpoint log for the local authority: the humanymous.adapter/0.1 POST /adapter/v0.1/decision IPC profile for Node, nginx, Python ASGI/WSGI, Ruby Rack, Apache and ASP.NET Core, the client API sketch, Windows pipe DACL/PID and native privacy boundaries, private credential injection, normalized producer identities, SealedLog-backed DurableAudit and sealed startup key sources. It records which results are component evidence and keeps hosted, native and full-product qualification NOT_RUN. Its package name, build command and humanymous_authority crate paths predate the move into humanymous-runtime (now the humanymous-authority bin behind the authority feature).",
       "pages": [
-        "docs/reference/node-adapter.md",
+        "docs/reference/adapter-node.md",
         "docs/reference/supported-topologies.md",
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ]
     },
     {
@@ -8497,7 +8497,7 @@
       "pages": [
         "docs/standards/draft-v0/protocol/implementation-experiment.md",
         "docs/reference/supported-topologies.md",
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -8508,7 +8508,7 @@
       "pages": [
         "docs/standards/draft-v0/protocol/implementation-experiment.md",
         "docs/reference/supported-topologies.md",
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -8540,7 +8540,7 @@
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/standards/draft-v0/protocol/implementation-experiment.md",
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ]
     },
     {
@@ -13330,13 +13330,13 @@
       ]
     },
     {
-      "id": "node-adapter",
+      "id": "adapter-node",
       "sources": [
         "crates/adapter-node/src/lib.rs",
         "crates/adapter-node/src/stream.rs"
       ],
       "pages": [
-        "docs/reference/node-adapter.md"
+        "docs/reference/adapter-node.md"
       ],
       "reviewer": "codex/rust-pages",
       "notes": "Reviewed Rust Node-API exports and full request lifecycle source against the public topology reference. Empty releaseQualifiedTuples, pre-parser body ownership, normalized evidence, JSON outcomes and post-dispatch effect limits remain explicit. The required native-host-process check is an obligation, not a claimed passing current-source result; authority/origin, platform, packaging and accessible recovery gates remain separate.",
@@ -13345,12 +13345,12 @@
       ]
     },
     {
-      "id": "nginx-adapter",
+      "id": "adapter-nginx",
       "sources": [
         "crates/adapter-nginx/src/lib.rs"
       ],
       "pages": [
-        "docs/reference/nginx-adapter.md"
+        "docs/reference/adapter-nginx.md"
       ],
       "reviewer": "claude agent check rebinding 2026-11-18 (Claude Code session; prior codex/rust-pages review; owner sample pending)",
       "notes": "The experimental Linux nginx module exists; topology reference separates SDK/native ABI, trusted operator configuration, synthetic historical ALLOW pilots and unvalidated JSON/timer follow-through. Required Docker nginx component pilot check (delivery nginx: pinned Dockerfile.native image and compose scenario groups) remains an execution obligation, not a passing current-source claim; the docker/deployment lab case covers the Go-parity runtime manifests, not nginx. Full native source/ABI review and platform/witness/backpressure/human qualification remain pending.",

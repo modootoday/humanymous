@@ -10,7 +10,7 @@
   "license_source": "LICENSE",
   "replica_package_relative_path": "qualification/fixtures/nginx/pilot-contract.json",
   "future_canonical_owner": "humanymous-cli qualification",
-  "future_canonical_path": "crates/apps/humanymous-cli/qualification/adapters/nginx/pilot-contract.json",
+  "future_canonical_path": "crates/cli/qualification/adapters/nginx/pilot-contract.json",
   "refresh_policy": "No automatic expected-digest refresh. An intentional canonical change needs owner approval, explicit pin update, byte-equality gate and new source-bound qualification.",
   "required_gate": "Root/CLI package-source gate must take explicit repository root, compare original/moved canonical Git bytes and working bytes with this replica and pinned SHA256/provenance before qualification/archive, refusing absent roots/canonical inputs, drift or mismatches. Normal SDK builds must not read CLI source."
 }

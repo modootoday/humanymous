@@ -174,7 +174,7 @@ with the native framework adapters. Their producer profiles still declare
 different observation losses; shared implementation does not qualify each host
 or establish interoperability between independent implementations. Earlier
 component results do not cover this refactor. The
-[Node reference](../../../reference/node-adapter.md) records the current interface
+[Node reference](../../../reference/adapter-node.md) records the current interface
 and optional host declarations.
 
 The runtime management source exposes observer status/settings reads and an
