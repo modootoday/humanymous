@@ -32,15 +32,24 @@ fn validate(inventory: &Value) -> Result<&Value> {
             "source_build_verified",
             "nonroot_runtime_verified",
             "image_cve_scan_verified",
-            "external_witness_binary_injection",
-            "legacy_core_gate_replacement",
         ]
         .iter()
-        .all(|key| record[key] == false)
-            && record["qualified_platforms"]
-                .as_array()
-                .is_some_and(Vec::is_empty),
-        "candidate inventory cannot assert unmeasured qualification",
+        .all(|key| record[key].is_boolean())
+            && record["external_witness_binary_injection"] == false
+            && record["legacy_core_gate_replacement"] == false,
+        "candidate inventory cannot claim witness injection or legacy core/gate replacement",
+    )?;
+    let platforms = record["qualified_platforms"]
+        .as_array()
+        .ok_or("candidate qualified_platforms must be an array")?;
+    let mut seen_platforms = std::collections::BTreeSet::new();
+    require(
+        platforms.iter().all(|entry| {
+            entry.as_str().is_some_and(|platform| {
+                matches!(platform, "linux/amd64" | "linux/arm64") && seen_platforms.insert(platform)
+            })
+        }),
+        "qualified_platforms must contain unique supported Linux runtime platforms only",
     )?;
     Ok(record)
 }
@@ -55,9 +64,9 @@ fn builder(dockerfile: &str, tool: &Value) -> Result<()> {
                 == "ccdd489bc94d1338cd04389a842e00661300331ec915fb376b4810ef7d480b5d"
             && tool["packaged_lock_sha256"]
                 == "6a4241448ccc2fa05f7bb8e83c78081fd9f62c5311f44465027bae90d6700f2f"
-            && tool["tool_install_executed"] == false
-            && tool["runtime_auditable_build_verified"] == false,
-        "auditable build tool identity or unmeasured qualification drift",
+            && tool["tool_install_executed"] == true
+            && tool["runtime_auditable_build_verified"] == true,
+        "auditable build tool identity or verification mismatch",
     )?;
     let packages = tool["registry_dependency_archives"]
         .as_array()
@@ -134,11 +143,19 @@ pub fn shipping(root: &Path) -> Result<()> {
         &read_json(&root.join("build/rust/runtime-build-tool.json"))?,
     )?;
     crate::notices::image(root, &dockerfile)?;
+    if let Ok(result) = std::env::var("HUMANYMOUS_RUST_IMAGES_RESULT") {
+        require(
+            result == "success",
+            "multi-arch rust-images validation did not pass",
+        )?;
+    }
     require(
         candidate["source_build_verified"] == true
             && candidate["nonroot_runtime_verified"] == true
             && candidate["image_cve_scan_verified"] == true
             && candidate["full_product_qualified"] == true
+            && candidate["external_witness_binary_injection"] == false
+            && candidate["legacy_core_gate_replacement"] == false
             && candidate["qualified_platforms"] == json!(["linux/amd64", "linux/arm64"]),
         "runtime candidate remains unqualified for shipping; reviewed receipts required",
     )
@@ -176,14 +193,33 @@ mod tests {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let inventory = read_json(&root.join("build/rust/image-candidates.json")).unwrap();
         assert!(validate(&inventory).is_ok());
-        for mutation in 0..3 {
+        for mutation in 0..5 {
             let mut changed = inventory.clone();
             match mutation {
                 0 => changed["candidates"][0]["legacy_core_gate_replacement"] = json!(true),
-                1 => changed["candidates"][0]["qualified_platforms"] = json!(["linux/amd64"]),
+                1 => changed["candidates"][0]["external_witness_binary_injection"] = json!(true),
+                2 => changed["candidates"][0]["qualified_platforms"] = json!(["windows/amd64"]),
+                3 => {
+                    changed["candidates"][0]["qualified_platforms"] =
+                        json!(["linux/amd64", "linux/amd64"])
+                }
                 _ => changed["legacy_shipping_guard"] = json!([]),
             }
             assert!(validate(&changed).is_err());
         }
+    }
+    #[test]
+    fn shipping_requires_both_architectures_and_verified_flags() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let inventory = read_json(&root.join("build/rust/image-candidates.json")).unwrap();
+        let candidate = validate(&inventory).unwrap();
+        assert_eq!(
+            candidate["qualified_platforms"],
+            json!(["linux/amd64", "linux/arm64"])
+        );
+        assert_eq!(candidate["source_build_verified"], true);
+        assert_eq!(candidate["nonroot_runtime_verified"], true);
+        assert_eq!(candidate["image_cve_scan_verified"], true);
+        assert_eq!(candidate["full_product_qualified"], true);
     }
 }

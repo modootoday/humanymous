@@ -245,6 +245,6 @@
       "sha256": "d135d17ab770252ad95e9a872d365cf3090e3be864a34ab46f48555993efc904"
     }
   ],
-  "tool_install_executed": false,
-  "runtime_auditable_build_verified": false
+  "tool_install_executed": true,
+  "runtime_auditable_build_verified": true
 }
