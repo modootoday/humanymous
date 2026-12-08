@@ -1925,3 +1925,21 @@ enforcement across `humanymous demo` and `humanymous-runtime` admin configs) and
 boundaries. `scripts/ci/native-pilots.json` explicitly declares
 `dotnet-package-windows-unsupported` on Windows (where Windows executes
 `dotnet-stdio` and `dotnet-host`, while Linux executes `dotnet-package`).
+
+### Release supply-chain bundle and read-only dry-run (2026-12-09)
+
+`humanymous-delivery` provides pure Rust 1.99.1 supply-chain packaging and
+channel readiness diagnostics: `sbom <PATH>` writes a deterministic CycloneDX
+1.5 JSON bill of materials from `cargo metadata --locked` with zero host
+filesystem paths; `checksums <DIR>` writes sorted `SHA256SUMS` over release
+archives and SBOMs while refusing symlinks or empty directories; and
+`channel-readiness [--markdown]` reports the live readiness state of every
+distribution channel (`github-release`, `ghcr`, `crates_io`, `npm`, `pypi`,
+`rubygems`, `nuget`) alongside unautomated owner/human gates without mutating
+any external registry state. `release.yml`'s `gh-release` job remains tag-only
+and generates the CycloneDX SBOM and `SHA256SUMS`, attests artifact build
+provenance via `actions/attest-build-provenance`, and publishes the GitHub
+Release as a `draft: true` staging release first. Manual `workflow_dispatch`
+preflight exercises remain isolated in the strictly read-only
+`.github/workflows/release-dry-run.yml` workflow (`contents: read`, zero
+environments, zero artifact uploads, zero registry publication).

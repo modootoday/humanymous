@@ -738,6 +738,7 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
         let permissions = &job["permissions"];
         for (permission, allowed) in [
             ("contents", name == "release.yml" && id == "gh-release"),
+            ("attestations", name == "release.yml" && id == "gh-release"),
             ("packages", name == "release.yml" && id == "images"),
             ("pages", name == "pages.yml" && id == "deploy"),
         ] {
@@ -748,7 +749,8 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
         }
         if permissions["id-token"] == "write" {
             require(
-                (name == "release.yml" && ["crates", "npm", "images"].contains(&id.as_str()))
+                (name == "release.yml"
+                    && ["crates", "npm", "images", "gh-release"].contains(&id.as_str()))
                     || (name == "pages.yml" && id == "deploy"),
                 "unexpected OIDC privilege",
             )?;
@@ -1059,6 +1061,74 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
                 .zip(npm_publish)
                 .is_some_and(|(download, publish)| download < publish),
             "release npm job must download validated node-native artifact before publishing",
+        )?;
+        let gh_steps = jobs["gh-release"]["steps"]
+            .as_array()
+            .ok_or("release gh-release steps absent")?;
+        let sbom_pos = gh_steps.iter().position(|step| {
+            step["run"]
+                .as_str()
+                .is_some_and(|run| run.contains("scripts/ci/delivery/Cargo.toml -- sbom "))
+        });
+        let checksums_pos = gh_steps.iter().position(|step| {
+            step["run"]
+                .as_str()
+                .is_some_and(|run| run.contains("scripts/ci/delivery/Cargo.toml -- checksums "))
+        });
+        let attest_pos = gh_steps.iter().position(|step| {
+            step["uses"]
+                .as_str()
+                .is_some_and(|action| action.starts_with("actions/attest-build-provenance@"))
+        });
+        let gh_release_pos = gh_steps.iter().position(|step| {
+            step["uses"]
+                .as_str()
+                .is_some_and(|action| action.starts_with("softprops/action-gh-release@"))
+        });
+        require(
+            sbom_pos
+                .zip(checksums_pos)
+                .zip(attest_pos)
+                .zip(gh_release_pos)
+                .is_some_and(|(((sbom, checksums), attest), release)| {
+                    sbom < checksums
+                        && checksums < attest
+                        && attest < release
+                        && gh_steps[release]["with"]["draft"] == true
+                }),
+            "release gh-release must generate SBOM + SHA256SUMS, attest provenance, and publish as draft",
+        )?;
+    }
+    if name == "release-dry-run.yml" {
+        require(
+            doc["on"].as_object().is_some_and(|events| {
+                events.len() == 1 && events.contains_key("workflow_dispatch")
+            }),
+            "release dry-run must remain workflow_dispatch only",
+        )?;
+        let dry_run = &jobs["dry-run"];
+        let dry_steps = dry_run["steps"]
+            .as_array()
+            .ok_or("release dry-run steps absent")?;
+        require(
+            dry_run.get("environment").is_none()
+                && dry_run.get("permissions").is_none()
+                && dry_steps.iter().any(|step| {
+                    step["run"]
+                        .as_str()
+                        .is_some_and(|run| run.contains("channel-readiness --markdown"))
+                })
+                && dry_steps.iter().any(|step| {
+                    step["run"]
+                        .as_str()
+                        .is_some_and(|run| run.contains("scripts/ci/delivery/Cargo.toml -- sbom "))
+                })
+                && dry_steps.iter().any(|step| {
+                    step["run"].as_str().is_some_and(|run| {
+                        run.contains("scripts/ci/delivery/Cargo.toml -- checksums ")
+                    })
+                }),
+            "release dry-run must stay read-only without environments and run channel-readiness/sbom/checksums",
         )?;
     }
     Ok(())
@@ -2219,5 +2289,75 @@ mod tests {
                     .is_some_and(|action| action.starts_with("actions/download-artifact@"))
             });
         assert!(document("release.yml", &missing_download).is_err());
+    }
+    #[test]
+    fn release_gh_release_requires_sbom_checksums_attestation_and_draft() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let release = workflows(&root)
+            .unwrap()
+            .into_iter()
+            .find(|(name, _)| name == "release.yml")
+            .unwrap()
+            .1;
+        assert!(document("release.yml", &release).is_ok());
+
+        for mutation in 0..4 {
+            let mut changed = release.clone();
+            let steps = changed["jobs"]["gh-release"]["steps"]
+                .as_array_mut()
+                .unwrap();
+            match mutation {
+                0 => {
+                    steps.retain(|s| !s["run"].as_str().is_some_and(|r| r.contains(" -- sbom ")));
+                }
+                1 => {
+                    steps.retain(|s| {
+                        !s["run"]
+                            .as_str()
+                            .is_some_and(|r| r.contains(" -- checksums "))
+                    });
+                }
+                2 => {
+                    steps.retain(|s| {
+                        !s["uses"]
+                            .as_str()
+                            .is_some_and(|u| u.starts_with("actions/attest-build-provenance@"))
+                    });
+                }
+                _ => {
+                    let step = steps
+                        .iter_mut()
+                        .find(|s| {
+                            s["uses"]
+                                .as_str()
+                                .is_some_and(|u| u.starts_with("softprops/action-gh-release@"))
+                        })
+                        .unwrap();
+                    step["with"]["draft"] = json!(false);
+                }
+            }
+            assert!(document("release.yml", &changed).is_err());
+        }
+    }
+    #[test]
+    fn release_dry_run_must_remain_read_only_manual_diagnostic() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+        let dry_run = workflows(&root)
+            .unwrap()
+            .into_iter()
+            .find(|(name, _)| name == "release-dry-run.yml")
+            .unwrap()
+            .1;
+        assert!(document("release-dry-run.yml", &dry_run).is_ok());
+
+        for mutation in 0..3 {
+            let mut changed = dry_run.clone();
+            match mutation {
+                0 => changed["on"]["push"] = json!({"tags": ["v*.*.*"]}),
+                1 => changed["jobs"]["dry-run"]["environment"] = json!("release"),
+                _ => changed["permissions"] = json!({"contents": "write"}),
+            }
+            assert!(document("release-dry-run.yml", &changed).is_err());
+        }
     }
 }
