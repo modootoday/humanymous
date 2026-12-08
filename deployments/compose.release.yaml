@@ -38,7 +38,7 @@ services:
     networks: [origin-net]
 
   runtime:
-    image: ghcr.io/modootoday/humanymous-runtime:${HMN_VERSION:-latest}
+    image: ghcr.io/modootoday/humanymous:${HMN_VERSION:-latest}
     # No command: the entrypoint is /usr/local/bin/humanymous-runtime and it
     # refuses any argument. Configuration arrives on stdin; `run -T` keeps
     # stdout off a terminal, which the binary requires.

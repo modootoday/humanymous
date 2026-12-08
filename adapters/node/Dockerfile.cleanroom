@@ -22,7 +22,7 @@ COPY adapters/node/package.json adapters/node/package-lock.json adapters/node/pi
 RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js ci --ignore-scripts --prefix adapters/node
 RUN cargo build --locked -p humanymous-runtime --features authority --bin humanymous-authority
 RUN cargo build --locked -p humanymous-adapter-node --bin humanymous-adapter-node-package
-# Build unmodified --release production @humanymous/node addon + loaders (zero host-pilot).
+# Build unmodified --release production @modootoday/humanymous addon + loaders (zero host-pilot).
 RUN /source/target/debug/humanymous-adapter-node-package build
 # Build separate test-only pilot-harness cdylib that drives Express/Hono against the production addon.
 RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js exec --prefix adapters/node -- napi build --manifest-path crates/adapter-node/pilot-harness/Cargo.toml --package-json-path adapters/node/pilot-harness.package.json --platform --output-dir target/node-native/pilot-harness --js index.cjs --dts index.d.cts --format commonjs -- --locked

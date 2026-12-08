@@ -61,7 +61,7 @@ spec:
           # The image is a candidate component (label
           # org.humanymous.qualification=candidate-component), not a
           # qualified product release.
-          image: ghcr.io/modootoday/humanymous-runtime:latest
+          image: ghcr.io/modootoday/humanymous:latest
           imagePullPolicy: Always
           # No command or args: the entrypoint is /usr/local/bin/humanymous-runtime
           # and it refuses any argument. Unattended container startup (roadmap 2j)

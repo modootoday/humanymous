@@ -217,9 +217,10 @@ mod tests {
     use super::*;
     fn fixture(root: &Path) -> (Vec<Value>, Value) {
         let (manifest, entry) = role_paths(root);
+        let version = crate::registry::version(root).unwrap();
         let artifact = json!({
             "reason": "compiler-artifact",
-            "package_id": "path+file:///fixture#humanymous-cli@0.1.0",
+            "package_id": format!("path+file:///fixture#humanymous-cli@{version}"),
             "manifest_path": manifest,
             "target": {"name": "humanymous", "kind": ["bin"], "crate_types": ["bin"], "edition": "2024", "src_path": entry},
             "executable": root.join("target/release/humanymous"),
@@ -229,7 +230,7 @@ mod tests {
         let package = json!({
             "id": artifact["package_id"],
             "name": "humanymous-cli",
-            "version": "0.1.0",
+            "version": version,
             "source": null,
             "manifest_path": artifact["manifest_path"],
             "targets": [artifact["target"]]
@@ -278,7 +279,7 @@ mod tests {
     fn opaque_native_ids_join_exact_metadata_without_suffix_grammar() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         for prefix in [
-            "path+file:///fixture/humanymous-cli#0.1.0",
+            "path+file:///fixture/humanymous-cli#0.1.1",
             "opaque-identity",
         ] {
             let (mut rows, mut metadata) = fixture(&root);

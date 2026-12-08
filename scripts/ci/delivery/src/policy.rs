@@ -134,6 +134,11 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
             "CARGO_REGISTRY_TOKEN",
             "CARGO_REGISTRIES_CRATES_IO_TOKEN",
             "NPM_TOKEN",
+            "TWINE_PASSWORD",
+            "PYPI_API_TOKEN",
+            "PYPI_TOKEN",
+            "GEM_HOST_API_KEY",
+            "RUBYGEMS_API_KEY",
         ] {
             if let Some(value) = value[key].as_str() {
                 require(
@@ -750,7 +755,8 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
         if permissions["id-token"] == "write" {
             require(
                 (name == "release.yml"
-                    && ["crates", "npm", "images", "gh-release"].contains(&id.as_str()))
+                    && ["crates", "npm", "pypi", "rubygems", "images", "gh-release"]
+                        .contains(&id.as_str()))
                     || (name == "pages.yml" && id == "deploy"),
                 "unexpected OIDC privilege",
             )?;
@@ -1031,7 +1037,7 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
                 && build["with"]["build-args"] == "HUMANYMOUS_SOURCE_REV=${{ github.sha }}\nHUMANYMOUS_SOURCE_MANIFEST=${{ steps.image-source.outputs.source-manifest-sha256 }}\n",
             "release image qualification/source/platform/provenance boundary changed",
         )?;
-        for id in ["crates", "npm"] {
+        for id in ["crates", "npm", "pypi", "rubygems"] {
             require(
                 jobs[id]["environment"] == id,
                 "registry product environment binding mismatch",
@@ -1041,6 +1047,44 @@ pub fn document(name: &str, doc: &Value) -> Result<()> {
                 "registry readiness bypass",
             )?;
         }
+        let pypi_steps = jobs["pypi"]["steps"]
+            .as_array()
+            .ok_or("release pypi steps absent")?;
+        let pypi_verify = pypi_steps.iter().position(|step| {
+            step["run"]
+                .as_str()
+                .is_some_and(|run| run.contains("verify-pypi-publish"))
+        });
+        let pypi_publish = pypi_steps.iter().position(|step| {
+            step["uses"]
+                .as_str()
+                .is_some_and(|action| action.starts_with("pypa/gh-action-pypi-publish@"))
+        });
+        require(
+            pypi_verify
+                .zip(pypi_publish)
+                .is_some_and(|(verify, publish)| verify < publish),
+            "release pypi job must run verify-pypi-publish before publishing",
+        )?;
+        let rubygems_steps = jobs["rubygems"]["steps"]
+            .as_array()
+            .ok_or("release rubygems steps absent")?;
+        let rubygems_verify = rubygems_steps.iter().position(|step| {
+            step["run"]
+                .as_str()
+                .is_some_and(|run| run.contains("verify-rubygems-publish"))
+        });
+        let rubygems_creds = rubygems_steps.iter().position(|step| {
+            step["uses"].as_str().is_some_and(|action| {
+                action.starts_with("rubygems/configure-rubygems-credentials@")
+            }) && step["with"]["owner"] == "255203"
+        });
+        require(
+            rubygems_verify
+                .zip(rubygems_creds)
+                .is_some_and(|(verify, creds)| verify < creds),
+            "release rubygems job must run verify-rubygems-publish before configuring OIDC credentials",
+        )?;
         let npm_steps = jobs["npm"]["steps"]
             .as_array()
             .ok_or("release npm steps absent")?;

@@ -18,7 +18,7 @@ const SYSTEMD: &str = include_str!("../../../../../deployments/systemd/humanymou
 const RUNTIME_IMAGE: &str = include_str!("../../../../../build/rust/runtime-candidate.Dockerfile");
 const RELEASE: &str = include_str!("../../../../../.github/workflows/release.yml");
 
-const IMAGE: &str = "ghcr.io/modootoday/humanymous-runtime:";
+const IMAGE: &str = "ghcr.io/modootoday/humanymous:";
 const STATE: &str = "/var/lib/humanymous";
 const UID: u32 = 65532;
 
@@ -168,7 +168,10 @@ fn manifests_run_the_rust_runtime_not_the_go_gate() {
         "dockerfile: build/rust/runtime-candidate.Dockerfile"
     ));
     assert!(has(RELEASE, "- name: runtime"));
-    assert!(has(RELEASE, "humanymous-${{ matrix.name }}"));
+    assert!(has(
+        RELEASE,
+        "ghcr.io/${{ github.repository_owner }}/humanymous"
+    ));
 }
 
 #[cfg(unix)]

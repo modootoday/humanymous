@@ -82,13 +82,13 @@ fn inspect(wheel: &Path) -> Result<(), String> {
         )?;
         let parsed = parsed.cast::<PyTuple>()?;
         let name: String = parsed.get_item(0)?.extract()?;
-        if name != "humanymous-adapter-python" {
+        if name != "humanymous" {
             return Err(pyo3::exceptions::PyRuntimeError::new_err(
                 "unexpected distribution",
             ));
         }
         let version = parsed.get_item(1)?.str()?.to_str()?.to_owned();
-        if version != "0.1.0a1" {
+        if version != "0.1.1" {
             return Err(pyo3::exceptions::PyRuntimeError::new_err(
                 "unexpected wheel version",
             ));

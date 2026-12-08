@@ -34,7 +34,10 @@ fn benign_partial_report_never_claims_other_planes_or_session() {
     assert!(!r.environment.probed);
     assert_eq!(r.behavior.events.total_events, 0);
     assert!(r.session_id.is_empty());
-    assert_eq!(r.engine_version, "rust-wasm-0.1.0");
+    assert_eq!(
+        r.engine_version,
+        concat!("rust-wasm-", env!("CARGO_PKG_VERSION"))
+    );
 }
 #[test]
 fn all_seventeen_frozen_ids_values_and_confidences_use_shared_registry() {

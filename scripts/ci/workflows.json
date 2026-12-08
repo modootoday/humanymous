@@ -11,8 +11,8 @@
     "nuget": {"state":"research-only","repository":"modootoday/humanymous","workflow":"release.yml","environment_candidate":"nuget","environment_created":false,"job_present":false,"verified":false,"package_ready":false,"package_id":null}
   },
   "planned_publishers": {
-    "rubygems": {"workflow":"release.yml","environment":"rubygems","state":"preparation-only","job_present":false},
-    "pypi": {"workflow":"release.yml","environment":"pypi","state":"preparation-only","job_present":false}
+    "rubygems": {"workflow":"release.yml","environment":"rubygems","state":"oidc-wired","job_present":true},
+    "pypi": {"workflow":"release.yml","environment":"pypi","state":"oidc-wired","job_present":true}
   },
   "workflows": [
     {"file":"wargame-validation.yml","name":"CI / Wargame","jobs":["preflight","product"],"concurrency":{"group":"wargame-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
@@ -37,7 +37,7 @@
     {"file":"pages-build.yml","name":"Docs / Build","jobs":["build"],"concurrency":null,"artifacts":["checked-pages-${{ github.sha }}","pages-outcomes-${{ github.sha }}","pages-apex-${{ github.sha }}","pages-subpath-${{ github.sha }}"]},
     {"file":"pages-validation.yml","name":"Docs / Validate","jobs":["preflight","validate"],"concurrency":{"group":"pages-validation-${{ github.ref }}","cancel-in-progress":false},"artifacts":[]},
     {"file":"pages.yml","name":"Docs / Deploy","jobs":["validate","deploy"],"concurrency":{"group":"pages-production","cancel-in-progress":false},"artifacts":[],"environments":{"deploy":"github-pages"}},
-    {"file":"release.yml","name":"Release / Publish","jobs":["validate","readiness","images","images-ok","gh-release","crates","npm"],"concurrency":{"group":"release","cancel-in-progress":false},"artifacts":["digest-${{ matrix.name }}","image-verification-${{ github.sha }}"],"environments":{"images":"release","gh-release":"release","crates":"crates","npm":"npm"}},
+    {"file":"release.yml","name":"Release / Publish","jobs":["validate","readiness","images","images-ok","gh-release","crates","npm","pypi","rubygems"],"concurrency":{"group":"release","cancel-in-progress":false},"artifacts":["digest-${{ matrix.name }}","image-verification-${{ github.sha }}"],"environments":{"images":"release","gh-release":"release","crates":"crates","npm":"npm","pypi":"pypi","rubygems":"rubygems"}},
     {"file":"release-dry-run.yml","name":"Release / Dry-Run","jobs":["dry-run"],"concurrency":{"group":"release-dry-run-${{ github.ref }}","cancel-in-progress":true},"artifacts":[]},
     {"file":"codeql.yml","name":"CI / CodeQL","jobs":["analyze"],"concurrency":null,"artifacts":[]},
     {"file":"frozen-go-oracle.yml","name":"Legacy / Go Oracle","jobs":["go","external-input-kernel-smoke","detector-vs-bots"],"concurrency":{"group":"frozen-go-oracle-${{ github.ref }}","cancel-in-progress":true},"artifacts":[]}

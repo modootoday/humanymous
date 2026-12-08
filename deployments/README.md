@@ -142,13 +142,13 @@ cosign-signed):
 
 | Image | What it is |
 |---|---|
-| `ghcr.io/modootoday/humanymous-runtime:latest` | The Rust runtime gateway, built from `build/rust/runtime-candidate.Dockerfile`. A candidate component: full product qualification is false. |
+| `ghcr.io/modootoday/humanymous:latest` | The Rust runtime gateway, built from `build/rust/runtime-candidate.Dockerfile`. A candidate component: full product qualification is false. |
 
 `:latest` tracks the newest release. The legacy Go `humanymous-gate` and
 `humanymous-core` images are no longer published from this branch.
 
 `compose.release.yaml` is the **pull-only** counterpart to the lab file: it references
-`ghcr.io/modootoday/humanymous-runtime:${HMN_VERSION:-latest}` with **no `build:` and no
+`ghcr.io/modootoday/humanymous:${HMN_VERSION:-latest}` with **no `build:` and no
 secrets**, and runs the runtime hardened (scratch image, non-root, read-only rootfs,
 dropped capabilities) with a durable audit WAL and sealed custody on a named volume.
 The Rust runtime is **not** a drop-in replacement for the Go Gate edge: it takes no

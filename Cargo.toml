@@ -21,16 +21,16 @@ members = [
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.99.1"
 license = "Apache-2.0"
 repository = "https://github.com/modootoday/humanymous"
 
 [workspace.dependencies]
-humanymous-platform = { path = "crates/integrations/humanymous-platform", version = "0.1.0", default-features = false }
-humanymous-core = { path = "crates/sdk/humanymous-core", version = "0.1.0" }
-humanymous-runtime = { path = "crates/sdk/humanymous-runtime", version = "0.1.0", default-features = false }
+humanymous-platform = { path = "crates/integrations/humanymous-platform", version = "0.1.1", default-features = false }
+humanymous-core = { path = "crates/sdk/humanymous-core", version = "0.1.1" }
+humanymous-runtime = { path = "crates/sdk/humanymous-runtime", version = "0.1.1", default-features = false }
 hmac = "0.13.0"
 sha2 = "0.11.1"
 md-5 = "0.11.0"
