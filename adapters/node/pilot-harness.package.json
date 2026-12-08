@@ -1,0 +1,10 @@
+{
+  "name": "humanymous-adapter-node-pilot-harness",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "napi": {
+    "binaryName": "humanymous-node-pilot-harness",
+    "targets": ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"]
+  }
+}

@@ -10,7 +10,7 @@ members = [
   "crates/adapter-apache", "crates/adapter-apache/native",
   "crates/adapter-dotnet", "crates/adapter-dotnet/export", "crates/adapter-framework",
   "crates/adapter-go", "crates/native-abi", "crates/native-abi/export", "crates/adapter-nginx",
-  "crates/adapter-node", "crates/adapter-php", "crates/adapter-python", "crates/adapter-ruby",
+  "crates/adapter-node", "crates/adapter-node/pilot-harness", "crates/adapter-php", "crates/adapter-python", "crates/adapter-ruby",
   # Desktop and native operating-system integration.
   "crates/browser", "crates/browser/native/bootstrap", "crates/browser/native/desktop",
   "crates/cli",

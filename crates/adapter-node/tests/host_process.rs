@@ -93,8 +93,24 @@ fn root() -> PathBuf {
         .to_owned()
 }
 fn addon() -> PathBuf {
-    let path=std::env::var_os("HUMANYMOUS_NODE_ADDON").map(PathBuf::from).expect("build host-pilot cdylib and provision HUMANYMOUS_NODE_ADDON; missing runner is not success");
+    let path = std::env::var_os("HUMANYMOUS_NODE_ADDON")
+        .map(PathBuf::from)
+        .expect("build production cdylib and provision HUMANYMOUS_NODE_ADDON; missing binary is not success");
     assert_eq!(path.extension().unwrap(), "node");
+    assert!(path.is_absolute() && path.is_file());
+    path
+}
+fn loader() -> PathBuf {
+    let path = std::env::var_os("HUMANYMOUS_NODE_LOADER")
+        .map(PathBuf::from)
+        .expect("build production loaders and provision HUMANYMOUS_NODE_LOADER");
+    assert!(path.is_absolute() && path.is_file());
+    path
+}
+fn harness_preload() -> PathBuf {
+    let path = std::env::var_os("HUMANYMOUS_NODE_HARNESS_PRELOAD")
+        .map(PathBuf::from)
+        .expect("build pilot-harness cdylib and provision HUMANYMOUS_NODE_HARNESS_PRELOAD");
     assert!(path.is_absolute() && path.is_file());
     path
 }
@@ -109,21 +125,16 @@ fn process(
     configure_host(child, framework, endpoint, credential, server, None)
 }
 fn spawn_host(runtime: &str) -> Child {
-    let preload = if runtime == "bun" {
-        let path = PathBuf::from(std::env::var_os("HUMANYMOUS_BUN_PRELOAD").expect(
-            "Bun requires pinned upstream-generated CommonJS preload, not direct .node import",
-        ));
-        assert!(path.is_absolute() && path.is_file());
-        path
-    } else {
-        addon()
-    };
+    let _ = addon();
+    let _ = loader();
+    let preload = harness_preload();
     Command::new(runtime)
         .arg("--require")
         .arg(preload)
         // Bun requires an actual entrypoint. This unchanged upstream module is
         // only the host entrypoint; native Rust callbacks own every pilot.
         .arg(root().join("adapters/node/node_modules/express/index.js"))
+        .env("HUMANYMOUS_NODE_PRODUCTION_LOAD_REQUIRED", "1")
         .env("HUMANYMOUS_NODE_HOST_PILOT", "1")
         .env("HUMANYMOUS_NODE_TRACE", "1")
         .stdin(Stdio::piped())
@@ -141,7 +152,7 @@ fn configure_host(
     effect_file: Option<PathBuf>,
 ) -> (Host, u16) {
     let mut host = Host(child);
-    let config = json!({"framework":framework,"package_json":root().join("adapters/node/package.json"),"effect_file":effect_file,"config":{"installation":"i","tenant":"t","origin":"o","revision":"r","endpoint":endpoint,"credential":credential,"server":server,"routes":PATHS,"timeoutMs":1000,"maxBody":1024}});
+    let config = json!({"production_loader":loader(),"framework":framework,"package_json":root().join("adapters/node/package.json"),"effect_file":effect_file,"config":{"installation":"i","tenant":"t","origin":"o","revision":"r","endpoint":endpoint,"credential":credential,"server":server,"routes":PATHS,"timeoutMs":1000,"maxBody":1024}});
     host.0
         .stdin
         .take()

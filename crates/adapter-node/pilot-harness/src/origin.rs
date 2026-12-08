@@ -1,5 +1,5 @@
 //! Unchanged upstream frameworks with Rust-authored application fixtures.
-use crate::{envelope::error, host::*};
+use crate::host::*;
 use napi::{Env, Result, bindgen_prelude::*};
 use std::{cell::Cell, io::Write, path::PathBuf, rc::Rc};
 
@@ -14,6 +14,7 @@ fn effect(path: &Option<PathBuf>) -> Result<()> {
     }
     Ok(())
 }
+
 pub(super) fn express(
     env: &Env,
     app: &Object<'_>,
@@ -133,6 +134,7 @@ pub(super) fn express(
     let _: Unknown = call(app, "post", FnArgs::from(("/sse".to_owned(), sse)))?;
     Ok(())
 }
+
 pub(super) fn hono(env: &Env, app: &Object<'_>, effects: Option<PathBuf>) -> Result<()> {
     let middleware =
         env.create_function_from_closure::<(), Unknown, _>("fixtureEffect", move |ctx| {
@@ -258,6 +260,7 @@ pub(super) fn hono(env: &Env, app: &Object<'_>, effects: Option<PathBuf>) -> Res
     let _: Unknown = call(app, "post", FnArgs::from(("/sse".to_owned(), sse)))?;
     Ok(())
 }
+
 fn web_response(env: &Env, body: Unknown<'_>, status: u32) -> Result<Object<'static>> {
     let g = global(env)?;
     let ctor: Function<FnArgs<(Unknown, Object)>, Unknown> = prop(&g, "Response")?;

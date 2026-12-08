@@ -217,7 +217,12 @@ pub fn node(root: &Path) -> Result<PathBuf> {
     )?;
     let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
     command::status(&folder, npm, &["ci", "--ignore-scripts"])?;
-    for mode in ["build", "inspect"] {
+    let modes: &[&str] = if root.join("target/node-native/qualification.json").is_file() {
+        &["inspect"]
+    } else {
+        &["build", "inspect"]
+    };
+    for mode in modes {
         command::status(
             root,
             "cargo",
@@ -268,9 +273,11 @@ pub fn node(root: &Path) -> Result<PathBuf> {
         .collect::<Result<Vec<_>>>()?;
     safe_files(&files, false)?;
     require(
-        !files
-            .iter()
-            .any(|path| path.starts_with("src/") || path.ends_with("/pilot.node")),
+        !files.iter().any(|path| {
+            path.starts_with("src/")
+                || path.ends_with("/pilot.node")
+                || path.contains("pilot-harness")
+        }),
         "legacy implementation or host pilot binary leaked into npm archive",
     )?;
     require(
