@@ -26,8 +26,6 @@ authored_source_exceptions:
 canon:
   project_rules: AGENTS.md
   nested_agents:
-    - internal/AGENTS.md
-    - cmd/gate/AGENTS.md
     - docs/AGENTS.md
     - test/AGENTS.md
     - web/AGENTS.md
