@@ -223,6 +223,23 @@ fn host_run(runtime: &str, host: &Value) -> Result<Value> {
 /// which `release_blockers` reads.
 fn package_evidence(root: &Path, tuple: &str) -> Result<Value> {
     let folder = root.join("adapters/node");
+    let tested = root.join("target/node-native/tested-package");
+    require(
+        tested.is_dir(),
+        "same-job tested production package directory missing",
+    )?;
+    let native = folder.join("native");
+    if native.exists() {
+        std::fs::remove_dir_all(&native).map_err(|e| e.to_string())?;
+    }
+    std::fs::create_dir_all(&native).map_err(|e| e.to_string())?;
+    for entry in std::fs::read_dir(&tested).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let path = entry.path();
+        if path.is_file() {
+            std::fs::copy(&path, native.join(entry.file_name())).map_err(|e| e.to_string())?;
+        }
+    }
     let npm = if cfg!(windows) { "npm.cmd" } else { "npm" };
     command::status(&folder, npm, &["ci", "--ignore-scripts"])?;
     let output = command::text(
@@ -236,7 +253,7 @@ fn package_evidence(root: &Path, tuple: &str) -> Result<Value> {
             "--bin",
             "humanymous-adapter-node-package",
             "--",
-            "build",
+            "inspect",
         ],
     )?;
     print!("{output}");

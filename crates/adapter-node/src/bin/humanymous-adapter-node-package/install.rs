@@ -52,7 +52,7 @@ pub(super) fn execute(archive: &Path) -> Result<(), String> {
     )
     .map_err(|e| e.to_string())?;
     if metadata["name"] != "@humanymous/node"
-        || metadata["version"] != "0.1.0-experimental.1"
+        || metadata["version"] != "0.1.0"
         || metadata["exports"]["."]["require"]["default"] != "./native/index.cjs"
         || metadata["exports"]["."]["import"]["default"] != "./native/index.mjs"
     {

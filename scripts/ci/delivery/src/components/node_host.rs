@@ -143,9 +143,8 @@ pub(crate) fn counts(text: &str) -> Result<Value> {
     )
 }
 const AUTHORITY_BIN: &str = "/source/target/debug/humanymous-authority";
-/// The only host-glue addon the fixture image provisions; other tuples need their own image.
-const LINUX_X64_GNU_ADDON: &str =
-    "/source/target/node-native/host-glue/humanymous-node.linux-x64-gnu.node";
+/// Production addon path inside the tested container; other tuples need their own image.
+const LINUX_X64_GNU_ADDON: &str = "/source/adapters/node/native/humanymous-node.linux-x64-gnu.node";
 fn environment<'a>(value: &'a Value, key: &str) -> Option<&'a str> {
     value[0]["Config"]["Env"]
         .as_array()?
@@ -160,18 +159,30 @@ pub(crate) fn authority_path(value: &Value) -> Result<&'static str> {
     )?;
     Ok(AUTHORITY_BIN)
 }
-/// Whether the host-glue addon the fixture image builds enables `host-pilot`.
-/// Fail-closed: unless exactly one napi build writes the host-glue directory
-/// and that line names no `host-pilot` feature, the addon counts as host-pilot.
+/// Whether the production `@humanymous/node` addon built in the image enables `host-pilot`.
+/// Fail-closed: unless exactly one step builds the unmodified production addon
+/// via `humanymous-adapter-node-package build` (or `napi build` against
+/// `crates/adapter-node/Cargo.toml` without `host-pilot`) and no line enables
+/// `host-pilot` for `humanymous-adapter-node`, the addon counts as host-pilot.
 pub(crate) fn host_glue_host_pilot(dockerfile: &str) -> bool {
     let builds: Vec<&str> = dockerfile
         .lines()
         .filter(|line| {
-            line.contains("napi build")
-                && line.contains("--output-dir target/node-native/host-glue")
+            let trimmed = line.trim_start();
+            trimmed.starts_with("RUN ")
+                && (trimmed.contains("humanymous-adapter-node-package build")
+                    || (trimmed.contains("napi build")
+                        && trimmed.contains("crates/adapter-node/Cargo.toml")))
         })
         .collect();
-    builds.len() != 1 || builds[0].contains("host-pilot")
+    let any_host_pilot_node_build = dockerfile.lines().any(|line| {
+        let trimmed = line.trim_start();
+        trimmed.starts_with("RUN ")
+            && trimmed.contains("host-pilot")
+            && (trimmed.contains("humanymous-adapter-node")
+                || trimmed.contains("crates/adapter-node/Cargo.toml"))
+    });
+    builds.len() != 1 || builds[0].contains("host-pilot") || any_host_pilot_node_build
 }
 /// Path of the host-glue addon the host tests loaded, from the inspected image only.
 pub(crate) fn addon_path(value: &Value) -> Result<&'static str> {
@@ -430,6 +441,27 @@ pub(super) fn run(root: &Path, dir: &Path, report: &mut Value) -> Result<()> {
             "sha256": copied?,
             "host_pilot_enabled": host_glue_host_pilot(&dockerfile),
         });
+        let tested_pkg = root.join("target/node-native/tested-package");
+        if tested_pkg.exists() {
+            std::fs::remove_dir_all(&tested_pkg).map_err(|e| e.to_string())?;
+        }
+        std::fs::create_dir_all(&tested_pkg).map_err(|e| e.to_string())?;
+        let pkg_src = format!("{name}:/source/adapters/node/native/.");
+        invoke(
+            root,
+            dir,
+            report,
+            "node-package-copy",
+            "docker",
+            &[
+                "cp",
+                &pkg_src,
+                tested_pkg
+                    .to_str()
+                    .ok_or("Node tested package copy path invalid")?,
+            ],
+            "120s",
+        )?;
         report["image_platform"] =
             json!({"os":inspected[0]["Os"],"architecture":inspected[0]["Architecture"]});
         Ok(())
@@ -579,13 +611,19 @@ mod tests {
     #[test]
     fn host_glue_host_pilot_is_fail_closed() {
         let actual = include_str!("../../../../../adapters/node/Dockerfile.pilot");
-        assert!(host_glue_host_pilot(actual));
-        let line = "RUN napi build --output-dir target/node-native/host-glue --features host-pilot";
+        assert!(!host_glue_host_pilot(actual));
+        let clean = "RUN /source/target/debug/humanymous-adapter-node-package build";
+        assert!(!host_glue_host_pilot(clean));
+        assert!(host_glue_host_pilot(&format!(
+            "RUN cargo build -p humanymous-adapter-node --features host-pilot\n{clean}"
+        )));
+        let line =
+            "RUN napi build --manifest-path crates/adapter-node/Cargo.toml --features host-pilot";
         assert!(host_glue_host_pilot(line));
         assert!(!host_glue_host_pilot(
             &line.replace(" --features host-pilot", "")
         ));
-        // Absent or ambiguous host-glue builds never prove host-pilot is off.
+        // Absent or ambiguous production addon builds never prove host-pilot is off.
         assert!(host_glue_host_pilot(""));
         let release = line.replace(" --features host-pilot", "");
         assert!(host_glue_host_pilot(&format!("{release}\n{release}")));

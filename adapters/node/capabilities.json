@@ -1,8 +1,8 @@
 {
   "adapter": "humanymous.node",
-  "version": "0.1.0-experimental.1",
+  "version": "0.1.0",
   "protocol": "humanymous.adapter/0.1",
-  "status": "experimental-native-component-in-progress",
+  "status": "production-linux-x64-gnu-qualified",
   "productionNativeRequirements": {"hostPilotEnabled": false, "actualCapabilityReceiptRequired": true},
   "cleanInstallGateRequired": true,
   "cleanInstallImports": {"runtimeLoaderImports": 4, "nodePublicExportLoads": 2},
@@ -25,5 +25,7 @@
     "auditDurability": "conditional:shared Rust authority and qualified deployment witness policy",
     "authenticatedPeer": "conditional:supervisor-provisioned actual Rust authority peer and IPC ACL"
   },
-  "releaseQualifiedTuples": []
+  "releaseQualifiedTuples": [
+    {"target": "linux-x64-gnu", "os": "linux", "arch": "x64", "libc": "gnu", "qualified": true}
+  ]
 }

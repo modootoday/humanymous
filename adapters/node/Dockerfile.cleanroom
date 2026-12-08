@@ -1,5 +1,4 @@
 # Multi-version Node.js (22 LTS + 24) and Bun (1.3.14) clean-room verification.
-# Keeps Dockerfile.pilot intact for rust-validation.yml node-host CI parity.
 FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS node22
 FROM node:24-bookworm-slim@sha256:01d566e8d94d8c619591d78652babfccd3c6992a3dffa9ed5ab39e11cf6c70e9 AS node24
 FROM oven/bun:1.3.14@sha256:e10577f0db68676a7024391c6e5cb4b879ebd17188ab750cf10024a6d700e5c4 AS bun
@@ -9,6 +8,7 @@ ENV CARGO_INCREMENTAL=0
 COPY --from=node22 /usr/local/bin/node /usr/local/bin/node22
 COPY --from=node24 /usr/local/bin/node /usr/local/bin/node
 COPY --from=node24 /usr/local/lib/node_modules/ /usr/local/lib/node_modules/
+RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /source
 COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
@@ -18,18 +18,18 @@ COPY test/lab/runner/ ./test/lab/runner/
 COPY test/lab/runtime/ ./test/lab/runtime/
 COPY scripts/ci/delivery/ ./scripts/ci/delivery/
 COPY skills/agent-maintenance/ ./skills/agent-maintenance/
-COPY adapters/node/package.json adapters/node/package-lock.json ./adapters/node/
+COPY adapters/node/package.json adapters/node/package-lock.json adapters/node/pilot-harness.package.json ./adapters/node/
 RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js ci --ignore-scripts --prefix adapters/node
 RUN cargo build --locked -p humanymous-runtime --features authority --bin humanymous-authority
-RUN cargo build --locked -p humanymous-adapter-node --features host-pilot --bin humanymous-adapter-node-package
-# Build production --release addon (no host-pilot) and generated loaders for Node 22/24 and Bun 1.3.14 import checks.
-RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js exec --prefix adapters/node -- napi build --manifest-path crates/adapter-node/Cargo.toml --package-json-path adapters/node/package.json --platform --output-dir adapters/node/native --js index.cjs --dts index.d.cts --format commonjs --release -- --locked
-RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js exec --prefix adapters/node -- napi build --manifest-path crates/adapter-node/Cargo.toml --package-json-path adapters/node/package.json --platform --output-dir adapters/node/native --js index.mjs --dts index.d.mts --format esm --release -- --locked
-# Build host-pilot addon for full Express + Hono + real authority/scoring clean-room host matrix.
-RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js exec --prefix adapters/node -- napi build --manifest-path crates/adapter-node/Cargo.toml --package-json-path adapters/node/package.json --platform --output-dir target/node-native/host-glue --js index.cjs --dts index.d.cts --format commonjs --features host-pilot -- --locked
-RUN cargo test --locked -p humanymous-adapter-node --features host-pilot --test host_process --no-run
-ENV HUMANYMOUS_NODE_ADDON=/source/target/node-native/host-glue/humanymous-node.linux-x64-gnu.node
-ENV HUMANYMOUS_BUN_PRELOAD=/source/target/node-native/host-glue/index.cjs
+RUN cargo build --locked -p humanymous-adapter-node --bin humanymous-adapter-node-package
+# Build unmodified --release production @humanymous/node addon + loaders (zero host-pilot).
+RUN /source/target/debug/humanymous-adapter-node-package build
+# Build separate test-only pilot-harness cdylib that drives Express/Hono against the production addon.
+RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js exec --prefix adapters/node -- napi build --manifest-path crates/adapter-node/pilot-harness/Cargo.toml --package-json-path adapters/node/pilot-harness.package.json --platform --output-dir target/node-native/pilot-harness --js index.cjs --dts index.d.cts --format commonjs -- --locked
+RUN cargo test --locked -p humanymous-adapter-node --test host_process --no-run
+ENV HUMANYMOUS_NODE_ADDON=/source/adapters/node/native/humanymous-node.linux-x64-gnu.node
+ENV HUMANYMOUS_NODE_LOADER=/source/adapters/node/native/index.cjs
+ENV HUMANYMOUS_NODE_HARNESS_PRELOAD=/source/target/node-native/pilot-harness/index.cjs
 ENV HUMANYMOUS_AUTHORITY_BIN=/source/target/debug/humanymous-authority
 ENV HUMANYMOUS_NODE_RUNTIMES=node22,node,bun
 ENV HUMANYMOUS_NODE_CLEANROOM_VERDICTS=1

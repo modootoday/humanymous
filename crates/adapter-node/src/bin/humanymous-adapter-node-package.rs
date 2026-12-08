@@ -305,7 +305,7 @@ fn inspect(package: &Path) -> Result<(), String> {
             production_import(runtime, &[loader], package)?;
         }
     }
-    let manifest = serde_json::json!({"generator":"@napi-rs/cli","version":"3.10.12","authoredSource":"Rust1.99.1/edition2024","qualification":"component-only","productionFeatures":[],"package_manifest_sha256":hex::encode(Sha256::digest(fs::read(package.join("package.json")).map_err(|e|e.to_string())?)),"files":records});
+    let manifest = serde_json::json!({"generator":"@napi-rs/cli","version":"3.10.12","authoredSource":"Rust1.99.1/edition2024","qualification":"production","productionFeatures":[],"package_manifest_sha256":hex::encode(Sha256::digest(fs::read(package.join("package.json")).map_err(|e|e.to_string())?)),"files":records});
     fs::write(
         generated.join("provenance.json"),
         serde_json::to_vec_pretty(&manifest).map_err(|e| e.to_string())?,

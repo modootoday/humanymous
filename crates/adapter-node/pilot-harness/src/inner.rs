@@ -1,13 +1,12 @@
-//! Rust-authored host process fixture. Upstream framework modules are loaded by
-//! their real module loader; no foreign test source is generated or evaluated.
-use crate::{envelope::error, host::*, stream};
+use crate::host::*;
+use crate::origin;
 use napi::{Env, Result, bindgen_prelude::*};
 use serde::Deserialize;
 use std::io::{Read, Write};
-mod origin;
 
 #[derive(Deserialize)]
 struct Pilot {
+    production_loader: String,
     config: serde_json::Value,
     framework: String,
     package_json: String,
@@ -25,59 +24,74 @@ enum FetchHandoffProbe {
     Late,
 }
 
-pub(crate) fn initialize(_exports: Object<'_>, env: Env) -> Result<()> {
+pub(crate) fn initialize(env: Env) -> Result<()> {
     if std::env::var_os("HUMANYMOUS_NODE_HOST_PILOT").is_none() {
         return Ok(());
     }
+    let start = env.create_function_from_closure::<(), (), _>("pilotHarnessStart", |ctx| {
+        start_pilot(ctx.env)
+    })?;
+    let g = global(&env)?;
+    let _: Unknown = call(&g, "setTimeout", FnArgs::from((start, 0u32)))?;
+    Ok(())
+}
+
+fn start_pilot(env: &Env) -> Result<()> {
     let mut input = String::new();
     std::io::stdin()
         .take(16384)
         .read_to_string(&mut input)
         .map_err(|_| error("private pilot input"))?;
     let options: Pilot = serde_json::from_str(&input).map_err(|_| error("pilot configuration"))?;
-    let config = crate::envelope::parse(&options.config.to_string())?;
-    if options.fetch_handoff_probe.is_some()
-        && (options.framework != "hono" || config.timeout_ms != 1000)
+    let timeout_ms = options.config["timeoutMs"].as_u64().unwrap_or(0);
+    if options.fetch_handoff_probe.is_some() && (options.framework != "hono" || timeout_ms != 1000)
     {
         return Err(error(
             "handoff probe requires Hono and the exact 1000ms fixture budget",
         ));
     }
-    let module = builtin(&env, "module")?;
+    let module = builtin(env, "module")?;
     let require: Function<String, Object> = call(&module, "createRequire", options.package_json)?;
+    let native: Object = require.call(options.production_loader)?;
+    let config_json =
+        serde_json::to_string(&options.config).map_err(|_| error("pilot configuration"))?;
     let server = if options.framework == "express" {
         let express = require.call("express".to_owned())?;
         let factory: Function<(), Object> = {
-            let mut h = object(&env)?;
+            let mut h = object(env)?;
             h.set_named_property("f", express)?;
             prop(&h, "f")?
         };
         let app = factory.call(())?;
-        origin::express(&env, &app, &express, options.effect_file.clone())?;
-        crate::server::express_server(&env, config, app)?
+        origin::express(env, &app, &express, options.effect_file.clone())?;
+        call::<_, Object>(
+            &native,
+            "createExpressServer",
+            FnArgs::from((config_json, app)),
+        )?
     } else if options.framework == "hono" {
-        let module = require.call("hono".to_owned())?;
-        let constructor: Function<(), Unknown> = prop(&module, "Hono")?;
+        let hmodule = require.call("hono".to_owned())?;
+        let constructor: Function<(), Unknown> = prop(&hmodule, "Hono")?;
         let app = constructor.new_instance(())?.coerce_to_object()?;
-        origin::hono(&env, &app, options.effect_file.clone())?;
+        origin::hono(env, &app, options.effect_file.clone())?;
         if let Some(probe) = options.fetch_handoff_probe {
             install_fetch_probe(
-                &env,
+                env,
                 &app,
                 probe,
                 options.handoff_probe_file.clone(),
                 options.effect_file.as_deref(),
             )?;
         }
-        let streams = builtin(&env, "stream")?;
-        let handler = stream::fetch(&env, config, app, streams)?;
-        let g = global(&env)?;
+        let streams = builtin(env, "stream")?;
+        let handler: Unknown = call(&native, "hono", FnArgs::from((config_json, app, streams)))?;
+        let g = global(env)?;
         if let Some(bun) = prop::<Option<Object>>(&g, "Bun")? {
-            let mut options = object(&env)?;
-            options.set_named_property("fetch", handler)?;
-            options.set_named_property("port", 0u32)?;
-            options.set_named_property("hostname", "127.0.0.1")?;
-            let server: Object = call(&bun, "serve", options)?;
+            let mut opts = object(env)?;
+            opts.set_named_property("fetch", handler)?;
+            opts.set_named_property("port", 0u32)?;
+            opts.set_named_property("hostname", "127.0.0.1")?;
+            let server: Object = call(&bun, "serve", opts)?;
             println!(
                 "{}",
                 serde_json::json!({"kind":"rust-node-api-host","port":prop::<u32>(&server,"port")?,"pid":std::process::id(),"host":"Bun.serve"})
@@ -85,10 +99,10 @@ pub(crate) fn initialize(_exports: Object<'_>, env: Env) -> Result<()> {
             return Ok(());
         }
         let node = require.call("@hono/node-server".to_owned())?;
-        let mut options = object(&env)?;
-        options.set_named_property("fetch", handler)?;
-        options.set_named_property("port", 0u32)?;
-        options.set_named_property("hostname", "127.0.0.1")?;
+        let mut opts = object(env)?;
+        opts.set_named_property("fetch", handler)?;
+        opts.set_named_property("port", 0u32)?;
+        opts.set_named_property("hostname", "127.0.0.1")?;
         let diagnostic =
             env.create_function_from_closure::<(), Object, _>("pilotHonoError", move |ctx| {
                 let value: Unknown = ctx.get(0)?;
@@ -98,21 +112,22 @@ pub(crate) fn initialize(_exports: Object<'_>, env: Env) -> Result<()> {
                 );
                 response(ctx.env, 500)
             })?;
-        options.set_named_property("errorHandler", diagnostic)?;
-        let listener: Object = call(
-            &node,
-            "getRequestListener",
-            FnArgs::from((handler, options)),
-        )?;
-        let http = builtin(&env, "http")?;
+        opts.set_named_property("errorHandler", diagnostic)?;
+        let listener: Object = call(&node, "getRequestListener", FnArgs::from((handler, opts)))?;
+        let http = builtin(env, "http")?;
         call::<_, Object>(&http, "createServer", listener)?
     } else {
         return Err(error("unknown framework pilot"));
     };
-    let server_ref = reference(&env, &server)?;
-    let listening=env.create_function_from_closure::<(),(),_>("pilotListening",move |ctx|{
-        let server=server_ref.get_value(ctx.env)?;let address:Object=call(&server,"address",())?;
-        println!("{}",serde_json::json!({"kind":"rust-node-api-host","port":prop::<u32>(&address,"port")?,"pid":std::process::id()}));Ok(())
+    let server_ref = reference(env, &server)?;
+    let listening = env.create_function_from_closure::<(), (), _>("pilotListening", move |ctx| {
+        let server = server_ref.get_value(ctx.env)?;
+        let address: Object = call(&server, "address", ())?;
+        println!(
+            "{}",
+            serde_json::json!({"kind":"rust-node-api-host","port":prop::<u32>(&address,"port")?,"pid":std::process::id()})
+        );
+        Ok(())
     })?;
     let _: Unknown = call(
         &server,
@@ -159,14 +174,10 @@ fn install_fetch_probe(
             writeln!(file, "fetch-lookup-entered")
                 .map_err(|_| error("handoff receipt write failed"))?;
             if matches!(probe, FetchHandoffProbe::Late) {
-                // Block the actual VM getter after ALLOW; its queued JS timer cannot
-                // prove timely handoff. The original monotonic budget must refuse.
                 std::thread::sleep(std::time::Duration::from_millis(1100));
             }
             writeln!(file, "fetch-lookup-returned")
                 .map_err(|_| error("handoff receipt write failed"))?;
-            // Use the existing host-owned holder pattern for a callback return;
-            // do not return a value tied to the temporary CallContext borrow.
             let mut holder = object(ctx.env)?;
             holder.set_named_property("callback", original.get_value(ctx.env)?)?;
             holder.get_named_property("callback")

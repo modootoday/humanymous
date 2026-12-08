@@ -6,6 +6,7 @@ ENV CARGO_BUILD_JOBS=1
 ENV CARGO_INCREMENTAL=0
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules/ /usr/local/lib/node_modules/
+RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /source
 COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
@@ -15,14 +16,18 @@ COPY test/lab/runner/ ./test/lab/runner/
 COPY test/lab/runtime/ ./test/lab/runtime/
 COPY scripts/ci/delivery/ ./scripts/ci/delivery/
 COPY skills/agent-maintenance/ ./skills/agent-maintenance/
-COPY adapters/node/package.json adapters/node/package-lock.json ./adapters/node/
+COPY adapters/node/package.json adapters/node/package-lock.json adapters/node/pilot-harness.package.json ./adapters/node/
 RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js ci --ignore-scripts --prefix adapters/node
 RUN cargo build --locked -p humanymous-runtime --features authority --bin humanymous-authority
-RUN cargo build --locked -p humanymous-adapter-node --features host-pilot --bin humanymous-adapter-node-package
-RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js exec --prefix adapters/node -- napi build --manifest-path crates/adapter-node/Cargo.toml --package-json-path adapters/node/package.json --platform --output-dir target/node-native/host-glue --js index.cjs --dts index.d.cts --format commonjs --features host-pilot -- --locked
-RUN cargo test --locked -p humanymous-adapter-node --features host-pilot --test host_process --no-run
-ENV HUMANYMOUS_NODE_ADDON=/source/target/node-native/host-glue/humanymous-node.linux-x64-gnu.node
-ENV HUMANYMOUS_BUN_PRELOAD=/source/target/node-native/host-glue/index.cjs
+RUN cargo build --locked -p humanymous-adapter-node --bin humanymous-adapter-node-package
+# Build unmodified --release production @humanymous/node addon + loaders (zero host-pilot).
+RUN /source/target/debug/humanymous-adapter-node-package build
+# Build separate test-only pilot-harness cdylib that drives Express/Hono against the production addon.
+RUN node /usr/local/lib/node_modules/npm/bin/npm-cli.js exec --prefix adapters/node -- napi build --manifest-path crates/adapter-node/pilot-harness/Cargo.toml --package-json-path adapters/node/pilot-harness.package.json --platform --output-dir target/node-native/pilot-harness --js index.cjs --dts index.d.cts --format commonjs -- --locked
+RUN cargo test --locked -p humanymous-adapter-node --test host_process --no-run
+ENV HUMANYMOUS_NODE_ADDON=/source/adapters/node/native/humanymous-node.linux-x64-gnu.node
+ENV HUMANYMOUS_NODE_LOADER=/source/adapters/node/native/index.cjs
+ENV HUMANYMOUS_NODE_HARNESS_PRELOAD=/source/target/node-native/pilot-harness/index.cjs
 ENV HUMANYMOUS_AUTHORITY_BIN=/source/target/debug/humanymous-authority
 ENV CARGO_NET_OFFLINE=true
 USER 65532:65532
