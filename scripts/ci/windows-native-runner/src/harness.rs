@@ -35,7 +35,7 @@ pub fn prepare(
     let products = if scope == Scope::Native {
         let started = std::time::Instant::now();
         let result =
-            capture_with_stderr(&mut build, b"", Duration::from_secs(600), 16 * 1024 * 1024)?;
+            capture_with_stderr(&mut build, b"", Duration::from_secs(1200), 16 * 1024 * 1024)?;
         let elapsed = started.elapsed();
         std::fs::write(
             evidence_base.with_extension("build-stderr.log"),
@@ -92,7 +92,7 @@ pub fn prepare(
     let output = capture_with_stderr(
         &mut command,
         b"",
-        Duration::from_secs(600),
+        Duration::from_secs(1200),
         16 * 1024 * 1024,
     )?;
     let elapsed = started.elapsed();

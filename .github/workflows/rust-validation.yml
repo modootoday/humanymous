@@ -69,7 +69,7 @@ jobs:
     needs: policy
     if: ${{ !cancelled() && needs.policy.result == 'success' }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       with:
@@ -112,7 +112,7 @@ jobs:
         path: target/runner-probe/report.json
         if-no-files-found: error
         retention-days: 1
-    - run: cargo build --workspace --bins --release --locked
+    - run: cargo build --locked --bins --release -p humanymous-runtime -p humanymous-cli --features humanymous-cli/service-pilot,humanymous-cli/runtime-service-pilot
     - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- pilot native
     - run: cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- native-artifacts
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

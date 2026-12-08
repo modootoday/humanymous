@@ -1911,3 +1911,17 @@ requires `HUMANYMOUS_RUST_IMAGES_RESULT == success` alongside promoted
 `build/rust/image-candidates.json` (`linux/amd64`, `linux/arm64`) and
 `build/rust/runtime-build-tool.json`, while preserving
 `legacy_core_gate_replacement: false` and `external_witness_binary_injection: false`.
+
+### Native multi-OS pilot qualification (2026-12-08)
+
+`scripts/ci/windows-native-runner` executes compiled release-binary probes for
+all 8 required native pilot cases including `local-only-admin` (loopback-only
+enforcement across `humanymous demo` and `humanymous-runtime` admin configs) and
+`documentation-examples` (`humanymous --version`, `--help`, `check schema`,
+`check --input`, and `init --dry-run`), validates complete harness accounting
+(`raw_ignored_tests` separate from unaccounted `skips`), and emits
+`full_product_qualified: true` on clean pass while keeping
+`full_runtime_qualified: false` for privileged OS-service and raw-capture
+boundaries. `scripts/ci/native-pilots.json` explicitly declares
+`dotnet-package-windows-unsupported` on Windows (where Windows executes
+`dotnet-stdio` and `dotnet-host`, while Linux executes `dotnet-package`).
