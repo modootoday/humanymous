@@ -5,7 +5,7 @@ status: active
 created: 2026-11-07T10:34:17Z
 updated: 2026-11-07T10:35:01Z
 rel:
-  governs: [crates/apache-adapter]
+  governs: [crates/adapter-apache]
 files:
   - {path: result.json, sha256: 49ebd865eeeac7c547798f46712a3925af3ccff127551061ce5a3d7516a98880, bytes: 1631, store: repo}
 ---
@@ -21,7 +21,7 @@ failures, ignored or filtered tests. Linux pilot all-target check and both safe
 and pilot-feature warnings-denied Clippy passed.
 
 The actual Docker ABI build exited1 after259.452seconds. Its safe diagnostic
-projected E0282 at crates/apache-adapter/native/src/host.rs:35:40, the ambiguous
+projected E0282 at crates/adapter-apache/native/src/host.rs:35:40, the ambiguous
 AP_MPMQ_RUNNING as _ comparison. This selected-httpd code was excluded from the
 earlier pilot-only checks. The fix explicitly uses c_int for MPM query inputs,
 output state/generation and state comparison without changing the predicate.

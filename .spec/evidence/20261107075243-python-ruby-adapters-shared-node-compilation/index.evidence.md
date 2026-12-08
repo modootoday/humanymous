@@ -5,7 +5,7 @@ status: active
 created: 2026-11-07T07:52:43Z
 updated: 2026-11-07T10:15:19Z
 rel:
-  governs: [crates/node-adapter]
+  governs: [crates/adapter-node]
 files:
   - {path: python-ruby-role-candidate-003/crates/python-adapter/src/lib.rs, sha256: 33abab10b70967391a83932a16f3dfd8eb50ab14e153529c08183eefd8503ff1, bytes: 2147, store: repo}
   - {path: python-ruby-role-candidate-003/crates/ruby-adapter/src/native.rs, sha256: 45805b6a3258f13317c95f0d5bc5c60950f2357d51047e1848f6424ca69af5f0, bytes: 9548, store: repo}

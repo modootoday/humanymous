@@ -5,7 +5,7 @@ status: active
 created: 2026-11-08T04:34:09Z
 updated: 2026-11-08T04:42:53Z
 rel:
-  governs: [crates/apache-adapter]
+  governs: [crates/adapter-apache]
 files:
   - {path: handoff.json, sha256: fb40a10e3693593b6eb60db7c5ebc785bc5294d8c914bffb64c685d1557857b3, bytes: 5995, store: repo}
   - {path: delta.patch, sha256: 3c2fd5a20060c8ff2b7b24d077b38ceb1a64afc6357930b56adf0be4bd8c4777, bytes: 30511, store: repo}

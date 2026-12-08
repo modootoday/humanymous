@@ -1222,9 +1222,9 @@
     },
     {
       "source": "adapters/ruby/Dockerfile.pilot",
-      "sha256": "350638efbd8c18092d1af1afa7f5bc1550a55cf9a194aed98e165c52f20b817f",
-      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Clean-room CRuby 3.3 and 3.4 Magnus .gem build and Rack::Lint/Sinatra pilot recipe running under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false.",
+      "sha256": "e9a7e889d0d72361eeadcd26a22dca34de38681704955d22f370bd01adfb187a",
+      "reviewer": "gemini agent integration review 2026-12-09 (Antigravity session; owner sample pending)",
+      "notes": "Clean-room CRuby 3.3 and 3.4 Magnus .gem build and Rack::Lint/Sinatra pilot recipe running under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false. Re-reviewed 2026-12-09: updated HUMANYMOUS_RUBY_METADATA path to adapters/ruby/gem-metadata.json.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/how-to/verify-the-image.md"
@@ -1258,19 +1258,19 @@
       ]
     },
     {
-      "source": "adapters/ruby/host-pilot-contract.json",
-      "sha256": "1edd3f31e58bf54625d8d1cce15a3d919a1c9041aabde7d13eba8837d2526521",
-      "reviewer": "codex/rust-pages",
-      "notes": "Read complete native callable contract:4groups/8cases including5liveness negatives plus3framework dependency-down cases, separate4default pure tests, native compiledfalse/executed0, required disconnect callback and package/HTTP/product false. Counts are requirements, not actual passes.",
+      "source": "adapters/ruby/gem-metadata.json",
+      "sha256": "1a9a15e59a1fd0c1ff558d0f47ff40b64074003f8db5c276c710f4c343d8c740",
+      "reviewer": "gemini agent integration review 2026-12-09 (Antigravity session; owner sample pending)",
+      "notes": "Read complete experimental gem metadata: candidate unverified name/publisher, require name, empty tuples and absent source-gem/multi-Ruby ABI support. These declarations are not actual RubyGems archive generation, publication or installed ABI proof. Re-reviewed 2026-12-09: renamed from adapters/ruby/package.json to gem-metadata.json to distinguish from Node manifests.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
     },
     {
-      "source": "adapters/ruby/package.json",
-      "sha256": "1a9a15e59a1fd0c1ff558d0f47ff40b64074003f8db5c276c710f4c343d8c740",
+      "source": "adapters/ruby/host-pilot-contract.json",
+      "sha256": "1edd3f31e58bf54625d8d1cce15a3d919a1c9041aabde7d13eba8837d2526521",
       "reviewer": "codex/rust-pages",
-      "notes": "Read complete experimental gem metadata: candidate unverified name/publisher, require name, empty tuples and absent source-gem/multi-Ruby ABI support. These declarations are not actual RubyGems archive generation, publication or installed ABI proof.",
+      "notes": "Read complete native callable contract:4groups/8cases including5liveness negatives plus3framework dependency-down cases, separate4default pure tests, native compiledfalse/executed0, required disconnect callback and package/HTTP/product false. Counts are requirements, not actual passes.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -2237,9 +2237,9 @@
     },
     {
       "source": "crates/adapter-go/Cargo.toml",
-      "sha256": "60357a9451a3376e84da16f47594ba7455f5dc09ffcd60282dd18f430cb1a644",
-      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Manifest for the humanymous-adapter-go package (description, readme INTEGRATION.md, publish = [\"crates-io\"] because the facade's optional adapter-go feature needs it in the first crates.io wave; no upload is performed) depending only on humanymous-runtime with the gateway feature and serde; no Go toolchain, cgo or SDK is embedded. Manifest is not build, publication or Go-host qualification evidence. Re-reviewed 2026-12-08: relocated from crates/go-adapter/Cargo.toml under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "sha256": "b0857eb7cd82d685e95f76a6ff7d0ba769b46d0563269f1e0ce41c66733d6dd3",
+      "reviewer": "gemini agent integration review 2026-12-09 (Antigravity session; owner sample pending)",
+      "notes": "Manifest for the humanymous-adapter-go package (description, readme INTEGRATION.md, publish = [\"crates-io\"] because the facade's optional adapter-go feature needs it in the first crates.io wave; no upload is performed) depending only on humanymous-runtime with the gateway feature and serde; no Go toolchain, cgo or SDK is embedded. Manifest is not build, publication or Go-host qualification evidence. Re-reviewed 2026-12-09: documented publish contract comment in Cargo.toml.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -2990,9 +2990,9 @@
     },
     {
       "source": "crates/adapter-ruby/tests/cleanroom_pilot.rs",
-      "sha256": "773b0d7a5eb50cbb9ff19e772e073ca7aaf58d5d156432dff26c43ff0be455d8",
-      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Clean-room Ruby 3.3/3.4 integration test verifying gem install, Rack::Lint and Sinatra verdicts, and fail-closed 503 missing-authority enforcement. Re-reviewed 2026-12-08: CodeQL/Clippy remediation applied (runtime audit key generation, non_root bool output, bounded injector allocation, Unix clippy cleanup).",
+      "sha256": "7b86e54e127e5946ee48d565b3239ef6235db727f5b12de9336896731ffe69ea",
+      "reviewer": "gemini agent integration review 2026-12-09 (Antigravity session; owner sample pending)",
+      "notes": "Clean-room Ruby 3.3/3.4 integration test verifying gem install, Rack::Lint and Sinatra verdicts, and fail-closed 503 missing-authority enforcement. Re-reviewed 2026-12-09: updated default HUMANYMOUS_RUBY_METADATA path to adapters/ruby/gem-metadata.json.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/developer.md"

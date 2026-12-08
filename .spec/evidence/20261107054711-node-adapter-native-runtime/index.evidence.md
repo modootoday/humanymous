@@ -5,7 +5,7 @@ status: active
 created: 2026-11-07T05:47:11Z
 updated: 2026-11-07T06:24:57Z
 rel:
-  governs: [crates/node-adapter]
+  governs: [crates/adapter-node]
 files:
   - {path: public-summary-001.json, sha256: b1cba0ab608b96f478e0fb610d65b39ac0d08fa48bb322cb208398a87a7f3171, bytes: 2028, store: repo}
 ---

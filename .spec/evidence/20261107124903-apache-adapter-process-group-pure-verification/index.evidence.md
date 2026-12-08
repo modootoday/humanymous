@@ -5,7 +5,7 @@ status: active
 created: 2026-11-07T12:49:03Z
 updated: 2026-11-07T12:49:23Z
 rel:
-  governs: [crates/apache-adapter]
+  governs: [crates/adapter-apache]
 files:
   - {path: result.json, sha256: b402fc75c73a5db8a9e7d8ad092120476593244b0403be068f9b68492c75f1ec, bytes: 1171, store: repo}
 ---
