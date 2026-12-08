@@ -866,8 +866,11 @@ mod tests {
             .filter(|entry| entry["package"] == "humanymous-adapter-dotnet")
             .collect();
         let targets: Vec<_> = dotnet.iter().map(|e| e["target"].clone()).collect();
-        assert_eq!(targets, [json!("hosted"), json!("package")]);
-        for entry in &dotnet {
+        assert_eq!(
+            targets,
+            [json!("hosted"), json!("package"), json!("package")]
+        );
+        for entry in &dotnet[..2] {
             assert_eq!(entry["os"], json!(["macos"]));
             assert!(entry.get("arch").is_none());
             assert!(
@@ -877,6 +880,14 @@ mod tests {
                     .contains("D2 2026-11-18")
             );
         }
+        assert_eq!(dotnet[2]["id"], "dotnet-package-windows-unsupported");
+        assert_eq!(dotnet[2]["os"], json!(["windows"]));
+        assert!(
+            dotnet[2]["decision"]
+                .as_str()
+                .unwrap()
+                .contains("D5-N4 2026-12-08")
+        );
         assert_eq!(
             dotnet[0]["tests"],
             json!([
@@ -886,6 +897,10 @@ mod tests {
         );
         assert_eq!(
             dotnet[1]["tests"],
+            json!(["sdk_package_and_real_host_matrix"])
+        );
+        assert_eq!(
+            dotnet[2]["tests"],
             json!(["sdk_package_and_real_host_matrix"])
         );
         // Unsupported entries are never executed, so no pilot row is produced.

@@ -247,6 +247,17 @@
       "tests": [
         "sdk_package_and_real_host_matrix"
       ]
+    },
+    {
+      "id": "dotnet-package-windows-unsupported",
+      "package": "humanymous-adapter-dotnet",
+      "target": "package",
+      "kind": "test",
+      "os": ["windows"],
+      "decision": "owner D5-N4 2026-12-08: Windows .NET package matrix (sdk_package_and_real_host_matrix) is not yet wired in the Windows secondary-logon actor runner; Linux executes dotnet-package while Windows executes dotnet-stdio and dotnet-host",
+      "tests": [
+        "sdk_package_and_real_host_matrix"
+      ]
     }
   ]
 }

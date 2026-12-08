@@ -322,18 +322,21 @@ mod tests {
         }
         // Windows hosted ran and passed in the `dotnet` job on windows-2025
         // (Validate run 44464366183, job 135359916898), so it is accounted
-        // there. Windows package keeps strict accounting: nothing is
-        // declared, so its ignored pilot stays a coverage failure.
+        // there. Windows package is explicitly declared unsupported while
+        // Linux executes dotnet-package and Windows executes dotnet-stdio +
+        // dotnet-host.
         let windows = declared(&hosted, &packages, "windows", "x86_64").unwrap();
         assert_eq!(windows.jobs.len(), 1);
         assert_eq!(windows.jobs[0]["pilot"], "dotnet-hosted-windows");
         assert_eq!(windows.jobs[0]["job"], "dotnet");
         assert!(windows.unsupported_ids.is_empty());
-        assert!(
-            declared(&package, &packages, "windows", "x86_64")
-                .unwrap()
-                .is_empty()
+        let windows_pkg = declared(&package, &packages, "windows", "x86_64").unwrap();
+        assert_eq!(
+            windows_pkg.unsupported_ids,
+            ["dotnet-package-windows-unsupported"]
         );
+        assert_eq!(windows_pkg.ignored, ["sdk_package_and_real_host_matrix"]);
+        assert!(windows_pkg.jobs.is_empty());
         let mut other = hosted.clone();
         other["target"] = json!("managed_scope");
         assert!(
@@ -342,6 +345,7 @@ mod tests {
                 .is_empty()
         );
         assert!(known_unsupported_ids().contains("dotnet-package-macos-unsupported"));
+        assert!(known_unsupported_ids().contains("dotnet-package-windows-unsupported"));
         assert!(known_unsupported_tests().contains("sdk_package_and_real_host_matrix"));
     }
     #[test]
