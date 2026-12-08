@@ -12,7 +12,7 @@ readme = "README.md"
 classifiers = ["Development Status :: 2 - Pre-Alpha", "Programming Language :: Rust", "Programming Language :: Python :: Implementation :: CPython"]
 
 [tool.maturin]
-manifest-path = "../../crates/python-adapter/Cargo.toml"
+manifest-path = "../../crates/adapter-python/Cargo.toml"
 module-name = "humanymous_python"
 features = ["extension-module"]
 bindings = "pyo3"

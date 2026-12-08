@@ -119,6 +119,21 @@
       "helpers": []
     },
     {
+      "id": "cli-watchdog-boundary",
+      "package": "humanymous-cli",
+      "target": "watchdog_boundary",
+      "kind": "test",
+      "os": ["linux", "macos", "windows"],
+      "executor": "native-pilots",
+      "cargo": ["--test", "watchdog_boundary", "--features", "service-pilot,runtime-service-pilot"],
+      "privilege": "user",
+      "outer_grant": true,
+      "tests": [
+        "final_delivery_watchdog_with_retained_unread_pipes"
+      ],
+      "helpers": []
+    },
+    {
       "id": "node-host-process",
       "package": "humanymous-adapter-node",
       "target": "host_process",

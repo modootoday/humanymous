@@ -1,0 +1,64 @@
+# syntax=docker/dockerfile:1.7
+# Multi-version .NET (8.0 LTS + 10.0.403 JIT and NativeAOT) clean-room verification.
+FROM mcr.microsoft.com/dotnet/sdk:8.0-bookworm-slim@sha256:1b955f179b02df4f0eb5fadedaa898cbe44d620a64aab52eec72c8e91d1355b5 AS dotnet8
+FROM rust:1.99.1-bookworm@sha256:e6f2cff35d0f309acf8433b4f05878ed77092602c5065cc81801177da0bb3a9c AS build
+RUN apt-get update && apt-get install -y --no-install-recommends clang zlib1g-dev ca-certificates && rm -rf /var/lib/apt/lists/*
+# Pinned .NET 10.0.403 SDK matching adapters/dotnet/global.json and delivery sdk.rs.
+ADD --checksum=sha256:cd7224fe8e8ba57c15f1601439ff8785a1a72b54ae5c89dd5302a32dcfbddf18 https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.403/dotnet-sdk-10.0.403-linux-x64.tar.gz /tmp/dotnet-sdk-10.tar.gz
+RUN echo "b7b3d8461cf98b07d2552ce9199702fa3ad010ac2671a5f8cd5136f7534e50f6855ba7bbb02b11494563f1d04156276a31cda1103b900e5eecd0d9473dc7b9c5  /tmp/dotnet-sdk-10.tar.gz" | sha512sum -c - \
+    && mkdir -p /opt/dotnet10 && tar -xzf /tmp/dotnet-sdk-10.tar.gz -C /opt/dotnet10 && rm /tmp/dotnet-sdk-10.tar.gz
+COPY --from=dotnet8 /usr/share/dotnet /opt/dotnet8
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
+ENV DOTNET_NOLOGO=1
+ENV DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+ENV DOTNET_GENERATE_ASPNET_CERTIFICATE=false
+ENV CARGO_BUILD_JOBS=1
+ENV CARGO_INCREMENTAL=0
+WORKDIR /source
+COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+COPY crates/ ./crates/
+COPY docs/tooling/ ./docs/tooling/
+COPY test/lab/runner/ ./test/lab/runner/
+COPY test/lab/runtime/ ./test/lab/runtime/
+COPY scripts/ci/delivery/ ./scripts/ci/delivery/
+COPY skills/agent-maintenance/ ./skills/agent-maintenance/
+COPY LICENSE ./
+COPY adapters/dotnet/ ./adapters/dotnet/
+RUN cargo build --locked --release -p humanymous-adapter-dotnet-export -p humanymous-native-abi-export
+RUN cargo build --locked --release -p humanymous-runtime --features authority --bin humanymous-authority
+RUN cargo build --locked -p humanymous-adapter-dotnet --example dotnet_cleanroom_pilot
+RUN mkdir -p /out/net10-jit /out/net10-aot /out/net8-jit
+# .NET 10.0.403 JIT (FDD) with adapters/dotnet/global.json enforced.
+RUN cd /source/adapters/dotnet \
+    && test "$(/opt/dotnet10/dotnet --version)" = "10.0.403" \
+    && /opt/dotnet10/dotnet restore pilot/Humanymous.HostPilot.csproj -r linux-x64 -p:HumanymousBuildRoot=/tmp/b-net10-jit \
+    && /opt/dotnet10/dotnet publish pilot/Humanymous.HostPilot.csproj -c Release -r linux-x64 --self-contained false --no-restore -o /out/net10-jit -p:HumanymousBuildRoot=/tmp/b-net10-jit \
+    && cp /source/target/release/libhumanymous_adapter_dotnet_export.so /source/target/release/libhumanymous_native_abi_export.so /out/net10-jit/
+# .NET 10.0.403 NativeAOT.
+RUN cd /source/adapters/dotnet \
+    && /opt/dotnet10/dotnet restore pilot/Humanymous.HostPilot.csproj -r linux-x64 -p:SelfContained=true -p:PublishAot=true -p:HumanymousBuildRoot=/tmp/b-net10-aot \
+    && /opt/dotnet10/dotnet publish pilot/Humanymous.HostPilot.csproj -c Release -r linux-x64 --self-contained true --no-restore -o /out/net10-aot -p:PublishAot=true -p:HumanymousBuildRoot=/tmp/b-net10-aot \
+    && cp /source/target/release/libhumanymous_adapter_dotnet_export.so /source/target/release/libhumanymous_native_abi_export.so /out/net10-aot/
+# .NET 8.0 LTS JIT (FDD) without net10 global.json pin.
+RUN mkdir -p /tmp/dotnet8-src \
+    && cp -r /source/adapters/dotnet/src /source/adapters/dotnet/pilot /source/adapters/dotnet/Directory.Build.props /tmp/dotnet8-src/ \
+    && cd /tmp/dotnet8-src \
+    && /opt/dotnet8/dotnet restore pilot/Humanymous.HostPilot.csproj -r linux-x64 -p:HumanymousTargetFramework=net8.0 -p:HumanymousBuildRoot=/tmp/b-net8-jit \
+    && /opt/dotnet8/dotnet publish pilot/Humanymous.HostPilot.csproj -c Release -r linux-x64 --self-contained false --no-restore -o /out/net8-jit -p:HumanymousTargetFramework=net8.0 -p:HumanymousBuildRoot=/tmp/b-net8-jit \
+    && cp /source/target/release/libhumanymous_adapter_dotnet_export.so /source/target/release/libhumanymous_native_abi_export.so /out/net8-jit/
+
+FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc
+RUN apt-get update && apt-get install -y --no-install-recommends libicu72 libstdc++6 libgcc-s1 zlib1g ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY --from=build /opt/dotnet8 /opt/dotnet8
+COPY --from=build /opt/dotnet10 /opt/dotnet10
+COPY --from=build /out/net8-jit /opt/net8-jit
+COPY --from=build /out/net10-jit /opt/net10-jit
+COPY --from=build /out/net10-aot /opt/net10-aot
+COPY --from=build /source/target/release/humanymous-authority /opt/humanymous-authority
+COPY --from=build /source/target/debug/examples/dotnet_cleanroom_pilot /opt/dotnet_cleanroom_pilot
+ENV HUMANYMOUS_AUTHORITY_BIN=/opt/humanymous-authority
+ENV DOTNET_CLI_TELEMETRY_OPTOUT=1
+ENV DOTNET_NOLOGO=1
+ENV DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1
+USER 65532:65532
+CMD ["/opt/dotnet_cleanroom_pilot"]

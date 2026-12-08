@@ -22,18 +22,37 @@ success (`test/AGENTS.md`, rule `60-e2e-docker-only`, SoT
 
 ## Adapter component homes (`adapters/<name>/`)
 
-| Environment | Compose | Project prefix | Profile | Ports | Healthcheck | Product gate fed |
+9-adapter Clean-Room Compose quick reference (`network_mode: none`, `user: "65532:65532"`, `read_only: true`, `cap_drop: [ALL]`, `security_opt: [no-new-privileges:true]`, `full_product_qualified: "false"`):
+
+| Environment | Compose | Project prefix | Profile / Service | Ports | Healthcheck | Product gate fed |
 | --- | --- | --- | --- | --- | --- | --- |
-| nginx native module | `adapters/nginx/compose.yaml` | `humanymous-nginx-native` | (default) | none (`network_mode: none`) | process exit / pilot report | adapter-conformance; **not** rust-product-lab |
-| apache HTTPD module | `adapters/apache/compose.yaml` | `humanymous-apache-native` | (default) | none | process exit / pilot report | adapter-conformance |
-| node Express/Hono host | `adapters/node/compose.yaml` | `humanymous-node-pilot` | (default) | none | process exit / host_process | rust-authority-node-ipc component |
-| go fixture export | `adapters/go/compose.yaml` | `humanymous-go-fixture` | `fixture-export` | none | build/export only | input to go-product lab |
-| python host scaffold | `adapters/python/compose.yaml` | `humanymous-python-pilot` | `host-pilot` | none | image-required (`not_run`) | future adapter-conformance |
-| ruby host scaffold | `adapters/ruby/compose.yaml` | `humanymous-ruby-pilot` | `host-pilot` | none | image-required (`not_run`) | future adapter-conformance |
-| dotnet host scaffold | `adapters/dotnet/compose.yaml` | `humanymous-dotnet-pilot` | `host-pilot` | none | image-required (`not_run`); Windows tuples separate | future adapter-conformance |
-| native ABI scaffold | `adapters/native/compose.yaml` | `humanymous-native-abi` | `abi-pilot` | none | image-required (`not_run`) | future ABI component |
+| nginx native module (`1.30.6` / `1.26.3` LTS) | `adapters/nginx/compose.yaml` | `humanymous-nginx-native` | (default) `native-pilot`; `lts` `native-pilot-lts` | none (`network_mode: none`) | process exit / pilot report | adapter-conformance; **not** rust-product-lab |
+| apache HTTPD module (`2.4.70`) | `adapters/apache/compose.yaml` | `humanymous-apache-native` | (default) `native-pilot` | none | process exit / pilot report | adapter-conformance |
+| node / Bun host (`22`/`24` & `1.3.14`) | `adapters/node/compose.yaml` | `humanymous-node-pilot` | (default) `host-pilot`; `cleanroom` `cleanroom` | none | process exit / host_process | rust-authority-node-ipc + cleanroom component |
+| go fixture & cleanroom (`1.24`/`1.26.10`) | `adapters/go/compose.yaml` | `humanymous-go-fixture` | `fixture-export` `fixture-export`; `cleanroom` `cleanroom` | none | export / cleanroom exit | input to go-product lab + cgo cleanroom |
+| python WSGI/ASGI (`3.12`/`3.13`) | `adapters/python/compose.yaml` | `humanymous-python-pilot` | (default) `host-pilot`, `host-pilot-py313` | none | process exit / cleanroom pilot | cleanroom adapter component (Wheel + Waitress/Uvicorn) |
+| ruby Rack/Sinatra (`3.3`/`3.4`) | `adapters/ruby/compose.yaml` | `humanymous-ruby-pilot` | (default) `host-pilot`, `host-pilot-ruby34` | none | process exit / cleanroom pilot | cleanroom adapter component (Gem + Rack/Sinatra) |
+| dotnet host (`8.0`/`10.0.403` JIT+AOT) | `adapters/dotnet/compose.yaml` | `humanymous-dotnet-pilot` | `host-pilot` `host-pilot` | none | process exit / cleanroom pilot | Linux cleanroom component; Windows tuples separate |
+| php PSR-7/PSR-15 (`8.3`/`8.4`) | `adapters/php/compose.yaml` | `humanymous-php-pilot` | (default) `host-pilot`, `host-pilot-php84` | none | process exit / cleanroom pilot | cleanroom adapter component (Composer + PSR-15) |
+| native ABI (`C11` & `C++17`) | `adapters/native/compose.yaml` | `humanymous-native-abi` | `abi-pilot` `abi-pilot` | none | process exit / abi-pilot JSON | cleanroom C11/C++17 ABI component |
 
 Lab mirrors (include only): `deployments/lab/adapters/<name>/`.
+
+### Verified multi-version clean-room matrix (Docker `desktop-linux`, isolated component pilots)
+
+Executed under `docker --context desktop-linux` with `--network none --read-only --user 65532:65532 --cap-drop ALL --security-opt no-new-privileges:true` against real `humanymous-authority` / `humanymous-runtime` with fail-closed missing-authority enforcement (`full_product_qualified=false`; never substitutes for full-product Docker e2e):
+
+| Adapter | Runtime Versions | Verified Image & Digest | Verified Result |
+| --- | --- | --- | --- |
+| `nginx` | Nginx `1.30.6` (`gcc 12.2.0`), Nginx `1.26.3` LTS (`gcc 12.2.0`) | `humanymous/nginx-native:cleanroom-1.30.6` (`sha256:26568c16716af19280b250dd7b3c5fd2bfa94c355e0f4f8425653ad2e73dfa50`), `humanymous/nginx-native:cleanroom-1.26.3` (`sha256:6b225153bbceb33ef1fcf32c48e0105d60c870686a0b95d612a6c2ff186ec50b`) | **PASS 35/35** each (`0 failed, 0 ignored`): `production_profile_status=409`, `connect=400`/`405` (`origin_delta=0`), concurrency `allowed=16`/`rejected=16`, WAL restart+reload |
+| `apache` | Apache HTTPD `2.4.70` (`APR 1.7.6`, `APR-UTIL 1.6.6`, `PCRE 10.42`) | `humanymous-apache-native:cleanroom-2.4.70` (`sha256:aa7d5aeec60278cb9721009d30757714337b357c86417c8923b7cbe310af564d`) | **PASS 45/45** (`0 failed, 0 not_run`): `event` 15/15 + `worker` 15/15 + `prefork` 15/15, `cleanupObserved=true` |
+| `native` | `gcc 12.2.0` / `clang 14.0.6` (`C11`, `C++17`), `cbindgen 0.29.4` | `humanymous-native-abi-pilot:cleanroom` (`sha256:574a909b4cb790c7529a9aff1a0159f5390b2fe876ea61a3561847f86ec95f50`) | **PASS (`status=passed`)**: `gcc-c11` 6/6, `clang-c11` 6/6, `g++-cpp17` 8/8 (`bounds_verified=true`), `clang++-cpp17` 8/8 (`bounds_verified=true`), `a11y_preserved=true` |
+| `node` | Node `v22.23.5`, Node `v24.22.2`, Bun `1.3.14` | `humanymous-node-cleanroom:local` (`sha256:8465b2a4a5f781881fea582acb6a437c6bb245604f54eda4c11d1cc8e0def5a8`) | **PASS 5/5**: CJS+ESM `.node` load, Express+Hono across all 3 runtimes (`ALLOW 201`/`CHALLENGE 409`/`DENY 403`, missing authority `503`, `originEffects=0`, SSE/HEAD/204/304) |
+| `dotnet` | `.NET 8.0.34` (`8.0.428` JIT), `.NET 10.0.14` (`10.0.403` JIT + NativeAOT `dynamic_code=false`) | `humanymous-dotnet-cleanroom:local` (`sha256:50f7202a5a67d73424878614c8b01f595f7d379f84da531cc318867e9fca476a`) | **PASS 3/3 targets**: `generic_abi` 1/1, Kestrel `Authority` (`ALLOW 200`/`CHALLENGE 503`/`DENY 403`/`HEAD`/`204`/`304`/`/stream`), missing authority `503` |
+| `go` | `go1.24.13`, `go1.26.10` (`linux/amd64`) | `humanymous-go-cleanroom:local` (`sha256:48527ab5dcb6e6712e247bd3b7fd5dc003e3f96a62a0d9f5fcd4d03b1923b3d1`) | **PASS 2/2 toolchains**: `go-abi-demo` 5/5 (`a11y_preserved=true`), cgo `dlopen`, `humanymous-authority` (`409`/`503`), `humanymous-runtime` Gate (`ALLOW`/`CHALLENGE`/`DENY`/`fail_closed_replay`) |
+| `python` | `Python 3.12.16`, `Python 3.13.18` | `humanymous-python-pilot:py312` (`sha256:cab79a124053a5886c3023998f9d187de10a2d655e0d78f869d2f807a64b5a29`), `humanymous-python-pilot:py313` (`sha256:5664ed684b65dfbf6df674badc366ca89b54760da8ed7ebecb6cf2d720013e0e`) | **PASS 5/5 each**: PyO3 wheel+sdist clean install, Waitress WSGI (Flask+Django) & Uvicorn ASGI (Starlette+FastAPI) verdicts & fail-closed `503` |
+| `ruby` | `ruby 3.3.14`, `ruby 3.4.13` (`x86_64-linux`) | `humanymous-ruby-pilot:ruby33` (`sha256:a6e0e749ccbb7cd034c8d79a6f7e64576e134d4dc15b2dd37315da11075c8eef`), `humanymous-ruby-pilot:ruby34` (`sha256:6659997b7c6e0c84f8e5c3076502c82f0ac21537e470ef86bb271b775ea35ef6`) | **PASS 4/4 each**: RubyGems `.gem` clean install, `Rack::Lint` + `Sinatra::Base` over WEBrick/Rackup verdicts & fail-closed `503` |
+| `php` | `PHP 8.3.37`, `PHP 8.4.28` (`cli`) | `humanymous-php-pilot:php83` (`sha256:60b4a5daf37bf81a7d4e9442394e3da2d343c7d9bc3b866898a0d50c1bcbdafa`), `humanymous-php-pilot:php84` (`sha256:85ad54b0eadbc71289bc7038c9be2e1d13e9f6ab4807571e9f2d200f6eba06a7`) | **PASS (`2/2 + 1/1` each)**: `php -l` + `composer validate --strict`, PSR-7/PSR-15 `HumanymousMiddleware` verdicts & fail-closed `503` |
 
 ## Lab scenario compositions (`deployments/lab/scenarios/`)
 

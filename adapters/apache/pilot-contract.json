@@ -134,11 +134,11 @@
     },
     "moduleSha256": {
       "format": "lowercase-hex-64",
-      "path": "/opt/httpd/modules/libhumanymous_apache_native.so"
+      "path": "/opt/httpd/modules/libhumanymous_adapter_apache_native.so"
     },
     "probeModuleSha256": {
       "format": "lowercase-hex-64",
-      "path": "/opt/httpd/modules/libhumanymous_apache_probe.so"
+      "path": "/opt/httpd/modules/libhumanymous_adapter_apache_probe.so"
     },
     "httpdSha256": {
       "format": "lowercase-hex-64",

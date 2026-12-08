@@ -1,5 +1,6 @@
 <Project>
   <PropertyGroup>
+    <HumanymousTargetFramework Condition="'$(HumanymousTargetFramework)' == ''">net10.0</HumanymousTargetFramework>
     <HumanymousBuildRoot Condition="'$(HumanymousBuildRoot)' == ''">$(MSBuildThisFileDirectory)../../target/dotnet</HumanymousBuildRoot>
     <BaseIntermediateOutputPath>$(HumanymousBuildRoot)/obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
     <BaseOutputPath>$(HumanymousBuildRoot)/bin/$(MSBuildProjectName)/</BaseOutputPath>

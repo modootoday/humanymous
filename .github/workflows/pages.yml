@@ -12,6 +12,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
+    permissions:
+      contents: read
+      actions: read
     uses: ./.github/workflows/rust-validation.yml
   deploy:
     runs-on: ubuntu-24.04

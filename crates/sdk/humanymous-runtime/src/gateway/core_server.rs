@@ -55,6 +55,7 @@ pub mod serve;
 pub mod signals;
 #[cfg(test)]
 mod tests;
+mod wasm_collector;
 
 pub use http::{Request, Response};
 
@@ -77,7 +78,8 @@ use humanymous_core::watermark::issuance::Fallback;
 use humanymous_core::watermark::ledger::{Configuration, Ledger};
 use humanymous_core::watermark::payload::WatermarkKey;
 use signals::FingerprintTracker;
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::path::Path;
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use zeroize::Zeroizing;
 
@@ -276,6 +278,7 @@ pub struct CoreServer {
     receipts: Option<external_input::Writer>,
     logger: Option<Mutex<OperationalLogger>>,
     pass: Option<Arc<dyn PassRoutes>>,
+    wasm_collector: OnceLock<Option<wasm_collector::Bundle>>,
 }
 
 fn wall(clock: &Clock) -> Duration {
@@ -319,6 +322,11 @@ impl CoreServer {
             started,
         )
         .map_err(|_| Refusal::Limits)?;
+        let wasm_collector = OnceLock::new();
+        let web_path = Path::new(&config.web_dir);
+        if wasm_collector::should_warm(web_path) {
+            let _ = wasm_collector.set(wasm_collector::resolve(web_path));
+        }
         Ok(Self {
             engine: Engine::default(),
             state: Mutex::new(State {
@@ -341,6 +349,7 @@ impl CoreServer {
             receipts: None,
             logger: None,
             pass: None,
+            wasm_collector,
             config,
         })
     }

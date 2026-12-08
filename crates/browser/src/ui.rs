@@ -308,6 +308,73 @@ fn component_with_options(
         engine_body.push(element(
             "div",
             &[("className", "insp-sec")],
+            vec![text("Client Hints & isolation")],
+        ));
+        engine_body.push(insp_row(
+            "Client Hints",
+            "insp-ch-pill",
+            &initial_obs.ch_row,
+            "insp-ch-text",
+        ));
+        engine_body.push(insp_row(
+            "Vary Hint",
+            "insp-vary-pill",
+            &initial_obs.vary_row,
+            "insp-vary-text",
+        ));
+        engine_body.push(insp_row(
+            "Permissions",
+            "insp-perm-pill",
+            &initial_obs.permissions_row,
+            "insp-perm-text",
+        ));
+        engine_body.push(insp_row(
+            "CORP",
+            "insp-corp-pill",
+            &initial_obs.corp_row,
+            "insp-corp-text",
+        ));
+        engine_body.push(element(
+            "div",
+            &[("className", "insp-sec")],
+            vec![text("Bot-defense headers & cookies (RSRCH-12)")],
+        ));
+        engine_body.push(insp_row(
+            "Edge headers",
+            "insp-edge-pill",
+            &initial_obs.edge_headers_row,
+            "insp-edge-text",
+        ));
+        engine_body.push(insp_row(
+            "Defense cookies",
+            "insp-cookies-pill",
+            &initial_obs.cookies_row,
+            "insp-cookies-text",
+        ));
+        engine_body.push(element(
+            "div",
+            &[("className", "insp-sec")],
+            vec![text("Security event timeline (<= 24)")],
+        ));
+        engine_body.push(insp_text_row(
+            "Timeline",
+            "insp-timeline-summary",
+            &initial_obs.timeline_summary,
+        ));
+        for idx in 0..6 {
+            let label = format!("Event {}", idx + 1);
+            let pill_id = format!("insp-tl-{idx}-pill");
+            let text_id = format!("insp-tl-{idx}-text");
+            engine_body.push(insp_row(
+                &label,
+                &pill_id,
+                &initial_obs.timeline_rows[idx],
+                &text_id,
+            ));
+        }
+        engine_body.push(element(
+            "div",
+            &[("className", "insp-sec")],
             vec![text("Audit & sandbox")],
         ));
         engine_body.push(insp_text_row(
@@ -323,6 +390,11 @@ fn component_with_options(
             } else {
                 "Required sandbox: partial evidence. Full qualification pending."
             })],
+        ));
+        engine_body.push(element(
+            "p",
+            &[("id", "insp-observer-disclosure"), ("className", "muted")],
+            vec![text(&initial_obs.observer_disclosure)],
         ));
         engine_body.push(element(
             "p",
@@ -391,6 +463,32 @@ fn component_with_options(
             vec![text(&initial_obs.surface_note)],
         ));
         exposure_body.push(element(
+            "div",
+            &[("id", "insp-next-card"), ("className", "cmd-box")],
+            vec![
+                element(
+                    "div",
+                    &[("className", "cmd-title")],
+                    vec![text("Next-Step CLI Guide (RSRCH-12)")],
+                ),
+                element(
+                    "p",
+                    &[("id", "insp-next-summary"), ("className", "muted")],
+                    vec![text(&initial_obs.next_step_summary)],
+                ),
+                element(
+                    "p",
+                    &[("id", "insp-next-cmd-1"), ("className", "cmd-line")],
+                    vec![text(&initial_obs.next_step_cmd_1)],
+                ),
+                element(
+                    "p",
+                    &[("id", "insp-next-cmd-2"), ("className", "cmd-line")],
+                    vec![text(&initial_obs.next_step_cmd_2)],
+                ),
+            ],
+        ));
+        exposure_body.push(element(
             "p",
             &[("id", "inspector-exposure-note"), ("className", "muted")],
             vec![text(
@@ -398,7 +496,7 @@ fn component_with_options(
             )],
         ));
 
-        let server_body = vec![
+        let mut server_body = vec![
             element(
                 "p",
                 &[("className", "insp-plane")],
@@ -417,17 +515,66 @@ fn component_with_options(
             ),
             insp_text_row("Verdict", "insp-srv-verdict", &initial_obs.verdict_detail),
             insp_text_row("Session", "insp-srv-signals", &initial_obs.signals_detail),
+            insp_text_row("Stage", "insp-srv-stage", &initial_obs.session_stage_detail),
             insp_text_row("Loopback demo", "insp-srv-demo", &initial_obs.demo_detail),
             element(
-                "p",
-                &[("id", "inspector-server-note"), ("className", "muted")],
-                vec![text(if browse_mode {
-                    &initial_obs.server_boundary_note
-                } else {
-                    server_summary.as_str()
-                })],
+                "div",
+                &[("className", "insp-sec")],
+                vec![text("7-Layer Explainability (L1-L7)")],
             ),
         ];
+        for idx in 0..7 {
+            let label = format!("Layer {}", idx + 1);
+            let pill_id = format!("insp-layer-{idx}-pill");
+            let text_id = format!("insp-layer-{idx}-text");
+            server_body.push(insp_row(
+                &label,
+                &pill_id,
+                &initial_obs.layer_rows[idx],
+                &text_id,
+            ));
+        }
+        server_body.push(element(
+            "div",
+            &[("className", "insp-sec")],
+            vec![text("Top score contributors")],
+        ));
+        for idx in 0..4 {
+            let label = format!("Top {}", idx + 1);
+            let pill_id = format!("insp-contrib-{idx}-pill");
+            let text_id = format!("insp-contrib-{idx}-text");
+            server_body.push(insp_row(
+                &label,
+                &pill_id,
+                &initial_obs.contributor_rows[idx],
+                &text_id,
+            ));
+        }
+        server_body.push(element(
+            "div",
+            &[("className", "insp-sec")],
+            vec![text("L6 cross-checks")],
+        ));
+        for idx in 0..4 {
+            let label = format!("Check {}", idx + 1);
+            let pill_id = format!("insp-xcheck-{idx}-pill");
+            let text_id = format!("insp-xcheck-{idx}-text");
+            server_body.push(insp_row(
+                &label,
+                &pill_id,
+                &initial_obs.crosscheck_rows[idx],
+                &text_id,
+            ));
+        }
+        server_body.push(element(
+            "p",
+            &[("id", "inspector-server-note"), ("className", "muted")],
+            vec![text(if browse_mode {
+                &initial_obs.server_boundary_note
+            } else {
+                server_summary.as_str()
+            })],
+        ));
 
         let children = vec![
             element(
@@ -461,13 +608,31 @@ fn component_with_options(
                             vec![text("Research inspector")],
                         ),
                         element(
-                            "button",
-                            &[
-                                ("id", "inspector-refresh"),
-                                ("className", "insp-btn"),
-                                ("aria-label", "Refresh inspector and loopback server check"),
+                            "div",
+                            &[("className", "insp-actions")],
+                            vec![
+                                element(
+                                    "button",
+                                    &[
+                                        ("id", "inspector-copy-json"),
+                                        ("className", "insp-btn"),
+                                        ("aria-label", "Copy sanitized posture JSON to clipboard"),
+                                    ],
+                                    vec![text("Copy sanitized JSON")],
+                                ),
+                                element(
+                                    "button",
+                                    &[
+                                        ("id", "inspector-refresh"),
+                                        ("className", "insp-btn"),
+                                        (
+                                            "aria-label",
+                                            "Refresh inspector and loopback server check",
+                                        ),
+                                    ],
+                                    vec![text("Refresh")],
+                                ),
                             ],
-                            vec![text("Refresh")],
                         ),
                     ],
                 ),
@@ -483,6 +648,17 @@ fn component_with_options(
                     } else {
                         "Local fixture · bounded native pilot"
                     })],
+                ),
+                element(
+                    "p",
+                    &[
+                        ("id", "insp-export-status"),
+                        ("role", "status"),
+                        ("className", "muted"),
+                    ],
+                    vec![text(
+                        "RSRCH-12 sanitized export ready (no cookies/tokens/queries)",
+                    )],
                 ),
                 element(
                     "Tabs",
@@ -945,7 +1121,7 @@ body{margin:0;background:#101620;color:#e8edf7;font-family:system-ui;font-size:1
 .window-controls{height:34px;display:flex;flex-shrink:0;gap:0;margin-right:-8px}
 .window-button{width:46px;height:34px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:transparent;color:#d8e7fb}
 .window-button:hover{background:#344259} #window-close:hover{background:#b6293b}
-.page-tab:focus-visible,.tab-close:focus-visible,#tab-new:focus-visible,.nav-button:focus-visible,.dock-controls button:focus-visible,.analysis-tabs button:focus-visible,.address:focus-visible,.window-button:focus-visible,#inspector-refresh:focus-visible{outline:2px solid #9bbcff;outline-offset:-2px}
+.page-tab:focus-visible,.tab-close:focus-visible,#tab-new:focus-visible,.nav-button:focus-visible,.dock-controls button:focus-visible,.analysis-tabs button:focus-visible,.address:focus-visible,.window-button:focus-visible,#inspector-refresh:focus-visible,#inspector-copy-json:focus-visible{outline:2px solid #9bbcff;outline-offset:-2px}
 .nav-button{display:flex;align-items:center;justify-content:center} svg{pointer-events:none;flex-shrink:0}
 .toolbar{height:__BAR__px;display:flex;align-items:center;gap:6px;padding:6px 10px;background:#202b3d;border-bottom:1px solid #344259;flex-shrink:0}
 .nav-button{width:30px;height:30px;padding:0;border:0;border-radius:5px;background:transparent;color:#d8e7fb;font-size:18px;flex-shrink:0}
@@ -992,8 +1168,9 @@ button:not(:disabled){cursor:pointer} button:disabled{cursor:not-allowed} input{
 .pill-warn{background:#2d2516;color:#f0c674;border:1px solid #685226}
 .pill-bad{background:#3b1a22;color:#ff8f9e;border:1px solid #8a2c3e}
 .pill-off{background:#253042;color:#9aaec7;border:1px solid #3c4d66}
-.insp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.insp-btn{height:28px;padding:2px 10px;border:1px solid #3c5375;border-radius:5px;background:#1a2940;color:#d8e7fb;font-size:12px;flex-shrink:0}
+.insp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px}
+.insp-actions{display:flex;flex-wrap:wrap;gap:4px}
+.insp-btn{height:28px;padding:2px 8px;border:1px solid #3c5375;border-radius:5px;background:#1a2940;color:#d8e7fb;font-size:11px;flex-shrink:0}
 .insp-btn:hover{background:#294063;color:#ffffff}
 .insp-plane{font-size:11px;color:#7fb4e8;margin:6px 0 8px 0}
 .insp-sec{margin-top:10px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#8fa6c4}
@@ -1544,6 +1721,28 @@ mod tests {
                 dom.attr("disabled".into()).is_some(),
                 "{id} must remain disabled in preview mode"
             );
+        }
+    }
+
+    #[test]
+    fn ui45_inspector_action_buttons_meet_target_size_and_stay_within_dock_bounds() {
+        for (w, h) in [(640, 480), (1280, 800)] {
+            let mut doc = document_for_cef_browse(w, h, None).unwrap();
+            for dock in ["dock-right", "dock-bottom"] {
+                click_id(&mut doc, dock);
+                let (ix, _, iw, _) = bounds(&doc, "inspector-panel");
+                for btn_id in ["inspector-copy-json", "inspector-refresh"] {
+                    let (bx, _, bw, bh) = bounds(&doc, btn_id);
+                    assert!(
+                        bh >= 28.0 && bw > 0.0,
+                        "{btn_id} must meet >=28 DIP target height at {w}x{h} ({dock}): {bw}x{bh}"
+                    );
+                    assert!(
+                        bx >= ix - 0.5 && bx + bw <= ix + iw + 1.0,
+                        "{btn_id} overflows inspector bounds at {w}x{h} ({dock}): btn=({bx},{bw}) insp=({ix},{iw})"
+                    );
+                }
+            }
         }
     }
 }

@@ -227,7 +227,7 @@ pub fn node(root: &Path) -> Result<PathBuf> {
                 "-p",
                 "humanymous-adapter-node",
                 "--bin",
-                "humanymous-node-package",
+                "humanymous-adapter-node-package",
                 "--",
                 mode,
             ],

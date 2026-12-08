@@ -1,5 +1,6 @@
 use super::LabError;
 use serde::{Deserialize, Serialize};
+#[cfg(any(target_os = "linux", test))]
 use std::io::{self, ErrorKind};
 
 /// How the IPv6 half of the isolation check was satisfied. Recorded in every

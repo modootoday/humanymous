@@ -1,10 +1,14 @@
 # Python adapter Compose home
 
-Scaffold aligned with nginx/apache network-none hardening. Execution stays
-`not_run` until an owned Dockerfile/image and Root allocation exist. Prefer
-`cargo test -p humanymous-adapter-python --features host-pilot` for current
-component pilots (S6 `python-ruby-pilots` packet).
+Source-bound clean-room pilots for CPython 3.12 (`host-pilot`) and CPython 3.13
+(`host-pilot-py313`) running under `network_mode: none` with `read_only: true`.
+Builds the production PyO3 wheel and sdist, verifies clean wheel install and
+`AdapterProfile` compatibility, and exercises Waitress (WSGI) and Uvicorn (ASGI)
+against real `humanymous-authority` (`ALLOW`/`CHALLENGE`/`DENY`/fail-closed).
 
 ```bash
-docker compose -p humanymous-python-pilot -f adapters/python/compose.yaml --env-file adapters/python/.env --profile host-pilot config
+docker compose -p humanymous-python-pilot -f adapters/python/compose.yaml config
+docker compose -p humanymous-python-pilot -f adapters/python/compose.yaml build host-pilot host-pilot-py313
+docker compose -p humanymous-python-pilot -f adapters/python/compose.yaml run --rm host-pilot
+docker compose -p humanymous-python-pilot -f adapters/python/compose.yaml run --rm host-pilot-py313
 ```

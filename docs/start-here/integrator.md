@@ -46,12 +46,13 @@ serving HTML pages:
 cargo build --locked -p humanymous-collector --target wasm32-unknown-unknown --release
 ```
 
-### 2. Web servers and non-Rust backends (Node, Python, Ruby, .NET, Go, NGINX, Apache)
+### 2. Web servers and non-Rust backends (Node, Python, Ruby, PHP, .NET, Go, NGINX, Apache)
 
 1. Run the local IPC authority daemon (`humanymous authority < authority-config.json`)
    so decision and audit authority remain in Rust.
-2. Load the matching thin `cdylib` adapter (`crates/{node,python,ruby,dotnet,nginx,apache}-adapter`)
-   or the Go Gate contract crate (`humanymous::adapters::go`) in your host
+2. Load the matching thin `cdylib` adapter (`crates/adapter-{node,python,ruby,dotnet,nginx,apache}`)
+   or PHP PSR-15 bridge (`crates/adapter-php`, `adapters/php`) or the Go Gate
+   contract crate (`humanymous::adapters::go`) in your host
    process to forward request metadata over IPC and enforce verdicts.
 3. Inject the `humanymous-collector` WebAssembly bundle into eligible HTML
    responses.

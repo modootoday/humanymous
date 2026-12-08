@@ -19,6 +19,8 @@ pub enum AdapterProfile {
     Apache,
     /// ASP.NET Core normalized observations; no original network capture.
     DotnetAspNetCore,
+    /// PHP PSR-7/PSR-15 normalized observations; no original network capture.
+    PhpPsr,
 }
 
 impl AdapterProfile {
@@ -32,6 +34,7 @@ impl AdapterProfile {
                 Self::RubyRack => "humanymous.ruby",
                 Self::Apache => "humanymous.apache",
                 Self::DotnetAspNetCore => "humanymous.dotnet",
+                Self::PhpPsr => "humanymous.php",
             },
             version: "0.1.0-experimental.1",
         }
@@ -45,7 +48,8 @@ impl AdapterProfile {
             | (Self::PythonWsgi, "wsgi-normalized")
             | (Self::RubyRack, "rack-normalized")
             | (Self::Apache, "apache-normalized")
-            | (Self::DotnetAspNetCore, "aspnetcore-normalized") => Ok(false),
+            | (Self::DotnetAspNetCore, "aspnetcore-normalized")
+            | (Self::PhpPsr, "php-psr-normalized") => Ok(false),
             _ => Err("invalid header provenance"),
         }
     }

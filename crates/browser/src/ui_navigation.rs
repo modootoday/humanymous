@@ -21,6 +21,8 @@ pub enum Intent {
     Reload,
     /// Manually re-probe Inspector and loopback demo server receipt state.
     RefreshInspector,
+    /// Copy the current `RSRCH-12` sanitized posture JSON to the native clipboard.
+    CopySanitizedJson,
 }
 
 fn path(doc: &InteractiveDocument, id: &str) -> Option<String> {
@@ -60,6 +62,7 @@ pub fn intents_since(doc: &InteractiveDocument, after: usize) -> (usize, Vec<Int
     let forward = path(doc, "nav-forward");
     let stop = path(doc, "nav-stop");
     let refresh_insp = path(doc, "inspector-refresh");
+    let copy_json = path(doc, "inspector-copy-json");
     let tabs = crate::tabs_ui::commands(doc);
     let intents = doc
         .activation_requests
@@ -83,6 +86,8 @@ pub fn intents_since(doc: &InteractiveDocument, after: usize) -> (usize, Vec<Int
                 Some(Intent::Reload)
             } else if Some(request) == refresh_insp.as_ref() {
                 Some(Intent::RefreshInspector)
+            } else if Some(request) == copy_json.as_ref() {
+                Some(Intent::CopySanitizedJson)
             } else {
                 None
             }
@@ -250,6 +255,22 @@ fn update_text_field(doc: &mut InteractiveDocument, id: &str, value: &str) {
     text(doc, id, value);
     attribute(doc, id, "aria-label", Some(value));
 }
+
+/// Copy sanitized text to the native shell clipboard without telemetry logging (`RSRCH-12`).
+pub fn copy_to_clipboard(doc: &InteractiveDocument, text: &str) -> bool {
+    doc.renderer
+        .document
+        .shell_provider
+        .set_clipboard_text(text.to_owned())
+        .is_ok()
+}
+
+/// Update the Inspector export status line and commit retained scene projection.
+pub fn set_export_status(doc: &mut InteractiveDocument, message: &str) -> Result<(), String> {
+    update_text_field(doc, "insp-export-status", message);
+    crate::scene_projection::commit(doc)
+}
+
 /// Project the complete structured 3-plane Inspector view model into the retained Meari DOM.
 pub fn update_inspector_view(
     doc: &mut InteractiveDocument,
@@ -262,8 +283,31 @@ pub fn update_inspector_view(
         let text_id = format!("insp-hdr-{idx}-text");
         update_row(doc, &pill_id, &text_id, row);
     }
+    update_row(doc, "insp-ch-pill", "insp-ch-text", &vm.ch_row);
+    update_row(doc, "insp-vary-pill", "insp-vary-text", &vm.vary_row);
+    update_row(doc, "insp-perm-pill", "insp-perm-text", &vm.permissions_row);
+    update_row(doc, "insp-corp-pill", "insp-corp-text", &vm.corp_row);
+    update_row(
+        doc,
+        "insp-edge-pill",
+        "insp-edge-text",
+        &vm.edge_headers_row,
+    );
+    update_row(
+        doc,
+        "insp-cookies-pill",
+        "insp-cookies-text",
+        &vm.cookies_row,
+    );
+    update_text_field(doc, "insp-timeline-summary", &vm.timeline_summary);
+    for (idx, row) in vm.timeline_rows.iter().enumerate() {
+        let pill_id = format!("insp-tl-{idx}-pill");
+        let text_id = format!("insp-tl-{idx}-text");
+        update_row(doc, &pill_id, &text_id, row);
+    }
     update_text_field(doc, "insp-audit-text", &vm.audit_detail);
     update_text_field(doc, "inspector-engine-sandbox", &vm.sandbox_detail);
+    update_text_field(doc, "insp-observer-disclosure", &vm.observer_disclosure);
     update_text_field(doc, "insp-wire-limit", &vm.wire_limit_note);
 
     update_row(
@@ -283,6 +327,9 @@ pub fn update_inspector_view(
         update_row(doc, &pill_id, &text_id, row);
     }
     update_text_field(doc, "insp-surface-text", &vm.surface_note);
+    update_text_field(doc, "insp-next-summary", &vm.next_step_summary);
+    update_text_field(doc, "insp-next-cmd-1", &vm.next_step_cmd_1);
+    update_text_field(doc, "insp-next-cmd-2", &vm.next_step_cmd_2);
 
     update_row(
         doc,
@@ -292,7 +339,23 @@ pub fn update_inspector_view(
     );
     update_text_field(doc, "insp-srv-verdict", &vm.verdict_detail);
     update_text_field(doc, "insp-srv-signals", &vm.signals_detail);
+    update_text_field(doc, "insp-srv-stage", &vm.session_stage_detail);
     update_text_field(doc, "insp-srv-demo", &vm.demo_detail);
+    for (idx, row) in vm.layer_rows.iter().enumerate() {
+        let pill_id = format!("insp-layer-{idx}-pill");
+        let text_id = format!("insp-layer-{idx}-text");
+        update_row(doc, &pill_id, &text_id, row);
+    }
+    for (idx, row) in vm.contributor_rows.iter().enumerate() {
+        let pill_id = format!("insp-contrib-{idx}-pill");
+        let text_id = format!("insp-contrib-{idx}-text");
+        update_row(doc, &pill_id, &text_id, row);
+    }
+    for (idx, row) in vm.crosscheck_rows.iter().enumerate() {
+        let pill_id = format!("insp-xcheck-{idx}-pill");
+        let text_id = format!("insp-xcheck-{idx}-text");
+        update_row(doc, &pill_id, &text_id, row);
+    }
     update_text_field(doc, "inspector-server-note", &vm.server_boundary_note);
 
     crate::scene_projection::commit(doc)
@@ -606,6 +669,23 @@ impl StandaloneShell {
                         address_sync = Some(addr);
                         notice_sync = Some(notice);
                     }
+                }
+                Intent::CopySanitizedJson => {
+                    handled = true;
+                    let mut obs = crate::passive_inspector::PageObservationInput::default();
+                    let route_url = self
+                        .active_tab()
+                        .and_then(|t| t.route)
+                        .map_or(crate::internal_urls::NEW_TAB_URL, |r| r.url());
+                    obs.reset_for_navigation(route_url, "humanymous://newtab", true, false, false);
+                    let json = crate::passive_inspector::serialize_sanitized_posture(&obs);
+                    let copied = copy_to_clipboard(doc, &json);
+                    let status_msg = if copied {
+                        "Copied sanitized JSON (RSRCH-12)"
+                    } else {
+                        "Clipboard unavailable in standalone test host"
+                    };
+                    set_export_status(doc, status_msg)?;
                 }
                 Intent::Back
                 | Intent::Forward
@@ -1012,11 +1092,159 @@ mod tests {
         act_click(&mut doc, "dock-right");
         act_click(&mut doc, "audit-tab");
         act_click(&mut doc, "inspector-refresh");
+        act_click(&mut doc, "inspector-copy-json");
         let (_, intents) = intents_since(&doc, 0);
         assert!(intents.contains(&Intent::RefreshInspector));
+        assert!(intents.contains(&Intent::CopySanitizedJson));
         assert_eq!(
             crate::ui::inspector_dock(&doc),
             crate::viewport::InspectorDock::Right
+        );
+    }
+
+    #[test]
+    fn ui45_inspector_cards_render_explainability_forensics_and_copy_sanitized_json() {
+        struct MockClipboard(std::sync::Mutex<String>);
+        impl blitz_traits::shell::ShellProvider for MockClipboard {
+            fn set_clipboard_text(
+                &self,
+                text: String,
+            ) -> Result<(), blitz_traits::shell::ClipboardError> {
+                *self.0.lock().unwrap() = text;
+                Ok(())
+            }
+        }
+
+        let mut doc = crate::ui::document_for_cef_browse(1280, 800, None).unwrap();
+        let clipboard = std::sync::Arc::new(MockClipboard(std::sync::Mutex::new(String::new())));
+        doc.renderer.document.shell_provider = clipboard.clone();
+
+        let mut obs = crate::passive_inspector::PageObservationInput::default();
+        obs.reset_for_navigation(
+            "https://shop.example/checkout?secret_token=DO_NOT_EXPORT",
+            "https://shop.example",
+            false,
+            true,
+            false,
+        );
+        obs.observer_active = true;
+        obs.http_status = Some(403);
+        obs.headers.accept_ch = Some("Sec-CH-UA-Platform".to_owned());
+        obs.headers.vary_sec_ch_ua = true;
+        obs.headers.permissions_policy = Some("geolocation=()".to_owned());
+        obs.headers.corp = Some("same-origin".to_owned());
+        obs.headers.cf_ray = Some("8abc1234-IAD".to_owned());
+        obs.record_defense_cookie(
+            "__cf_bm=SECRET_COOKIE_VAL; Path=/; HttpOnly; Secure; SameSite=None",
+        );
+        obs.push_security_event(
+            crate::passive_inspector::SecurityEventKind::ChallengeResponse,
+            Some(403),
+            "https://shop.example/checkout?secret_token=DO_NOT_EXPORT",
+            "HTTP 403 challenge",
+        );
+        obs.server_join = crate::passive_inspector::ServerJoinObservation::LoopbackDemo {
+            core_url: "http://127.0.0.1:8080".to_owned(),
+            core_status: "HTTP/1.1 200 OK".to_owned(),
+            admin_url: "http://127.0.0.1:8445".to_owned(),
+            admin_status: "Listening".to_owned(),
+            session_masked: Some("hsid=0123...cdef".to_owned()),
+            verdict: Some("CHALLENGE".to_owned()),
+            risk_score: Some(61.0),
+            hard_rule_fired: None,
+            policy_version: Some("v2".to_owned()),
+            client_signals: 5,
+            network_signals: 1,
+            top_contributors: vec![crate::passive_inspector::ServerContributor {
+                id: "l1.navigator.webdriver".to_owned(),
+                score: 12.0,
+            }],
+            crosschecks: vec![crate::passive_inspector::ServerCrosscheck {
+                id: "ua_vs_ja4".to_owned(),
+                claim: "chrome".to_owned(),
+                observed: "chrome".to_owned(),
+                consistent: true,
+                score: 0.0,
+            }],
+            layer_coverage: crate::passive_inspector::LayerCoverage {
+                counts: [2, 1, 1, 1, 1, 1, 1],
+            },
+            session_stage: crate::passive_inspector::LoopbackSessionStage::Scored,
+        };
+
+        let vm = crate::passive_inspector::evaluate_passive(&obs);
+        update_inspector_view(&mut doc, &vm).unwrap();
+
+        let node_text = |id: &str| {
+            let n = doc.renderer.document.get_element_by_id(id).unwrap();
+            doc.renderer.document.get_node(n).unwrap().text_content()
+        };
+        assert_eq!(node_text("insp-ch-pill"), "PASS");
+        assert_eq!(node_text("insp-vary-pill"), "PASS");
+        assert_eq!(node_text("insp-perm-pill"), "PASS");
+        assert_eq!(node_text("insp-corp-pill"), "PASS");
+        assert_eq!(node_text("insp-edge-pill"), "OBSERVED");
+        assert_eq!(node_text("insp-cookies-pill"), "HARDENED");
+        assert!(!node_text("insp-cookies-text").contains("SECRET_COOKIE_VAL"));
+        assert_eq!(node_text("insp-tl-0-pill"), "CHALLENGE");
+        assert!(!node_text("insp-tl-0-text").contains("DO_NOT_EXPORT"));
+        assert!(node_text("insp-observer-disclosure").contains("RSRCH-10"));
+        assert!(node_text("insp-next-cmd-1").contains("humanymous check"));
+        assert_eq!(node_text("insp-layer-0-pill"), "2");
+        assert_eq!(node_text("insp-contrib-0-pill"), "+12.0");
+        assert_eq!(node_text("insp-xcheck-0-pill"), "MATCH");
+
+        assert!(copy_to_clipboard(&doc, &vm.sanitized_json));
+        let copied = clipboard.0.lock().unwrap().clone();
+        assert!(copied.contains("\"rsrch_12_sanitized\":true"));
+        assert!(!copied.contains("SECRET_COOKIE_VAL"));
+        assert!(!copied.contains("DO_NOT_EXPORT"));
+
+        // Verify StandaloneShell handles CopySanitizedJson cleanly via UI button click.
+        let mut standalone_doc = crate::ui::document(1280, 800).unwrap();
+        let standalone_clip =
+            std::sync::Arc::new(MockClipboard(std::sync::Mutex::new(String::new())));
+        standalone_doc.renderer.document.shell_provider = standalone_clip.clone();
+        let mut shell = StandaloneShell::new(None);
+        for id in ["dock-right", "inspector-copy-json"] {
+            let btn = standalone_doc
+                .renderer
+                .document
+                .get_element_by_id(id)
+                .unwrap();
+            meari_native::infrastructure::accessibility::act(
+                &mut standalone_doc,
+                &accesskit::ActionRequest {
+                    action: accesskit::Action::Click,
+                    target_tree: accesskit::TreeId::ROOT,
+                    target_node: accesskit::NodeId(btn.as_u64()),
+                    data: None,
+                },
+            )
+            .unwrap();
+        }
+        let outcome = shell.apply_document(&mut standalone_doc, &[]).unwrap();
+        assert!(outcome.handled);
+        assert!(
+            standalone_clip
+                .0
+                .lock()
+                .unwrap()
+                .contains("\"rsrch_12_sanitized\":true")
+        );
+        let export_status = standalone_doc
+            .renderer
+            .document
+            .get_element_by_id("insp-export-status")
+            .unwrap();
+        assert_eq!(
+            standalone_doc
+                .renderer
+                .document
+                .get_node(export_status)
+                .unwrap()
+                .text_content(),
+            "Copied sanitized JSON (RSRCH-12)"
         );
     }
 }

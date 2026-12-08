@@ -70,10 +70,10 @@ fn sha256(bytes: &[u8]) -> String {
 }
 
 /// Roadmap 2k: provision sealed custody through the shipped CLI command
-/// (`humanymous custody-init --directory PATH`) with passphrase on stdin.
+/// (`humanymous keys init --directory PATH`) with passphrase on stdin.
 fn provision_custody_with_cli(keys: &Path, passphrase: &str) -> Result<()> {
     let mut child = Command::new("/usr/local/bin/humanymous")
-        .args(["custody-init", "--directory"])
+        .args(["keys", "init", "--directory"])
         .arg(keys)
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
@@ -85,7 +85,7 @@ fn provision_custody_with_cli(keys: &Path, passphrase: &str) -> Result<()> {
     }
     let output = child.wait_with_output()?;
     if !output.status.success() {
-        return Err(format!("humanymous custody-init failed: {}", output.status).into());
+        return Err(format!("humanymous keys init failed: {}", output.status).into());
     }
     Ok(())
 }

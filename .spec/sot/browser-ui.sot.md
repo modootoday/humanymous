@@ -988,3 +988,20 @@ Superseding only the placeholder summary strings in the 3 Inspector panels under
    - **`Server` (`server_observed`)**: on loopback `humanymous demo` or origins returning explicit `X-Humanymous-*` response headers, joins real server-side verdict (`ALLOW`/`CHALLENGE`/`DENY`), risk score, hard rule, policy version, client/network signal counts (reading `GET /api/report/{sid}` only for the configured loopback demo Core with masked `hsid` identifier, never raw cookie persistence), and AdminPlane health; provides a manual `Refresh` control (`#inspector-refresh`). Non-integrated external sites remain strictly `not_integrated` with zero fabricated server verdicts.
 2. **UI & Dock invariants**:
    - All Inspector controls keep `Off`/`Right`/`Bottom` dock switching non-overlapping with the CEF child window, preserve the selected Inspector sub-tab across dock switches, keep interactive targets >= 28 DIP, and expose live badges/statuses cleanly in Windows UIA.
+
+
+### UI-45 — 7-Layer Explainability, Deep Passive Bot-Defense Forensics, and RSRCH-12 Export
+
+Extending `UI-44` inside the `InteractiveBrowse` Research Inspector while preserving every `Pilot` route (`--native-internal-probe`, `--native-cancel-before-created`, `pilot-contract.json`) and strictly obeying `RSRCH-02`, `RSRCH-03`, `RSRCH-10`, `RSRCH-12`, and `BRW-07`:
+
+1. **7-Layer Explainability (`Server` / `server_observed`)**:
+   - Extend `ServerJoinObservation::LoopbackDemo` and the loopback `/api/report/{sid}` parser (matching `crates/sdk/humanymous-core/src/signals/report/{scoring.rs,session.rs}` wire fields `topContributors`, `crosschecks`, `client.signals`, `network`) to project `top_contributors`, `crosschecks`, `layer_coverage` (`L1`..`L7`), and `session_stage`.
+   - Render structured 7-Layer Coverage (`L1`..`L7`), Top Score Contributors, and L6 Cross-Checks cards verbatim without duplicating detection scoring weights or thresholds (`BRW-07`). Non-integrated external origins remain explicitly marked `not_integrated`.
+2. **Deep Passive Bot-Defense Forensics & Bounded Timeline (`Engine` / `engine_private`)**:
+   - Observe Client Hints, isolation, and fetch hygiene headers (`Accept-CH`, `Critical-CH`, `Vary` containing `Sec-CH-UA*`, `Permissions-Policy`, `Cross-Origin-Resource-Policy`) and bot-defense edge headers (`CF-Ray`, `X-DataDome`, `X-PX`, `Server-Timing`) passively from main-frame responses (`RSRCH-02`).
+   - Parse `Set-Cookie` headers strictly for recognized bot-defense/humanymous cookie names (`hsid`, `__cf_bm`, `cf_clearance`, `datadome`, `_px*`, `_abck`, `bm_sz`, `ak_bmsc`) and security attributes (`HttpOnly`, `Secure`, `SameSite`) only, discarding cookie values immediately on parse (`RSRCH-12`).
+   - Record a bounded per-tab security event timeline (max 24 entries, tracking dropped count on eviction) covering main-frame redirect hops, `403`/`429`/`503` challenge responses, host blocks, and collector/beacon POSTs, stripping all query strings, fragments, and credentials from targets.
+   - Surface an explicit `RSRCH-10` Observer status & contamination disclosure alongside the `wire_observed` boundary note.
+3. **RSRCH-12 Sanitized Export & CLI Next-Step Bridge (`Page exposure` / Inspector Header)**:
+   - Provide a `"Copy sanitized JSON"` action (`#inspector-copy-json`) that serializes a `RSRCH-12`-compliant posture JSON (`humanymous.browser.posture/1`: sanitized origin, header flags, 7-pillar summary, detected defense classes, cookie names+flags, event counts, server join summary, and `RSRCH-10` observer boundary — zero raw cookies, query strings, bodies, or tokens) to the native shell clipboard with zero telemetry logging.
+   - Render a deficit-pillar Next-Step guide card surfacing actionable `humanymous check` / `humanymous init` CLI commands derived strictly from missing/partial passive pillars while preserving `Off`/`Right`/`Bottom` dock switching, keyboard navigation, WCAG focus rings, and UIA names.

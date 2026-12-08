@@ -24,6 +24,8 @@ pub enum AdapterKind {
     Node,
     /// Python WSGI / ASGI PyO3 adapter (`humanymous-adapter-python`).
     Python,
+    /// PHP PSR-7 / PSR-15 bridge adapter (`humanymous-adapter-php`).
+    Php,
     /// Ruby Rack / Sinatra / Rails Magnus adapter (`humanymous-adapter-ruby`).
     Ruby,
     /// Universal C11 / C++11 FFI hub (`humanymous-native-abi`).
@@ -31,14 +33,15 @@ pub enum AdapterKind {
 }
 
 impl AdapterKind {
-    /// Complete ordered roster of all 9 adapter surfaces.
-    pub const ALL: [Self; 9] = [
+    /// Complete ordered roster of all 10 adapter surfaces.
+    pub const ALL: [Self; 10] = [
         Self::Apache,
         Self::Dotnet,
         Self::Framework,
         Self::Go,
         Self::Nginx,
         Self::Node,
+        Self::Php,
         Self::Python,
         Self::Ruby,
         Self::NativeAbi,
@@ -53,6 +56,7 @@ impl AdapterKind {
             Self::Go => "go",
             Self::Nginx => "nginx",
             Self::Node => "node",
+            Self::Php => "php",
             Self::Python => "python",
             Self::Ruby => "ruby",
             Self::NativeAbi => "native-abi",
@@ -78,13 +82,13 @@ pub struct AdapterGateSpec {
 }
 
 /// Single authoritative registry mapping every adapter to its CI and Docker gates.
-pub const ADAPTER_GATE_REGISTRY: [AdapterGateSpec; 9] = [
+pub const ADAPTER_GATE_REGISTRY: [AdapterGateSpec; 10] = [
     AdapterGateSpec {
         adapter: AdapterKind::Apache,
         canonical_crate: "humanymous-adapter-apache",
         workflow: ".github/workflows/apache-validation.yml",
         in_merge_ready: false,
-        docker_gate: Some("humanymous-apache-pilot -- coordinate"),
+        docker_gate: Some("humanymous-adapter-apache-pilot -- coordinate"),
         pilot_contract: Some("adapters/apache/pilot-contract.json"),
     },
     AdapterGateSpec {
@@ -126,6 +130,14 @@ pub const ADAPTER_GATE_REGISTRY: [AdapterGateSpec; 9] = [
         in_merge_ready: true,
         docker_gate: Some("humanymous-delivery -- component node-host"),
         pilot_contract: Some("adapters/node/pilot-contract.json"),
+    },
+    AdapterGateSpec {
+        adapter: AdapterKind::Php,
+        canonical_crate: "humanymous-adapter-php",
+        workflow: ".github/workflows/rust-validation.yml#msrv",
+        in_merge_ready: true,
+        docker_gate: None,
+        pilot_contract: Some("adapters/php/pilot-contract.json"),
     },
     AdapterGateSpec {
         adapter: AdapterKind::Python,
@@ -365,10 +377,10 @@ pub struct AdapterRedBlueReport {
     pub verdicts: Vec<AdapterBoundaryVerdict>,
 }
 
-/// Run the centralized deterministic Red vs Blue contract matrix across all 9 adapters.
+/// Run the centralized deterministic Red vs Blue contract matrix across all 10 adapters.
 ///
 /// Seed controls deterministic evaluation order only; coverage is always 100% of
-/// `(AdapterKind::ALL x AdapterAttackClass::ALL)` = 72 boundary checks.
+/// `(AdapterKind::ALL x AdapterAttackClass::ALL)` = 80 boundary checks.
 pub fn run_adapter_redblue_matrix(seed: u64) -> AdapterRedBlueReport {
     let mut pairs: Vec<(AdapterKind, AdapterAttackClass)> =
         Vec::with_capacity(AdapterKind::ALL.len() * AdapterAttackClass::ALL.len());
@@ -444,21 +456,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn centralized_registry_covers_all_nine_adapters_canonically() {
+    fn centralized_registry_covers_all_ten_adapters_canonically() {
         assert_eq!(validate_centralized_registry(), Ok(()));
     }
 
     #[test]
-    fn matrix_is_deterministic_and_covers_all_72_adapter_boundary_cells() {
+    fn matrix_is_deterministic_and_covers_all_80_adapter_boundary_cells() {
         let first = run_adapter_redblue_matrix(42);
         let second = run_adapter_redblue_matrix(42);
         let other_seed = run_adapter_redblue_matrix(99);
 
         assert_eq!(first, second);
-        assert_eq!(first.adapters_covered, 9);
+        assert_eq!(first.adapters_covered, 10);
         assert_eq!(first.scenarios_per_adapter, 8);
-        assert_eq!(first.total_checks, 72);
-        assert_eq!(first.passed, 72);
+        assert_eq!(first.total_checks, 80);
+        assert_eq!(first.passed, 80);
         assert_eq!(first.failed, 0);
         assert_ne!(first.verdicts, other_seed.verdicts);
     }

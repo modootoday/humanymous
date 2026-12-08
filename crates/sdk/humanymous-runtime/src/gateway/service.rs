@@ -604,7 +604,7 @@ impl ServiceHost {
         })
     }
     /// `config_version` a record written now carries.
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(in crate::gateway) fn config_version(&self) -> String {
         self.application.config_version()
     }

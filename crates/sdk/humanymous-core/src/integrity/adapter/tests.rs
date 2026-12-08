@@ -35,6 +35,11 @@ fn language_profiles_reject_cross_mode_identity_and_invented_capture() {
             "humanymous.dotnet",
             "aspnetcore-normalized",
         ),
+        (
+            AdapterProfile::PhpPsr,
+            "humanymous.php",
+            "php-psr-normalized",
+        ),
     ];
     for (profile, id, mode) in profiles {
         let mut value = request();
@@ -58,6 +63,7 @@ fn language_profiles_reject_cross_mode_identity_and_invented_capture() {
             AdapterProfile::RubyRack,
             AdapterProfile::Apache,
             AdapterProfile::DotnetAspNetCore,
+            AdapterProfile::PhpPsr,
         ] {
             assert_eq!(check(&value, selected).is_ok(), selected == profile);
         }

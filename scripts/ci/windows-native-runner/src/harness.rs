@@ -276,16 +276,14 @@ fn execute_inner(
         // Retain the observed final counts even when strict summary accounting
         // rejects extra child output. `validated` still records that rejection.
         let counts = summaries(&output).ok().and_then(|s| s.last().copied());
-        let declared = if scope == Scope::Workspace {
-            pilots::declared(
-                entry,
-                packages,
-                std::env::consts::OS,
-                std::env::consts::ARCH,
-            )?
-        } else {
-            pilots::Declared::default()
-        };
+        let declared = pilots::declared_for_scope(
+            entry,
+            packages,
+            std::env::consts::OS,
+            std::env::consts::ARCH,
+            scope,
+            count,
+        )?;
         let accounting = if custody {
             custody_account(&output, count, execution.status.success())
         } else if let Some((helper, parent)) = captured_helper {

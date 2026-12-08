@@ -1,0 +1,30 @@
+[package]
+name = "humanymous-adapter-ruby"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+name = "humanymous_ruby"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+native = ["dep:magnus"]
+package-tool = ["native"]
+host-pilot = ["native"]
+
+[dependencies]
+humanymous-adapter-framework = { path = "../adapter-framework" }
+humanymous-runtime = { workspace = true, features = ["authority"] }
+humanymous-core.workspace = true
+magnus = { version = "=0.9.4", features = ["bytes"], optional = true }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

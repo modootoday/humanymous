@@ -6,7 +6,7 @@ created: 2026-11-07T07:28:00Z
 updated: 2026-11-07T07:28:00Z
 verify: manual
 rel:
-  governs: [crates/go-adapter/**, adapters/go/**]
+  governs: [crates/adapter-go/**, adapters/go/**]
   depends_on: [sot:root/adapter-ecosystem, sot:root/runtime-application, sot:root/rust-migration]
 ---
 
@@ -77,7 +77,7 @@ Rust Host metadata distinguishes pooled framework contexts (Gin/Echo included)
 from fasthttp-style borrowed entity slices (Fiber/fasthttp). These are integration
 premises, not measured host capabilities or extra authorization predicates.
 
-crates/go-adapter validates deployment through actual runtime Configuration,
+crates/adapter-go validates deployment through actual runtime Configuration,
 then transfers it to the shared composition root. No proxy, scoring, crypto,
 nonce, audit or authority implementation is copied. Network isolation remains
 a separately measured deployment requirement, never inferred from loopback.

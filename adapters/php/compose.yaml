@@ -1,0 +1,44 @@
+# PHP PSR-7/PSR-15 clean-room component pilot (network-none). Not product e2e.
+# Project: docker compose -p humanymous-php-pilot -f adapters/php/compose.yaml …
+services:
+  host-pilot:
+    image: ${HUMANYMOUS_PHP_IMAGE:-humanymous-php-pilot:php83}
+    build:
+      context: ../..
+      dockerfile: adapters/php/Dockerfile.pilot
+      args:
+        PHP_IMAGE: php:8.3-cli-bookworm@sha256:ab657f49471efd8ec265ce14ee20a855e19aee3f3ed3c55910528dab9fa3ffd8
+    network_mode: none
+    user: "65532:65532"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=256m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 512m
+    labels:
+      org.humanymous.evidence: php-psr15-cleanroom-pilot
+      org.humanymous.php_major_minor: "8.3"
+      org.humanymous.full_product_qualified: "false"
+
+  host-pilot-php84:
+    image: ${HUMANYMOUS_PHP84_IMAGE:-humanymous-php-pilot:php84}
+    build:
+      context: ../..
+      dockerfile: adapters/php/Dockerfile.pilot
+      args:
+        PHP_IMAGE: php:8.4-cli-bookworm@sha256:93a0fed307238c5645ccff9d4b87625bd5b96fdfa987e243dab531fd6140bac8
+    network_mode: none
+    user: "65532:65532"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=256m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 512m
+    labels:
+      org.humanymous.evidence: php-psr15-cleanroom-pilot
+      org.humanymous.php_major_minor: "8.4"
+      org.humanymous.full_product_qualified: "false"

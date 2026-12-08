@@ -711,6 +711,7 @@ async fn ban_gate_requires_a_trusted_client_address() {
 /// Admin plane on its own loopback listener sharing the ban store.
 struct Admin {
     address: std::net::SocketAddr,
+    #[cfg_attr(not(unix), allow(dead_code))]
     plane: Arc<AdminPlane>,
     _stop: tokio::sync::watch::Sender<Option<ShutdownRequest>>,
     task: tokio::task::JoinHandle<std::io::Result<()>>,
@@ -814,6 +815,7 @@ async fn admin_temporary_ban_blocks_at_the_edge_until_lifted() {
 
 /// Commits with a retained signed permit from a real control ledger.
 mod dual_control {
+    #[cfg(unix)]
     use super::*;
     use crate::audit::control::Scope;
 

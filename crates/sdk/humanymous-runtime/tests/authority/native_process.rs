@@ -280,6 +280,12 @@ async fn normalized_producers_are_bound_by_native_authority_credentials() {
             "aspnetcore-normalized",
             "apache-normalized",
         ),
+        (
+            "php-psr",
+            AdapterProfile::PhpPsr,
+            "php-psr-normalized",
+            "apache-normalized",
+        ),
     ] {
         let d = Directory::new();
         let mut c = config_value(&d);

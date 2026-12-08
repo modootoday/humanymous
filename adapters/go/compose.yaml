@@ -15,3 +15,21 @@ services:
     labels:
       org.humanymous.evidence: go-fixture-export
       org.humanymous.full_product_qualified: "false"
+  cleanroom:
+    image: ${HUMANYMOUS_GO_CLEANROOM_IMAGE:-humanymous-go-cleanroom:local}
+    build:
+      context: ../..
+      dockerfile: adapters/go/Dockerfile.cleanroom
+    network_mode: none
+    user: "65532:65532"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,mode=1777,size=256m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    mem_limit: 1g
+    profiles: [cleanroom]
+    labels:
+      org.humanymous.evidence: go-cleanroom-multi-version
+      org.humanymous.full_product_qualified: "false"

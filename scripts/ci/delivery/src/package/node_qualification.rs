@@ -234,7 +234,7 @@ fn package_evidence(root: &Path, tuple: &str) -> Result<Value> {
             "-p",
             "humanymous-adapter-node",
             "--bin",
-            "humanymous-node-package",
+            "humanymous-adapter-node-package",
             "--",
             "build",
         ],

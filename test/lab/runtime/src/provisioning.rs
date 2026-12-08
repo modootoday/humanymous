@@ -10,6 +10,7 @@ use std::{
 fn invoke(root: &Path, digest: &str, action: &str, dry: bool) -> Output {
     let mut command = Command::new("/usr/local/bin/humanymous");
     command
+        .arg("artifact")
         .arg(action)
         .arg("--artifact")
         .arg(root.join("source"))
@@ -38,13 +39,13 @@ pub fn run(root: &Path) {
     let digest = hex::encode(Sha256::digest(artifact));
     let before = names(&root);
     fs::set_permissions(&root, fs::Permissions::from_mode(0o500)).unwrap();
-    let refused = invoke(&root, &digest, "doctor", false);
+    let refused = invoke(&root, &digest, "verify", false);
     fs::set_permissions(&root, fs::Permissions::from_mode(0o700)).unwrap();
     assert!(
         !refused.status.success(),
-        "doctor accepted an unwritable parent"
+        "verify accepted an unwritable parent"
     );
-    for (action, dry) in [("doctor", false), ("install", true)] {
+    for (action, dry) in [("verify", false), ("install", true)] {
         let output = invoke(&root, &digest, action, dry);
         assert!(output.status.success(), "read-only CLI refused");
         assert_eq!(names(&root), before);
@@ -58,7 +59,7 @@ pub fn run(root: &Path) {
     assert!(invoke(&root, &digest, "rollback", false).status.success());
     assert_eq!(names(&root), before);
     assert!(
-        !invoke(&root, &"0".repeat(64), "doctor", false)
+        !invoke(&root, &"0".repeat(64), "verify", false)
             .status
             .success()
     );

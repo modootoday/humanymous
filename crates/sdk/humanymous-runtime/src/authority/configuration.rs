@@ -44,6 +44,7 @@ fn adapter_profile<'de, D: serde::Deserializer<'de>>(d: D) -> Result<AdapterProf
         "ruby-rack" => Ok(AdapterProfile::RubyRack),
         "apache" => Ok(AdapterProfile::Apache),
         "aspnetcore" => Ok(AdapterProfile::DotnetAspNetCore),
+        "php-psr" => Ok(AdapterProfile::PhpPsr),
         _ => Err(serde::de::Error::custom("unsupported provisioned adapter")),
     }
 }
@@ -212,7 +213,8 @@ impl Configuration {
                 "wsgi_normalized": self.adapter == AdapterProfile::PythonWsgi && available && !r.raw_header_order,
                 "rack_normalized": self.adapter == AdapterProfile::RubyRack && available && !r.raw_header_order,
                 "apache_normalized": self.adapter == AdapterProfile::Apache && available && !r.raw_header_order,
-                "aspnetcore_normalized": self.adapter == AdapterProfile::DotnetAspNetCore && available && !r.raw_header_order})
+                "aspnetcore_normalized": self.adapter == AdapterProfile::DotnetAspNetCore && available && !r.raw_header_order,
+                "php_psr_normalized": self.adapter == AdapterProfile::PhpPsr && available && !r.raw_header_order})
             })
             .collect();
         serde_json::json!({"id":"application-http", "revision":self.scope.revision,
@@ -355,6 +357,7 @@ mod tests {
             ("ruby-rack", AdapterProfile::RubyRack),
             ("apache", AdapterProfile::Apache),
             ("aspnetcore", AdapterProfile::DotnetAspNetCore),
+            ("php-psr", AdapterProfile::PhpPsr),
         ] {
             let value = serde_json::Value::String(name.into());
             assert_eq!(adapter_profile(value).unwrap(), expected);
@@ -368,6 +371,9 @@ mod tests {
             "apache-normalized",
             "dotnet",
             "aspnetcore-normalized",
+            "php",
+            "humanymous.php",
+            "php-psr-normalized",
             "",
         ] {
             assert!(adapter_profile(serde_json::Value::String(name.into())).is_err());

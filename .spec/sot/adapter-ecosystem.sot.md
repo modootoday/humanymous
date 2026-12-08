@@ -15,13 +15,14 @@ Detailed server/framework expansion and the latest Rust-authored-code constraint
 are canonical in [[sot:root/server-adapter-expansion]]. Browser-observation helpers
 are a separate lab-tool concern, not substitutes for Node/nginx-like integration.
 
-## Live Rust adapter surface map (measured 2026-11-08)
+## Live Rust adapter surface map (unified `crates/adapter-*`)
 
-Workspace adapter-related members currently include
-`humanymous-framework-adapter`, `humanymous-node-adapter`,
-`humanymous-python-adapter`, `humanymous-ruby-adapter`,
-`humanymous-nginx-adapter`, `humanymous-apache-adapter` (+
-`humanymous-apache-native`), `humanymous-dotnet-adapter` (+ export),
+Workspace adapter-related members include
+`humanymous-adapter-framework`, `humanymous-adapter-node`,
+`humanymous-adapter-python`, `humanymous-adapter-ruby`,
+`humanymous-adapter-php`, `humanymous-adapter-nginx`,
+`humanymous-adapter-apache` (+ `humanymous-adapter-apache-native`),
+`humanymous-adapter-dotnet` (+ `humanymous-adapter-dotnet-export`),
 `humanymous-adapter-go`, and `humanymous-native-abi` (+ export). Shared decision
 IPC is owned by `humanymous-runtime` authority, not a separate authority
 package. Listing a language family below does not imply that member is

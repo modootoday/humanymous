@@ -189,15 +189,7 @@ pub fn probe_demo_preview(
 }
 
 /// Live server-side scoring receipt fetched exclusively from configured loopback demo Core.
-#[derive(Clone, Debug, PartialEq)]
-pub struct DemoSessionReport {
-    pub verdict: Option<String>,
-    pub risk_score: Option<f64>,
-    pub hard_rule_fired: Option<String>,
-    pub policy_version: Option<String>,
-    pub client_signals: usize,
-    pub network_signals: usize,
-}
+pub type DemoSessionReport = humanymous_browser::passive_inspector::LoopbackReportData;
 
 fn read_http_json_body(raw: &[u8]) -> Option<&[u8]> {
     let sep = raw.windows(4).position(|w| w == b"\r\n\r\n")?;
@@ -226,44 +218,10 @@ pub fn fetch_demo_session_report(core_addr: SocketAddr, sid: &str) -> Option<Dem
     );
     stream.write_all(request.as_bytes()).ok()?;
     let mut buf = Vec::with_capacity(4096);
-    let _ = stream.take(64 * 1024).read_to_end(&mut buf);
+    let _ = stream.take(128 * 1024).read_to_end(&mut buf);
     let body = read_http_json_body(&buf)?;
-    let val: serde_json::Value = serde_json::from_slice(body).ok()?;
-    let scoring = val.get("scoring")?;
-    let verdict = scoring
-        .get("verdict")
-        .and_then(|v| v.as_str())
-        .filter(|s| !s.is_empty())
-        .map(str::to_owned);
-    let risk_score = scoring.get("riskScore").and_then(|v| v.as_f64());
-    let hard_rule_fired = scoring
-        .get("hardRuleFired")
-        .and_then(|v| v.as_str())
-        .filter(|s| !s.is_empty())
-        .map(str::to_owned);
-    let policy_version = scoring
-        .get("policyVersion")
-        .and_then(|v| v.as_str())
-        .filter(|s| !s.is_empty())
-        .map(str::to_owned);
-    let client_signals = val
-        .get("client")
-        .and_then(|c| c.get("signals"))
-        .and_then(|s| s.as_array())
-        .map_or(0, Vec::len);
-    let network_signals = val
-        .get("network")
-        .and_then(|n| n.get("signals"))
-        .and_then(|s| s.as_array())
-        .map_or(0, Vec::len);
-    Some(DemoSessionReport {
-        verdict,
-        risk_score,
-        hard_rule_fired,
-        policy_version,
-        client_signals,
-        network_signals,
-    })
+    let text = std::str::from_utf8(body).ok()?;
+    humanymous_browser::passive_inspector::parse_loopback_report_json(text)
 }
 
 #[cfg(test)]
@@ -323,7 +281,7 @@ mod tests {
             let (mut sock, _) = listener.accept().unwrap();
             let mut req = [0u8; 512];
             let _ = sock.read(&mut req);
-            let body = r#"{"scoring":{"verdict":"ALLOW","riskScore":14.0,"hardRuleFired":"","policyVersion":"v1"},"client":{"signals":[1,2,3]},"network":{"signals":[1]}}"#;
+            let body = r#"{"scoring":{"verdict":"ALLOW","riskScore":14.0,"hardRuleFired":"","policyVersion":"v1","topContributors":[{"id":"l1.navigator.webdriver","score":0.0}]},"crosschecks":[{"id":"ua_vs_ja4","claim":"chrome","observed":"chrome","consistent":true,"score":0.0}],"client":{"signals":[{"id":"l1.a","layer":"L1"},{"id":"l2.b","layer":"L2"},{"id":"l4.c","layer":"L4"}]},"network":{"signals":[{"id":"l5.d","layer":"L5"}]}}"#;
             let resp = format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{}",
                 body.len(),
@@ -338,5 +296,8 @@ mod tests {
         assert_eq!(report.policy_version.as_deref(), Some("v1"));
         assert_eq!(report.client_signals, 3);
         assert_eq!(report.network_signals, 1);
+        assert_eq!(report.top_contributors.len(), 1);
+        assert_eq!(report.crosschecks.len(), 1);
+        assert_eq!(report.layer_coverage.counts, [1, 1, 0, 1, 1, 1, 1]);
     }
 }

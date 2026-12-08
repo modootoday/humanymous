@@ -25,20 +25,20 @@ RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=ca
 RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-adapter-nginx --features export-modules
 RUN --mount=type=cache,id=nginx-native-target,target=/src/target install -D /src/target/release/libhumanymous_adapter_nginx.so /out/libhumanymous_adapter_nginx.so
 RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo clippy --locked -p humanymous-adapter-nginx --features export-modules --lib -- -D warnings
-RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-adapter-nginx --features pilot --bin humanymous-nginx-pilot
-RUN --mount=type=cache,id=nginx-native-target,target=/src/target install -D /src/target/release/humanymous-nginx-pilot /out/humanymous-nginx-pilot
-RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo clippy --locked -p humanymous-adapter-nginx --features pilot --bin humanymous-nginx-pilot -- -D warnings
+RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-adapter-nginx --features pilot --bin humanymous-adapter-nginx-pilot
+RUN --mount=type=cache,id=nginx-native-target,target=/src/target install -D /src/target/release/humanymous-adapter-nginx-pilot /out/humanymous-adapter-nginx-pilot
+RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo clippy --locked -p humanymous-adapter-nginx --features pilot --bin humanymous-adapter-nginx-pilot -- -D warnings
 RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-runtime --features authority --bin humanymous-authority
 RUN --mount=type=cache,id=nginx-native-target,target=/src/target install -D /src/target/release/humanymous-authority /out/humanymous-authority
 RUN install -D /src/Cargo.lock /out/Cargo.lock
-RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-adapter-nginx --features package --bin humanymous-nginx-package
-RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo clippy --locked -p humanymous-adapter-nginx --features package --bin humanymous-nginx-package -- -D warnings
-RUN --mount=type=cache,id=nginx-native-target,target=/src/target /src/target/release/humanymous-nginx-package /out/libhumanymous_adapter_nginx.so /opt/nginx/sbin/nginx /out/Cargo.lock /out/package-manifest.json
+RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo build --locked --release -p humanymous-adapter-nginx --features package --bin humanymous-adapter-nginx-package
+RUN --mount=type=cache,id=nginx-native-target,target=/src/target --mount=type=cache,id=nginx-native-registry,target=/usr/local/cargo/registry --mount=type=cache,id=nginx-native-git,target=/usr/local/cargo/git cargo clippy --locked -p humanymous-adapter-nginx --features package --bin humanymous-adapter-nginx-package -- -D warnings
+RUN --mount=type=cache,id=nginx-native-target,target=/src/target /src/target/release/humanymous-adapter-nginx-package /out/libhumanymous_adapter_nginx.so /opt/nginx/sbin/nginx /out/Cargo.lock /out/package-manifest.json
 
 FROM debian:bookworm-slim@sha256:734a72b3d6142a71993b4bc580ca01d8ca687f77a2c422d96a961d3376b179bc AS lab
 COPY --from=build /opt/nginx /opt/nginx
 COPY --from=build /out/libhumanymous_adapter_nginx.so /opt/nginx/modules/libhumanymous_adapter_nginx.so
-COPY --from=build /out/humanymous-nginx-pilot /opt/pilot
+COPY --from=build /out/humanymous-adapter-nginx-pilot /opt/pilot
 COPY --from=build /out/humanymous-authority /opt/authority
 COPY --from=build /out/Cargo.lock /opt/nginx/source-Cargo.lock
 COPY --from=build /out/package-manifest.json /opt/nginx/modules/package-manifest.json

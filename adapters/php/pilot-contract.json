@@ -1,0 +1,25 @@
+{
+  "schema": "humanymous.framework-native-pilot/1",
+  "adapter": "php",
+  "profile": "php-psr",
+  "implementation": "rust-psr-bridge",
+  "status": "unit-and-authority-integration-only",
+  "wholeProductQualified": false,
+  "releaseQualifiedTuples": [],
+  "source": "crates/adapter-php/src/lib.rs",
+  "pilotBinary": "humanymous-adapter-php-pilot",
+  "pilotBinarySource": "crates/adapter-php/src/bin/humanymous-adapter-php-pilot.rs",
+  "phpBridgeSource": "adapters/php/src/HumanymousMiddleware.php",
+  "requiredCases": [
+    "allow-preserves-binary-body-and-headers",
+    "challenge-returns-409-without-origin-effect",
+    "deny-returns-403-without-origin-effect",
+    "missing-authority-fails-closed-503",
+    "spoofed-internal-headers-stripped",
+    "reserved-routes-and-upgrades-rejected"
+  ],
+  "accounting": {
+    "unit_tests_are_not_php_fpm_qualification": true,
+    "dockerProductGateSeparate": true
+  }
+}
