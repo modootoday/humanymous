@@ -2,7 +2,7 @@
 layout: doc
 title: Experimental Rust Node adapter API
 description: Express and Hono interfaces, options, lifecycle and qualification limits.
-permalink: /reference/node-adapter.html
+permalink: /reference/adapter-node.html
 reviewed: 2026-11-07
 ---
 # Experimental Rust Node adapter API

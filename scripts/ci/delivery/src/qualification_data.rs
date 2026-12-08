@@ -67,7 +67,7 @@ fn producer_git(root: &Path, args: &[&str], cap: usize, deadline: Instant) -> Re
     result
 }
 
-const PACKAGE: &str = "crates/apps/humanymous-cli";
+const PACKAGE: &str = "crates/cli";
 const COMMIT: &str = "3137c905ac4e52b8b345fa2306af9e4ef4d42b48";
 const INPUTS: &[(&str, &str)] = &[
     (

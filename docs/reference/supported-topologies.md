@@ -82,33 +82,33 @@ their actual integration is qualified. HTTP/3 and human identity are not implied
 
 ## Experimental Rust Node-API framework bridge
 
-See the [Rust Node adapter API](node-adapter.md) for current interfaces and
+See the [Rust Node adapter API](adapter-node.md) for current interfaces and
 qualification limits. Its release-qualified platform list remains empty.
 
 ### Node-API options and explicit template ownership
 
-See [options and template ownership](node-adapter.md#node-api-options-and-explicit-template-ownership).
+See [options and template ownership](adapter-node.md#node-api-options-and-explicit-template-ownership).
 
 ### Node request ownership and outcomes
 
-See [request ownership and outcomes](node-adapter.md#node-request-ownership-and-outcomes).
+See [request ownership and outcomes](adapter-node.md#node-request-ownership-and-outcomes).
 
 ### Node package qualification boundary
 
-See [package qualification](node-adapter.md#node-package-qualification-boundary).
+See [package qualification](adapter-node.md#node-package-qualification-boundary).
 
 ## Experimental native nginx component
 
-See the [native nginx adapter reference](nginx-adapter.md) for the experimental
+See the [native nginx adapter reference](adapter-nginx.md) for the experimental
 Linux profile, historical component evidence and outstanding current-source gates.
 
 ### nginx provisioning and request projection
 
-See [provisioning and request projection](nginx-adapter.md#nginx-provisioning-and-request-projection).
+See [provisioning and request projection](adapter-nginx.md#nginx-provisioning-and-request-projection).
 
 ### nginx dispatch and resource limits
 
-See [dispatch and resource limits](nginx-adapter.md#nginx-dispatch-and-resource-limits).
+See [dispatch and resource limits](adapter-nginx.md#nginx-dispatch-and-resource-limits).
 
 ## Other native host candidates
 

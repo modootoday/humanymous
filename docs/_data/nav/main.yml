@@ -12,8 +12,8 @@
     - {title: Full reference directory, url: /reference/}
     - {title: Implementation status, url: /reference/production-vs-reference.html}
     - {title: Deployment boundaries, url: /reference/supported-topologies.html}
-    - {title: Node adapter API, url: /reference/node-adapter.html}
-    - {title: nginx adapter, url: /reference/nginx-adapter.html}
+    - {title: Node adapter API, url: /reference/adapter-node.html}
+    - {title: nginx adapter, url: /reference/adapter-nginx.html}
     - {title: Requirements, url: /reference/install-requirements.html}
     - {title: Security disclosure, url: /reference/security-disclosure.html}
     - {title: Glossary, url: /reference/glossary.html}

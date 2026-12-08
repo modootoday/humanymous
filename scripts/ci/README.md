@@ -24,6 +24,17 @@ New authored delivery implementation/tests are Rust1.99.1/edition2024 under
 delivery.py, check_action_pins.py and test_delivery.py are retired. Upstream
 action/Jekyll/theme tools and generated glue remain pinned external dependencies.
 
+### Standalone CI crates
+
+Unlike `scripts/ci/delivery`, the following four Cargo crates under `scripts/ci/`
+deliberately declare their own `[workspace]` and `Cargo.lock` for architectural
+isolation rather than fragmentation:
+
+- `scripts/ci/docs-review`: minimal 4-dependency verifier built standalone in `validate / documentation` without compiling workspace crates.
+- `scripts/ci/windows-native-runner`: uses Win32 FFI (`unsafe_code = "deny"` instead of workspace `forbid`) and runs `cargo metadata` across `Scope::Workspace`, so remaining external avoids self-inclusion.
+- `scripts/ci/cef-pilot`: standalone helper executed on Windows runners prior to root workspace builds (`--configure-toolchain`).
+- `scripts/ci/local-parity`: dependency-free local parity comparison harness.
+
 From the repository root:
 
 ```text
