@@ -17,7 +17,7 @@
     "build/rust/clean-room-product-matrix-lab.Dockerfile",
     "deployments/lab/compose.red-blue-product.yaml",
     "build/rust/red-blue-product-lab.Dockerfile",
-    "deployments/compose.yaml"
+    "deployments/compose.release.yaml"
   ],
   "preferred_launcher": "scripts/e2e-docker-launch.ps1",
   "alternate_launchers": [

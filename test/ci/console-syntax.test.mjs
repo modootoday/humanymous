@@ -6,7 +6,7 @@ const root = new URL('../../', import.meta.url);
 
 test('embedded operator console JavaScript parses', async () => {
   const html = await readFile(
-    new URL('internal/gate/console.html', root),
+    new URL('crates/sdk/humanymous-runtime/assets/console/console.html', root),
     'utf8',
   );
   const scripts = [

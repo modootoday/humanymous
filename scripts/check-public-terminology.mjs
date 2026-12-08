@@ -86,7 +86,7 @@ for (const path of walk(generatedRoot)) {
 }
 
 for (const rel of [
-  'internal/gate/console.html',
+  'crates/sdk/humanymous-runtime/assets/console/console.html',
   'web/index.html',
   'web/demo.html',
   'web/playground.html',

@@ -192,7 +192,7 @@ pub(crate) fn prep(root: &Path) -> Result<Value> {
         "dockerfile_red_blue_product": root
             .join("build/rust/red-blue-product-lab.Dockerfile")
             .is_file(),
-        "compose_product": root.join("deployments/compose.yaml").is_file(),
+        "compose_product": root.join("deployments/compose.release.yaml").is_file(),
         "e2e_docker_launch_ps1": launcher_ps1,
         "e2e_docker_sh": launcher_sh,
         "docker_e2e_product_contract": root

@@ -114,7 +114,7 @@ const DOCKER_E2E_TOPOLOGY_CANDIDATES: &[&str] = &[
     "build/rust/clean-room-product-matrix-lab.Dockerfile",
     "deployments/lab/compose.red-blue-product.yaml",
     "build/rust/red-blue-product-lab.Dockerfile",
-    "deployments/compose.yaml",
+    "deployments/compose.release.yaml",
 ];
 
 /// Structural land targets for apps/humanymous-browser incomplete.

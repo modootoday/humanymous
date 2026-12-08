@@ -14,6 +14,5 @@ paths = [
   '''\.agents/INTEGRATION\.md$''',
   '''crates/sdk/humanymous-runtime/src/audit/KEYS-INTEGRATION\.md$''',
   '''crates/sdk/humanymous-runtime/assets/console/console\.html$''',
-  '''internal/gate/console\.html$''',
   '''crates/sdk/humanymous-runtime/src/authority/credentials\.rs$''',
 ]
