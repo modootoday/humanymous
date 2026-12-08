@@ -4489,9 +4489,9 @@
     },
     {
       "source": "crates/collector/src/detection/tests.rs",
-      "sha256": "c63f8f7ed3a5125377ccb503888af8669072f097bfccc79bddb3a19873468e1b",
+      "sha256": "05cb364995fd34ef4c4d71884ca63855c400742b8d62c17126669195f62a98da",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Unit tests for client detection: a benign partial report claims no other planes or session, all seventeen frozen IDs/values/confidences match the shared registry, zero and absent values do not become stronger tells, deviceMemory boundaries and software renderer conditions, exact artifact enumeration and iframe values, and incomplete or non-serializable observations returning errors. Parity tests are not deployed browser qualification.",
+      "notes": "Unit tests for client detection: a benign partial report claims no other planes or session, all seventeen frozen IDs/values/confidences match the shared registry, zero and absent values do not become stronger tells, deviceMemory boundaries and software renderer conditions, exact artifact enumeration and iframe values, and incomplete or non-serializable observations returning errors. Parity tests are not deployed browser qualification. Re-reviewed 2026-12-09: derive expected rust-wasm engineVersion prefix from env!(CARGO_PKG_VERSION).",
       "pages": [
         "docs/reference/browser-collector.md"
       ]
