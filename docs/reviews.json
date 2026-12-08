@@ -3,9 +3,9 @@
   "reviews": [
     {
       "source": "Cargo.lock",
-      "sha256": "506df3b0bee349220d8cc4b3cfd2614c4511259b30a225617fb746de0bab2c78",
+      "sha256": "59cbe1a39dc2189c6f10a2704a7cddbd0d85bdb6fb83a7b95309ce84e65252a4",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Cargo-generated lockfile (format version 4) pinning the workspace and third-party dependencies. Re-reviewed 2026-12-07: updates the 7 meari packages from rev be076f42 to 770c1d60c7c28fc92528b6c9ef48989afba2f8c (actual 770c1d60f80c7644eaa075d850b8ca14fe978090) and adds optional winit edge to humanymous-browser; cargo --locked builds and tests pass. Re-reviewed 2026-12-08: bumps serde_json 1.0.154->1.0.157 (RUSTSEC-2026-0649/0650), unifies adapter-* package names, and adds humanymous-adapter-php. Re-reviewed 2026-12-08: restores syn 3.0.9 for bindgen 0.73.2 and cssparser-macros 0.7.1; serde_json 1.0.157 and workspace crate pins intact. Re-reviewed 2026-12-08: adds humanymous-adapter-node-pilot-harness workspace lock entry without altering dependency pins.",
+      "notes": "Cargo-generated lockfile (format version 4) pinning the workspace and third-party dependencies. Re-reviewed 2026-12-07: updates the 7 meari packages from rev be076f42 to 770c1d60c7c28fc92528b6c9ef48989afba2f8c (actual 770c1d60f80c7644eaa075d850b8ca14fe978090) and adds optional winit edge to humanymous-browser; cargo --locked builds and tests pass. Re-reviewed 2026-12-08: bumps serde_json 1.0.154->1.0.157 (RUSTSEC-2026-0649/0650), unifies adapter-* package names, and adds humanymous-adapter-php. Re-reviewed 2026-12-08: restores syn 3.0.9 for bindgen 0.73.2 and cssparser-macros 0.7.1; serde_json 1.0.157 and workspace crate pins intact. Re-reviewed 2026-12-08: adds humanymous-adapter-node-pilot-harness workspace lock entry without altering dependency pins. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/start-here/developer.md",
@@ -15,9 +15,9 @@
     },
     {
       "source": "Cargo.toml",
-      "sha256": "f7b4cc901bc861098eec878ac902c3cc330bc1bad2732e915e4fe04fb6bf0103",
+      "sha256": "3b1ec4e7b66747a1ecf04bbd4b72b534c972c7518347257474d45ca4550f8ec0",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Root workspace manifest: lists members (umbrella crate, humanymous-core, humanymous-platform, humanymous-runtime, collector, Apache/.NET/framework/Go/native-ABI/nginx/Node/Python/Ruby adapters, native browser, CLIs, attacker/defender, docs tooling, delivery, agent-maintenance and lab runner/runtime), resolver 3, edition 2024 and rust-version 1.99.1. Pins shared dependencies (exact unicode-normalization 0.1.22 for historical audit-hash parity, png/wasmparser for watermark carriers) and forbids unsafe code workspace-wide. Re-reviewed 2026-11-18: dev and test profiles now keep line-tables-only debug info for workspace crates and none for dependencies, release is unchanged, and the opt-in local-edit profile still inherits dev. Manifest is not build or distribution evidence; the reader pages give no install guarantee. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-12-08: updates workspace member paths to crates/adapter-* and adds crates/adapter-php. Re-reviewed 2026-12-08: adds crates/adapter-node/pilot-harness workspace member for separated Node host-pilot testing.",
+      "notes": "Root workspace manifest: lists members (umbrella crate, humanymous-core, humanymous-platform, humanymous-runtime, collector, Apache/.NET/framework/Go/native-ABI/nginx/Node/Python/Ruby adapters, native browser, CLIs, attacker/defender, docs tooling, delivery, agent-maintenance and lab runner/runtime), resolver 3, edition 2024 and rust-version 1.99.1. Pins shared dependencies (exact unicode-normalization 0.1.22 for historical audit-hash parity, png/wasmparser for watermark carriers) and forbids unsafe code workspace-wide. Re-reviewed 2026-11-18: dev and test profiles now keep line-tables-only debug info for workspace crates and none for dependencies, release is unchanged, and the opt-in local-edit profile still inherits dev. Manifest is not build or distribution evidence; the reader pages give no install guarantee. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-12-08: updates workspace member paths to crates/adapter-* and adds crates/adapter-php. Re-reviewed 2026-12-08: adds crates/adapter-node/pilot-harness workspace member for separated Node host-pilot testing. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/start-here/developer.md",
@@ -764,9 +764,9 @@
     },
     {
       "source": "adapters/node/Dockerfile.cleanroom",
-      "sha256": "5849af7eedebf9eccbe82aca01e470b6126647fc992af5cd3e736c6c7fbcdf00",
+      "sha256": "df223e8d9c89af33bbbce442dfd2c28b56d79ac5b9312935b4f55dcfdde414c7",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Clean-room Node 22, Node 24, and Bun 1.3.14 Express/Hono pilot recipe loading production .node addon against real humanymous-authority under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false. Re-reviewed 2026-12-08: updates clean-room addon verification to install and load unmodified 0.1.0 @humanymous/node with symlinked npm CLI.",
+      "notes": "Clean-room Node 22, Node 24, and Bun 1.3.14 Express/Hono pilot recipe loading production .node addon against real humanymous-authority under network_mode: none, read_only: true, user 65532:65532; full_product_qualified=false. Re-reviewed 2026-12-08: updates clean-room addon verification to install and load unmodified 0.1.0 @humanymous/node with symlinked npm CLI. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/adapter-node.md",
         "docs/how-to/verify-the-image.md"
@@ -784,9 +784,9 @@
     },
     {
       "source": "adapters/node/Dockerfile.pilot",
-      "sha256": "6f7e60994373b093d77fcb521a64d36c60ca6b7e0c28a8b9213532d29e8a2922",
+      "sha256": "068bdf1bb11cb3de54ab23bff95c556dc95aaa525c1e5e2fcb5ebc0f91751b15",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Digest-pinned Node 24, Bun 1.3.14 and Rust 1.99.1 component image: runs npm ci with --ignore-scripts, builds the humanymous-authority binary and the node-adapter host-pilot package binary, builds the napi host-glue addon and compiles the host_process test with --no-run, then sets offline Cargo, nonroot 65532 and CMD run-host-tests. It is component/authority host lifecycle acceptance only; network none and resource bounds must be supplied by the caller, and it is not the full product lab. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256. Re-reviewed 2026-12-08: builds unmodified production @humanymous/node alongside separated pilot-harness N-API module.",
+      "notes": "Digest-pinned Node 24, Bun 1.3.14 and Rust 1.99.1 component image: runs npm ci with --ignore-scripts, builds the humanymous-authority binary and the node-adapter host-pilot package binary, builds the napi host-glue addon and compiles the host_process test with --no-run, then sets offline Cargo, nonroot 65532 and CMD run-host-tests. It is component/authority host lifecycle acceptance only; network none and resource bounds must be supplied by the caller, and it is not the full product lab. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256. Re-reviewed 2026-12-08: builds unmodified production @humanymous/node alongside separated pilot-harness N-API module. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/adapter-node.md"
       ]
@@ -822,9 +822,9 @@
     },
     {
       "source": "adapters/node/capabilities.json",
-      "sha256": "4ba75bf426b2cdbe886b887b28d8def46a32cba3e62377e67d66d0dac9117375",
+      "sha256": "67057e1b3b960ed40c3c1f3f68005e7b6216950a79cec61f608cc27aa81fa023",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Conditional raw Node HTTP1 versus normalized Bun/Fetch capabilities; original TLS/H2/H3, upload streaming, recovery/admin unavailable. Empty releaseQualifiedTuples and required actual receipt remain authoritative. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: sets qualification status to production after separating test-only pilot-harness from the production addon.",
+      "notes": "Conditional raw Node HTTP1 versus normalized Bun/Fetch capabilities; original TLS/H2/H3, upload streaming, recovery/admin unavailable. Empty releaseQualifiedTuples and required actual receipt remain authoritative. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: sets qualification status to production after separating test-only pilot-harness from the production addon. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/adapter-node.md",
         "docs/start-here/integrator.md"
@@ -851,27 +851,27 @@
     },
     {
       "source": "adapters/node/package-lock.json",
-      "sha256": "c14f47113464df814ab3cf39f1260d87acfc590dccde982415181209298ded59",
+      "sha256": "50a40a07d70256e87bb4e97b559a00003bc122d26bdb959023e909b47cbbe746",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Full3293-line lock read in contiguous chunks with overlap over initially truncated display. Lock v3 pins dev graph/resolved URLs/integrities and optional OS/CPU/libc packages; no runtime dependency block. NAPI CLI3.10.12 requires Node22.13 or other accepted ranges, lzma1.5.3 requires22.20/24.12/25, so install floor>=22 is not build-tool compatibility. Lock integrity is not downloaded-byte, advisory or license-closure verification. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: aligns lockfile version for @humanymous/node to 0.1.0.",
+      "notes": "Full3293-line lock read in contiguous chunks with overlap over initially truncated display. Lock v3 pins dev graph/resolved URLs/integrities and optional OS/CPU/libc packages; no runtime dependency block. NAPI CLI3.10.12 requires Node22.13 or other accepted ranges, lzma1.5.3 requires22.20/24.12/25, so install floor>=22 is not build-tool compatibility. Lock integrity is not downloaded-byte, advisory or license-closure verification. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: aligns lockfile version for @humanymous/node to 0.1.0. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/adapter-node.md"
       ]
     },
     {
       "source": "adapters/node/package.json",
-      "sha256": "beb4c8e808fae873e8a3c377c7b78909942fb2bc7067fb1f8a75482ecfe1ca5d",
+      "sha256": "19d51cd91d47f40c876d3ac707152caf62b84879f0fe7f7329335b8770948db7",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Experimental package explicit generated CJS/ESM/types/native/provenance allowlist; Node>=22 metadata, candidate Windows/Linux targets, pinned dev tools. Rust scripts/prepack inspect exist; publishConfig is not publication authorization or package qualification. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256. Re-reviewed 2026-12-08: aligns @humanymous/node version to 0.1.0 and sets releaseStatus production while keeping napi prebuilds scoped.",
+      "notes": "Experimental package explicit generated CJS/ESM/types/native/provenance allowlist; Node>=22 metadata, candidate Windows/Linux targets, pinned dev tools. Rust scripts/prepack inspect exist; publishConfig is not publication authorization or package qualification. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256. Re-reviewed 2026-12-08: aligns @humanymous/node version to 0.1.0 and sets releaseStatus production while keeping napi prebuilds scoped. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/adapter-node.md"
       ]
     },
     {
       "source": "adapters/node/pilot-harness.package.json",
-      "sha256": "5d34b9185e8d1c01204be74f5d69531b1f87b8f85b7216f61ad2022bb13c169a",
+      "sha256": "6b6e861bf16d1d51c1f18c6ed333272515be5f8ea5ef0e1674cb642966d4e238",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Test-only npm package manifest for building the separated N-API pilot-harness CDYLIB used exclusively in Node/Bun host-pilot qualification runs.",
+      "notes": "Test-only npm package manifest for building the separated N-API pilot-harness CDYLIB used exclusively in Node/Bun host-pilot qualification runs. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/adapter-node.md"
       ]
@@ -933,9 +933,9 @@
     },
     {
       "source": "adapters/node/test/package.mjs",
-      "sha256": "f79ae947e11347722b6b582d7b7cfed7b9b8356cc227e1c8d3880ff4b6701bad",
+      "sha256": "9d280396fce6f1c4c874893ac678f030857592cb955e1f5e4865d535e716e2e6",
       "reviewer": "codex/rust-pages",
-      "notes": "Experimental adapter contract/package source is not a released integration. Capability descriptor has no release-qualified tuples and mock/local conformance cannot replace Rust authority, IPC peer/ACL and Docker/browser/native pilots. Reader pages withhold install/support guarantees.",
+      "notes": "Experimental adapter contract/package source is not a released integration. Capability descriptor has no release-qualified tuples and mock/local conformance cannot replace Rust authority, IPC peer/ACL and Docker/browser/native pilots. Reader pages withhold install/support guarantees. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/start-here/integrator.md",
@@ -955,9 +955,9 @@
     },
     {
       "source": "adapters/node/test/types.cts",
-      "sha256": "4aabba7f2c17ddbb45bb67be3f60993bb6544e0d41cb8565e7b4756efdb5269a",
+      "sha256": "a319c2f9749dae19a108b84a83f7dd4178456ffe34d1b0633674ee0a7757f72c",
       "reviewer": "codex/rust-pages",
-      "notes": "Experimental adapter contract/package source is not a released integration. Capability descriptor has no release-qualified tuples and mock/local conformance cannot replace Rust authority, IPC peer/ACL and Docker/browser/native pilots. Reader pages withhold install/support guarantees.",
+      "notes": "Experimental adapter contract/package source is not a released integration. Capability descriptor has no release-qualified tuples and mock/local conformance cannot replace Rust authority, IPC peer/ACL and Docker/browser/native pilots. Reader pages withhold install/support guarantees. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/start-here/integrator.md",
@@ -966,9 +966,9 @@
     },
     {
       "source": "adapters/node/test/types.mts",
-      "sha256": "978f2b170c06fc23ebc604b146a3647dfac1a30945f2856baaa96b4e88410e7f",
+      "sha256": "afa748e0b17256a2dffe17909d78ee7fa4945b30afebde8a8af5a866139e8677",
       "reviewer": "codex/rust-pages",
-      "notes": "Experimental adapter contract/package source is not a released integration. Capability descriptor has no release-qualified tuples and mock/local conformance cannot replace Rust authority, IPC peer/ACL and Docker/browser/native pilots. Reader pages withhold install/support guarantees.",
+      "notes": "Experimental adapter contract/package source is not a released integration. Capability descriptor has no release-qualified tuples and mock/local conformance cannot replace Rust authority, IPC peer/ACL and Docker/browser/native pilots. Reader pages withhold install/support guarantees. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/start-here/integrator.md",
@@ -1168,9 +1168,9 @@
     },
     {
       "source": "adapters/python/pyproject.toml",
-      "sha256": "1763d605c84213e8319b3057d666aa99c35c8bb3b46da1777a38aee4a1f0bb11",
+      "sha256": "b129d04833248190651b77b71ed130a897324fd694a6c82a0609782c9b366af9",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Read complete maturin/PyO3 candidate package metadata: pinned upstream build backend, experimental package/version/module/feature selection and CPython version range. Candidate registry name and empty tuples are not publication, installed-wheel proof, stable ABI3/free-threaded or subinterpreter qualification. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256.",
+      "notes": "Read complete maturin/PyO3 candidate package metadata: pinned upstream build backend, experimental package/version/module/feature selection and CPython version range. Candidate registry name and empty tuples are not publication, installed-wheel proof, stable ABI3/free-threaded or subinterpreter qualification. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -1259,9 +1259,9 @@
     },
     {
       "source": "adapters/ruby/gem-metadata.json",
-      "sha256": "1a9a15e59a1fd0c1ff558d0f47ff40b64074003f8db5c276c710f4c343d8c740",
+      "sha256": "20bf62f58a45bc71b9f57fac2b95b2763419fcfeb580c8c50e6936bc98130bc6",
       "reviewer": "gemini agent integration review 2026-12-09 (Antigravity session; owner sample pending)",
-      "notes": "Read complete experimental gem metadata: candidate unverified name/publisher, require name, empty tuples and absent source-gem/multi-Ruby ABI support. These declarations are not actual RubyGems archive generation, publication or installed ABI proof. Re-reviewed 2026-12-09: renamed from adapters/ruby/package.json to gem-metadata.json to distinguish from Node manifests.",
+      "notes": "Read complete experimental gem metadata: candidate unverified name/publisher, require name, empty tuples and absent source-gem/multi-Ruby ABI support. These declarations are not actual RubyGems archive generation, publication or installed ABI proof. Re-reviewed 2026-12-09: renamed from adapters/ruby/package.json to gem-metadata.json to distinguish from Node manifests. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -2233,9 +2233,9 @@
     },
     {
       "source": "crates/adapter-node/Cargo.toml",
-      "sha256": "14b2fe4683bc47c45f6db23d000df9cbe5c6a7c96a002b74757be666ae291592",
+      "sha256": "a34073c50bbbe473cea09fd9a8d6985b0baefd1f2c14dffb9c760f3c61aa281b",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Manifest for the unpublished humanymous-node-adapter cdylib+rlib (edition 2024, Rust 1.99.1): default features empty with optional host-pilot; depends on humanymous-framework-adapter, shared core and runtime(authority), and exact-pinned napi 3.16.1 (napi8, dyn-symbols, tokio_rt), napi-derive 3.7.0 and napi-build 2.6.0; dev-deps add runtime audit/native-security and Windows-only windows-permissions. unsafe_code denied. Build targets are not a qualified OS/runtime matrix. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-12-04 (Dependabot #207): bumps napi to 3.16.2; no surface, contract, or qualification claim change. Re-reviewed 2026-12-08: relocated from crates/node-adapter/Cargo.toml under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "Manifest for the unpublished humanymous-node-adapter cdylib+rlib (edition 2024, Rust 1.99.1): default features empty with optional host-pilot; depends on humanymous-framework-adapter, shared core and runtime(authority), and exact-pinned napi 3.16.1 (napi8, dyn-symbols, tokio_rt), napi-derive 3.7.0 and napi-build 2.6.0; dev-deps add runtime audit/native-security and Windows-only windows-permissions. unsafe_code denied. Build targets are not a qualified OS/runtime matrix. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-12-04 (Dependabot #207): bumps napi to 3.16.2; no surface, contract, or qualification claim change. Re-reviewed 2026-12-08: relocated from crates/node-adapter/Cargo.toml under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/adapter-node.md"
       ]
@@ -2296,9 +2296,9 @@
     },
     {
       "source": "crates/adapter-node/pilot-harness/src/lib.rs",
-      "sha256": "964044961f4cb2849ee20915d1f4f3dc0afbd1c2adccb7cc736f7c11c5917852",
+      "sha256": "6a1c4b65415f21d72c84bad9606b20f17b3ca634a7101317c48bfd953a908901",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "N-API entry point for pilot-harness exporting pilot_harness_ready() plus module_exports registration delegating to inner::register_pilot_harness.",
+      "notes": "N-API entry point for pilot-harness exporting pilot_harness_ready() plus module_exports registration delegating to inner::register_pilot_harness. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/adapter-node.md"
       ]
@@ -2323,9 +2323,9 @@
     },
     {
       "source": "crates/adapter-node/src/bin/humanymous-adapter-node-package/install.rs",
-      "sha256": "bc8fbb669b64851a76de4f22ae2b90bbc8c77e72f79a3bb3a0bc40bb29d37060",
+      "sha256": "4878e490d2a8480c99777b1318af2f9ddfef94b270728959a93689a1f1512122",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Explicit opt-in,100MiB exact hashed copied archive, fresh offline npm install without scripts/audit/funding/lockfile, package identity/exports plus six production native imports. Generation lineage/framework/full-product explicitly false; source-only no actual clean-install claim. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/bin/humanymous-node-package/install.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: updates clean-room installed package assertions to version 0.1.0 and native-feature=false.",
+      "notes": "Explicit opt-in,100MiB exact hashed copied archive, fresh offline npm install without scripts/audit/funding/lockfile, package identity/exports plus six production native imports. Generation lineage/framework/full-product explicitly false; source-only no actual clean-install claim. Pages reviewed the full-file report; no new host execution or release tuple acceptance. Re-reviewed 2026-12-08: relocated from crates/node-adapter/src/bin/humanymous-node-package/install.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-08: updates clean-room installed package assertions to version 0.1.0 and native-feature=false. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/adapter-node.md"
       ]
@@ -2508,9 +2508,9 @@
     },
     {
       "source": "crates/adapter-python/src/bin/humanymous-adapter-python-package.rs",
-      "sha256": "e791cba6393b9fa00ee61f9987696fd95369bf91257498e262f0b12cc1d0895d",
+      "sha256": "0d23873f902d07cc812830e1499de9e15229e6543603fc6393966c6adc14a035",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Maturin1.16.0 version string and locked release command; inspect bounds archive bytes100MiB/member count128/individual claimed size and requires one native extension plus compatible tag. Filename tags and hashes do not attest generation provenance. Inspection uses embedded interpreter; install-test invokes external pip then imports through embedded interpreter after major/minor string comparison. External command status/output have no local timeout; output capture and descendant containment are not bounded here. No package/install/import execution performed. Re-reviewed 2026-12-08: relocated from crates/python-adapter/src/bin/humanymous-python-package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256.",
+      "notes": "Maturin1.16.0 version string and locked release command; inspect bounds archive bytes100MiB/member count128/individual claimed size and requires one native extension plus compatible tag. Filename tags and hashes do not attest generation provenance. Inspection uses embedded interpreter; install-test invokes external pip then imports through embedded interpreter after major/minor string comparison. External command status/output have no local timeout; output capture and descendant containment are not bounded here. No package/install/import execution performed. Re-reviewed 2026-12-08: relocated from crates/python-adapter/src/bin/humanymous-python-package.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
@@ -2770,9 +2770,9 @@
     },
     {
       "source": "crates/adapter-ruby/tests/cleanroom_pilot.rs",
-      "sha256": "7b86e54e127e5946ee48d565b3239ef6235db727f5b12de9336896731ffe69ea",
+      "sha256": "6dc7d0b9dd17de59e71ed53b04a968448c1252b315c1fb17a9f674d2d255c71d",
       "reviewer": "gemini agent integration review 2026-12-09 (Antigravity session; owner sample pending)",
-      "notes": "Clean-room Ruby 3.3/3.4 integration test verifying gem install, Rack::Lint and Sinatra verdicts, and fail-closed 503 missing-authority enforcement. Re-reviewed 2026-12-09: updated default HUMANYMOUS_RUBY_METADATA path to adapters/ruby/gem-metadata.json.",
+      "notes": "Clean-room Ruby 3.3/3.4 integration test verifying gem install, Rack::Lint and Sinatra verdicts, and fail-closed 503 missing-authority enforcement. Re-reviewed 2026-12-09: updated default HUMANYMOUS_RUBY_METADATA path to adapters/ruby/gem-metadata.json. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/start-here/developer.md"
@@ -3156,9 +3156,9 @@
     },
     {
       "source": "crates/browser/native/bootstrap/Cargo.toml",
-      "sha256": "61ba1df9a694073ad3575958eecfaee0b9431fbee87cf316db4ae6af97f0c072",
+      "sha256": "6e7f7ba5a7cec0a663f29a8bab41775b1548eebb010b2c9cc42979d2a52b5e23",
       "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Manifest for the Windows-only humanymous-cef-bootstrap cdylib: denies unsafe_code by lint, pins cef-rs to a git revision with only the sandbox feature plus libloading 0.9.0 on Windows, and offers a native-pilot-tests feature with humanymous-platform testing and serde_json as Windows dev-dependencies. The manifest does not qualify a native process, artifact authentication or the OS sandbox. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-11-25 (issue #190): the cef git rev is now bacdb41c17f30f4eca4a6f747586fbf7f280ab90 (156.5.0+156.0.28) with the same default-features=false and sandbox feature; nothing else changed.",
+      "notes": "Manifest for the Windows-only humanymous-cef-bootstrap cdylib: denies unsafe_code by lint, pins cef-rs to a git revision with only the sandbox feature plus libloading 0.9.0 on Windows, and offers a native-pilot-tests feature with humanymous-platform testing and serde_json as Windows dev-dependencies. The manifest does not qualify a native process, artifact authentication or the OS sandbox. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-11-25 (issue #190): the cef git rev is now bacdb41c17f30f4eca4a6f747586fbf7f280ab90 (156.5.0+156.0.28) with the same default-features=false and sandbox feature; nothing else changed. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -3192,9 +3192,9 @@
     },
     {
       "source": "crates/browser/native/desktop/Cargo.toml",
-      "sha256": "0a2c1123fb424234aeb88ba1d3fe0702fb70bdb8e5cdf063ff8078c467aebd4a",
+      "sha256": "13ff0fb0b9e3ce8576661da4055cbb948a50c53a57bd00050d480a3fdd1cf4d7",
       "reviewer": "gemini agent review 2026-12-07 (Antigravity session; owner sample pending)",
-      "notes": "Manifest for humanymous-cef-desktop (Rust 1.99.1, edition 2024, publish=false, cdylib+rlib, unsafe_code denied by default). Re-reviewed 2026-12-07: pins meari and meari-native git rev 770c1d60f80c7644eaa075d850b8ca14fe978090; compiles and passes clippy/unit tests on Windows while live CEF runtime stays CI-scoped.",
+      "notes": "Manifest for humanymous-cef-desktop (Rust 1.99.1, edition 2024, publish=false, cdylib+rlib, unsafe_code denied by default). Re-reviewed 2026-12-07: pins meari and meari-native git rev 770c1d60f80c7644eaa075d850b8ca14fe978090; compiles and passes clippy/unit tests on Windows while live CEF runtime stays CI-scoped. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/native-browser.md"
       ]
@@ -4662,9 +4662,9 @@
     },
     {
       "source": "crates/humanymous/Cargo.toml",
-      "sha256": "35b407c6da3a43bf2804d82481c526a1ffc95dd2f268a317d53de8a82ef5b64f",
+      "sha256": "b24701fb3cd962eed8ce79bafa2bd007cb7be6d47adfe667758e0a835e7487e0",
       "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
-      "notes": "Manifest for the humanymous facade package (description, readme ../../README.md, publish = [\"crates-io\"] in the first crates.io wave, autobins=false) whose only feature, adapter-go, optionally pulls humanymous-adapter-go from ../go-adapter with a registry version 0.1.0 beside the path; dev-dependencies are serde_json and toml =1.2.1 and lints are inherited from the workspace. Defaults are empty, so a default build does not include the Go adapter. Opening publication performs no upload. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256.",
+      "notes": "Manifest for the humanymous facade package (description, readme ../../README.md, publish = [\"crates-io\"] in the first crates.io wave, autobins=false) whose only feature, adapter-go, optionally pulls humanymous-adapter-go from ../go-adapter with a registry version 0.1.0 beside the path; dev-dependencies are serde_json and toml =1.2.1 and lints are inherited from the workspace. Defaults are empty, so a default build does not include the Go adapter. Opening publication performs no upload. Re-reviewed 2026-12-08: path/binary references updated for adapter-* naming unification; verified current SHA-256. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/reference/production-vs-reference.md"
@@ -7362,9 +7362,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/Cargo.toml",
-      "sha256": "02b5fb7ac353c7523bb27fc0fd91a5104a0dd1c1f81f7e74955bec276d07b250",
+      "sha256": "7769ea73c9b7c334e526764d825a017d6505b8a948aed03e0be28f33324d65ca",
       "reviewer": "gemini agent review 2026-12-05 (Antigravity session; owner sample pending)",
-      "notes": "Runtime crate manifest declaring gateway/authority/audit/capture/network features, binaries (including loopback-only humanymous-demo), and integration tests including gateway-local-demo-e2e.",
+      "notes": "Runtime crate manifest declaring gateway/authority/audit/capture/network features, binaries (including loopback-only humanymous-demo), and integration tests including gateway-local-demo-e2e. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/reference/supported-topologies.md",
@@ -12847,9 +12847,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/tests/gateway/deployment_manifests.rs",
-      "sha256": "23f329bbd4ec4cb41c27e316806074971c9f6a91cf4883719ace1a29f4a241f3",
+      "sha256": "fd7b818200e672e8ef5e247aade8f8f5d4fa83a0b4db96c36d0a33b3fb2faa5a",
       "reviewer": "claude agent review 2026-11-18 (Claude Code session; owner sample pending)",
-      "notes": "Byte checks of shipped deployment files plus the runtime's own configuration parser: deployments/humanymous-runtime.example.json must parse and validate with loopback listen 8444 and origin 8080, UID 65532 owner, state under /var/lib/humanymous, a REPLACE-ME passphrase placeholder and RIT-only routes; the Kubernetes Secret must embed the same document; k8s, compose, .env and systemd files must not configure Go gate flags or variables, must run ghcr.io/modootoday/humanymous-runtime via stdin configuration without args, and must keep non-root, read-only, dropped-capability and systemd sandboxing settings; the runtime-candidate Dockerfile and release workflow must name that image. Re-reviewed 2026-11-18: manifests_keep_the_go_hardening now also requires the runtime image to create /empty/state/humanymous, chmod it 0700 and COPY it --chown=65532:65532 into /var/lib/, so a fresh named volume starts owner-only (owner decision C8). Header states no cluster, systemd or container runs, so this is not deployment qualification.",
+      "notes": "Byte checks of shipped deployment files plus the runtime's own configuration parser: deployments/humanymous-runtime.example.json must parse and validate with loopback listen 8444 and origin 8080, UID 65532 owner, state under /var/lib/humanymous, a REPLACE-ME passphrase placeholder and RIT-only routes; the Kubernetes Secret must embed the same document; k8s, compose, .env and systemd files must not configure Go gate flags or variables, must run ghcr.io/modootoday/humanymous-runtime via stdin configuration without args, and must keep non-root, read-only, dropped-capability and systemd sandboxing settings; the runtime-candidate Dockerfile and release workflow must name that image. Re-reviewed 2026-11-18: manifests_keep_the_go_hardening now also requires the runtime image to create /empty/state/humanymous, chmod it 0700 and COPY it --chown=65532:65532 into /var/lib/, so a fresh named volume starts owner-only (owner decision C8). Header states no cluster, systemd or container runs, so this is not deployment qualification. Re-reviewed 2026-12-09: aligned v0.1.1 release version and unified modootoday/humanymous public package/image names across 6-channel OIDC publishing pipeline.",
       "pages": [
         "docs/how-to/verify-the-image.md",
         "docs/reference/production-vs-reference.md"

@@ -2116,7 +2116,7 @@ checksum = "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9"
 
 [[package]]
 name = "humanymous"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "humanymous-adapter-go",
  "humanymous-collector",
@@ -2128,11 +2128,11 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-apache"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "humanymous-adapter-apache-native"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bindgen 0.73.2",
  "getrandom 0.4.3",
@@ -2150,7 +2150,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-dotnet"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hex",
  "humanymous-adapter-framework",
@@ -2166,7 +2166,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-dotnet-export"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "humanymous-adapter-dotnet",
  "humanymous-native-abi",
@@ -2175,7 +2175,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-framework"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "getrandom 0.4.3",
@@ -2191,7 +2191,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-go"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "humanymous-runtime",
  "serde",
@@ -2199,7 +2199,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-nginx"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "getrandom 0.4.3",
@@ -2217,7 +2217,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-node"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hex",
  "humanymous-adapter-framework",
@@ -2235,7 +2235,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-node-pilot-harness"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "napi",
  "napi-build",
@@ -2246,7 +2246,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-php"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "getrandom 0.4.3",
@@ -2263,7 +2263,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-python"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hex",
  "humanymous-adapter-framework",
@@ -2279,7 +2279,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-adapter-ruby"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "humanymous-adapter-framework",
  "humanymous-core",
@@ -2304,7 +2304,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-attacker"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "hex",
@@ -2320,7 +2320,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-browser"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "accesskit",
  "blitz-traits",
@@ -2335,7 +2335,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-cef-bootstrap"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cef",
  "humanymous-platform",
@@ -2345,7 +2345,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-cef-desktop"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cef",
  "humanymous-browser",
@@ -2360,7 +2360,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ed25519-dalek",
  "hex",
@@ -2379,7 +2379,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-collector"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "humanymous-core",
@@ -2394,7 +2394,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "hex",
@@ -2412,7 +2412,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-defender"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "hex",
@@ -2426,7 +2426,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-delivery"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "flate2",
  "getrandom 0.4.3",
@@ -2445,7 +2445,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-lab-runner"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "getrandom 0.4.3",
  "hex",
@@ -2457,21 +2457,21 @@ dependencies = [
 
 [[package]]
 name = "humanymous-native-abi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "zeroize",
 ]
 
 [[package]]
 name = "humanymous-native-abi-export"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "humanymous-native-abi",
 ]
 
 [[package]]
 name = "humanymous-pages"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hex",
  "humanymous-core",
@@ -2489,7 +2489,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-platform"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -2499,7 +2499,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-runtime"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aes-gcm",
  "base64 0.23.1",
@@ -2538,7 +2538,7 @@ dependencies = [
 
 [[package]]
 name = "humanymous-runtime-pilot"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "ed25519-dalek",

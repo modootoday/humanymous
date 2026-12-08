@@ -1,5 +1,5 @@
 //! Test-only Node/Bun Express and Hono host harness loading the unmodified
-//! production `@humanymous/node` addon (`hostPilotEnabled == false`).
+//! production `@modootoday/humanymous` addon (`hostPilotEnabled == false`).
 #[cfg(not(test))]
 mod host;
 #[cfg(not(test))]

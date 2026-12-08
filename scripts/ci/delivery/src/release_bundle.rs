@@ -195,12 +195,20 @@ pub fn build_channel_readiness(root: &Path) -> Result<Value> {
             .is_ok_and(|sha| json!(sha) == crates_record["evidence_sha256"]);
 
     let npm_record = &prereq["npm"];
-    let npm_pkg_name = node_pkg["name"].as_str().unwrap_or("@humanymous/node");
+    let npm_pkg_name = node_pkg["name"]
+        .as_str()
+        .unwrap_or("@modootoday/humanymous");
     let npm_ready = npm_record["verified"] == true && npm_record["direct_publish_allowed"] == true;
+    let pypi_record = &prereq["pypi"];
+    let pypi_pkg_name = pypi_record["package_name"].as_str().unwrap_or("humanymous");
     let pypi_ready =
-        prereq["pypi"]["verified"] == true && prereq["pypi"]["direct_publish_allowed"] == true;
-    let rubygems_ready = prereq["rubygems"]["verified"] == true
-        && prereq["rubygems"]["direct_publish_allowed"] == true;
+        pypi_record["verified"] == true && pypi_record["direct_publish_allowed"] == true;
+    let rubygems_record = &prereq["rubygems"];
+    let rubygems_pkg_name = rubygems_record["package_name"]
+        .as_str()
+        .unwrap_or("humanymous");
+    let rubygems_ready =
+        rubygems_record["verified"] == true && rubygems_record["direct_publish_allowed"] == true;
     let nuget_state = workflows_catalog["publisher_candidates"]["nuget"]["state"]
         .as_str()
         .unwrap_or("research_only")
@@ -221,6 +229,7 @@ pub fn build_channel_readiness(root: &Path) -> Result<Value> {
             },
             "ghcr": {
                 "status": if ghcr_ready { "ready" } else { "blocked" },
+                "image": "ghcr.io/modootoday/humanymous",
                 "platforms": ["linux/amd64", "linux/arm64"],
                 "environment": "release"
             },
@@ -238,14 +247,21 @@ pub fn build_channel_readiness(root: &Path) -> Result<Value> {
                 "requirement": format!("Configure Trusted Publisher OIDC binding for {npm_pkg_name} (workflow: release.yml, environment: npm) and add canonical .spec/evidence/ proof")
             },
             "pypi": {
-                "status": if pypi_ready { "ready" } else { "preparation_only" },
-                "verified": prereq["pypi"]["verified"],
-                "environment": prereq["pypi"]["environment"]
+                "status": if pypi_ready { "ready" } else { "owner_action_required" },
+                "package": pypi_pkg_name,
+                "verified": pypi_record["verified"],
+                "direct_publish_allowed": pypi_record["direct_publish_allowed"],
+                "environment": pypi_record["environment"],
+                "requirement": format!("Configure Trusted Publisher OIDC binding for {pypi_pkg_name} (workflow: release.yml, environment: pypi) and add canonical .spec/evidence/ proof")
             },
             "rubygems": {
-                "status": if rubygems_ready { "ready" } else { "preparation_only" },
-                "verified": prereq["rubygems"]["verified"],
-                "environment": prereq["rubygems"]["environment"]
+                "status": if rubygems_ready { "ready" } else { "owner_action_required" },
+                "package": rubygems_pkg_name,
+                "owner": rubygems_record["owner"],
+                "verified": rubygems_record["verified"],
+                "direct_publish_allowed": rubygems_record["direct_publish_allowed"],
+                "environment": rubygems_record["environment"],
+                "requirement": format!("Configure Trusted Publisher OIDC binding for {rubygems_pkg_name} (owner: 255203, workflow: release.yml, environment: rubygems) and add canonical .spec/evidence/ proof")
             },
             "nuget": {
                 "status": nuget_state
@@ -362,8 +378,8 @@ mod tests {
         assert_eq!(channels["ghcr"]["status"], "ready");
         assert_eq!(channels["crates_io"]["status"], "ready");
         assert_eq!(channels["npm"]["status"], "owner_action_required");
-        assert_eq!(channels["pypi"]["status"], "preparation_only");
-        assert_eq!(channels["rubygems"]["status"], "preparation_only");
+        assert_eq!(channels["pypi"]["status"], "owner_action_required");
+        assert_eq!(channels["rubygems"]["status"], "owner_action_required");
         assert_eq!(channels["nuget"]["status"], "research_only");
     }
 }

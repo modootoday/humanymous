@@ -15,7 +15,8 @@
     "evidence_sha256": "",
     "workflow": "release.yml",
     "environment": "npm",
-    "direct_publish_allowed": false
+    "direct_publish_allowed": false,
+    "package_name": "@modootoday/humanymous"
   },
   "rubygems": {
     "verified": false,
@@ -25,9 +26,10 @@
     "workflow": "release.yml",
     "environment": "rubygems",
     "direct_publish_allowed": false,
-    "package_name": null,
-    "package_ready": false,
-    "publisher_mode": "pending",
+    "package_name": "humanymous",
+    "owner": "255203",
+    "package_ready": true,
+    "publisher_mode": "oidc",
     "publisher_configured": false
   },
   "pypi": {
@@ -38,9 +40,9 @@
     "workflow": "release.yml",
     "environment": "pypi",
     "direct_publish_allowed": false,
-    "package_name": null,
-    "package_ready": false,
-    "publisher_mode": "pending",
+    "package_name": "humanymous",
+    "package_ready": true,
+    "publisher_mode": "oidc",
     "publisher_configured": false
   }
 }

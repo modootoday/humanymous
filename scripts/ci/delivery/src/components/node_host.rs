@@ -159,7 +159,7 @@ pub(crate) fn authority_path(value: &Value) -> Result<&'static str> {
     )?;
     Ok(AUTHORITY_BIN)
 }
-/// Whether the production `@humanymous/node` addon built in the image enables `host-pilot`.
+/// Whether the production `@modootoday/humanymous` addon built in the image enables `host-pilot`.
 /// Fail-closed: unless exactly one step builds the unmodified production addon
 /// via `humanymous-adapter-node-package build` (or `napi build` against
 /// `crates/adapter-node/Cargo.toml` without `host-pilot`) and no line enables

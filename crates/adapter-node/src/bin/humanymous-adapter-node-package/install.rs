@@ -46,13 +46,13 @@ pub(super) fn execute(archive: &Path) -> Result<(), String> {
         ],
         &directory,
     )?;
-    let installed = directory.join("node_modules/@humanymous/node");
+    let installed = directory.join("node_modules/@modootoday/humanymous");
     let metadata: serde_json::Value = serde_json::from_slice(
         &fs::read(installed.join("package.json")).map_err(|e| e.to_string())?,
     )
     .map_err(|e| e.to_string())?;
-    if metadata["name"] != "@humanymous/node"
-        || metadata["version"] != "0.1.0"
+    if metadata["name"] != "@modootoday/humanymous"
+        || metadata["version"] != "0.1.1"
         || metadata["exports"]["."]["require"]["default"] != "./native/index.cjs"
         || metadata["exports"]["."]["import"]["default"] != "./native/index.mjs"
     {
@@ -60,15 +60,15 @@ pub(super) fn execute(archive: &Path) -> Result<(), String> {
     }
     for runtime in ["node", "bun"] {
         for loader in [
-            "./node_modules/@humanymous/node/native/index.cjs",
-            "./node_modules/@humanymous/node/native/index.mjs",
+            "./node_modules/@modootoday/humanymous/native/index.cjs",
+            "./node_modules/@modootoday/humanymous/native/index.mjs",
         ] {
             super::production_import(runtime, &[loader], &directory)?;
         }
     }
     // Closed stdin supplies no authored program; upstream Node resolves exports.
-    super::production_import("node", &["--require", "@humanymous/node"], &directory)?;
-    super::production_import("node", &["--import", "@humanymous/node"], &directory)?;
+    super::production_import("node", &["--require", "@modootoday/humanymous"], &directory)?;
+    super::production_import("node", &["--import", "@modootoday/humanymous"], &directory)?;
     println!(
         "{}",
         serde_json::json!({"schema":"humanymous.node-clean-install/1","archiveSha256":sha256,

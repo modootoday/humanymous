@@ -120,7 +120,7 @@ pub fn verify_images(root: &Path) -> Result<()> {
             self::digest(digest),
             "missing/malformed image digest artifact",
         )?;
-        let name = format!("ghcr.io/modootoday/humanymous-{image}");
+        let name = "ghcr.io/modootoday/humanymous";
         let pinned = format!("{name}@{digest}");
         let manifest = inspect(root, &pinned, "{{json .Manifest}}")?;
         let configs = inspect(root, &pinned, "{{json .Image}}")?;

@@ -1,7 +1,7 @@
 # humanymous runtime on Kubernetes
 
 A minimal, hardened manifest set for the Rust runtime image
-(`ghcr.io/modootoday/humanymous-runtime:latest`, built from
+(`ghcr.io/modootoday/humanymous:latest`, built from
 `build/rust/runtime-candidate.Dockerfile`). It replaces the legacy Go Gate
 manifests, which ran `ghcr.io/modootoday/humanymous-gate` with flags. Values
 mirror [`../compose.release.yaml`](../compose.release.yaml) and

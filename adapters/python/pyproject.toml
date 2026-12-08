@@ -3,8 +3,8 @@ requires = ["maturin==1.16.0"]
 build-backend = "maturin"
 
 [project]
-name = "humanymous-adapter-python"
-version = "0.1.0a1"
+name = "humanymous"
+version = "0.1.1"
 description = "Experimental Rust native WSGI and ASGI authority bridge"
 requires-python = ">=3.12,<3.15"
 license = "Apache-2.0"
@@ -18,7 +18,7 @@ features = ["extension-module"]
 bindings = "pyo3"
 
 [tool.humanymous]
-registry-name-status = "candidate-unverified"
+registry-name-status = "canonical-pending-oidc"
 qualified-tuples = []
 free-threaded = false
 abi3 = false

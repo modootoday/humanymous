@@ -49,7 +49,7 @@ const SECRET: &str = "deployments/k8s/secret.example.yaml";
 const REVIEWS: &str = "docs/reviews.json";
 /// The only edit the manifest documents for the example (step 2).
 const PLACEHOLDER: &str = "REPLACE-ME-with-the-custody-unseal-passphrase";
-const MANIFEST_IMAGE: &str = "ghcr.io/modootoday/humanymous-runtime:";
+const MANIFEST_IMAGE: &str = "ghcr.io/modootoday/humanymous:";
 /// Runtime keys the lab layer may change; anything else fails the binding.
 const RUNTIME_LAYER_KEYS: &[&str] = &["build", "image", "labels", "pull_policy"];
 const REQUEST_SCHEMA: &str = "humanymous.target-attestation-request/1";

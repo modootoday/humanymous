@@ -155,29 +155,69 @@ pub fn validate_preparations(records: &Value, planned: &Value, release: &Value) 
     for registry in ["rubygems", "pypi"] {
         let record = &records[registry];
         trust_binding(registry, record)?;
-        require(
-            record["verified"] == false
-                && record["direct_publish_allowed"] == false
-                && record["package_ready"] == false
-                && record["publisher_configured"] == false
-                && record["publisher_mode"] == "pending"
-                && record["package_name"].is_null(),
-            "preparation cannot claim a package, publisher or publication readiness",
-        )?;
         let entry = &planned[registry];
         require(
             entry["workflow"] == record["workflow"]
-                && entry["environment"] == record["environment"]
-                && entry["state"] == "preparation-only"
-                && entry["job_present"] == false,
+                && entry["environment"] == record["environment"],
             "planned publisher binding drift",
         )?;
-        require(
-            release["jobs"]
-                .as_object()
-                .is_some_and(|jobs| !jobs.contains_key(registry)),
-            "preparation-only registry must not have a publishing job",
-        )?;
+        if entry["state"] == "oidc-wired" {
+            require(
+                entry["job_present"] == true
+                    && record["package_ready"] == true
+                    && record["publisher_mode"] == "oidc"
+                    && record["package_name"]
+                        .as_str()
+                        .is_some_and(|s| !s.is_empty()),
+                "oidc-wired registry metadata incomplete",
+            )?;
+            let job = &release["jobs"][registry];
+            require(
+                job.is_object()
+                    && job["environment"] == registry
+                    && job["permissions"]["id-token"] == "write",
+                "oidc-wired registry must have exact release.yml job with id-token write",
+            )?;
+            if record["verified"] == true {
+                require(
+                    record["direct_publish_allowed"] == true
+                        && record["publisher_configured"] == true
+                        && record["evidence"]
+                            .as_str()
+                            .is_some_and(|s| s.starts_with(".spec/evidence/"))
+                        && record["evidence_sha256"]
+                            .as_str()
+                            .is_some_and(|s| s.len() == 64),
+                    "verified oidc-wired registry missing evidence or direct publish grant",
+                )?;
+            } else {
+                require(
+                    record["direct_publish_allowed"] == false
+                        && record["publisher_configured"] == false,
+                    "unverified oidc-wired registry cannot claim configured or direct publish",
+                )?;
+            }
+        } else {
+            require(
+                record["verified"] == false
+                    && record["direct_publish_allowed"] == false
+                    && record["package_ready"] == false
+                    && record["publisher_configured"] == false
+                    && record["publisher_mode"] == "pending"
+                    && record["package_name"].is_null(),
+                "preparation cannot claim a package, publisher or publication readiness",
+            )?;
+            require(
+                entry["state"] == "preparation-only" && entry["job_present"] == false,
+                "planned publisher binding drift",
+            )?;
+            require(
+                release["jobs"]
+                    .as_object()
+                    .is_some_and(|jobs| !jobs.contains_key(registry)),
+                "preparation-only registry must not have a publishing job",
+            )?;
+        }
     }
     Ok(())
 }
@@ -433,6 +473,41 @@ pub fn publish_npm(root: &Path) -> Result<()> {
         ],
     )
 }
+pub fn verify_pypi_publish(root: &Path) -> Result<()> {
+    release(root)?;
+    require(
+        ["TWINE_PASSWORD", "PYPI_API_TOKEN", "PYPI_TOKEN"]
+            .iter()
+            .all(|name| std::env::var(name).map_or(true, |s| s.is_empty())),
+        "PyPI OIDC only; token fallback forbidden",
+    )?;
+    let expected_version = version(root)?;
+    let pyproject: toml::Value = toml::from_str(
+        &fs::read_to_string(root.join("adapters/python/pyproject.toml"))
+            .map_err(|e| e.to_string())?,
+    )
+    .map_err(|e| e.to_string())?;
+    require(
+        pyproject["project"]["name"].as_str() == Some("humanymous")
+            && pyproject["project"]["version"].as_str() == Some(expected_version.as_str()),
+        "PyPI pyproject package identity or version mismatch",
+    )
+}
+pub fn verify_rubygems_publish(root: &Path) -> Result<()> {
+    release(root)?;
+    require(
+        ["GEM_HOST_API_KEY", "RUBYGEMS_API_KEY"]
+            .iter()
+            .all(|name| std::env::var(name).map_or(true, |s| s.is_empty())),
+        "RubyGems OIDC only; token fallback forbidden",
+    )?;
+    let expected_version = version(root)?;
+    let meta = read_json(&root.join("adapters/ruby/gem-metadata.json"))?;
+    require(
+        meta["name"] == "humanymous" && meta["version"] == expected_version,
+        "RubyGems metadata identity or version mismatch",
+    )
+}
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -485,31 +560,50 @@ mod tests {
         }
     }
     #[test]
-    fn new_publishers_are_typed_preparation_without_jobs_or_readiness() {
+    fn new_publishers_are_typed_oidc_wired_with_fail_closed_verification() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         let records = read_json(&root.join("scripts/ci/registry-prerequisites.json")).unwrap();
         let catalog = read_json(&root.join("scripts/ci/workflows.json")).unwrap();
         let planned = &catalog["planned_publishers"];
-        let release = serde_json::json!({"jobs":{}});
+        let release = serde_yaml_to_json(
+            &fs::read_to_string(root.join(".github/workflows/release.yml")).unwrap(),
+        );
         assert!(validate_preparations(&records, planned, &release).is_ok());
         for registry in ["rubygems", "pypi"] {
-            for field in [
-                "verified",
-                "package_ready",
-                "publisher_configured",
-                "direct_publish_allowed",
-            ] {
-                let mut changed = records.clone();
-                changed[registry][field] = serde_json::json!(true);
-                assert!(validate_preparations(&changed, planned, &release).is_err());
-            }
+            let mut claim_direct = records.clone();
+            claim_direct[registry]["direct_publish_allowed"] = serde_json::json!(true);
+            assert!(validate_preparations(&claim_direct, planned, &release).is_err());
+
             let mut wrong_environment = records.clone();
             wrong_environment[registry]["environment"] = serde_json::json!("release");
             assert!(validate_preparations(&wrong_environment, planned, &release).is_err());
-            let mut actual_job = release.clone();
-            actual_job["jobs"][registry] = serde_json::json!({"permissions":{"id-token":"write"}});
-            assert!(validate_preparations(&records, planned, &actual_job).is_err());
+
+            let mut missing_job = release.clone();
+            missing_job["jobs"]
+                .as_object_mut()
+                .unwrap()
+                .remove(registry);
+            assert!(validate_preparations(&records, planned, &missing_job).is_err());
         }
+    }
+    fn serde_yaml_to_json(raw: &str) -> Value {
+        let doc = &yaml_rust2::YamlLoader::load_from_str(raw).unwrap()[0];
+        fn conv(y: &yaml_rust2::Yaml) -> Value {
+            match y {
+                yaml_rust2::Yaml::Null => Value::Null,
+                yaml_rust2::Yaml::Boolean(b) => Value::Bool(*b),
+                yaml_rust2::Yaml::Integer(i) => Value::Number((*i).into()),
+                yaml_rust2::Yaml::String(s) => Value::String(s.clone()),
+                yaml_rust2::Yaml::Array(a) => Value::Array(a.iter().map(conv).collect()),
+                yaml_rust2::Yaml::Hash(m) => Value::Object(
+                    m.iter()
+                        .filter_map(|(k, v)| k.as_str().map(|ks| (ks.to_owned(), conv(v))))
+                        .collect(),
+                ),
+                _ => Value::Null,
+            }
+        }
+        conv(doc)
     }
     #[test]
     fn nuget_candidate_cannot_claim_environment_or_publication() {

@@ -369,7 +369,7 @@ fn gem_metadata_build_and_clean_install() {
 
     let meta: Value = serde_json::from_slice(&fs::read(&metadata_json).unwrap()).unwrap();
     assert_eq!(meta["schema"], "humanymous.native-gem-metadata/1");
-    assert_eq!(meta["name"], "humanymous-adapter-ruby");
+    assert_eq!(meta["name"], "humanymous");
     assert_eq!(meta["license"], "Apache-2.0");
     assert_eq!(meta["requireName"], "humanymous_ruby");
 
