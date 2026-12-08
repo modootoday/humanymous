@@ -6,7 +6,7 @@ use std::{
     path::Path,
 };
 
-fn initial_report(mode: &str, os_error: Option<i32>) -> Option<Value> {
+fn initial_report(mode: &str, os_error: Option<i32>, error_kind: io::ErrorKind) -> Option<Value> {
     let workspace = matches!(mode, "workspace" | "standard-user-workspace");
     if !workspace
         && !matches!(
@@ -17,12 +17,12 @@ fn initial_report(mode: &str, os_error: Option<i32>) -> Option<Value> {
         return None;
     }
     Some(
-        json!({"schema":if workspace{json!("humanymous.workspace-probe/1")}else{json!(1)},"kind":if workspace{"workspace"}else{"native"},"scope":if workspace{"workspace-default-features"}else{"four-package-native-process-component"},"qualification":if workspace{"implemented-workspace-component"}else{"component-only"},"full_runtime_qualified":false,"status":"failed","source_sha":null,"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"errors":1,"skips":null,"initialization_failure":{"reported":true,"os_error_code":os_error},"coverage":{"required_harnesses":null,"executed_harnesses":null,"harnesses":[],"complete":false}}),
+        json!({"schema":if workspace{json!("humanymous.workspace-probe/1")}else{json!(1)},"kind":if workspace{"workspace"}else{"native"},"scope":if workspace{"workspace-default-features"}else{"four-package-native-process-component"},"qualification":if workspace{"implemented-workspace-component"}else{"component-only"},"full_runtime_qualified":false,"status":"failed","source_sha":null,"os":std::env::consts::OS,"arch":std::env::consts::ARCH,"errors":1,"skips":null,"initialization_failure":{"reported":true,"os_error_code":os_error,"error_kind":format!("{error_kind:?}")},"coverage":{"required_harnesses":null,"executed_harnesses":null,"harnesses":[],"complete":false}}),
     )
 }
 
 pub(crate) fn record(path: &Path, mode: &str, error: &io::Error) -> io::Result<()> {
-    let Some(report) = initial_report(mode, error.raw_os_error()) else {
+    let Some(report) = initial_report(mode, error.raw_os_error(), error.kind()) else {
         return Ok(());
     };
     let mut file = match OpenOptions::new().write(true).create_new(true).open(path) {
@@ -46,14 +46,15 @@ mod tests {
             "native",
             "standard-user-service",
         ] {
-            let report = initial_report(mode, Some(5)).unwrap();
+            let report = initial_report(mode, Some(5), io::ErrorKind::TimedOut).unwrap();
             assert_eq!(report["status"], "failed");
             assert_eq!(report["full_runtime_qualified"], false);
+            assert_eq!(report["initialization_failure"]["error_kind"], "TimedOut");
             assert!(report["source_sha"].is_null());
             assert!(report["coverage"]["required_harnesses"].is_null());
             assert!(report["coverage"]["executed_harnesses"].is_null());
             assert_eq!(report["coverage"]["complete"], false);
         }
-        assert!(initial_report("summarize", None).is_none());
+        assert!(initial_report("summarize", None, io::ErrorKind::Other).is_none());
     }
 }
