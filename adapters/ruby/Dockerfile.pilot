@@ -63,7 +63,7 @@ ENV HUMANYMOUS_RUBY_PACKAGE_BIN=/usr/local/bin/humanymous-adapter-ruby-package
 ENV HUMANYMOUS_RUBY_PROD_SO=/out/prod/humanymous_ruby.so
 ENV HUMANYMOUS_RUBY_PACKAGER_SO=/out/packager/humanymous_ruby.so
 ENV HUMANYMOUS_RUBY_HOST_SO=/out/host/humanymous_ruby.so
-ENV HUMANYMOUS_RUBY_METADATA=/source/adapters/ruby/package.json
+ENV HUMANYMOUS_RUBY_METADATA=/source/adapters/ruby/gem-metadata.json
 ENV HUMANYMOUS_RUBY_README=/source/adapters/ruby/README.md
 ENV HUMANYMOUS_LICENSE=/source/LICENSE
 

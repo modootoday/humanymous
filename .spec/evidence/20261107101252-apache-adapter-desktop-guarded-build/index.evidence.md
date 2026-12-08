@@ -5,7 +5,7 @@ status: active
 created: 2026-11-07T10:12:52Z
 updated: 2026-11-07T10:12:52Z
 rel:
-  governs: [crates/apache-adapter]
+  governs: [crates/adapter-apache]
 ---
 
 # Apache adapter Desktop guarded build

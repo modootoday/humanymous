@@ -362,7 +362,7 @@ fn gem_metadata_build_and_clean_install() {
     );
     let metadata_json = env_path(
         "HUMANYMOUS_RUBY_METADATA",
-        "/source/adapters/ruby/package.json",
+        "/source/adapters/ruby/gem-metadata.json",
     );
     let readme_md = env_path("HUMANYMOUS_RUBY_README", "/source/adapters/ruby/README.md");
     let license_file = env_path("HUMANYMOUS_LICENSE", "/source/LICENSE");

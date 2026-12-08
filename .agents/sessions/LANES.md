@@ -26,13 +26,13 @@ These formal lanes supplement legacy lanes above. Existing owners migrate by nor
 | native-windows | scripts/ci/windows-native-runner/**, crates/test-support/**, crates/native-security/** |
 | browser-ui | crates/browser/** and crates/native-cli/**; browser scaffold and consumer have one owner |
 | product-lab | test/lab/** |
-| adapter-hosts | crates/framework-adapter/**, crates/node-adapter/**, crates/python-adapter/**, crates/ruby-adapter/**, adapters/node/**, adapters/python/**, adapters/ruby/** |
-| adapter-nginx | crates/nginx-adapter/**, adapters/nginx/** |
+| adapter-hosts | crates/adapter-framework/**, crates/adapter-node/**, crates/adapter-php/**, crates/adapter-python/**, crates/adapter-ruby/**, adapters/node/**, adapters/php/**, adapters/python/**, adapters/ruby/** |
+| adapter-nginx | crates/adapter-nginx/**, adapters/nginx/** |
 | project-coordination | root registry/coordination metadata, only after agents-meta owner agrees exact files |
-| adapter-apache | crates/apache-adapter/**, adapters/apache/** |
+| adapter-apache | crates/adapter-apache/**, adapters/apache/** |
 | native-abi | crates/native-abi/**, adapters/native/** |
-| adapter-go | crates/go-adapter/**, adapters/go/** |
-| adapter-dotnet | crates/dotnet-adapter/**, adapters/dotnet/** |
+| adapter-go | crates/adapter-go/**, adapters/go/** |
+| adapter-dotnet | crates/adapter-dotnet/**, adapters/dotnet/** |
 | network-capture | crates/capture/**; existing crates/network/** read-only |
 | root-coordination | Root design/allocation/review/roadmap; exact claimed spec/evidence paths only, no integration source writes after transfer |
 | cursor-integration | Cursor integration source/common Cargo/lock only after exact owner release and actual provider/session claim; other active claims remain authoritative |

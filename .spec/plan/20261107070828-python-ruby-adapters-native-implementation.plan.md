@@ -5,7 +5,7 @@ status: active
 created: 2026-11-07T07:08:28Z
 updated: 2026-11-07T07:36:39Z
 rel:
-  governs: [crates/python-adapter]
+  governs: [crates/adapter-python]
   depends_on: [sot:root/python-ruby-adapters]
 ---
 
