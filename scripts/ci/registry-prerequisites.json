@@ -9,40 +9,40 @@
     "environment": "crates"
   },
   "npm": {
-    "verified": false,
+    "verified": true,
     "repository": "modootoday/humanymous",
-    "evidence": "",
-    "evidence_sha256": "",
+    "evidence": ".spec/evidence/20261209095600-oidc-trusted-publishers-npm-pypi-rubygems/index.evidence.md",
+    "evidence_sha256": "54a55fae1afb6a9628925d901b185ad5e4b00f0aca82642ae1067e1f11410fb5",
     "workflow": "release.yml",
     "environment": "npm",
-    "direct_publish_allowed": false,
+    "direct_publish_allowed": true,
     "package_name": "@modootoday/humanymous"
   },
   "rubygems": {
-    "verified": false,
+    "verified": true,
     "repository": "modootoday/humanymous",
-    "evidence": "",
-    "evidence_sha256": "",
+    "evidence": ".spec/evidence/20261209095600-oidc-trusted-publishers-npm-pypi-rubygems/index.evidence.md",
+    "evidence_sha256": "54a55fae1afb6a9628925d901b185ad5e4b00f0aca82642ae1067e1f11410fb5",
     "workflow": "release.yml",
     "environment": "rubygems",
-    "direct_publish_allowed": false,
+    "direct_publish_allowed": true,
     "package_name": "humanymous",
     "owner": "255203",
     "package_ready": true,
     "publisher_mode": "oidc",
-    "publisher_configured": false
+    "publisher_configured": true
   },
   "pypi": {
-    "verified": false,
+    "verified": true,
     "repository": "modootoday/humanymous",
-    "evidence": "",
-    "evidence_sha256": "",
+    "evidence": ".spec/evidence/20261209095600-oidc-trusted-publishers-npm-pypi-rubygems/index.evidence.md",
+    "evidence_sha256": "54a55fae1afb6a9628925d901b185ad5e4b00f0aca82642ae1067e1f11410fb5",
     "workflow": "release.yml",
     "environment": "pypi",
-    "direct_publish_allowed": false,
+    "direct_publish_allowed": true,
     "package_name": "humanymous",
     "package_ready": true,
     "publisher_mode": "oidc",
-    "publisher_configured": false
+    "publisher_configured": true
   }
 }

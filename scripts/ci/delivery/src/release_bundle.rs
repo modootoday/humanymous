@@ -185,30 +185,32 @@ pub fn build_channel_readiness(root: &Path) -> Result<Value> {
         && platforms.contains("linux/amd64")
         && platforms.contains("linux/arm64");
 
+    let has_valid_evidence = |record: &Value| {
+        let ev = record["evidence"].as_str().unwrap_or("");
+        record["verified"] == true
+            && source::safe_relative(ev)
+            && ev.starts_with(".spec/evidence/")
+            && root.join(ev).is_file()
+            && source::file(&root.join(ev)).is_ok_and(|sha| json!(sha) == record["evidence_sha256"])
+    };
     let crates_record = &prereq["crates_io"];
-    let crates_ev = crates_record["evidence"].as_str().unwrap_or("");
-    let crates_ready = crates_record["verified"] == true
-        && source::safe_relative(crates_ev)
-        && crates_ev.starts_with(".spec/evidence/")
-        && root.join(crates_ev).is_file()
-        && source::file(&root.join(crates_ev))
-            .is_ok_and(|sha| json!(sha) == crates_record["evidence_sha256"]);
+    let crates_ready = has_valid_evidence(crates_record);
 
     let npm_record = &prereq["npm"];
     let npm_pkg_name = node_pkg["name"]
         .as_str()
         .unwrap_or("@modootoday/humanymous");
-    let npm_ready = npm_record["verified"] == true && npm_record["direct_publish_allowed"] == true;
+    let npm_ready = has_valid_evidence(npm_record) && npm_record["direct_publish_allowed"] == true;
     let pypi_record = &prereq["pypi"];
     let pypi_pkg_name = pypi_record["package_name"].as_str().unwrap_or("humanymous");
     let pypi_ready =
-        pypi_record["verified"] == true && pypi_record["direct_publish_allowed"] == true;
+        has_valid_evidence(pypi_record) && pypi_record["direct_publish_allowed"] == true;
     let rubygems_record = &prereq["rubygems"];
     let rubygems_pkg_name = rubygems_record["package_name"]
         .as_str()
         .unwrap_or("humanymous");
     let rubygems_ready =
-        rubygems_record["verified"] == true && rubygems_record["direct_publish_allowed"] == true;
+        has_valid_evidence(rubygems_record) && rubygems_record["direct_publish_allowed"] == true;
     let nuget_state = workflows_catalog["publisher_candidates"]["nuget"]["state"]
         .as_str()
         .unwrap_or("research_only")
@@ -377,9 +379,9 @@ mod tests {
         assert_eq!(channels["github-release"]["status"], "ready");
         assert_eq!(channels["ghcr"]["status"], "ready");
         assert_eq!(channels["crates_io"]["status"], "ready");
-        assert_eq!(channels["npm"]["status"], "owner_action_required");
-        assert_eq!(channels["pypi"]["status"], "owner_action_required");
-        assert_eq!(channels["rubygems"]["status"], "owner_action_required");
+        assert_eq!(channels["npm"]["status"], "ready");
+        assert_eq!(channels["pypi"]["status"], "ready");
+        assert_eq!(channels["rubygems"]["status"], "ready");
         assert_eq!(channels["nuget"]["status"], "research_only");
     }
 }
