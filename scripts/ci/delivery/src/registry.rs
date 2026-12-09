@@ -570,9 +570,14 @@ mod tests {
         );
         assert!(validate_preparations(&records, planned, &release).is_ok());
         for registry in ["rubygems", "pypi"] {
-            let mut claim_direct = records.clone();
-            claim_direct[registry]["direct_publish_allowed"] = serde_json::json!(true);
-            assert!(validate_preparations(&claim_direct, planned, &release).is_err());
+            let mut unverified_direct = records.clone();
+            unverified_direct[registry]["verified"] = serde_json::json!(false);
+            unverified_direct[registry]["direct_publish_allowed"] = serde_json::json!(true);
+            assert!(validate_preparations(&unverified_direct, planned, &release).is_err());
+
+            let mut missing_sha = records.clone();
+            missing_sha[registry]["evidence_sha256"] = serde_json::json!("");
+            assert!(validate_preparations(&missing_sha, planned, &release).is_err());
 
             let mut wrong_environment = records.clone();
             wrong_environment[registry]["environment"] = serde_json::json!("release");
