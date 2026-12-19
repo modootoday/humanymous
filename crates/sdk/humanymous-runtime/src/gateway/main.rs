@@ -122,10 +122,30 @@ fn run(
                 .and_then(|_| stdout.flush())
                 .map_err(|_| "readiness pipe")?;
         }
-        // Legacy inherited-pipe entrypoint has no platform shutdown adapter.
-        // The CLI/system-service adapter owns and retains the real sender.
-        let (_sender, receiver) = tokio::sync::watch::channel(None);
+        let (sender, receiver) = tokio::sync::watch::channel(None);
+        let signal_task = tokio::spawn(async move {
+            #[cfg(unix)]
+            {
+                use tokio::signal::unix::{SignalKind, signal};
+                if let Ok(mut sigterm) = signal(SignalKind::terminate()) {
+                    tokio::select! {
+                        _ = tokio::signal::ctrl_c() => {}
+                        _ = sigterm.recv() => {}
+                    }
+                } else {
+                    let _ = tokio::signal::ctrl_c().await;
+                }
+            }
+            #[cfg(not(unix))]
+            {
+                let _ = tokio::signal::ctrl_c().await;
+            }
+            if let Ok(req) = humanymous_runtime::gateway::service::ShutdownRequest::new(10_000) {
+                let _ = sender.send(Some(req));
+            }
+        });
         let stopped = host.run(receiver).await;
+        signal_task.abort();
         if let Some(maintenance) = maintenance {
             maintenance.abort();
         }

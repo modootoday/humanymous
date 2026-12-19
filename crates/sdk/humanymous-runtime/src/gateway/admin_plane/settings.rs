@@ -119,7 +119,8 @@ pub const KIND_OVERLAY: &str = "settings.overlay";
 pub const KIND_ROLLBACK: &str = "settings.overlay.rollback";
 
 const STALE: &str = "CAS: parentConfigVersion mismatch (stale)";
-const DRY_RUN_EVENTS: [&str; 4] = [
+const DRY_RUN_EVENTS: [&str; 5] = [
+    "runtime.decision",
     "scoring.evaluated",
     "enforcement.deny",
     "enforcement.challenge.issued",

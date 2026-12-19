@@ -181,6 +181,24 @@ impl Application {
         self.gate_overlay = Some(slot);
     }
 
+    /// Active non-expired settings overlay, if any.
+    fn active_overlay(&self) -> Option<crate::gateway::settings::overlay::Overlay> {
+        let slot = self.gate_overlay.as_ref()?;
+        let active = slot
+            .read()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let overlay = active.as_ref()?;
+        if let Some(expires) = overlay.expires_at {
+            let Ok(now_ms) = crate::authority::now_ms() else {
+                return None;
+            };
+            if i128::from(now_ms).saturating_mul(1_000_000) > expires.unix_nanos() {
+                return None;
+            }
+        }
+        Some(overlay.clone())
+    }
+
     /// The mode of gate `id` now: the active overlay's explicit mode, else
     /// `boot`. A mode spelling the validator would refuse never reaches an
     /// active overlay; if one did it enforces (Go's default).
@@ -191,23 +209,9 @@ impl Application {
     ) -> crate::gateway::ban::gate::Mode {
         use crate::gateway::ban::gate::Mode as Gate;
         use crate::gateway::settings::overlay::Mode as Overlay;
-        let Some(slot) = &self.gate_overlay else {
+        let Some(overlay) = self.active_overlay() else {
             return boot;
         };
-        let active = slot
-            .read()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        let Some(overlay) = active.as_ref() else {
-            return boot;
-        };
-        if let Some(expires) = overlay.expires_at {
-            let Ok(now_ms) = crate::authority::now_ms() else {
-                return boot;
-            };
-            if i128::from(now_ms).saturating_mul(1_000_000) > expires.unix_nanos() {
-                return boot;
-            }
-        }
         match overlay.gates.get(id) {
             None => boot,
             Some(Overlay::Off) => Gate::Off,
@@ -410,6 +414,26 @@ impl Application {
             enforcing = route.policy().enforce;
             preset = route.policy().name;
             attested = route.policy().attest_floor;
+            if let Some(overlay) = self.active_overlay()
+                && !overlay.routes.is_empty()
+            {
+                let mut best: Option<(usize, &str)> = None;
+                for (prefix, name) in &overlay.routes {
+                    let matched = path == prefix
+                        || (prefix.ends_with('/') && path.starts_with(prefix.as_str()))
+                        || (path.starts_with(prefix.as_str())
+                            && path.as_bytes().get(prefix.len()) == Some(&b'/'));
+                    if matched && best.is_none_or(|(len, _)| prefix.len() > len) {
+                        best = Some((prefix.len(), name.as_str()));
+                    }
+                }
+                if let Some((_, name)) = best {
+                    let policy = crate::gateway::route_policy::preset_by_name(name);
+                    enforcing = policy.enforce;
+                    preset = policy.name;
+                    attested = policy.attest_floor;
+                }
+            }
             if route.rit_profile != profile {
                 return Err(Rejection::new(409, "route_integrity_profile"));
             }
@@ -557,10 +581,19 @@ impl Application {
                 .signals
                 .get_or_insert_default()
                 .push(authorized.rit);
-            let score = self
-                .engine
-                .score(&mut report)
-                .map_err(|_| Rejection::new(503, "scoring"))?;
+            let score = if let Some(overlay) = self.active_overlay() {
+                use crate::gateway::settings::overlay::{BootInput, configure_engine, resolve};
+                let effective = resolve(&BootInput::default(), Some(&overlay));
+                let mut engine = self.engine.clone();
+                configure_engine(&mut engine, &effective);
+                engine
+                    .score(&mut report)
+                    .map_err(|_| Rejection::new(503, "scoring"))?
+            } else {
+                self.engine
+                    .score(&mut report)
+                    .map_err(|_| Rejection::new(503, "scoring"))?
+            };
             if !matches!(score.verdict.as_str(), "ALLOW" | "DENY" | "CHALLENGE") {
                 return Err(Rejection::new(503, "verdict"));
             }

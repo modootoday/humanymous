@@ -272,7 +272,12 @@ impl AdminPlane {
         chain.witnessed.store(witnessed, Ordering::SeqCst);
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(super) fn integrity(&self) -> Response {
+        self.integrity_for("")
+    }
+
+    pub(super) fn integrity_for(&self, target: &str) -> Response {
         let Some(chain) = &self.chain else {
             return Response::not_found();
         };
@@ -280,9 +285,29 @@ impl AdminPlane {
         let Ok(checkpoints) = log.checkpoints() else {
             return audit_unavailable();
         };
-        let report = log.self_verify();
         let mut out = Map::new();
         out.insert("node".into(), json!(self.node));
+        if query_value(target, "cached") == "1" {
+            let ok = chain.integrity_ok.load(Ordering::SeqCst);
+            out.insert("ok".into(), json!(ok));
+            out.insert("cached".into(), json!(true));
+            out.insert("records".into(), json!(log.len()));
+            out.insert("checkpoints".into(), json!(checkpoints.len()));
+            if log.witness_public_key().is_some() {
+                out.insert(
+                    "witnessed".into(),
+                    json!(chain.witnessed.load(Ordering::SeqCst)),
+                );
+            }
+            if let Some(last) = checkpoints.last() {
+                out.insert(
+                    "lastSTH".into(),
+                    json!({"treeSize": last.tree_size, "root": last.root}),
+                );
+            }
+            return Response::json(&Value::Object(out));
+        }
+        let report = log.self_verify();
         out.insert("ok".into(), json!(report.ok));
         out.insert("class".into(), json!(report.class));
         out.insert("records".into(), json!(log.len()));
