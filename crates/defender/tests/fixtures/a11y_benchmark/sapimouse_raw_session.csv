@@ -1,0 +1,16 @@
+timestamp,button,state,x,y
+1000,NoButton,Move,120,240
+1032,NoButton,Move,134,244
+1071,NoButton,Move,156,253
+1118,NoButton,Move,185,269
+1169,NoButton,Move,214,282
+1224,NoButton,Move,239,291
+1288,NoButton,Move,258,296
+1361,NoButton,Move,271,299
+1442,NoButton,Move,278,301
+1530,NoButton,Move,283,302
+1615,NoButton,Move,286,303
+1705,NoButton,Move,288,303
+1790,NoButton,Move,289,304
+1860,Left,Pressed,289,304
+1940,Left,Released,289,304

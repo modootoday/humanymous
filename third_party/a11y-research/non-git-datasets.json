@@ -1,0 +1,67 @@
+{
+  "schema": "humanymous.a11y-non-git-datasets/1",
+  "canon": "sot:root/a11y-offline-benchmark",
+  "local_cache_dir": "third_party/a11y-research/.cache",
+  "datasets": [
+    {
+      "id": "physionet-neuroqwerty-mit-csxpd",
+      "title": "neuroQWERTY MIT-CSXPD Keystroke Dynamics Dataset",
+      "version": "1.0.0",
+      "url": "https://physionet.org/content/nqmitcsxpd/1.0.0/",
+      "license": "Open Data Commons Attribution License v1.0 (ODC-By 1.0)",
+      "format": "physionet_keystroke",
+      "cohorts": ["keyboard", "atypical_motor"],
+      "cache_path": "neuroqwerty-mit-csxpd-1.0.0",
+      "sha256": null,
+      "notes": "Operator-downloaded local copy only; never vendored. Contains keystroke hold-time (HT) and flight-time (FT) sequences from Parkinson's disease subjects and controls."
+    },
+    {
+      "id": "physionet-tappy-keystroke",
+      "title": "Tappy Keystroke Data with Parkinson's Patients",
+      "version": "1.0.0",
+      "url": "https://physionet.org/content/tappy/1.0.0/",
+      "license": "Open Data Commons Attribution License v1.0 (ODC-By 1.0)",
+      "format": "tappy_keystroke",
+      "cohorts": ["keyboard", "atypical_motor"],
+      "cache_path": "tappy-keystroke-1.0.0",
+      "sha256": null,
+      "notes": "Operator-downloaded local copy only; never vendored. Tab-delimited hold/latency/flight keystroke logs from PD and control participants."
+    },
+    {
+      "id": "sapimouse-raw",
+      "title": "SapiMouse Raw Mouse Dynamics Dataset (S1/S3)",
+      "version": "2020",
+      "url": "https://ms.sapientia.ro/~manyi/sapimouse/sapimouse.html",
+      "license": "Academic research dataset (see upstream terms; never redistributed)",
+      "format": "sapimouse_raw",
+      "cohorts": ["pointer"],
+      "cache_path": "sapimouse-raw",
+      "sha256": null,
+      "notes": "Raw [timestamp, button, state, x, y] mouse logs for 120 subjects; companion code is pinned as third_party/a11y-research/sapimouse."
+    },
+    {
+      "id": "uw-input-accessibility",
+      "title": "University of Washington ACE Lab Input Accessibility Corpora",
+      "version": "reference",
+      "url": "https://depts.washington.edu/acelab/",
+      "license": "Academic research terms per study (operator fetch only)",
+      "format": "reference_only",
+      "cohorts": ["atypical_motor", "zero_motor"],
+      "cache_path": "uw-input-accessibility",
+      "sha256": null,
+      "notes": "Reference catalog for motor-impairment pointer, switch, and dwell-click timing studies."
+    },
+    {
+      "id": "iliou-bordar-webbotmouse",
+      "title": "Iliou et al. Web Bot Detection Mouse and Browser Corpora (BORDaR)",
+      "version": "reference",
+      "url": "https://github.com/WebBotDetection",
+      "license": "Academic research terms per release (operator fetch only)",
+      "format": "reference_only",
+      "cohorts": ["pointer", "bot_synthetic"],
+      "cache_path": "iliou-bordar",
+      "sha256": null,
+      "notes": "Reference catalog for comparative human vs headless-browser mouse trajectories."
+    }
+  ]
+}

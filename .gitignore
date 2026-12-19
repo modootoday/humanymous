@@ -91,3 +91,6 @@ CHANGES.md
 
 # docs OG/llms generator deps (build-time only)
 scripts/docsgen/node_modules/
+
+# Local operator downloads for non-Git accessibility research datasets (sot:root/a11y-offline-benchmark)
+/third_party/a11y-research/.cache/
