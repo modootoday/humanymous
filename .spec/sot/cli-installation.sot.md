@@ -193,9 +193,11 @@ applies unless explicitly revoked. Owned standalone runtime measurements do not
 authorize SCM installation or account mutation by inference. Product e2e remains
 Docker-only, and no idle pipeline may be self-allocated.
 Local container execution follows the Docker engine identity section of
-[[sot:root/rust-migration]]: Windows Docker Desktop is the default, with explicit
-desktop-linux selection and observed engine identity. No implicit WSL-daemon
-substitution is allowed. This does not change real hosted Linux engine identity.
+[[sot:root/rust-migration]]: **WSL Docker (`unix:///var/run/docker.sock`) is
+primary, and Windows Docker Desktop (`desktop-linux`) is the explicit fallback**
+when WSL Docker is unavailable or explicitly requested, with observed engine
+identity retained and no mid-run switching. This does not change real hosted
+Linux engine identity.
 Root subsequently allowed lightweight fmt, scoped Specfold checks and owned Git
 transactions during the quiet window; Cargo/runtime validation still requires
 the allocated benchmark or validation slot.

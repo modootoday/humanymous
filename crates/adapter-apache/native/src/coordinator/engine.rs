@@ -2,9 +2,11 @@
 use serde_json::{Value, json};
 pub const WINDOWS_CLIENT: &str = "C:/Program Files/Docker/Docker/resources/bin/docker.exe";
 pub const DESKTOP_ENDPOINT: &str = "npipe:////./pipe/dockerDesktopLinuxEngine";
+pub const WSL_ENDPOINT: &str = "unix:///var/run/docker.sock";
 #[derive(Clone, Copy)]
 pub enum Profile {
     HostedLinux,
+    WslDocker,
     WindowsDesktop,
 }
 pub struct Expected {
@@ -33,6 +35,22 @@ pub fn verify(expected: &Expected, context: &Value, info: &Value) -> Result<Valu
         return Err("engine-os-mismatch");
     }
     let (profile, client) = match expected.profile {
+        Profile::WslDocker => {
+            if !endpoint.starts_with("unix:///") {
+                return Err("wsl-unix-engine-required");
+            }
+            if let Some(expected_id) = expected.server_id.as_deref()
+                && expected_id != id
+            {
+                return Err("wsl-server-identity-mismatch");
+            }
+            if let Some(expected_version) = expected.version.as_deref()
+                && expected_version != version
+            {
+                return Err("wsl-server-identity-mismatch");
+            }
+            ("local-wsl-docker", "docker")
+        }
         Profile::WindowsDesktop => {
             if name != "desktop-linux" || endpoint != DESKTOP_ENDPOINT {
                 return Err("desktop-context-endpoint-mismatch");
@@ -74,11 +92,28 @@ mod tests {
         let (e, c, i) = fixture();
         assert!(verify(&e, &c, &i).is_ok());
         let mut wrong = c.clone();
-        wrong["Endpoints"]["docker"]["Host"] = "unix:///var/run/docker.sock".into();
+        wrong["Endpoints"]["docker"]["Host"] = WSL_ENDPOINT.into();
         assert!(verify(&e, &wrong, &i).is_err());
         let mut wrong = i.clone();
         wrong["ServerVersion"] = "29.1.3".into();
         assert!(verify(&e, &c, &wrong).is_err());
+    }
+    #[test]
+    fn wsl_docker_is_primary_distinct_unix_profile() {
+        let expected = Expected {
+            profile: Profile::WslDocker,
+            server_id: Some("wsl-id".into()),
+            version: Some("29.10.1".into()),
+        };
+        let c = json!({"Name":"default","Endpoints":{"docker":{"Host":WSL_ENDPOINT}}});
+        let i = json!({"ID":"wsl-id","ServerVersion":"29.10.1","OSType":"linux"});
+        assert_eq!(
+            verify(&expected, &c, &i).unwrap()["profile"],
+            "local-wsl-docker"
+        );
+        let desktop_ctx =
+            json!({"Name":"desktop-linux","Endpoints":{"docker":{"Host":DESKTOP_ENDPOINT}}});
+        assert!(verify(&expected, &desktop_ctx, &i).is_err());
     }
     #[test]
     fn server_id_os_and_context_must_match() {

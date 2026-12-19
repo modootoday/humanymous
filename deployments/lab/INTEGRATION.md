@@ -1,47 +1,50 @@
 # Rust product-lab runner contract
 
-Local engine canon is .spec/sot/rust-migration.sot.md, Local Docker engine
-identity and cleanup, and .agents/rules/96-docker-engine-affinity.md. The local
-default is Windows Docker Desktop: invoke
-`C:/Program Files/Docker/Docker/resources/bin/docker.exe --context desktop-linux`.
-Missing PATH/binary never permits automatic WSL Docker substitution. Standalone
-WSL Docker29.1.3 and Windows Desktop29.9.2 were measured as different servers.
-WSL-native Rust compilation remains a separate valid profile.
+Local engine canon is `.spec/sot/rust-migration.sot.md` (Local Docker engine
+identity and cleanup) and `.agents/rules/96-docker-engine-affinity.md`. Under
+the 2026-12-19 owner decision, local execution is **WSL-first with explicit
+Windows Docker Desktop fallback**:
 
-Before a local build, run or cleanup, preflight and retain selected context,
-endpoint, actual server ID, server version and container OS type. Match the
-independently selected Desktop binding and Linux OS; fail closed on missing or
-mismatched identity before resource mutation. Expected Windows endpoint is
-`npipe:////./pipe/dockerDesktopLinuxEngine`. IDs are per-execution observations,
-not universal constants. An explicitly allocated WSL/act proxy is equivalent
-only after its server ID matches Desktop; record its actual Unix client endpoint
-separately from the Windows parent endpoint. act's Docker SDK must receive an
-explicit Desktop DOCKER_HOST; a CLI context flag alone does not bind its daemon.
-Hosted Linux uses its own runner engine and records distinct provenance.
+1. **Primary (`local-wsl-docker`)**: local WSL Linux Docker engine on
+   `unix:///var/run/docker.sock` (`OSType=linux`), invoked directly via `docker`
+   inside WSL or via `wsl.exe` from Windows (`HUMANYMOUS_WSL_DISTRO` optional).
+   Set `HUMANYMOUS_DOCKER_ENGINE=wsl` to disable fallback and fail closed when
+   WSL Docker is unavailable.
+2. **Fallback (`local-windows-desktop-fallback`)**: Windows Docker Desktop via
+   `C:/Program Files/Docker/Docker/resources/bin/docker.exe --context desktop-linux`
+   (`npipe:////./pipe/dockerDesktopLinuxEngine`, `OSType=linux`), selected only
+   when WSL Docker is unavailable or when `HUMANYMOUS_DOCKER_ENGINE=windows-desktop`
+   is set. Standalone WSL Docker and Windows Docker Desktop remain distinct
+   engines; never switch engines mid-run or merge their caches/receipts.
 
-Local affinity I/O now consumes the shared test-support docker comparison API
-(1660a251/b2f04b66), not a duplicate policy. Supply
-HUMANYMOUS_DOCKER_DESKTOP_BASELINE pointing to a private independently observed
-JSON object with exactly schema=humanymous.lab-desktop-engine-baseline/1,
-context, endpoint, server_id, server_version and os_type. Baseline IDs/versions
-come from actual preflight, never this document's historical numbers. The local
-Windows wrapper queries the selected context and actual daemon before resource
-mutation, checks the Desktop credential-helper executable's presence and scopes
-the child PATH to the installed CLI directory. It does not read credentials.
-Actual compose/buildx commands must still establish plugin availability; a
-successful info/presence check is not a successful pull or authenticated login.
+Before a local build, run or cleanup, preflight and retain venue, endpoint,
+actual server ID, server version and container OS type; fail closed on missing
+or mismatched identity before resource mutation. IDs are per-execution
+observations, not universal constants. `act`'s Docker SDK must receive an
+explicit `DOCKER_HOST` matching the selected engine; a CLI context flag alone
+does not bind its daemon. Hosted Linux uses its own runner engine and records
+distinct provenance.
 
-Local Linux clients are rejected unless explicitly allocated with
-HUMANYMOUS_DOCKER_DESKTOP_PROXY=unix:///... and matching DOCKER_HOST plus the
-independent Desktop baseline. The actual queried CLI server must match Desktop
-through verify_allocated_cli, whose proof does not claim SDK observation.
-Windows parent npipe and Linux client Unix endpoint stay distinct. SDK callers
-still require their own actual connection evidence; CLI equality is not that
-evidence. Genuine hosted Linux keeps its assigned engine, records distinct
-context/endpoint/server metadata and rejects a changed engine before cleanup.
-Local build/create/run/start/down boundaries recheck affinity; project cleanup
-and expired-project cleanup force a recheck. docker-engine-affinity.json,
-per-case ledgers and audit-engine-affinity.private.json retain private tuples.
+Local affinity I/O consumes the shared test-support docker comparison API
+(`verify_wsl`, `verify_desktop`, `verify_allocated_cli`), not a duplicate
+policy. For WSL primary, `HUMANYMOUS_DOCKER_WSL_BASELINE` is optional; when
+supplied, it must be a private JSON object with
+`schema=humanymous.lab-wsl-engine-baseline/1`, `context`, `endpoint`,
+`server_id`, `server_version`, and `os_type`. For Windows Desktop fallback,
+supply `HUMANYMOUS_DOCKER_DESKTOP_BASELINE` with
+`schema=humanymous.lab-desktop-engine-baseline/1`, `context`, `endpoint`,
+`server_id`, `server_version`, and `os_type`, and verify
+`docker-credential-desktop.exe` presence with child PATH scoped to the
+installed CLI directory without reading credentials. Actual compose/buildx
+commands must still establish plugin availability; a successful info/presence
+check is not a successful pull or authenticated login.
+
+Local build/create/run/start/down boundaries recheck affinity against the same
+engine bound at preflight; project cleanup and expired-project cleanup force a
+recheck. `docker-engine-affinity.json`, per-case ledgers and
+`audit-engine-affinity.private.json` retain private tuples. Genuine hosted
+Linux keeps its assigned engine, records distinct context/endpoint/server
+metadata and rejects a changed engine before cleanup.
 
 Shared engine-affinity pure tests5/5 and scoped Clippy passed at99e09209, with
 43-file closure0 drift; no actual engine query was part of that result. The

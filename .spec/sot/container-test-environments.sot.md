@@ -3,7 +3,7 @@ id: sot:root/container-test-environments
 title: Canonical Compose lab and Cloudflare test environment profiles
 status: active
 created: 2026-11-06T22:41:55Z
-updated: 2026-12-03T15:33:00Z
+updated: 2026-12-19T12:08:41Z
 verify: manual
 rel:
   governs: [deployments/lab/**, build/rust/**, test/lab/**]
@@ -27,7 +27,7 @@ sole product-completion authority for Rust full-product and M3 composed e2e.
 
 | Element | Measured requirement | Not clean-room |
 | --- | --- | --- |
-| Engine | Windows Desktop `desktop-linux` / `npipe:////./pipe/dockerDesktopLinuxEngine`, or genuine GitHub-hosted Linux with its own provenance; rule `96` preflight before mutation | Unallocated WSL daemon fallback; PATH-missing substitution; merging Desktop and WSL server IDs; an explicit cloud-container venue, which is component evidence only (decision #152-1 below) |
+| Engine | Local WSL Docker (`local-wsl-docker`, `unix:///var/run/docker.sock`, primary), local Windows Docker Desktop fallback (`local-windows-desktop-fallback`, `desktop-linux` / `npipe:////./pipe/dockerDesktopLinuxEngine`), or genuine GitHub-hosted Linux with its own provenance; rule `96` preflight before mutation | Mid-run engine switch; merging WSL and Desktop server IDs/caches; unverified engine identity; an explicit cloud-container venue, which is component evidence only (decision #152-1 below) |
 | L5 topology | Lab internal networks; separated Gate / origin / attacker / browser / witness roles; product HTTP probes inside the lab; host coordinates Docker only | Host-published Gate/origin as the measured plane; loopback-only multi-role claims; single-namespace browser+backend product claim |
 | Lab isolation | Unique owned Compose projects; clients run in Docker; defense-only `internal: true`; no host Docker socket mount into attackers | Shared foreign projects; host `node`/`cargo` product HTTP runners; third-party probing |
 | Project naming | Prefix `humanymous-<family>-*` (e.g. `humanymous-lab-go-product`); never reuse `humanymous-pages-preview` | Unscoped default project names; pages-preview collision |
@@ -70,7 +70,7 @@ Measured Cap free=false; BrowserReady=false; AUTH/AT absent.
 | `deployments/lab/INTEGRATION.md` | Lab runner affinity, evidence bundle, fail-closed preflight |
 | `.agents/rules/60-e2e-docker-only.md` | Completion-authority rule (host e2e forbidden as done) |
 | skill `red-blue-validate` | Docker product measure checklist; legacy oracle recipes ≠ Rust full-product runner proof |
-| `.agents/rules/96-docker-engine-affinity.md` | Desktop `desktop-linux` binding before local mutation |
+| `.agents/rules/96-docker-engine-affinity.md` | WSL-first, Windows-Desktop-fallback engine binding before local mutation |
 | `.spec.local/root/evidence/20261108163200-cursor-product-completion-matrix/` | Inventory-only completion gap matrix until `pass_product` cells exist |
 | `.spec.local/root/evidence/20261108164500-cursor-clean-room-matrix/` | Cap=0 tip-bound clean-room matrix; product cells remain 0 |
 | `sot:root/clean-room-usage-matrix` | Completeness vocabulary + LIVE Cap=0 status board |
@@ -117,34 +117,45 @@ baseline. This component lab does not qualify full product e2e or Meari+CEF.
 ## Local Docker engine affinity
 
 Follow the canonical Local Docker engine identity and cleanup section in
-sot:root/rust-migration and .agents/rules/96-docker-engine-affinity.md. Default
-local execution uses Windows Docker Desktop's desktop-linux context with the
-installed Windows docker.exe path; missing PATH/binary is not permission for
-WSL CLI/daemon fallback. WSL-native Rust compilation is a separate profile.
+sot:root/rust-migration and .agents/rules/96-docker-engine-affinity.md. Under
+the 2026-12-19 owner decision (superseding the earlier Windows-Desktop-only
+default), local execution is **WSL-first with explicit Windows Docker Desktop
+fallback**:
 
-Before local build, run and cleanup, independently select the Desktop binding,
-inspect context endpoint, server ID/version and OS type, and retain observations.
-Refuse missing/mismatched identity before mutating resources. The expected
-Windows endpoint is npipe:////./pipe/dockerDesktopLinuxEngine and container OS
-Linux. The server ID is an observed execution binding, not a universal constant.
-Windows Desktop29.9.2 and standalone WSL29.1.3 were different engines; their
-images/caches/timings cannot be merged as one environment. Explicitly allocated
-WSL/act clients must verify the same Desktop server ID and record their actual
-proxy endpoint separately. act SDK admission requires explicit Desktop
-DOCKER_HOST; CLI context selection alone is insufficient. Hosted Linux's own
-engine and provenance remain unchanged. New local product qualification is
-pending actual affinity preflight and measurement, not satisfied by source rules.
+1. **Primary (`local-wsl-docker`)**: local WSL Linux Docker engine on
+   `unix:///var/run/docker.sock` (`OSType=linux`), invoked directly as `docker`
+   inside WSL or via `wsl.exe` from a Windows host (`HUMANYMOUS_WSL_DISTRO`
+   optional).
+2. **Fallback (`local-windows-desktop-fallback`)**: Windows Docker Desktop's
+   `desktop-linux` context (`C:/Program Files/Docker/Docker/resources/bin/docker.exe`,
+   endpoint `npipe:////./pipe/dockerDesktopLinuxEngine`, `OSType=linux`), used
+   only when WSL Docker is unavailable or when explicitly selected via
+   `HUMANYMOUS_DOCKER_ENGINE=windows-desktop`. Setting
+   `HUMANYMOUS_DOCKER_ENGINE=wsl` disables fallback and fails closed if WSL
+   Docker is unavailable.
 
-The lab wrapper's source consumes shared test-support verify_desktop and
-verify_allocated_cli. Its independently supplied private baseline has exact
-schema/context/endpoint/server_id/server_version/os_type fields; never infer the
-expected binding from the daemon currently selected. Windows selects the fixed
-installed CLI and desktop-linux on every command. Explicitly allocated local
-Linux CLI proxies additionally require matching configured DOCKER_HOST and
-actual queried server identity, while rejecting unallocated WSL fallback.
-This is CLI evidence, not SDK evidence. Root/act must separately establish its
-actual SDK connection. Save private expected/observed tuples and sanitized
-comparison proof; observations are not authenticated remote provenance.
+Before local build, run and cleanup, select the engine once at preflight,
+inspect its endpoint, server ID/version and OS type, and retain observations
+privately. Refuse missing/mismatched identity before mutating resources, and
+never switch between WSL and Windows Desktop mid-run or during cleanup. The
+server ID is an observed execution binding, not a universal constant.
+Historically, Windows Desktop 29.9.2 and standalone WSL 29.1.3 were observed as
+different engines; their images/caches/timings remain separate environments and
+cannot be merged as one dataset. `act` SDK admission binds the selected
+engine's explicit `DOCKER_HOST` (`unix:///var/run/docker.sock` for WSL primary,
+`npipe:////./pipe/dockerDesktopLinuxEngine` for Windows Desktop fallback); CLI
+context selection alone is insufficient. Hosted Linux's own engine and
+provenance remain unchanged.
+
+The lab wrapper's source consumes shared test-support `verify_wsl`,
+`verify_desktop`, and `verify_allocated_cli`. When `HUMANYMOUS_DOCKER_WSL_BASELINE`
+is supplied for WSL primary (or `HUMANYMOUS_DOCKER_DESKTOP_BASELINE` for
+Windows Desktop fallback), its independently supplied private baseline is
+checked strictly against the observed daemon. Local build/create/run/start/down
+boundaries recheck affinity and project/expiry cleanup force a recheck against
+the same engine bound at preflight. Save private expected/observed tuples and
+sanitized comparison proof; observations are not authenticated remote
+provenance.
 
 Perform preflight before commands, force local resource-boundary rechecks and
 recheck before project/expiry cleanup. Refuse changed context/endpoint/server

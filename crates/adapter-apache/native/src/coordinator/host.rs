@@ -90,31 +90,50 @@ fn operations(
             },
         )
     } else {
-        ensure(
-            std::env::var_os("WSL_DISTRO_NAME").is_some(),
-            "explicit-wsl-to-windows-client-required",
-        )?;
-        let program =
-            std::env::var("HUMANYMOUS_APACHE_WINDOWS_DOCKER_WSL_PATH").unwrap_or_else(|_| {
-                "/mnt/c/Program Files/Docker/Docker/resources/bin/docker.exe".into()
-            });
-        ensure(
-            Path::new(&program).is_absolute() && Path::new(&program).is_file(),
-            "windows-desktop-client-missing-no-fallback",
-        )?;
-        let id = std::env::var("HUMANYMOUS_APACHE_DOCKER_SERVER_ID")
-            .map_err(|_| "provisioned-desktop-server-id-required")?;
-        let version = std::env::var("HUMANYMOUS_APACHE_DOCKER_SERVER_VERSION")
-            .map_err(|_| "provisioned-desktop-version-required")?;
-        (
-            program,
-            vec!["--context".into(), "desktop-linux".into()],
-            engine::Expected {
-                profile: engine::Profile::WindowsDesktop,
-                server_id: Some(id),
-                version: Some(version),
-            },
-        )
+        let engine_mode =
+            std::env::var("HUMANYMOUS_DOCKER_ENGINE").unwrap_or_else(|_| "auto".into());
+        let wsl_socket_present = Path::new("/var/run/docker.sock").exists();
+        if engine_mode != "windows-desktop" && wsl_socket_present {
+            (
+                "docker".to_owned(),
+                vec!["--host".into(), engine::WSL_ENDPOINT.into()],
+                engine::Expected {
+                    profile: engine::Profile::WslDocker,
+                    server_id: std::env::var("HUMANYMOUS_APACHE_DOCKER_SERVER_ID").ok(),
+                    version: std::env::var("HUMANYMOUS_APACHE_DOCKER_SERVER_VERSION").ok(),
+                },
+            )
+        } else {
+            ensure(
+                engine_mode != "wsl",
+                "wsl-docker-unavailable-fallback-forbidden",
+            )?;
+            ensure(
+                std::env::var_os("WSL_DISTRO_NAME").is_some(),
+                "explicit-wsl-to-windows-client-required",
+            )?;
+            let program = std::env::var("HUMANYMOUS_APACHE_WINDOWS_DOCKER_WSL_PATH")
+                .unwrap_or_else(|_| {
+                    "/mnt/c/Program Files/Docker/Docker/resources/bin/docker.exe".into()
+                });
+            ensure(
+                Path::new(&program).is_absolute() && Path::new(&program).is_file(),
+                "windows-desktop-fallback-client-missing",
+            )?;
+            let id = std::env::var("HUMANYMOUS_APACHE_DOCKER_SERVER_ID")
+                .map_err(|_| "provisioned-desktop-server-id-required")?;
+            let version = std::env::var("HUMANYMOUS_APACHE_DOCKER_SERVER_VERSION")
+                .map_err(|_| "provisioned-desktop-version-required")?;
+            (
+                program,
+                vec!["--context".into(), "desktop-linux".into()],
+                engine::Expected {
+                    profile: engine::Profile::WindowsDesktop,
+                    server_id: Some(id),
+                    version: Some(version),
+                },
+            )
+        }
     };
     Ok(Operations {
         bundle: bundle.to_owned(),

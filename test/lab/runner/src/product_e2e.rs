@@ -458,7 +458,7 @@ pub fn run(args: &[String]) -> Result<i32> {
                   "dns_canary":"humanymous-runtime-pilot --product-dns-canary: a real UDP :53 listener on its own internal network, with positive controls from that network before and after the browser"}},
         "constraint":"Configuration::validate requires loopback listen and origin (crates/sdk/humanymous-runtime/src/gateway/configuration.rs) and the accept loop drops non-loopback peers (crates/sdk/humanymous-runtime/src/gateway/application.rs), so origin and attacker share the gate container network namespace; origin network isolation is therefore absent",
         "clean_room":false,
-        "clean_room_gaps":["engine venue is a cloud container, not Windows desktop-linux or genuine GitHub-hosted Linux",
+        "clean_room_gaps":["engine venue is a cloud container, not local WSL Docker, Windows desktop-linux fallback, or genuine GitHub-hosted Linux",
           "single shared loopback namespace for gate, origin and attacker; origin is not reachable only through a Gate backend network",
           "the authority role is absent; the Gate cannot use a remote authority",
           "the browser reaches the browser Gate through an owned lab proxy pair (browser-local and Gate frontend), not original client TLS/H2; the browser Gate is the runtime library, not the shipped binary",

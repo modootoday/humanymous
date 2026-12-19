@@ -143,7 +143,7 @@ fn landers(cap_free: bool) -> Value {
             "serial_order": 3,
             "pressure_guard": true,
             "single_flight_mutex": true,
-            "affinity": "desktop-linux",
+            "affinity": "wsl-primary-desktop-fallback",
             "status": armed,
             "note": "Docker-only completion authority; mutex+pressure via e2e-docker-launch.ps1; host/loopback ≠ product; Cap1 after Cap free; Cap0 AffinityOnly/PressureOnly probes allowed without inventing docker_e2e_validate_product"
         },

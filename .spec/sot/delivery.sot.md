@@ -178,12 +178,14 @@ Coding/documentation may continue under existing lane ownership. A local
 comparison result does not yet exist and no new execution policy is inferred
 from the authorization alone. Common Cargo/locks/toolchain remain root-owned.
 
-The subsequent benchmark instruction selects Windows act.exe and the verified
-Docker Desktop Linux engine: Windows docker.exe with explicit desktop-linux
-context, and ACT's explicit outer DOCKER_HOST
-npipe:////./pipe/dockerDesktopLinuxEngine. Preflight records endpoint, server ID,
-version and OSType. The separate WSL-native engine is not a fallback; WSL-native
-Rust measurements are a separate dataset. Local parity records the canonical
+Under the 2026-12-19 owner decision (superseding the earlier Windows-Desktop-only
+benchmark instruction), local container and `act` execution uses **WSL Docker as
+primary** (`unix:///var/run/docker.sock`, `wsl-act-linux`) with **Windows Docker
+Desktop as explicit fallback** (`docker.exe --context desktop-linux`,
+`npipe:////./pipe/dockerDesktopLinuxEngine`, `windows-act-desktop-linux`) when
+WSL Docker is unavailable or explicitly selected. Preflight records endpoint,
+server ID, version and OSType; WSL and Desktop remain distinct datasets and
+engines with no mid-run switching. Local parity records the canonical
 provider/host and outer-observed engine ID. In-container metadata is not an engine
 or VM attestation; hosted Linux runner identity remains distinct.
 
