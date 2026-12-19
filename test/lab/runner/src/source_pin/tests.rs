@@ -93,9 +93,27 @@ fn source_identity_context_and_revalidation_are_required() {
     assert!(binding.refinement_ready());
     assert_eq!(binding.site(22, 10), Some("browser_panic_bootstrap"));
     assert_eq!(binding.site(22, 999), None);
-    let unjoined =
+    let mut unjoined =
         SourceBinding::with_profile(&binding.root, &binding.selected, binding.profile).unwrap();
     assert!(!unjoined.refinement_ready());
+    if cfg!(windows) {
+        let wsl_ctx = crate::docker::translate_windows_arg_for_wsl(binding.root.to_str().unwrap());
+        unjoined
+            .join_compose(&json!({"services":{
+                "browser-gate":{"build":{"context":wsl_ctx}},
+                "browser-product":{"build":{"context":wsl_ctx}}
+            }}))
+            .unwrap();
+        assert!(unjoined.refinement_ready());
+        assert!(
+            unjoined
+                .join_compose(&json!({"services":{
+                    "browser-gate":{"build":{"context":format!("{wsl_ctx}/../other")}},
+                    "browser-product":{"build":{"context":wsl_ctx}}
+                }}))
+                .is_err()
+        );
+    }
     let mut wrong = binding.selected.clone();
     wrong.sha256 = "0".repeat(64);
     assert!(SourceBinding::with_profile(&binding.root, &wrong, binding.profile).is_err());

@@ -170,15 +170,47 @@ impl SourceBinding {
             let context = compose["services"][service]["build"]["context"]
                 .as_str()
                 .ok_or("browser build context absent")?;
-            if Path::new(context) != self.root.as_path()
-                || Path::new(context).canonicalize()? != self.root
-            {
+            if !self.matches_context(context)? {
                 return Err("browser build context differs from selected source root".into());
             }
         }
         self.revalidate()?;
         self.compose_joined = true;
         Ok(())
+    }
+
+    fn matches_context(&self, context: &str) -> Result<bool> {
+        if Path::new(context) == self.root.as_path()
+            && Path::new(context)
+                .canonicalize()
+                .is_ok_and(|p| p == self.root)
+        {
+            return Ok(true);
+        }
+        // Under Windows host + WSL Docker primary, `docker compose config` returns
+        // `/mnt/<drive>/...` while `self.root` is a Windows canonicalized path.
+        // Require strict bidirectional equivalence with no traversal segments.
+        if cfg!(windows)
+            && !context.contains("..")
+            && let Some(rest) = context.strip_prefix("/mnt/")
+            && rest.len() >= 2
+            && rest.as_bytes()[0].is_ascii_alphabetic()
+            && rest.as_bytes()[1] == b'/'
+            && let Some(root_str) = self.root.to_str()
+        {
+            let expected_wsl = crate::docker::translate_windows_arg_for_wsl(root_str);
+            if context == expected_wsl {
+                let drive = (rest.as_bytes()[0] as char).to_ascii_uppercase();
+                let win_candidate = format!("{drive}:\\{}", rest[2..].replace('/', "\\"));
+                if Path::new(&win_candidate)
+                    .canonicalize()
+                    .is_ok_and(|p| p == self.root)
+                {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
     }
 
     pub(crate) fn refinement_ready(&self) -> bool {
