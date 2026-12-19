@@ -1159,9 +1159,9 @@
     },
     {
       "source": "adapters/python/pilot-requirements.txt",
-      "sha256": "23957003f5062260519728bbbd65d5daf3595e452f81ece84cfb3227cce6d46b",
-      "reviewer": "codex/rust-pages",
-      "notes": "Read complete selected direct framework pins. These are unexecuted candidate inputs, not independently authenticated package metadata or compatible installed dependency closure; hosted transitive hashes/audit and actual framework evidence remain required.",
+      "sha256": "b0363ddb2c28abfe195aad04958784cde751c5ebde235e83e55ca9ebd7f11339",
+      "reviewer": "gemini agent integration review 2026-12-19 (Antigravity session; owner sample pending)",
+      "notes": "Read complete selected direct framework pins. Updated Django pin from 6.1.3 to 6.1.4 on 2026-12-19 to address seven Dependabot security advisories (1 critical, 1 high, 5 moderate) while keeping other candidate framework pins unchanged; hosted transitive hashes/audit and actual framework evidence remain required.",
       "pages": [
         "docs/reference/supported-topologies.md"
       ]
