@@ -72,23 +72,21 @@ Cloudflare: use `cf` CLI unless the target project has Wrangler configuration.
 
 ## Multi-provider / nested sessions (overlap)
 
-**Mandatory shared workspace:** work in `C:\workspaces\humanymous` on
-`codex/rust` (cloud/scheduled sessions: rule `97-github-coordination.md`). Check the actual branch before every write; stop on mismatch.
-Do not create/switch branches, create worktrees, or recreate deleted validation
-branches. Do not push or delete refs yourself; Root owns user-authorized ref work.
-Work-lane ownership and serial attributed `git-ops` still apply. Root's isolated
-integration source is read-only to other owners; source candidates belong only
-in their claimed evidence paths. This is not a main merge/publication grant.
-Accepted Cursor collaboration: rule `.agents/rules/95-cursor-collaboration.md`.
-Cursor applies integration source/common Cargo only after actual path transfer;
-Root coordinates design/allocation/review and ref operations. No handover document.
+**Shared workspace & protected base branch:** work against `main` via topic
+branches (cloud/scheduled sessions: rule `97-github-coordination.md`). Check
+the actual branch before every write; stop on mismatch. Never push directly to
+`main`, rewrite base history, or push tags. Work-lane ownership and serial
+attributed `git-ops` still apply. Accepted Cursor collaboration: rule
+`.agents/rules/95-cursor-collaboration.md`.
 
-**Pull-request flow** (owner decision 2026-11-16; canon `.spec/sot/common-automation-rules.sot.md`):
-changes reach `codex/rust` through a pull request from a `<provider>/<slug>` topic
-branch; the owner merges. Topic-branch push and pull requests are routine for a
-session in its own clone. Merge, release, tag, secret values and ruleset or
-settings application stay with the owner; blockers go in the PR body or a
-`needs-owner` Issue.
+**Pull-request flow** (canon `.spec/sot/common-automation-rules.sot.md`,
+`.spec/sot/governance.sot.md`): changes reach `main` through a pull request
+from a `<provider>/<slug>` topic branch. A0 PRs outside
+`scripts/ci/human-gated-paths.json` enable GitHub auto-merge (merge commit,
+`H1`/`H7`) immediately after opening and merge once the five required CI checks
+pass; A1 human-gated PRs (`needs-human`), releases, tags, secret values, and
+ruleset or settings application stay with the owner; blockers go in the PR body
+or a `needs-owner` Issue.
 
 Several LLM chats may run on this repo **at once**. Before non-trivial edits:
 
