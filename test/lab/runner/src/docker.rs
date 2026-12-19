@@ -116,7 +116,11 @@ pub(crate) fn parse_wsl_distro(raw: Option<&str>) -> Result<Option<String>> {
 /// Convert a Windows drive path (or `flag=C:\...` / `C:\...:mount`) to `/mnt/<drive>/...`
 /// when invoking `docker` inside WSL from a Windows host.
 pub(crate) fn translate_windows_arg_for_wsl(arg: &str) -> String {
-    fn convert_drive_prefix(s: &str) -> Option<String> {
+    fn convert_drive_prefix(raw: &str) -> Option<String> {
+        let s = raw
+            .strip_prefix(r"\\?\")
+            .or_else(|| raw.strip_prefix("//?/"))
+            .unwrap_or(raw);
         let bytes = s.as_bytes();
         if bytes.len() >= 3
             && bytes[0].is_ascii_alphabetic()
@@ -455,7 +459,7 @@ impl Docker {
                 if !environment.is_empty() {
                     command.arg("env");
                     for (key, value) in environment {
-                        command.arg(format!("{key}={value}"));
+                        command.arg(format!("{key}={}", translate_windows_arg_for_wsl(value)));
                     }
                 }
                 command.args(["docker", "--host", CLOUD_CONTAINER_ENDPOINT]);
@@ -817,6 +821,10 @@ mod venue_tests {
         assert_eq!(
             translate_windows_arg_for_wsl(r"C:\workspace\@modootoday\humanymous"),
             "/mnt/c/workspace/@modootoday/humanymous"
+        );
+        assert_eq!(
+            translate_windows_arg_for_wsl(r"\\?\C:\workspace\@modootoday\humanymous\compose.yaml"),
+            "/mnt/c/workspace/@modootoday/humanymous/compose.yaml"
         );
         assert_eq!(
             translate_windows_arg_for_wsl(r"--file=D:\lab\compose.yaml"),
