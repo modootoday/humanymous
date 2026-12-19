@@ -171,3 +171,29 @@ fn upstream_error_surfaces_after_the_buffered_bytes() {
         "upstream reset"
     );
 }
+
+#[test]
+fn script_tag_with_nonce_builds_csp_and_noscript_and_rejects_unsafe_inputs() {
+    let plain = script_tag_with_nonce("/__hmn/loader.js", None, None).unwrap();
+    assert_eq!(
+        plain,
+        "<!--hmn-injected--><script src=\"/__hmn/loader.js\" defer></script>"
+    );
+
+    let strict = script_tag_with_nonce(
+        "/__hmn/loader.js",
+        Some("AbCd1234+/=-_"),
+        Some("JavaScript is recommended for verification."),
+    )
+    .unwrap();
+    assert_eq!(
+        strict,
+        "<!--hmn-injected--><script src=\"/__hmn/loader.js\" nonce=\"AbCd1234+/=-_\" defer></script><noscript>JavaScript is recommended for verification.</noscript>"
+    );
+
+    assert!(script_tag_with_nonce("", None, None).is_err());
+    assert!(script_tag_with_nonce("/a\"b", None, None).is_err());
+    assert!(script_tag_with_nonce("/a.js", Some(""), None).is_err());
+    assert!(script_tag_with_nonce("/a.js", Some("bad nonce!"), None).is_err());
+    assert!(script_tag_with_nonce("/a.js", None, Some("<script>alert(1)</script>")).is_err());
+}

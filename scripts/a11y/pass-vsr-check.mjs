@@ -46,42 +46,46 @@ const mockChallenge = {
 };
 
 let solvePayload = null;
+let attestCalls = 0;
+
+function jsonResp(obj) {
+  const raw = JSON.stringify(obj);
+  return {
+    ok: true,
+    status: 200,
+    async text() {
+      return raw;
+    },
+    async json() {
+      return obj;
+    },
+  };
+}
 
 async function mockFetch(url, opts = {}) {
   const pathStr = String(url);
   if (pathStr === "/api/pass/new") {
-    return {
-      ok: true,
-      async json() {
-        return {
-          alreadySolved: false,
-          bucket: 1,
-          challengeNonce: "vsr-test-nonce",
-          challenge: mockChallenge,
-          preflight: {
-            pow: { bucket: 1, seed: "0011223344556677", difficulty: 4 },
-            attestRequired: false,
-          },
-        };
+    return jsonResp({
+      alreadySolved: false,
+      bucket: 1,
+      challengeNonce: "vsr-test-nonce",
+      challenge: mockChallenge,
+      preflight: {
+        pow: { bucket: 1, seed: "0011223344556677", difficulty: 4 },
+        attestRequired: true,
       },
-    };
+    });
   }
   if (pathStr === "/api/pass/pow") {
-    return {
-      ok: true,
-      async json() {
-        return { ok: true };
-      },
-    };
+    return jsonResp({ ok: true });
+  }
+  if (pathStr === "/api/pass/attest") {
+    attestCalls++;
+    return jsonResp({ ok: true, token: "vsr-deferred-attest-token" });
   }
   if (pathStr === "/api/pass/solve") {
     solvePayload = JSON.parse(opts.body);
-    return {
-      ok: true,
-      async json() {
-        return { ok: true, verdict: "ALLOW" };
-      },
-    };
+    return jsonResp({ ok: true, verdict: "ALLOW" });
   }
   throw new Error(`Unexpected fetch URL: ${pathStr}`);
 }
@@ -182,11 +186,23 @@ assert.ok(
   `expected alignment live announcement, got: "${liveAnnouncement}"`
 );
 
-// 3. Submit strictly via keyboard/button activation with zero mouse movement.
+// 3. Verify attest is deferred until Submit (eliminating 60-120s AT timeout trap),
+// then submit strictly via keyboard/button activation with zero mouse movement.
+assert.equal(
+  attestCalls,
+  0,
+  "/api/pass/attest must be deferred until Submit so slow AT users never expire"
+);
 document.getElementById("submit").click();
 await tick(120);
 
+assert.equal(attestCalls, 1, "/api/pass/attest must run exactly once on Submit");
 assert.ok(solvePayload !== null, "/api/pass/solve must be called on Submit");
+assert.equal(
+  solvePayload.attestToken,
+  "vsr-deferred-attest-token",
+  "deferred attestToken must be attached to /api/pass/solve"
+);
 assert.equal(solvePayload.moves, 0, "keyboard-only solve must have zero mouse moves");
 assert.ok(solvePayload.keys >= 5, `expected >= 5 key actions, got ${solvePayload.keys}`);
 for (let r = 0; r < 3; r++) {

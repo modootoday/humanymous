@@ -202,5 +202,48 @@ pub fn insertion_point(bytes: &[u8]) -> Option<usize> {
     find(&lower, b"</head>").or_else(|| find(&lower, b"<body"))
 }
 
+/// Build an add-only loader injection tag with optional strict-CSP `nonce` and
+/// `<noscript>` accessibility notice. Rejects unsafe attribute characters
+/// fail-closed.
+pub fn script_tag_with_nonce(
+    src: &str,
+    nonce: Option<&str>,
+    noscript_text: Option<&str>,
+) -> Result<String, &'static str> {
+    if src.is_empty()
+        || src
+            .bytes()
+            .any(|b| matches!(b, b'"' | b'\'' | b'<' | b'>' | b'\r' | b'\n'))
+    {
+        return Err("invalid loader script src");
+    }
+    let mut out = format!("{MARKER}<script src=\"{src}\"");
+    if let Some(n) = nonce {
+        if n.is_empty()
+            || !n
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/' | b'=' | b'-' | b'_'))
+        {
+            return Err("invalid csp nonce");
+        }
+        out.push_str(" nonce=\"");
+        out.push_str(n);
+        out.push('"');
+    }
+    out.push_str(" defer></script>");
+    if let Some(text) = noscript_text {
+        if text
+            .bytes()
+            .any(|b| matches!(b, b'<' | b'>' | b'\r' | b'\n'))
+        {
+            return Err("invalid noscript fallback text");
+        }
+        out.push_str("<noscript>");
+        out.push_str(text);
+        out.push_str("</noscript>");
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests;
