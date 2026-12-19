@@ -3,10 +3,10 @@ id: sot:root/a11y-offline-benchmark
 title: Offline human and assistive-technology benchmark contract
 status: active
 created: 2026-12-19T14:15:00Z
-updated: 2026-12-19T14:15:00Z
-verify: cargo test --locked -p humanymous-defender a11y_benchmark
+updated: 2026-12-19T14:46:00Z
+verify: cargo test --locked -p humanymous-defender --test a11y_benchmark && cargo test --locked -p humanymous-defender --test a11y_ui_gate
 rel:
-  governs: [third_party/a11y-research/**, crates/defender/src/a11y_benchmark/**, crates/defender/tests/a11y_benchmark.rs, crates/defender/tests/fixtures/a11y_benchmark/**]
+  governs: [third_party/a11y-research/**, crates/defender/src/a11y_benchmark/**, crates/defender/tests/a11y_benchmark.rs, crates/defender/tests/a11y_ui_gate.rs, crates/defender/tests/fixtures/a11y_benchmark/**]
   depends_on: [sot:root/governance, sot:root/accessibility-agent-tools, sot:root/ip-reputation]
 ---
 
@@ -122,3 +122,35 @@ browser `client.user_agent`, `network.sec_fetch_present = true`, and a single
 clean `Verdict::Ok` WASM signal `l1.navigator.webdriver = false`, with no
 datacenter/TLS anomalies) and records the exact `ScoreResult`, `ScoreTrace`,
 and fired `l4.*` signal IDs.
+
+## Track 2 — Pass and Console ARIA-AT regression gate
+
+`crates/defender/tests/a11y_ui_gate.rs` enforces static and ARIA-AT pattern
+invariants over `web/pass.html` and `crates/sdk/humanymous-runtime/assets/console/console.html`
+aligned with pinned `third_party/a11y-research/w3c-aria-at` APG assertions
+(`horizontal-slider`, `command-button`, `modal-dialog`, `main`):
+
+- **Landmarks and document metadata**: `<html lang="en">`, nonempty `<title>`,
+  `<main>` landmark, and labeled `<nav aria-label="...">` on the console.
+- **Horizontal slider contract (`web/pass.html`)**: every `.reel` slider
+  (static markup and dynamic `build()`) exposes `role="slider"`, `tabindex="0"`,
+  `aria-orientation="horizontal"`, `aria-label`, `aria-valuemin`, `aria-valuemax`,
+  `aria-valuenow`, and `aria-valuetext`; keyboard handlers cover `ArrowLeft`,
+  `ArrowRight`, `ArrowUp`, `ArrowDown`, `Home`, and `End`; non-drag tap buttons
+  carry explicit `type="button"` and `aria-label`; live regions expose
+  `role="status"` and `aria-live="polite"`; decorative slot/cells carry
+  `aria-hidden="true"`.
+- **Console baseline invariants (`console.html`)**: preserves `<html lang="en">`,
+  `<nav>`, labeled `#navToggle`, `#drawer[aria-label]`, `#cModal`
+  (`role="dialog"`, `aria-modal="true"`, `aria-labelledby="cTitle"`), `#toast`
+  (`role="status"`, `aria-live="polite"`), and keyboard-operable `.navitem`
+  controls (`role="button"`, `tabindex="0"`, `aria-current`). Three icon-only
+  console controls (`#refreshBtn`, `#themeBtn`, `#d-close`) and `<main>`
+  landmark promotion remain tracked follow-up items because `console.html` is
+  currently byte-pinned to the legacy Go oracle capture
+  (`admin-policy-console-go-golden.json`).
+- **No motor gating (AX-01 / AX-04)**: `PassFlow` mounts strictly with
+  `MotorEvidence::Off`.
+
+These automated checks are `component-only` regression gates and never replace
+real human + assistive-technology testing (`docs/how-to/run-human-test-lab.md`).
