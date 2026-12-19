@@ -26,3 +26,43 @@
 	path = third_party/a11y-research/ucsf-parkinsons-input
 	url = https://github.com/ucsfdigitalhealth/Structured-Parkinson-s-Dataset-from-Keyboard-and-Mouse-Inputs-using-Remote-Assessment-Website.git
 	shallow = true
+[submodule "third_party/a11y-research/delbot-mouse"]
+	path = third_party/a11y-research/delbot-mouse
+	url = https://github.com/chrisgdt/DELBOT-Mouse.git
+	shallow = true
+[submodule "third_party/a11y-research/becaptcha-mouse"]
+	path = third_party/a11y-research/becaptcha-mouse
+	url = https://github.com/BiDAlab/BeCAPTCHA-Mouse.git
+	shallow = true
+[submodule "third_party/a11y-research/humidb"]
+	path = third_party/a11y-research/humidb
+	url = https://github.com/BiDAlab/HuMIdb.git
+	shallow = true
+[submodule "third_party/a11y-research/balabit-chaoshen-dfl"]
+	path = third_party/a11y-research/balabit-chaoshen-dfl
+	url = https://github.com/margitantal68/mouse_dynamics_balabit_chaoshen_dfl.git
+	shallow = true
+[submodule "third_party/a11y-research/w3c-captcha-accessibility"]
+	path = third_party/a11y-research/w3c-captcha-accessibility
+	url = https://github.com/w3c/captcha-accessibility.git
+	shallow = true
+[submodule "third_party/a11y-research/switch-access"]
+	path = third_party/a11y-research/switch-access
+	url = https://github.com/leifcr/switch_access.git
+	shallow = true
+[submodule "third_party/a11y-research/single-switch-mouse"]
+	path = third_party/a11y-research/single-switch-mouse
+	url = https://github.com/bobparadiso/SingleSwitchMouseControl.git
+	shallow = true
+[submodule "third_party/a11y-research/guidepup-virtual-screen-reader"]
+	path = third_party/a11y-research/guidepup-virtual-screen-reader
+	url = https://github.com/guidepup/virtual-screen-reader.git
+	shallow = true
+[submodule "third_party/a11y-research/guidepup-aria-at-tests"]
+	path = third_party/a11y-research/guidepup-aria-at-tests
+	url = https://github.com/guidepup/aria-at-tests.git
+	shallow = true
+[submodule "third_party/a11y-research/tactual"]
+	path = third_party/a11y-research/tactual
+	url = https://github.com/tactual-dev/tactual.git
+	shallow = true

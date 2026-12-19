@@ -17,8 +17,8 @@ pub const SUBMODULE_ROOT: &str = "third_party/a11y-research";
 pub const NON_GIT_MANIFEST_PATH: &str = "third_party/a11y-research/non-git-datasets.json";
 /// Expected schema version for `non-git-datasets.json`.
 pub const NON_GIT_MANIFEST_SCHEMA: &str = "humanymous.a11y-non-git-datasets/1";
-/// Maximum archive size read into memory during verification (64 MiB).
-pub const MAX_ARCHIVE_BYTES: usize = 64 << 20;
+/// Maximum archive size read into memory during verification (256 MiB).
+pub const MAX_ARCHIVE_BYTES: usize = 256 << 20;
 
 /// Registry specification for one Tier 1 pinned Git submodule.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -52,11 +52,25 @@ pub const RESEARCH_SUBMODULES: &[ResearchSubmoduleSpec] = &[
         sentinel_file: "tests/apg/horizontal-slider/data/assertions.csv",
     },
     ResearchSubmoduleSpec {
+        name: "w3c-captcha-accessibility",
+        repository: "https://github.com/w3c/captcha-accessibility.git",
+        license: "W3C Document License",
+        role: "W3C APA Inaccessibility of CAPTCHA specification reference",
+        sentinel_file: "index.html",
+    },
+    ResearchSubmoduleSpec {
         name: "balabit-mouse",
         repository: "https://github.com/balabit/Mouse-Dynamics-Challenge.git",
         license: "Public research challenge data (pointer-only, no redistribution)",
         role: "Real human pointer trajectories (Pointer cohort FP benchmark)",
         sentinel_file: "public_labels.csv",
+    },
+    ResearchSubmoduleSpec {
+        name: "balabit-chaoshen-dfl",
+        repository: "https://github.com/margitantal68/mouse_dynamics_balabit_chaoshen_dfl.git",
+        license: "Public academic research code (pointer-only, no redistribution)",
+        role: "Multi-corpus Balabit/ChaoShen/DFL mouse-dynamics evaluation reference",
+        sentinel_file: "README.md",
     },
     ResearchSubmoduleSpec {
         name: "ucsf-parkinsons-input",
@@ -78,6 +92,62 @@ pub const RESEARCH_SUBMODULES: &[ResearchSubmoduleSpec] = &[
         license: "Public academic research code (pointer-only, no redistribution)",
         role: "SapiAgent synthetic mouse trajectory endpoint statistics",
         sentinel_file: "statistics/actions_start_stop_1min.csv",
+    },
+    ResearchSubmoduleSpec {
+        name: "delbot-mouse",
+        repository: "https://github.com/chrisgdt/DELBOT-Mouse.git",
+        license: "MIT",
+        role: "Real web-browser human (desktop/trackpad/mobile/VM) vs bot (GAN/NaturalMouseMotion/PyHM/PyNput) mouse trajectories",
+        sentinel_file: "python/dataset.tar.gz",
+    },
+    ResearchSubmoduleSpec {
+        name: "becaptcha-mouse",
+        repository: "https://github.com/BiDAlab/BeCAPTCHA-Mouse.git",
+        license: "Academic research reference (pointer-only, no redistribution)",
+        role: "BiDAlab BeCAPTCHA-Mouse neuromotor/GAN human vs bot benchmark metadata",
+        sentinel_file: "README.md",
+    },
+    ResearchSubmoduleSpec {
+        name: "humidb",
+        repository: "https://github.com/BiDAlab/HuMIdb.git",
+        license: "Academic research reference (pointer-only, no redistribution)",
+        role: "BiDAlab HuMIdb mobile touchscreen human interaction benchmark metadata",
+        sentinel_file: "README.md",
+    },
+    ResearchSubmoduleSpec {
+        name: "switch-access",
+        repository: "https://github.com/leifcr/switch_access.git",
+        license: "GPL / open-source web switch-scanning module (pointer-only)",
+        role: "Web switch-scanning zero-motor assistive navigation reference",
+        sentinel_file: "README.md",
+    },
+    ResearchSubmoduleSpec {
+        name: "single-switch-mouse",
+        repository: "https://github.com/bobparadiso/SingleSwitchMouseControl.git",
+        license: "MIT",
+        role: "Single-switch hardware mouse emulator parameters (axis-aligned assistive pointer)",
+        sentinel_file: "SingleSwitchMouseControl.ino",
+    },
+    ResearchSubmoduleSpec {
+        name: "guidepup-virtual-screen-reader",
+        repository: "https://github.com/guidepup/virtual-screen-reader.git",
+        license: "MIT",
+        role: "DOM-level virtual screen reader reference harness",
+        sentinel_file: "package.json",
+    },
+    ResearchSubmoduleSpec {
+        name: "guidepup-aria-at-tests",
+        repository: "https://github.com/guidepup/aria-at-tests.git",
+        license: "MIT",
+        role: "Automated ARIA-AT screen-reader test runner reference",
+        sentinel_file: "package.json",
+    },
+    ResearchSubmoduleSpec {
+        name: "tactual",
+        repository: "https://github.com/tactual-dev/tactual.git",
+        license: "Apache-2.0",
+        role: "Keyboard and accessibility-tree navigation cost measurement reference",
+        sentinel_file: "package.json",
     },
 ];
 

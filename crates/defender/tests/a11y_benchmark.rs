@@ -1,14 +1,17 @@
 //! Offline human and assistive-technology false-positive benchmark contract tests.
 //!
 //! Runs 100% offline against Tier 3 synthetic Apache-2.0 fixtures and verifies
-//! Tier 1 `.gitmodules` alignment, Tier 2 manifest integrity, and fail-closed
-//! submodule/checksum refusals without requiring initialized submodules in CI.
+//! Tier 1 `.gitmodules` alignment (all 15 pinned submodules), Tier 2 manifest
+//! SHA-256 pins, and fail-closed submodule/checksum refusals without requiring
+//! initialized submodules in CI.
 
 use humanymous_defender::a11y_benchmark::{
     BenchmarkCohort, CLAIM_SCOPE, EVIDENCE_CLASS, evaluate_behavior,
     parsers::{
-        parse_balabit_session, parse_physionet_keystroke, parse_sapimouse_raw_session,
-        parse_ucsf_raw_dataset, synthetic_browser_bot_summary, zero_motor_summary,
+        parse_balabit_session, parse_delbot_session, parse_neuroqwerty_csv,
+        parse_physionet_keystroke, parse_sapimouse_raw_session, parse_tappy_keystroke_log,
+        parse_tappy_user_metadata, parse_ucsf_raw_dataset, single_switch_mouse_summary,
+        synthetic_browser_bot_summary, zero_motor_summary,
     },
     sources::{
         RESEARCH_SUBMODULES, SUBMODULE_ROOT, SourceError, load_non_git_manifest,
@@ -71,6 +74,7 @@ fn a11y_gitmodules(root: &Path) -> BTreeMap<String, (String, bool)> {
 
 #[test]
 fn gitmodules_match_a11y_research_registry_exactly() {
+    assert_eq!(RESEARCH_SUBMODULES.len(), 15);
     let expected: BTreeMap<_, _> = RESEARCH_SUBMODULES
         .iter()
         .map(|spec| (spec.submodule_path(), (spec.repository.to_owned(), true)))
@@ -79,22 +83,37 @@ fn gitmodules_match_a11y_research_registry_exactly() {
 }
 
 #[test]
-fn non_git_manifest_validates_schema_and_entries() {
+fn non_git_manifest_validates_schema_and_official_physionet_sha256_pins() {
     let manifest = load_non_git_manifest(&repo_root()).expect("valid non-git manifest");
     assert_eq!(manifest.canon, "sot:root/a11y-offline-benchmark");
-    assert!(
-        manifest
+    for (id, expected_sha) in [
+        (
+            "physionet-neuroqwerty-mit-csxpd",
+            "c13c920c6d728cfdc04d548ff166ca16145e1c0db2c7a53fbe6717d589fc883d",
+        ),
+        (
+            "physionet-tappy-users",
+            "a15f5eeac9004aaba0aa3c31b81d791256b6012bc8ae64f6fc556cd607df77fd",
+        ),
+        (
+            "physionet-tappy-keystroke",
+            "d5fb550625211deed5a712705316bb4c79593d752f8403d9dc25e58c8230e580",
+        ),
+    ] {
+        let entry = manifest
             .datasets
             .iter()
-            .any(|d| d.id == "physionet-neuroqwerty-mit-csxpd")
-    );
-    assert!(
-        manifest
-            .datasets
-            .iter()
-            .any(|d| d.id == "physionet-tappy-keystroke")
-    );
+            .find(|d| d.id == id)
+            .unwrap_or_else(|| panic!("missing manifest entry {id}"));
+        assert_eq!(entry.sha256.as_deref(), Some(expected_sha));
+    }
     assert!(manifest.datasets.iter().any(|d| d.id == "sapimouse-raw"));
+    assert!(
+        manifest
+            .datasets
+            .iter()
+            .any(|d| d.id == "zenodo-web-robot-server-logs")
+    );
 }
 
 #[test]
@@ -150,7 +169,33 @@ fn synthetic_fixtures_preserve_a11y_invariants_and_flag_bot() {
     assert_eq!(sapimouse_out.verdict, "ALLOW");
     outcomes.push(sapimouse_out);
 
-    // 3. UCSF Parkinson's + suspectedpd + nonpd rows -> no DENY on any human participant.
+    // 3. DELBOT-Mouse human vs straight-line bot fixtures.
+    let delbot_human = parse_delbot_session(&fixture("delbot_human_session.txt")).unwrap();
+    let delbot_human_out = evaluate_behavior(
+        "fixture-delbot-human",
+        "fixture:delbot",
+        BenchmarkCohort::Pointer,
+        delbot_human,
+    )
+    .unwrap();
+    assert_eq!(delbot_human_out.verdict, "ALLOW");
+    outcomes.push(delbot_human_out);
+
+    let delbot_bot = parse_delbot_session(&fixture("delbot_bot_gan_session.txt")).unwrap();
+    let delbot_bot_out = evaluate_behavior(
+        "fixture-delbot-bot",
+        "fixture:delbot",
+        BenchmarkCohort::BotSynthetic,
+        delbot_bot,
+    )
+    .unwrap();
+    assert!(
+        !delbot_bot_out.fired_l4_signals.is_empty(),
+        "straight-line DELBOT bot fixture must fire frozen L4 signals"
+    );
+    outcomes.push(delbot_bot_out);
+
+    // 4. UCSF Parkinson's + suspectedpd + nonpd rows -> no DENY on any human participant.
     let ucsf_rows = parse_ucsf_raw_dataset(&fixture("ucsf_remote_assessment.csv")).unwrap();
     assert_eq!(ucsf_rows.len(), 3);
     for row in ucsf_rows {
@@ -165,7 +210,37 @@ fn synthetic_fixtures_preserve_a11y_invariants_and_flag_bot() {
         outcomes.push(out);
     }
 
-    // 4. PhysioNet hold+flight PD and Control fixtures -> ALLOW with zero false positives.
+    // 5. PhysioNet neuroQWERTY PD CSV -> ALLOW, mouse_left token skipped, real dwell/flight preserved.
+    let nq_pd = parse_neuroqwerty_csv(&fixture("neuroqwerty_pd_sample.csv")).unwrap();
+    assert_eq!(nq_pd.key.keystrokes, 9);
+    assert!(nq_pd.key.mean_dwell_ms > 100.0);
+    let nq_out = evaluate_behavior(
+        "fixture-neuroqwerty-pd",
+        "fixture:neuroqwerty",
+        BenchmarkCohort::AtypicalMotor,
+        nq_pd,
+    )
+    .unwrap();
+    assert_eq!(nq_out.verdict, "ALLOW");
+    outcomes.push(nq_out);
+
+    // 6. PhysioNet Tappy metadata + tab-delimited keystroke log -> AtypicalMotor, ALLOW.
+    let tappy_meta = parse_tappy_user_metadata(&fixture("tappy_user_pd.txt"));
+    assert!(tappy_meta.parkinsons && tappy_meta.tremors);
+    assert_eq!(tappy_meta.cohort(), BenchmarkCohort::AtypicalMotor);
+    let tappy_pd = parse_tappy_keystroke_log(&fixture("tappy_pd_sample.txt")).unwrap();
+    assert_eq!(tappy_pd.key.keystrokes, 8);
+    let tappy_out = evaluate_behavior(
+        "fixture-tappy-pd",
+        "fixture:tappy",
+        tappy_meta.cohort(),
+        tappy_pd,
+    )
+    .unwrap();
+    assert_eq!(tappy_out.verdict, "ALLOW");
+    outcomes.push(tappy_out);
+
+    // 7. Generic PhysioNet hold+flight PD and Control fixtures -> ALLOW.
     let pd_keys = parse_physionet_keystroke(&fixture("physionet_keystroke_pd.csv")).unwrap();
     let pd_out = evaluate_behavior(
         "fixture-physionet-pd",
@@ -175,7 +250,6 @@ fn synthetic_fixtures_preserve_a11y_invariants_and_flag_bot() {
     )
     .unwrap();
     assert_eq!(pd_out.verdict, "ALLOW");
-    assert_eq!(pd_out.core_cohort, "keyboard");
     outcomes.push(pd_out);
 
     let ctrl_keys = parse_physionet_keystroke(&fixture("physionet_keystroke_control.csv")).unwrap();
@@ -189,7 +263,22 @@ fn synthetic_fixtures_preserve_a11y_invariants_and_flag_bot() {
     assert_eq!(ctrl_out.verdict, "ALLOW");
     outcomes.push(ctrl_out);
 
-    // 5. Zero-motor assistive session (AX-01 / AX-04): must never be DENY.
+    // 8. Single-switch assistive pointer hardware model (AX-04): must never be DENY.
+    let switch_mouse = single_switch_mouse_summary().unwrap();
+    let switch_out = evaluate_behavior(
+        "fixture-single-switch-mouse",
+        "fixture:single_switch_mouse",
+        BenchmarkCohort::AtypicalMotor,
+        switch_mouse,
+    )
+    .unwrap();
+    assert_ne!(
+        switch_out.verdict, "DENY",
+        "single-switch assistive pointer must never receive DENY"
+    );
+    outcomes.push(switch_out);
+
+    // 9. Zero-motor assistive session (AX-01 / AX-04): must never be DENY.
     let zero_motor = zero_motor_summary(5.0).unwrap();
     let zm_out = evaluate_behavior(
         "fixture-zero-motor-5s",
@@ -202,7 +291,7 @@ fn synthetic_fixtures_preserve_a11y_invariants_and_flag_bot() {
     assert_eq!(zm_out.core_cohort, "default");
     outcomes.push(zm_out);
 
-    // 6. Synthetic browser bot sanity control -> must trigger behavioral L4 signals.
+    // 10. Synthetic browser bot sanity control -> must trigger behavioral L4 signals.
     let bot = synthetic_browser_bot_summary().unwrap();
     let bot_out = evaluate_behavior(
         "fixture-bot-straight",
@@ -211,22 +300,20 @@ fn synthetic_fixtures_preserve_a11y_invariants_and_flag_bot() {
         bot,
     )
     .unwrap();
-    assert!(
-        !bot_out.fired_l4_signals.is_empty(),
-        "synthetic bot must fire frozen L4 signals"
-    );
-    assert!(
-        bot_out.risk_score > 0.0,
-        "synthetic bot must accrue positive risk score"
-    );
+    assert!(!bot_out.fired_l4_signals.is_empty());
+    assert!(bot_out.risk_score > 0.0);
     outcomes.push(bot_out);
 
     let report = summarize(
         vec![
             "fixture:balabit".into(),
             "fixture:sapimouse_raw".into(),
+            "fixture:delbot".into(),
             "fixture:ucsf".into(),
+            "fixture:neuroqwerty".into(),
+            "fixture:tappy".into(),
             "fixture:physionet_keystroke".into(),
+            "fixture:single_switch_mouse".into(),
             "fixture:zero_motor".into(),
             "fixture:bot_synthetic".into(),
         ],

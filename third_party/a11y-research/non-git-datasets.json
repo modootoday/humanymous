@@ -7,25 +7,37 @@
       "id": "physionet-neuroqwerty-mit-csxpd",
       "title": "neuroQWERTY MIT-CSXPD Keystroke Dynamics Dataset",
       "version": "1.0.0",
-      "url": "https://physionet.org/content/nqmitcsxpd/1.0.0/",
+      "url": "https://physionet.org/files/nqmitcsxpd/1.0.0/neuroQWERTY.zip",
       "license": "Open Data Commons Attribution License v1.0 (ODC-By 1.0)",
-      "format": "physionet_keystroke",
+      "format": "neuroqwerty_csv",
       "cohorts": ["keyboard", "atypical_motor"],
-      "cache_path": "neuroqwerty-mit-csxpd-1.0.0",
-      "sha256": null,
-      "notes": "Operator-downloaded local copy only; never vendored. Contains keystroke hold-time (HT) and flight-time (FT) sequences from Parkinson's disease subjects and controls."
+      "cache_path": "neuroqwerty-mit-csxpd-1.0.0/neuroQWERTY.zip",
+      "sha256": "c13c920c6d728cfdc04d548ff166ca16145e1c0db2c7a53fbe6717d589fc883d",
+      "notes": "Official PhysioNet archive (verified against physionet.org/files/nqmitcsxpd/1.0.0/SHA256SUMS.txt). Operator-downloaded local copy only; never vendored. Contains MIT-CS1PD and MIT-CS2PD keystroke hold/release/press sequences for Parkinson's subjects and controls."
+    },
+    {
+      "id": "physionet-tappy-users",
+      "title": "Tappy Keystroke Data with Parkinson's Patients (User Metadata)",
+      "version": "1.0.0",
+      "url": "https://physionet.org/files/tappy/1.0.0/Archived-users.zip",
+      "license": "Open Data Commons Attribution License v1.0 (ODC-By 1.0)",
+      "format": "tappy_user_metadata",
+      "cohorts": ["keyboard", "atypical_motor"],
+      "cache_path": "tappy-keystroke-1.0.0/Archived-users.zip",
+      "sha256": "a15f5eeac9004aaba0aa3c31b81d791256b6012bc8ae64f6fc556cd607df77fd",
+      "notes": "Official PhysioNet archive (verified against physionet.org/files/tappy/1.0.0/SHA256SUMS.txt). Clinical Parkinsons/Tremors/Impact labels for 227 Tappy participants."
     },
     {
       "id": "physionet-tappy-keystroke",
-      "title": "Tappy Keystroke Data with Parkinson's Patients",
+      "title": "Tappy Keystroke Data with Parkinson's Patients (Keystroke Logs)",
       "version": "1.0.0",
-      "url": "https://physionet.org/content/tappy/1.0.0/",
+      "url": "https://physionet.org/files/tappy/1.0.0/Archived-Data.zip",
       "license": "Open Data Commons Attribution License v1.0 (ODC-By 1.0)",
       "format": "tappy_keystroke",
       "cohorts": ["keyboard", "atypical_motor"],
-      "cache_path": "tappy-keystroke-1.0.0",
-      "sha256": null,
-      "notes": "Operator-downloaded local copy only; never vendored. Tab-delimited hold/latency/flight keystroke logs from PD and control participants."
+      "cache_path": "tappy-keystroke-1.0.0/Archived-Data.zip",
+      "sha256": "d5fb550625211deed5a712705316bb4c79593d752f8403d9dc25e58c8230e580",
+      "notes": "Official PhysioNet archive (verified against physionet.org/files/tappy/1.0.0/SHA256SUMS.txt). Operator-downloaded local copy only; never vendored. 622 tab-delimited hold/latency/flight keystroke logs from PD and control participants."
     },
     {
       "id": "sapimouse-raw",
@@ -41,7 +53,7 @@
     },
     {
       "id": "uw-input-accessibility",
-      "title": "University of Washington ACE Lab Input Accessibility Corpora",
+      "title": "University of Washington ACE Lab / Makeability Input Accessibility Corpora",
       "version": "reference",
       "url": "https://depts.washington.edu/acelab/",
       "license": "Academic research terms per study (operator fetch only)",
@@ -49,7 +61,7 @@
       "cohorts": ["atypical_motor", "zero_motor"],
       "cache_path": "uw-input-accessibility",
       "sha256": null,
-      "notes": "Reference catalog for motor-impairment pointer, switch, and dwell-click timing studies."
+      "notes": "Reference catalog for motor-impairment pointer, switch, and dwell-click timing studies (Findlater & Zhang, ACM ASSETS)."
     },
     {
       "id": "iliou-bordar-webbotmouse",
@@ -61,7 +73,19 @@
       "cohorts": ["pointer", "bot_synthetic"],
       "cache_path": "iliou-bordar",
       "sha256": null,
-      "notes": "Reference catalog for comparative human vs headless-browser mouse trajectories."
+      "notes": "Reference catalog for comparative human vs headless-browser mouse trajectories and server access logs."
+    },
+    {
+      "id": "zenodo-web-robot-server-logs",
+      "title": "Web Robot Detection Server Logs (Aristotle University of Thessaloniki)",
+      "version": "reference",
+      "url": "https://zenodo.org/",
+      "license": "Open academic dataset on Zenodo (operator fetch only)",
+      "format": "reference_only",
+      "cohorts": ["pointer", "bot_synthetic"],
+      "cache_path": "zenodo-web-robot-logs",
+      "sha256": null,
+      "notes": "Reference catalog for institutional HTTP access logs comparing human visitors against crawlers and automated bots."
     }
   ]
 }
