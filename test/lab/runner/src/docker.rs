@@ -63,13 +63,94 @@ impl FailureKind {
 mod affinity;
 /// Local engine endpoint of an explicitly named cloud-container venue.
 pub const CLOUD_CONTAINER_ENDPOINT: &str = "unix:///var/run/docker.sock";
+/// Local engine venue priority under Rule 96 (WSL primary, Windows Desktop fallback).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum LocalEngine {
+    /// Genuine GitHub-hosted Linux runner.
+    HostedLinux,
+    /// Explicit `--venue cloud-container --engine-id ID`.
+    CloudContainer,
+    /// Primary local WSL Linux Docker (`docker` inside WSL/Linux or `wsl.exe` from Windows).
+    WslPrimary {
+        via_wsl_exe: bool,
+        distro: Option<String>,
+    },
+    /// Explicit fallback to Windows Docker Desktop (`desktop-linux`) or allocated proxy.
+    WindowsDesktopFallback { proxy: Option<String> },
+}
+/// Requested local engine selector from `HUMANYMOUS_DOCKER_ENGINE`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum EngineSelection {
+    /// WSL Docker primary; fall back to Windows Docker Desktop if unavailable.
+    Auto,
+    /// Require WSL Docker only; refuse fallback.
+    WslOnly,
+    /// Explicitly select Windows Docker Desktop fallback.
+    WindowsDesktop,
+}
+impl EngineSelection {
+    pub(crate) fn parse(raw: Option<&str>) -> Result<Self> {
+        match raw.map(str::trim).filter(|v| !v.is_empty()) {
+            None | Some("auto") => Ok(Self::Auto),
+            Some("wsl") => Ok(Self::WslOnly),
+            Some("windows-desktop") | Some("desktop-linux") => Ok(Self::WindowsDesktop),
+            Some(_) => Err("HUMANYMOUS_DOCKER_ENGINE must be auto, wsl, or windows-desktop".into()),
+        }
+    }
+}
+/// Validate optional `HUMANYMOUS_WSL_DISTRO` name (no shell metacharacters).
+pub(crate) fn parse_wsl_distro(raw: Option<&str>) -> Result<Option<String>> {
+    match raw.map(str::trim).filter(|v| !v.is_empty()) {
+        None => Ok(None),
+        Some(name)
+            if name.len() <= 128
+                && name
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b"-_.".contains(&b)) =>
+        {
+            Ok(Some(name.to_owned()))
+        }
+        Some(_) => Err("HUMANYMOUS_WSL_DISTRO contains invalid characters".into()),
+    }
+}
+/// Convert a Windows drive path (or `flag=C:\...` / `C:\...:mount`) to `/mnt/<drive>/...`
+/// when invoking `docker` inside WSL from a Windows host.
+pub(crate) fn translate_windows_arg_for_wsl(arg: &str) -> String {
+    fn convert_drive_prefix(s: &str) -> Option<String> {
+        let bytes = s.as_bytes();
+        if bytes.len() >= 3
+            && bytes[0].is_ascii_alphabetic()
+            && bytes[1] == b':'
+            && (bytes[2] == b'\\' || bytes[2] == b'/')
+        {
+            let drive = (bytes[0] as char).to_ascii_lowercase();
+            let rest = &s[3..];
+            // Handle bind-mount suffixes like `C:\host\dir:/container/dir:ro`
+            if let Some(colon) = rest.find(':') {
+                let host = rest[..colon].replace('\\', "/");
+                return Some(format!("/mnt/{drive}/{host}{}", &rest[colon..]));
+            }
+            return Some(format!("/mnt/{drive}/{}", rest.replace('\\', "/")));
+        }
+        None
+    }
+    if let Some(converted) = convert_drive_prefix(arg) {
+        return converted;
+    }
+    if let Some((prefix, value)) = arg.split_once('=')
+        && let Some(converted) = convert_drive_prefix(value)
+    {
+        return format!("{prefix}={converted}");
+    }
+    arg.to_owned()
+}
 /// Engine venue chosen by the operator. Never inferred from the daemon the CLI
 /// currently selects: the cloud-container venue exists only when it is named
 /// together with the engine ID the operator observed before the run.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Venue {
-    /// Rule 96 affinity: genuine GitHub-hosted Linux, the Windows Desktop
-    /// `desktop-linux` engine, or an allocated Desktop CLI proxy.
+    /// Rule 96 affinity: genuine GitHub-hosted Linux, primary local WSL Docker,
+    /// or explicit Windows Docker Desktop fallback.
     Affinity,
     /// A cloud session container's own Linux engine on the local Unix socket,
     /// bound to an explicitly supplied engine ID. Never a qualifying venue.
@@ -155,6 +236,9 @@ pub(crate) fn cloud_container_environment(
     for name in [
         "DOCKER_HOST",
         "DOCKER_CONTEXT",
+        "HUMANYMOUS_DOCKER_ENGINE",
+        "HUMANYMOUS_WSL_DISTRO",
+        "HUMANYMOUS_DOCKER_WSL_BASELINE",
         "HUMANYMOUS_DOCKER_DESKTOP_PROXY",
         "HUMANYMOUS_DOCKER_DESKTOP_BASELINE",
     ] {
@@ -194,6 +278,8 @@ pub struct Docker {
     pub engine_identity: Option<Value>,
     pub(crate) last_failure: Option<FailureKind>,
     desktop_baseline: Option<Value>,
+    wsl_baseline: Option<Value>,
+    resolved_engine: Option<LocalEngine>,
     venue: Venue,
 }
 pub struct Output {
@@ -218,8 +304,110 @@ impl Docker {
             engine_identity: None,
             last_failure: None,
             desktop_baseline: None,
+            wsl_baseline: None,
+            resolved_engine: None,
             venue,
         }
+    }
+    fn probe_wsl_docker(&self, distro: Option<&str>) -> bool {
+        let mut command = Command::new("wsl.exe");
+        if let Some(name) = distro {
+            command.args(["-d", name]);
+        }
+        command
+            .args([
+                "--exec",
+                "docker",
+                "--host",
+                CLOUD_CONTAINER_ENDPOINT,
+                "info",
+                "--format",
+                "{{.OSType}}",
+            ])
+            .current_dir(&self.root);
+        capture_with_stderr(&mut command, &[], Duration::from_secs(10), 4096).is_ok_and(|out| {
+            out.status.success() && String::from_utf8_lossy(&out.stdout).trim() == "linux"
+        })
+    }
+    /// Select the local engine once per runner lifecycle (WSL primary, Windows
+    /// Desktop fallback). Once bound, mid-run engine switching is forbidden.
+    pub(super) fn resolve_engine(&mut self) -> Result<LocalEngine> {
+        if let Some(engine) = &self.resolved_engine {
+            return Ok(engine.clone());
+        }
+        let selected = if matches!(self.venue, Venue::CloudContainer { .. }) {
+            LocalEngine::CloudContainer
+        } else if actual_hosted_linux() {
+            LocalEngine::HostedLinux
+        } else {
+            let selection =
+                EngineSelection::parse(std::env::var("HUMANYMOUS_DOCKER_ENGINE").ok().as_deref())?;
+            let distro = parse_wsl_distro(std::env::var("HUMANYMOUS_WSL_DISTRO").ok().as_deref())?;
+            if cfg!(windows) {
+                match selection {
+                    EngineSelection::WindowsDesktop => {
+                        LocalEngine::WindowsDesktopFallback { proxy: None }
+                    }
+                    EngineSelection::WslOnly => {
+                        if self.probe_wsl_docker(distro.as_deref()) {
+                            LocalEngine::WslPrimary {
+                                via_wsl_exe: true,
+                                distro,
+                            }
+                        } else {
+                            return Err(
+                                "WSL Docker unavailable and HUMANYMOUS_DOCKER_ENGINE=wsl forbids Windows Desktop fallback"
+                                    .into(),
+                            );
+                        }
+                    }
+                    EngineSelection::Auto => {
+                        if self.probe_wsl_docker(distro.as_deref()) {
+                            LocalEngine::WslPrimary {
+                                via_wsl_exe: true,
+                                distro,
+                            }
+                        } else {
+                            LocalEngine::WindowsDesktopFallback { proxy: None }
+                        }
+                    }
+                }
+            } else {
+                let proxy = std::env::var("HUMANYMOUS_DOCKER_DESKTOP_PROXY")
+                    .ok()
+                    .filter(|v| !v.is_empty());
+                match (selection, proxy) {
+                    (EngineSelection::WindowsDesktop, Some(proxy))
+                    | (EngineSelection::Auto, Some(proxy)) => {
+                        if !proxy.starts_with("unix:///")
+                            || proxy.contains("..")
+                            || proxy.len() > 2048
+                            || std::env::var("DOCKER_HOST").ok().as_deref() != Some(proxy.as_str())
+                        {
+                            return Err(
+                                "explicit Desktop proxy and configured DOCKER_HOST must match"
+                                    .into(),
+                            );
+                        }
+                        LocalEngine::WindowsDesktopFallback { proxy: Some(proxy) }
+                    }
+                    (EngineSelection::WindowsDesktop, None) => {
+                        return Err(
+                            "HUMANYMOUS_DOCKER_ENGINE=windows-desktop on Linux/WSL requires HUMANYMOUS_DOCKER_DESKTOP_PROXY"
+                                .into(),
+                        );
+                    }
+                    (EngineSelection::Auto, None) | (EngineSelection::WslOnly, _) => {
+                        LocalEngine::WslPrimary {
+                            via_wsl_exe: false,
+                            distro: None,
+                        }
+                    }
+                }
+            }
+        };
+        self.resolved_engine = Some(selected.clone());
+        Ok(selected)
     }
     pub fn invoke(
         &mut self,
@@ -230,44 +418,100 @@ impl Docker {
         self.invoke_input(args, environment, required, b"")
     }
     fn raw_command(&self, args: &[String], environment: &[(String, String)]) -> Result<Command> {
-        let mut command = Command::new(&self.executable);
-        if matches!(self.venue, Venue::CloudContainer { .. }) {
-            cloud_container_environment(cfg!(windows), actual_hosted_linux(), &|name| {
-                std::env::var(name).ok()
-            })?;
-            command.args(["--host", CLOUD_CONTAINER_ENDPOINT]);
-        } else if cfg!(windows) {
-            if !self.executable.is_file() {
-                return Err("installed Windows Docker Desktop CLI missing; no WSL fallback".into());
+        let engine = self
+            .resolved_engine
+            .as_ref()
+            .ok_or("Docker engine must be resolved before command construction")?;
+        match engine {
+            LocalEngine::CloudContainer => {
+                cloud_container_environment(cfg!(windows), actual_hosted_linux(), &|name| {
+                    std::env::var(name).ok()
+                })?;
+                let mut command = Command::new(&self.executable);
+                command
+                    .args(["--host", CLOUD_CONTAINER_ENDPOINT])
+                    .args(args)
+                    .current_dir(&self.root)
+                    .envs(environment.iter().cloned());
+                Ok(command)
             }
-            command.args(["--context", "desktop-linux"]);
-        } else if !actual_hosted_linux() {
-            let proxy=std::env::var("HUMANYMOUS_DOCKER_DESKTOP_PROXY").map_err(|_|"local Linux Docker requires explicitly allocated Desktop proxy; no WSL fallback")?;
-            if !proxy.starts_with("unix:///")
-                || proxy.contains("..")
-                || proxy.len() > 2048
-                || std::env::var("DOCKER_HOST").ok().as_deref() != Some(proxy.as_str())
-            {
-                return Err("explicit Desktop proxy and configured DOCKER_HOST must match".into());
+            LocalEngine::HostedLinux => {
+                let mut command = Command::new(&self.executable);
+                command
+                    .args(args)
+                    .current_dir(&self.root)
+                    .envs(environment.iter().cloned());
+                Ok(command)
             }
-            command.args(["--host", &proxy]);
+            LocalEngine::WslPrimary {
+                via_wsl_exe: true,
+                distro,
+            } => {
+                let mut command = Command::new("wsl.exe");
+                if let Some(name) = distro {
+                    command.args(["-d", name]);
+                }
+                command.arg("--exec");
+                if !environment.is_empty() {
+                    command.arg("env");
+                    for (key, value) in environment {
+                        command.arg(format!("{key}={value}"));
+                    }
+                }
+                command.args(["docker", "--host", CLOUD_CONTAINER_ENDPOINT]);
+                for arg in args {
+                    command.arg(translate_windows_arg_for_wsl(arg));
+                }
+                command.current_dir(&self.root);
+                Ok(command)
+            }
+            LocalEngine::WslPrimary {
+                via_wsl_exe: false, ..
+            } => {
+                let mut command = Command::new("docker");
+                command
+                    .args(["--host", CLOUD_CONTAINER_ENDPOINT])
+                    .args(args)
+                    .current_dir(&self.root)
+                    .envs(environment.iter().cloned());
+                Ok(command)
+            }
+            LocalEngine::WindowsDesktopFallback { proxy: None } => {
+                if !self.executable.is_file() {
+                    return Err(
+                        "WSL Docker unavailable and installed Windows Docker Desktop CLI missing"
+                            .into(),
+                    );
+                }
+                let mut command = Command::new(&self.executable);
+                command
+                    .args(["--context", "desktop-linux"])
+                    .args(args)
+                    .current_dir(&self.root)
+                    .envs(environment.iter().cloned());
+                if let Some(parent) = self
+                    .executable
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                {
+                    let mut paths = vec![parent.to_path_buf()];
+                    paths.extend(std::env::split_paths(
+                        &std::env::var_os("PATH").unwrap_or_default(),
+                    ));
+                    command.env("PATH", std::env::join_paths(paths)?);
+                }
+                Ok(command)
+            }
+            LocalEngine::WindowsDesktopFallback { proxy: Some(proxy) } => {
+                let mut command = Command::new("docker");
+                command
+                    .args(["--host", proxy])
+                    .args(args)
+                    .current_dir(&self.root)
+                    .envs(environment.iter().cloned());
+                Ok(command)
+            }
         }
-        command
-            .args(args)
-            .current_dir(&self.root)
-            .envs(environment.iter().cloned());
-        if let Some(parent) = self
-            .executable
-            .parent()
-            .filter(|p| !p.as_os_str().is_empty())
-        {
-            let mut paths = vec![parent.to_path_buf()];
-            paths.extend(std::env::split_paths(
-                &std::env::var_os("PATH").unwrap_or_default(),
-            ));
-            command.env("PATH", std::env::join_paths(paths)?);
-        }
-        Ok(command)
     }
     pub fn command(
         &mut self,
@@ -280,6 +524,9 @@ impl Docker {
                 "DOCKER_HOST"
                     | "DOCKER_CONTEXT"
                     | "DOCKER_CONFIG"
+                    | "HUMANYMOUS_DOCKER_ENGINE"
+                    | "HUMANYMOUS_WSL_DISTRO"
+                    | "HUMANYMOUS_DOCKER_WSL_BASELINE"
                     | "HUMANYMOUS_DOCKER_DESKTOP_PROXY"
                     | "HUMANYMOUS_DOCKER_DESKTOP_BASELINE"
                     | "GITHUB_ACTIONS"
@@ -529,6 +776,9 @@ mod venue_tests {
         for name in [
             "DOCKER_HOST",
             "DOCKER_CONTEXT",
+            "HUMANYMOUS_DOCKER_ENGINE",
+            "HUMANYMOUS_WSL_DISTRO",
+            "HUMANYMOUS_DOCKER_WSL_BASELINE",
             "HUMANYMOUS_DOCKER_DESKTOP_PROXY",
             "HUMANYMOUS_DOCKER_DESKTOP_BASELINE",
         ] {
@@ -538,6 +788,52 @@ mod venue_tests {
                 "{name}"
             );
         }
+    }
+    #[test]
+    fn engine_selection_and_wsl_arg_translation_are_strict() {
+        use super::{EngineSelection, parse_wsl_distro, translate_windows_arg_for_wsl};
+        assert_eq!(EngineSelection::parse(None).unwrap(), EngineSelection::Auto);
+        assert_eq!(
+            EngineSelection::parse(Some("auto")).unwrap(),
+            EngineSelection::Auto
+        );
+        assert_eq!(
+            EngineSelection::parse(Some("wsl")).unwrap(),
+            EngineSelection::WslOnly
+        );
+        assert_eq!(
+            EngineSelection::parse(Some("windows-desktop")).unwrap(),
+            EngineSelection::WindowsDesktop
+        );
+        assert!(EngineSelection::parse(Some("unknown")).is_err());
+
+        assert_eq!(parse_wsl_distro(None).unwrap(), None);
+        assert_eq!(
+            parse_wsl_distro(Some("Ubuntu-24.04")).unwrap().as_deref(),
+            Some("Ubuntu-24.04")
+        );
+        assert!(parse_wsl_distro(Some("Ubuntu;rm -rf /")).is_err());
+
+        assert_eq!(
+            translate_windows_arg_for_wsl(r"C:\workspace\@modootoday\humanymous"),
+            "/mnt/c/workspace/@modootoday/humanymous"
+        );
+        assert_eq!(
+            translate_windows_arg_for_wsl(r"--file=D:\lab\compose.yaml"),
+            "--file=/mnt/d/lab/compose.yaml"
+        );
+        assert_eq!(
+            translate_windows_arg_for_wsl(r"C:\host\dir:/container/dir:ro"),
+            "/mnt/c/host/dir:/container/dir:ro"
+        );
+        assert_eq!(
+            translate_windows_arg_for_wsl("unix:///var/run/docker.sock"),
+            "unix:///var/run/docker.sock"
+        );
+        assert_eq!(
+            translate_windows_arg_for_wsl("127.0.0.1:8443:8443"),
+            "127.0.0.1:8443:8443"
+        );
     }
 }
 #[cfg(test)]

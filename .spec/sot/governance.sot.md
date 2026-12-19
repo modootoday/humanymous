@@ -267,11 +267,15 @@ Canon: [[sot:root/crate-architecture]], [[sot:root/structural-development]],
   - Unit tests, native OS pilots (`pilot native`), and Docker clean-room
     product e2e (`pilot docker`, `pilot browser`, `pilot browser-product`) are
     strictly distinct qualification tiers.
-  - Local Windows Docker requires the verified `desktop-linux` engine
-    (`npipe:////./pipe/dockerDesktopLinuxEngine`, `OSType=linux`), an
-    independently observed baseline (`HUMANYMOUS_DOCKER_DESKTOP_BASELINE`),
-    and resolved `docker-credential-desktop.exe` without silent WSL or
-    cloud-container fallback (`.agents/rules/96-docker-engine-affinity.md`).
+  - Local Docker follows **WSL-first, Windows-Desktop-fallback** engine
+    affinity (owner decision 2026-12-19, `.agents/rules/96-docker-engine-affinity.md`):
+    WSL Docker (`unix:///var/run/docker.sock`, `OSType=linux`) is primary;
+    Windows Docker Desktop (`desktop-linux`,
+    `npipe:////./pipe/dockerDesktopLinuxEngine`, `OSType=linux`,
+    `HUMANYMOUS_DOCKER_DESKTOP_BASELINE`, resolved
+    `docker-credential-desktop.exe`) is the explicit fallback only when WSL
+    Docker is unavailable or explicitly requested, with no mid-run engine
+    switching.
 - **G4.5 Legacy Go oracle lifecycle and main promotion**:
   - The frozen Go tree (`981d25c`) remains the differential parity oracle until
     `goal_complete` holds on one exact candidate (`sot:root/milestones`).

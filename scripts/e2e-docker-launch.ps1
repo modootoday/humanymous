@@ -1,7 +1,7 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  Single-flight Windows launcher for scripts/e2e-docker.sh (Desktop Linux engine).
+  Single-flight Windows launcher for scripts/e2e-docker.sh (WSL Docker primary, Windows Docker Desktop fallback).
 
 .DESCRIPTION
   Cap=0 fix for host exit 4294967295 (-1) observed when concurrent PowerShell
@@ -9,11 +9,14 @@
   lock) or when exclusive `*> log` redirection collided with a second launch.
 
   Rules:
-  - Exactly one Desktop e2e flight at a time (mutex under .agent-runs/e2e/).
+  - Exactly one local e2e flight at a time (mutex under .agent-runs/e2e/).
   - Unique host console log per RUN_ID — never reuse a fixed console-rN.log.
   - Prefer the authoritative bash runner's own tee (E2E_LOG_ROOT); host console
     is append-only via Start-Transcript, not exclusive Out-File redirection.
-  - Force Docker Desktop affinity: PATH prepend + DOCKER_CONTEXT=desktop-linux.
+  - Engine priority (rule 96, owner decision 2026-12-19):
+      1. Primary: WSL Linux Docker (`local-wsl-docker`, `unix:///var/run/docker.sock`)
+      2. Fallback: Windows Docker Desktop (`local-windows-desktop-fallback`, `desktop-linux`)
+    Set HUMANYMOUS_DOCKER_ENGINE=wsl to disable fallback, or windows-desktop to select fallback directly.
   - Preserve the real bash/docker exit code (0-255). Never invent pass_product.
 
 .PARAMETER SkipSwarm
@@ -47,24 +50,62 @@ $ErrorActionPreference = "Stop"
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $Root
 
-# --- Docker Desktop affinity (rule 96) --------------------------------------
-$dockerBin = "C:\Program Files\Docker\Docker\resources\bin"
-if (-not (Test-Path (Join-Path $dockerBin "docker.exe"))) {
-  Write-Error "docker.exe missing under $dockerBin"
+# --- Local Docker engine affinity (rule 96: WSL primary, Windows Desktop fallback) ---
+$engineChoice = if ($env:HUMANYMOUS_DOCKER_ENGINE) { $env:HUMANYMOUS_DOCKER_ENGINE.Trim() } else { "auto" }
+if ($engineChoice -notin @("auto", "wsl", "windows-desktop", "desktop-linux")) {
+  Write-Error "Invalid HUMANYMOUS_DOCKER_ENGINE='$engineChoice' (expected auto, wsl, or windows-desktop)"
   exit 2
 }
-$env:PATH = "$dockerBin;" + $env:PATH
-$env:DOCKER_CONTEXT = "desktop-linux"
-$docker = Join-Path $dockerBin "docker.exe"
+$wslDistro = if ($env:HUMANYMOUS_WSL_DISTRO) { $env:HUMANYMOUS_WSL_DISTRO.Trim() } else { "" }
+$wslPrefix = @()
+if ($wslDistro) { $wslPrefix = @("-d", $wslDistro) }
 
-$engineId = (& $docker --context desktop-linux info --format "{{.ID}}").Trim()
-$osType = (& $docker --context desktop-linux info --format "{{.OSType}}").Trim()
-$endpoint = (& $docker --context desktop-linux context inspect desktop-linux --format "{{.Endpoints.docker.Host}}").Trim()
-if ($osType -ne "linux" -or $endpoint -ne "npipe:////./pipe/dockerDesktopLinuxEngine") {
-  Write-Error "Docker affinity failed: OSType=$osType endpoint=$endpoint (want linux + npipe dockerDesktopLinuxEngine)"
-  exit 2
+$engineVenue = $null
+$engineId = $null
+$osType = $null
+$endpoint = $null
+$docker = $null
+
+if ($engineChoice -ne "windows-desktop" -and $engineChoice -ne "desktop-linux") {
+  $wslCmd = Get-Command wsl.exe -ErrorAction SilentlyContinue
+  if ($wslCmd) {
+    $probe = (& $wslCmd.Source @wslPrefix --exec docker --host unix:///var/run/docker.sock info --format "{{.OSType}}|{{.ID}}" 2>$null)
+    if ($LASTEXITCODE -eq 0 -and $probe) {
+      $parts = ($probe | Out-String).Trim().Split("|")
+      if ($parts.Length -eq 2 -and $parts[0] -eq "linux" -and $parts[1]) {
+        $engineVenue = "local-wsl-docker"
+        $osType = $parts[0]
+        $engineId = $parts[1]
+        $endpoint = "unix:///var/run/docker.sock"
+      }
+    }
+  }
 }
-Write-Host "[e2e-launch] affinity ok engine=$engineId ostype=$osType endpoint=$endpoint"
+
+if (-not $engineVenue) {
+  if ($engineChoice -eq "wsl") {
+    Write-Error "WSL Docker unavailable and HUMANYMOUS_DOCKER_ENGINE=wsl forbids Windows Docker Desktop fallback"
+    exit 2
+  }
+  $dockerBin = "C:\Program Files\Docker\Docker\resources\bin"
+  if (-not (Test-Path (Join-Path $dockerBin "docker.exe"))) {
+    Write-Error "WSL Docker unavailable and Windows Docker Desktop docker.exe missing under $dockerBin"
+    exit 2
+  }
+  $env:PATH = "$dockerBin;" + $env:PATH
+  $env:DOCKER_CONTEXT = "desktop-linux"
+  $docker = Join-Path $dockerBin "docker.exe"
+
+  $engineId = (& $docker --context desktop-linux info --format "{{.ID}}").Trim()
+  $osType = (& $docker --context desktop-linux info --format "{{.OSType}}").Trim()
+  $endpoint = (& $docker --context desktop-linux context inspect desktop-linux --format "{{.Endpoints.docker.Host}}").Trim()
+  if ($osType -ne "linux" -or $endpoint -ne "npipe:////./pipe/dockerDesktopLinuxEngine") {
+    Write-Error "Docker fallback affinity failed: OSType=$osType endpoint=$endpoint (want linux + npipe dockerDesktopLinuxEngine)"
+    exit 2
+  }
+  $engineVenue = "local-windows-desktop-fallback"
+}
+Write-Host "[e2e-launch] affinity ok venue=$engineVenue engine=$engineId ostype=$osType endpoint=$endpoint"
 
 # --- Cap=0 Desktop VM memory/pressure guard (fail-closed) -------------------
 # Full e2e attempt2 EXIT137: bots SIGKILL mid-catalog after patchright while
@@ -82,7 +123,9 @@ function Get-KbFromMeminfoLine {
 
 function Invoke-DesktopPressureGuard {
   param(
-    [Parameter(Mandatory)][string]$DockerExe,
+    [Parameter(Mandatory)][string]$EngineVenue,
+    [string]$DockerExe = "",
+    [string[]]$WslPrefix = @(),
     [Parameter(Mandatory)][string]$ReceiptPath,
     [bool]$SwarmEnabled
   )
@@ -101,16 +144,23 @@ function Invoke-DesktopPressureGuard {
   $hostFreeMb = [int][math]::Floor($os.FreePhysicalMemory / 1024.0)
   $hostTotalMb = [int][math]::Floor($os.TotalVisibleMemorySize / 1024.0)
 
-  $probeImages = @("humanymous/bots:local", "busybox:1.36", "busybox:latest", "alpine:3.20")
   $meminfoText = $null
   $probeImage = $null
-  foreach ($img in $probeImages) {
-    & $DockerExe --context desktop-linux image inspect $img *> $null
-    if ($LASTEXITCODE -ne 0) { continue }
-    $meminfoText = & $DockerExe --context desktop-linux run --rm --network none --entrypoint cat $img /proc/meminfo 2>$null
+  if ($EngineVenue -eq "local-wsl-docker") {
+    $meminfoText = & wsl.exe @WslPrefix --exec cat /proc/meminfo 2>$null
     if ($LASTEXITCODE -eq 0 -and $meminfoText) {
-      $probeImage = $img
-      break
+      $probeImage = "wsl:/proc/meminfo"
+    }
+  } else {
+    $probeImages = @("humanymous/bots:local", "busybox:1.36", "busybox:latest", "alpine:3.20")
+    foreach ($img in $probeImages) {
+      & $DockerExe --context desktop-linux image inspect $img *> $null
+      if ($LASTEXITCODE -ne 0) { continue }
+      $meminfoText = & $DockerExe --context desktop-linux run --rm --network none --entrypoint cat $img /proc/meminfo 2>$null
+      if ($LASTEXITCODE -eq 0 -and $meminfoText) {
+        $probeImage = $img
+        break
+      }
     }
   }
 
@@ -227,12 +277,13 @@ $pressureReceipt = Join-Path $runDir "pressure-guard.json"
   runId = $RunId
   project = $project
   since = (Get-Date).ToUniversalTime().ToString("o")
+  venue = $engineVenue
   engineId = $engineId
   endpoint = $endpoint
 } | ConvertTo-Json | Set-Content -Path $lockPath -Encoding utf8
 
 $swarmEnabled = -not $SkipSwarm
-if (-not (Invoke-DesktopPressureGuard -DockerExe $docker -ReceiptPath $pressureReceipt -SwarmEnabled:$swarmEnabled)) {
+if (-not (Invoke-DesktopPressureGuard -EngineVenue $engineVenue -DockerExe $docker -WslPrefix $wslPrefix -ReceiptPath $pressureReceipt -SwarmEnabled:$swarmEnabled)) {
   Remove-Item -Force -Path $lockPath -ErrorAction SilentlyContinue
   exit 2
 }
@@ -240,30 +291,45 @@ if (-not (Invoke-DesktopPressureGuard -DockerExe $docker -ReceiptPath $pressureR
 if ($AffinityOnly -or $PressureOnly) {
   Remove-Item -Force -Path $lockPath -ErrorAction SilentlyContinue
   $mode = if ($PressureOnly) { "PressureOnly" } else { "AffinityOnly" }
-  Write-Host "[e2e-launch] $mode probe EXIT=0 runId=$RunId (no e2e-docker.sh; product unchanged=0)"
+  Write-Host "[e2e-launch] $mode probe EXIT=0 venue=$engineVenue runId=$RunId (no e2e-docker.sh; product unchanged=0)"
   exit 0
 }
 
-$bash = "C:\Program Files\Git\bin\bash.exe"
-if (-not (Test-Path $bash)) {
-  Remove-Item -Force -Path $lockPath -ErrorAction SilentlyContinue
-  Write-Error "Git bash missing: $bash"
-  exit 2
-}
-
-Write-Host "[e2e-launch] runId=$RunId project=$project hostConsole=$hostConsole"
-Write-Host "[e2e-launch] invoking bash scripts/e2e-docker.sh (authoritative; unique E2E_RUN_ID)"
+Write-Host "[e2e-launch] runId=$RunId venue=$engineVenue project=$project hostConsole=$hostConsole"
+Write-Host "[e2e-launch] invoking scripts/e2e-docker.sh (authoritative; unique E2E_RUN_ID)"
 
 $exitCode = 1
 try {
   # Transcript is append-safe; do NOT use exclusive `*> file` or Tee-Object onto a
   # shared console-rN.log (that produced OutFile IOException → exit -1 / 4294967295).
   Start-Transcript -Path $hostConsole -Append | Out-Null
-  # Child inherits PATH + DOCKER_CONTEXT from this process.
   Push-Location $Root
   try {
-    & $bash "./scripts/e2e-docker.sh"
-    $exitCode = $LASTEXITCODE
+    if ($engineVenue -eq "local-wsl-docker") {
+      $wslEnvArgs = @(
+        "DOCKER_HOST=unix:///var/run/docker.sock",
+        "E2E_PROJECT_NAME=$project",
+        "E2E_RUN_ID=$RunId",
+        "E2E_BOTS_SHM_SIZE=$($env:E2E_BOTS_SHM_SIZE)",
+        "E2E_BOTS_MEMORY=$($env:E2E_BOTS_MEMORY)",
+        "CARGO_BUILD_JOBS=$($env:CARGO_BUILD_JOBS)"
+      )
+      if ($SkipSwarm) { $wslEnvArgs += "E2E_SKIP_SWARM=1" }
+      if ($SkipOverlays) { $wslEnvArgs += "E2E_SKIP_OVERLAYS=1" }
+      if ($Keep) { $wslEnvArgs += "E2E_KEEP=1" }
+      & wsl.exe @wslPrefix --exec env @wslEnvArgs bash ./scripts/e2e-docker.sh
+      $exitCode = $LASTEXITCODE
+    } else {
+      $bash = "C:\Program Files\Git\bin\bash.exe"
+      if (-not (Test-Path $bash)) {
+        Write-Error "Git bash missing: $bash"
+        $exitCode = 2
+      } else {
+        # Child inherits PATH + DOCKER_CONTEXT from this process.
+        & $bash "./scripts/e2e-docker.sh"
+        $exitCode = $LASTEXITCODE
+      }
+    }
   } finally {
     Pop-Location
   }

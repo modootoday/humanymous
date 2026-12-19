@@ -32,7 +32,7 @@
   "cap1_serial_order": 3,
   "pressure_guard_required": true,
   "single_flight_mutex_required": true,
-  "affinity": "desktop-linux",
+  "affinity": "wsl-primary-desktop-fallback",
   "measure_receipt_scaffold": "deployments/lab/product/docker-e2e-product-measure-receipt.scaffold.json",
   "red_blue_validate_skill": ".agents/skills/red-blue-validate/SKILL.md",
   "forbidden": [

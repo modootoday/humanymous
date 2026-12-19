@@ -1,15 +1,40 @@
 //! Pure comparisons of caller-observed engines; this module never runs Docker.
 //!
-//! Obtain the baseline through the explicitly selected Windows Desktop client.
+//! Local Docker priority follows Rule 96 (owner decision 2026-12-19): WSL Linux
+//! Docker (`unix:///var/run/docker.sock`) is primary, and Windows Docker Desktop
+//! (`desktop-linux` / `npipe:////./pipe/dockerDesktopLinuxEngine`) is the
+//! explicit fallback.
 //! Query SDK identity through the actual SDK connection, not a separate CLI.
 //! Equality binds observations; it does not authenticate their provenance.
 use serde_json::{Value, json};
 use std::fmt;
 
-/// Explicit Windows Desktop CLI context.
+/// Canonical local WSL Docker CLI context.
+pub const WSL_CONTEXT: &str = "default";
+/// Canonical local WSL Linux Docker engine Unix socket endpoint.
+pub const WSL_ENDPOINT: &str = "unix:///var/run/docker.sock";
+/// Explicit Windows Desktop CLI context (fallback engine).
 pub const DESKTOP_CONTEXT: &str = "desktop-linux";
-/// Canonical Desktop Linux engine named-pipe endpoint.
+/// Canonical Desktop Linux engine named-pipe endpoint (fallback engine).
 pub const DESKTOP_ENDPOINT: &str = "npipe:////./pipe/dockerDesktopLinuxEngine";
+
+/// Local engine selection role under Rule 96 (WSL primary, Windows Desktop fallback).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LocalEngineRole {
+    /// Primary local WSL Linux Docker engine.
+    WslPrimary,
+    /// Explicit fallback to Windows Docker Desktop (`desktop-linux`).
+    WindowsDesktopFallback,
+}
+impl LocalEngineRole {
+    /// Stable venue label for receipts and preflight observations.
+    pub fn venue(self) -> &'static str {
+        match self {
+            Self::WslPrimary => "local-wsl-docker",
+            Self::WindowsDesktopFallback => "local-windows-desktop-fallback",
+        }
+    }
+}
 
 /// Private execution metadata. Intentionally does not implement Debug/Serialize.
 #[derive(Clone, Copy)]
@@ -18,8 +43,19 @@ pub struct ServerIdentity<'a> {
     pub server_id: &'a str,
     /// Actual observed server version, compared exactly with the baseline.
     pub server_version: &'a str,
-    /// Container engine OS type; Desktop binding requires `linux`.
+    /// Container engine OS type; local and Desktop bindings require `linux`.
     pub os_type: &'a str,
+}
+
+#[derive(Clone, Copy)]
+/// Context, endpoint and server queried through the primary WSL Docker CLI.
+pub struct WslObservation<'a> {
+    /// Context reported by the WSL Docker CLI (normally `default`).
+    pub context: &'a str,
+    /// Unix socket endpoint reported by the WSL Docker engine.
+    pub endpoint: &'a str,
+    /// Server actually queried through that WSL socket.
+    pub server: ServerIdentity<'a>,
 }
 
 #[derive(Clone, Copy)]
@@ -42,6 +78,8 @@ pub enum AffinityError {
     WrongContext,
     /// The selected context does not name the expected Desktop pipe.
     WrongDesktopEndpoint,
+    /// The observed WSL endpoint does not name a valid Linux Unix socket.
+    WrongWslEndpoint,
     /// The queried engine does not report Linux containers.
     NonLinuxServer,
     /// The observed engine differs from the selected baseline.
@@ -60,6 +98,7 @@ impl fmt::Display for AffinityError {
             Self::MissingOrInvalidMetadata => "engine metadata missing or invalid",
             Self::WrongContext => "explicit Desktop context required",
             Self::WrongDesktopEndpoint => "expected Desktop endpoint required",
+            Self::WrongWslEndpoint => "expected WSL Unix socket endpoint required",
             Self::NonLinuxServer => "Linux container engine required",
             Self::UnexpectedEngine => "engine identity changed; resolve before mutation",
             Self::UnexpectedVersion => "engine version changed; resolve before mutation",
@@ -74,11 +113,12 @@ impl std::error::Error for AffinityError {}
 #[derive(Debug, Clone, Copy)]
 pub struct AffinityProof {
     sdk: bool,
+    role: LocalEngineRole,
 }
 impl AffinityProof {
     /// Project public comparison facts without publishing private observations.
     pub fn summary(&self) -> Value {
-        json!({"schema":"humanymous.docker-engine-affinity/1", "qualification":"observed-engine-binding", "engine_identity_matches":true, "server_version_matches":true, "linux_container_os":true, "explicit_endpoint_matches":true, "sdk_connection":self.sdk, "authenticated_provenance":false})
+        json!({"schema":"humanymous.docker-engine-affinity/1", "qualification":"observed-engine-binding", "engine_venue":self.role.venue(), "engine_identity_matches":true, "server_version_matches":true, "linux_container_os":true, "explicit_endpoint_matches":true, "sdk_connection":self.sdk, "authenticated_provenance":false})
     }
 }
 
@@ -93,6 +133,18 @@ fn server(value: &ServerIdentity<'_>) -> Result<(), AffinityError> {
         return Err(AffinityError::NonLinuxServer);
     }
     Ok(())
+}
+fn wsl(value: &WslObservation<'_>) -> Result<(), AffinityError> {
+    if !metadata(value.context, 128) {
+        return Err(AffinityError::MissingOrInvalidMetadata);
+    }
+    if !metadata(value.endpoint, 2048)
+        || !value.endpoint.starts_with("unix:///")
+        || value.endpoint.contains("..")
+    {
+        return Err(AffinityError::WrongWslEndpoint);
+    }
+    server(&value.server)
 }
 fn desktop(value: &DesktopObservation<'_>) -> Result<(), AffinityError> {
     if value.context != DESKTOP_CONTEXT {
@@ -117,7 +169,51 @@ fn same_server(
     Ok(())
 }
 
-/// Compare two actual Desktop observations against the canonical local profile.
+/// Compare two actual WSL Docker observations against the primary local profile.
+pub fn verify_wsl(
+    expected: &WslObservation<'_>,
+    actual: &WslObservation<'_>,
+) -> Result<AffinityProof, AffinityError> {
+    wsl(expected)?;
+    wsl(actual)?;
+    if expected.context != actual.context {
+        return Err(AffinityError::WrongContext);
+    }
+    if expected.endpoint != actual.endpoint {
+        return Err(AffinityError::WrongWslEndpoint);
+    }
+    same_server(&expected.server, &actual.server)?;
+    Ok(AffinityProof {
+        sdk: false,
+        role: LocalEngineRole::WslPrimary,
+    })
+}
+
+/// Compare an SDK connection against the primary WSL Docker observation.
+pub fn verify_wsl_sdk(
+    expected: &WslObservation<'_>,
+    allocated_host: &str,
+    configured_host: Option<&str>,
+    queried_server: &ServerIdentity<'_>,
+) -> Result<AffinityProof, AffinityError> {
+    wsl(expected)?;
+    if !metadata(allocated_host, 2048) || !allocated_host.starts_with("unix:///") {
+        return Err(AffinityError::MissingExplicitSdkHost);
+    }
+    let configured = configured_host
+        .filter(|host| metadata(host, 2048))
+        .ok_or(AffinityError::MissingExplicitSdkHost)?;
+    if configured != allocated_host {
+        return Err(AffinityError::UnexpectedSdkHost);
+    }
+    same_server(&expected.server, queried_server)?;
+    Ok(AffinityProof {
+        sdk: true,
+        role: LocalEngineRole::WslPrimary,
+    })
+}
+
+/// Compare two actual Desktop observations against the fallback local profile.
 pub fn verify_desktop(
     expected: &DesktopObservation<'_>,
     actual: &DesktopObservation<'_>,
@@ -125,7 +221,10 @@ pub fn verify_desktop(
     desktop(expected)?;
     desktop(actual)?;
     same_server(&expected.server, &actual.server)?;
-    Ok(AffinityProof { sdk: false })
+    Ok(AffinityProof {
+        sdk: false,
+        role: LocalEngineRole::WindowsDesktopFallback,
+    })
 }
 
 /// The allocated host comes from explicit execution policy, never ambient fallback.
@@ -138,7 +237,10 @@ pub fn verify_sdk(
     queried_server: &ServerIdentity<'_>,
 ) -> Result<AffinityProof, AffinityError> {
     allocated_connection(expected, allocated_host, configured_host, queried_server)?;
-    Ok(AffinityProof { sdk: true })
+    Ok(AffinityProof {
+        sdk: true,
+        role: LocalEngineRole::WindowsDesktopFallback,
+    })
 }
 
 /// Compare an explicitly allocated CLI proxy without claiming an SDK query.
@@ -150,7 +252,10 @@ pub fn verify_allocated_cli(
     queried_server: &ServerIdentity<'_>,
 ) -> Result<AffinityProof, AffinityError> {
     allocated_connection(expected, allocated_host, configured_host, queried_server)?;
-    Ok(AffinityProof { sdk: false })
+    Ok(AffinityProof {
+        sdk: false,
+        role: LocalEngineRole::WindowsDesktopFallback,
+    })
 }
 
 fn allocated_connection(
@@ -277,5 +382,48 @@ mod tests {
                 .to_string()
                 .contains("private")
         );
+    }
+    #[test]
+    fn wsl_primary_binds_unix_socket_and_rejects_desktop_or_drift() {
+        let expected = WslObservation {
+            context: WSL_CONTEXT,
+            endpoint: WSL_ENDPOINT,
+            server: ServerIdentity {
+                server_id: "private-wsl-id",
+                server_version: "29.10.1",
+                os_type: "linux",
+            },
+        };
+        let proof = verify_wsl(&expected, &expected).unwrap().summary();
+        assert_eq!(proof["engine_venue"], "local-wsl-docker");
+        assert_eq!(proof["engine_identity_matches"], true);
+        assert_eq!(proof["sdk_connection"], false);
+        assert!(!proof.to_string().contains("private-wsl-id"));
+
+        let mut bad = expected;
+        bad.endpoint = DESKTOP_ENDPOINT;
+        assert!(matches!(
+            verify_wsl(&expected, &bad),
+            Err(AffinityError::WrongWslEndpoint)
+        ));
+
+        bad = expected;
+        bad.server.server_id = "other-wsl-id";
+        assert!(matches!(
+            verify_wsl(&expected, &bad),
+            Err(AffinityError::UnexpectedEngine)
+        ));
+
+        let sdk = verify_wsl_sdk(
+            &expected,
+            WSL_ENDPOINT,
+            Some(WSL_ENDPOINT),
+            &expected.server,
+        )
+        .unwrap()
+        .summary();
+        assert_eq!(sdk["engine_venue"], "local-wsl-docker");
+        assert_eq!(sdk["sdk_connection"], true);
+        assert!(verify_wsl_sdk(&expected, WSL_ENDPOINT, None, &expected.server).is_err());
     }
 }

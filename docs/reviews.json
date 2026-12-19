@@ -1675,23 +1675,23 @@
     },
     {
       "source": "crates/adapter-apache/native/src/coordinator/engine.rs",
-      "sha256": "7093accee95b3d3d0df94ea2d49f10d4aadc3922bb737214fe856a9aac899911",
-      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "sha256": "9c20399ae4305983603b04b852b8a769ea29fa06832228100e1fe26f7aba58e0",
+      "reviewer": "gemini agent integration review 2026-12-19 (Antigravity session; owner sample pending)",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ],
-      "notes": "Pure engine identity validation distinguishes Windows desktop named-pipe/context+expected ID/version from hosted Unix engine. Client path alone insufficient. Hosted identity observed not externally attested; tests declared not rerun. Re-reviewed 2026-12-08: relocated from crates/apache-adapter/native/src/coordinator/engine.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256."
+      "notes": "Pure engine identity validation distinguishes WSL Docker primary (unix:///var/run/docker.sock), Windows desktop fallback (desktop-linux named-pipe + expected ID/version), and hosted Unix engine. Client path alone insufficient. Hosted identity observed not externally attested. Re-reviewed 2026-12-19: added Profile::WslDocker and WSL-primary/Desktop-fallback unit checks per owner decision 2026-12-19 (Rule 96)."
     },
     {
       "source": "crates/adapter-apache/native/src/coordinator/host.rs",
-      "sha256": "cbb2d35608baff3f4012e2e12e92386edd955c8755a3a0f012f860e958f98174",
-      "reviewer": "gemini agent integration review 2026-12-08 (Antigravity session; owner sample pending)",
+      "sha256": "2e454d818ace51932b3f0fee3a9d701618f49dc185161a1dbcb10188477bfc55",
+      "reviewer": "gemini agent integration review 2026-12-19 (Antigravity session; owner sample pending)",
       "pages": [
         "docs/reference/supported-topologies.md",
         "docs/standards/draft-v0/validation/implementation-map.md"
       ],
-      "notes": "898-line owned Linux Docker coordinator fully read. Fresh canonical private0700sameUID bundle, create-new0600 outputs, strict owned UUID/name/tag engine+label cleanup with no global prune. Local explicit WSLWindowsclient/context/credentialhelper+daemon ID/version; hosted env labels not cryptographic actor proof. Source scoped clean inventory/raw byte manifest+Git HEAD archive before/afterbuild and expected GITHUB_SHA, not registry/sysroot/installed dependency closure or atomic whole-repo freeze. Command deadlines poll50ms then direct child kill/wait; no OS process tree or BuildKit teardown proof and raw file output not continuously quota-limited. Execution2280s, separatecleanup120s; creates networknone/read-only/capdrop/nonroot1GiB256PID2CPU pilot. Checks actual isolation fields except CPU value not rechecked. Attach and container exits separate, independently copies/hashes5artifacts then validates exact report/CLI rawstreamsizes/codes. Verified failed counts retained; unverified countsnull. Owned container/tag absence observed after cleanup, not descendant process/cached layer erasure or full-product success. Re-reviewed 2026-11-25 (Dependabot #53 to #57, RustCrypto 0.11 port): sha2 0.11.1 and hmac 0.13.0 move HMAC key setup to the KeyInit trait and make digest output a hybrid_array::Array without LowerHex, so HMAC users import KeyInit and hex digests are written with hex::encode; the encoded text is the same lowercase hex. No signal, score, threshold, rule or verdict changes. Re-reviewed 2026-12-08: relocated from crates/apache-adapter/native/src/coordinator/host.rs under adapter-* naming unification with updated crate/bin/path references and verified SHA-256."
+      "notes": "Owned Linux Docker coordinator fully read. Fresh canonical private0700sameUID bundle, create-new0600 outputs, strict owned UUID/name/tag engine+label cleanup with no global prune. Re-reviewed 2026-12-19: updated local engine selection to WSL Docker primary (/var/run/docker.sock, Profile::WslDocker) with explicit Windows Docker Desktop fallback when WSL Docker is unavailable or HUMANYMOUS_DOCKER_ENGINE=windows-desktop is set (Rule 96 owner decision 2026-12-19); HUMANYMOUS_DOCKER_ENGINE=wsl forbids fallback. No signal, score, threshold, rule or verdict changes."
     },
     {
       "source": "crates/adapter-apache/native/src/host.rs",
@@ -4777,9 +4777,9 @@
     },
     {
       "source": "crates/integrations/humanymous-platform/src/testing/docker.rs",
-      "sha256": "97c9f53b2e89ac5a6966c0f9383e82eefae2ffcace841ae1a7977a128621d9e8",
-      "reviewer": "codex/rust-pages",
-      "notes": "Complete281-line pure caller-observation comparison: requires explicit Desktop context/endpoint/Linux/version/ID or explicit allocated SDK/CLI host and matching actually supplied server observation. Does not query engines or authenticate caller provenance. Public summary contains comparison facts only; raw ServerIdentity belongs in private evidence. Static negative tests do not prove actual engine connection or execution. Carried unchanged from crates/test-support/src/docker.rs: identical SHA-256 after the crate consolidation, so the reviewed bytes are the same.",
+      "sha256": "d2acb59905ac130dab1c933434a01b3175413ff43b3e34ac6a89955bd5f2f7dc",
+      "reviewer": "gemini agent integration review 2026-12-19 (Antigravity session; owner sample pending)",
+      "notes": "Pure caller-observation comparison supporting WSL Docker primary (WSL_CONTEXT, WSL_ENDPOINT, WslObservation, verify_wsl, verify_wsl_sdk, LocalEngineRole) and Windows Docker Desktop fallback (DESKTOP_CONTEXT, DESKTOP_ENDPOINT, verify_desktop, verify_sdk, verify_allocated_cli). Does not query engines or authenticate caller provenance. Public summary contains comparison facts only; raw ServerIdentity belongs in private evidence. Re-reviewed 2026-12-19 per Rule 96 owner decision (WSL-first, Windows-Desktop-fallback).",
       "pages": [
         "docs/explanation/how-this-was-built.md"
       ]

@@ -1459,7 +1459,24 @@ power policy to make utilization graphs appear uniform.
 Primary references: [Cargo build jobs](https://doc.rust-lang.org/cargo/reference/config.html#buildjobs)
 and [Windows process affinity](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-setprocessaffinitymask).
 
-## Windows-first local environment
+## Local environment policy (WSL-first, Windows fallback — owner decision 2026-12-19)
+
+The 2026-12-19 owner decision supersedes the historical Windows-first
+distribution-stop policy below. Local development and container execution now
+follow a **WSL-first, Windows-fallback** model:
+
+- **Primary**: WSL Linux environment and WSL Docker Engine
+  (`unix:///var/run/docker.sock`, `OSType=linux`), with Rust 1.99.1 +
+  `wasm32-unknown-unknown`.
+- **Fallback**: Native Windows development and Windows Docker Desktop
+  (`docker.exe --context desktop-linux`,
+  `npipe:////./pipe/dockerDesktopLinuxEngine`) when WSL or WSL Docker is
+  unavailable or when Windows-specific OS boundary checks (DACL, named pipes,
+  SCM, MSVC/P/Invoke) are required.
+- Both surfaces retain separate targets, caches, and engine-affinity receipts
+  per `.agents/rules/96-docker-engine-affinity.md`.
+
+### Historical note: earlier Windows-first local environment (superseded 2026-12-19)
 
 The user requests native Windows development and stopping the unused WSL
 distribution runtime to recover resources, not uninstalling WSL or deleting data.

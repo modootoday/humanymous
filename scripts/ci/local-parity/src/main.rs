@@ -90,9 +90,16 @@ fn context(root: &Path) -> Result<String> {
     let local_provider = std::env::var("HUMANYMOUS_BENCHMARK_LOCAL_PROVIDER").ok();
     let local_host = std::env::var("HUMANYMOUS_BENCHMARK_DOCKER_HOST").ok();
     let local_engine = std::env::var("HUMANYMOUS_BENCHMARK_LOCAL_ENGINE_ID").ok();
+    let valid_local_binding = matches!(
+        (local_provider.as_deref(), local_host.as_deref()),
+        (Some("wsl-act-linux"), Some("unix:///var/run/docker.sock"))
+            | (
+                Some("windows-act-desktop-linux"),
+                Some("npipe:////./pipe/dockerDesktopLinuxEngine")
+            )
+    );
     if local
-        && (local_provider.as_deref() != Some("windows-act-desktop-linux")
-            || local_host.as_deref() != Some("npipe:////./pipe/dockerDesktopLinuxEngine")
+        && (!valid_local_binding
             || !local_engine.as_ref().is_some_and(|id| {
                 !id.is_empty()
                     && id.len() <= 256
@@ -101,7 +108,7 @@ fn context(root: &Path) -> Result<String> {
                         .all(|c| c.is_ascii_alphanumeric() || matches!(c, b':' | b'_' | b'-'))
             }))
     {
-        return Err("local ACT requires the verified Windows Docker Desktop Linux-engine preflight; WSL Docker fallback is forbidden".into());
+        return Err("local ACT requires the verified WSL Linux Docker (primary) or Windows Docker Desktop (fallback) preflight".into());
     }
     let memory = fs::read_to_string("/sys/fs/cgroup/memory.max")
         .ok()

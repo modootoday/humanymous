@@ -36,9 +36,10 @@ assistive technology.
 
 ## Before you start
 
-- Windows 10 22H2 or Windows 11 with Docker Desktop using the WSL 2 backend and
-  its Linux engine (context `desktop-linux`). About 10 GB of free disk space
-  for the first build.
+- Windows 10 22H2 or Windows 11 with **WSL 2 Docker Engine** (primary,
+  `unix:///var/run/docker.sock`) or Docker Desktop Linux engine as fallback
+  (context `desktop-linux`). About 10 GB of free disk space for the first
+  build.
 - A checkout of this repository on the branch you want to test, with LF line
   endings. Note the commit: `git rev-parse HEAD`.
 - Free host port 8443.
@@ -47,18 +48,19 @@ assistive technology.
 - The browser and assistive technology you want to test, for example Microsoft
   Edge or Firefox with Narrator (built in) or NVDA.
 
-Check that you are talking to the Docker Desktop Linux engine. The endpoint
-must be `npipe:////./pipe/dockerDesktopLinuxEngine` and the OS type `linux`.
+First check the primary WSL Docker engine (or Linux/macOS engine):
+
+```bash
+docker info --format '{{.OSType}} {{.ID}}'
+```
+
+If WSL Docker is unavailable and you are using the Windows Docker Desktop
+fallback, verify that the endpoint is `npipe:////./pipe/dockerDesktopLinuxEngine`
+and the OS type is `linux`:
 
 ```powershell
 docker --context desktop-linux context inspect desktop-linux --format '{{.Endpoints.docker.Host}}'
 docker --context desktop-linux info --format '{{.OSType}} {{.ID}}'
-```
-
-On a Linux or macOS host, use your own engine:
-
-```bash
-docker info --format '{{.OSType}} {{.ID}}'
 ```
 
 ## Build and start the lab

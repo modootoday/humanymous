@@ -28,8 +28,8 @@ These are scoped observations, not identical hardware or a general speed claim.
 | Validation surface | Default responsibility | Evidence boundary |
 |---|---|---|
 | Native Windows | Fast compiler/unit/ordinary-user process and supported local integration | Required native tools and feature/target builds must pass; no implicit service/account mutations |
-| WSL native Rust | Linux compiler/linker and supported Unix component validation | Keep native Linux source/targets separate; this is not authorization to use its standalone Docker daemon |
-| Windows Desktop act | Selected pre-push suites via the same workflow YAML/container as GitHub | Explicit engine affinity and local provenance; no genuine hosted claim from emulated variables |
+| WSL native Rust & Docker | Primary local Linux compiler/linker, Unix component validation, and primary local Docker engine (`unix:///var/run/docker.sock`) | Keep native Linux and Windows targets/caches separate; bind and retain observed WSL server ID per rule 96 |
+| Local `act` (WSL primary / Desktop fallback) | Selected pre-push suites via the same workflow YAML/container as GitHub | Explicit engine affinity (`wsl-act-linux` primary, `windows-act-desktop-linux` fallback) and local provenance; no genuine hosted claim from emulated variables |
 | GitHub standard runners | Unavailable OS/architecture tuples, protected service profiles, true workflow/event/permission behavior, explicitly hosted contracts and final integration | Required failures/unknowns remain explicit; local results do not fabricate those receipts |
 
 Preflight toolchain, CMake/Ninja/native SDKs, Docker credential helpers and exact
@@ -134,44 +134,56 @@ or R1 bootstrap capability. New fixture source requires its own actual proof.
 
 ## Local Docker engine identity and cleanup
 
-The user's 2026-11-07 correction establishes Windows Docker Desktop's
-desktop-linux context as the default local container engine. Invoke the Windows
-docker.exe explicitly with --context desktop-linux. If PATH does not resolve it,
-use the installed C:/Program Files/Docker/Docker/resources/bin/docker.exe; never
-silently substitute a WSL docker executable or a standalone WSL daemon.
-Prepend that bundle directory to the child process PATH so credential helpers
-and CLI plugins resolve as well. An absolute docker.exe can pass info yet fail
-pull when docker-credential-desktop is missing from PATH; this exact failure was
-observed and corrected without changing global PATH or switching engines.
+The 2026-12-19 owner decision supersedes the earlier 2026-11-07
+Windows-Desktop-only rule and establishes **WSL Docker as the primary local
+container engine, with Windows Docker Desktop (`desktop-linux`) as the explicit
+fallback**:
 
-Before build, run or cleanup, inspect the selected context endpoint, server ID,
-server version and OS type. The expected Desktop endpoint is
-npipe:////./pipe/dockerDesktopLinuxEngine and container OS is Linux. Retain the
-observed server ID in private execution evidence. IDs are observed bindings,
-not universal hardcoded constants: an unexpected change requires resolving the
-engine identity before mutating resources. A WSL client is equivalent only if
-its server ID is verified to match the selected Desktop engine and its use is
-explicitly allocated. WSL-native Rust compilation is a separate valid profile.
+- **Primary (`local-wsl-docker`)**: use the WSL Linux Docker engine on
+  `unix:///var/run/docker.sock` (`OSType=linux`), invoked directly via `docker`
+  inside WSL or via `wsl.exe` from Windows (`HUMANYMOUS_WSL_DISTRO` optional).
+  Set `HUMANYMOUS_DOCKER_ENGINE=wsl` to forbid fallback and fail closed if WSL
+  Docker is unavailable.
+- **Fallback (`local-windows-desktop-fallback`)**: when WSL Docker is
+  unavailable (or when `HUMANYMOUS_DOCKER_ENGINE=windows-desktop` is set),
+  invoke `C:/Program Files/Docker/Docker/resources/bin/docker.exe` explicitly
+  with `--context desktop-linux`, prepending that bundle directory to the child
+  process PATH so `docker-credential-desktop.exe` and CLI plugins resolve
+  without editing global PATH or credential stores. The expected Desktop
+  endpoint is `npipe:////./pipe/dockerDesktopLinuxEngine` and container OS is
+  `linux`.
 
-Docker-SDK clients such as act must receive an explicit Desktop DOCKER_HOST;
+Before build, run or cleanup, inspect the selected engine's endpoint, server
+ID, server version and OS type and retain the observed server ID in private
+execution evidence. IDs are observed bindings, not universal hardcoded
+constants: an unexpected change mid-run or before cleanup requires resolving
+the engine identity before mutating resources. Never switch between WSL Docker
+and Windows Docker Desktop mid-run or merge their images, caches or timings as
+one environment.
+
+Docker-SDK clients such as `act` must receive an explicit `DOCKER_HOST`
+matching the selected engine (`unix:///var/run/docker.sock` for WSL primary,
+`npipe:////./pipe/dockerDesktopLinuxEngine` for Windows Desktop fallback);
 Docker CLI context selection alone does not establish their engine affinity.
 Record local-act provenance and do not accept emulated GitHub environment
 variables as genuine hosted evidence. Real hosted Linux jobs use their own
 runner engine and must retain their distinct execution context.
 
-The investigation found different servers: Windows Desktop 29.9.2 and standalone
-WSL Docker 29.1.3. Earlier WSL act/image preparation therefore belongs to that
-separate engine and is not a Desktop benchmark. User-authorized image prune
-removed only images not referenced by any running or stopped container: Desktop
-49 to one image, reported 20.55 GB reclaimed; WSL seven to one image, reported
-1.704 GB reclaimed. Both containers remained. Volumes and build caches were not
-pruned. These are Docker-reported logical reclaim figures, not proof of Windows
-VHD compaction or identical host filesystem free-space growth.
+Historically (2026-11-07), the investigation found different servers: Windows
+Desktop 29.9.2 and standalone WSL Docker 29.1.3. Earlier WSL act/image
+preparation therefore belongs to that separate engine and is not a Desktop
+benchmark. User-authorized image prune removed only images not referenced by
+any running or stopped container: Desktop 49 to one image, reported 20.55 GB
+reclaimed; WSL seven to one image, reported 1.704 GB reclaimed. Both containers
+remained. Volumes and build caches were not pruned. These are Docker-reported
+logical reclaim figures, not proof of Windows VHD compaction or identical host
+filesystem free-space growth.
 
-Future cleanup must name its scope. Image cleanup uses image prune --all only
-when authorized; system prune, volume prune, builder prune and container removal
-are separate operations. Never broaden an image-cleanup request to those scopes.
-The cross-tool operational rule is .agents/rules/96-docker-engine-affinity.md.
+Future cleanup must name its scope. Image cleanup uses `image prune --all` only
+when authorized; system prune, volume prune, builder prune and container
+removal are separate operations. Never broaden an image-cleanup request to
+those scopes. The cross-tool operational rule is
+`.agents/rules/96-docker-engine-affinity.md`.
 
 ## Thirty-six-member hosted-candidate integration
 
