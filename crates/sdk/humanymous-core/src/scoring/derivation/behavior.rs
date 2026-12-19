@@ -211,6 +211,58 @@ pub fn behavior_signals(behavior: &BehaviorSummary, model: &Runtime) -> Vec<Sign
     result
 }
 
+/// Owner-approved `v0.1.1` behavioral derivation
+/// (`sot:root/detection-freeze-v011-refinements`):
+/// - Protects touchscreen and keyboard-only / assistive-technology users from
+///   `l4.event.no_move_click`, `l4.mouse.click_no_trajectory`, and
+///   `l4.mouse.samples` (eliminating `HR-20` false positives).
+/// - Protects Firefox/Safari/RDP users whose `coalesced_ratio == 1.0` without
+///   untrusted or synthetic straight-line trajectories.
+/// - Lowers `l4.key.paste` confidence from `0.6` to `0.25` for password
+///   manager compatibility while keeping telemetry observable.
+pub fn behavior_signals_v011(
+    behavior: &BehaviorSummary,
+    advanced: &crate::signals::report::Advanced,
+    model: &Runtime,
+) -> Vec<Signal> {
+    let mut signals = behavior_signals(behavior, model);
+    let touch_or_keyboard_only = advanced.pointer_coarse
+        || advanced.max_touch_points > 0
+        || (behavior.mouse.samples == 0 && behavior.key.keystrokes > 0);
+    let benign_unit_coalesced = (behavior.mouse.coalesced_ratio - 1.0).abs() < 1e-6
+        && behavior.events.untrusted_frac == 0.0
+        && behavior.mouse.straight_line_frac <= 0.8;
+
+    signals.retain(|signal| {
+        if touch_or_keyboard_only
+            && matches!(
+                signal.id.as_str(),
+                "l4.event.no_move_click" | "l4.mouse.click_no_trajectory" | "l4.mouse.samples"
+            )
+        {
+            return false;
+        }
+        if benign_unit_coalesced && signal.id == "l4.mouse.coalesced_synthetic" {
+            return false;
+        }
+        true
+    });
+
+    for signal in &mut signals {
+        if signal.id == "l4.key.paste" {
+            *signal = Signal::new(
+                "l4.key.paste",
+                signal.value.clone(),
+                Verdict::Suspicious,
+                0.25,
+                Source::Wasm,
+                "field populated by paste with no keystrokes (password-manager tolerant)",
+            );
+        }
+    }
+    signals
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

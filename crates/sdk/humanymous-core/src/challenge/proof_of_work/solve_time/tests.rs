@@ -94,3 +94,46 @@ fn unrepresentable_difficulty_and_clock_regression_fail_closed() {
         "a clock regression counts as an instant solve"
     );
 }
+
+#[test]
+fn v011_probabilistic_tolerates_single_lucky_nonce_and_catches_sustained_gpu_solver() {
+    let difficulty = 20; // E[X]=1,048,576 -> legacy floor ~349ms, v011 floor ~17.47ms
+    let floor = plausible_browser_solve_v011(difficulty).unwrap();
+    assert!(floor < plausible_browser_solve(difficulty).unwrap());
+
+    // 1. Single lucky nonce (e.g. 5ms) does not permanently DENY a human;
+    // a subsequent plausible solve resets the streak.
+    let mut human = SolveTime::new_v011();
+    human.issue(Duration::from_secs(1), difficulty);
+    assert_eq!(
+        human.submit(true, Duration::from_secs(1) + MS(5)),
+        Outcome::Solved
+    );
+    assert!(!human.too_fast());
+    human.issue(Duration::from_secs(2), difficulty);
+    assert_eq!(
+        human.submit(true, Duration::from_secs(2) + floor + MS(10)),
+        Outcome::Solved
+    );
+    assert!(!human.too_fast());
+
+    // 2. Sustained GPU/native solver (two consecutive sub-floor solves) latches
+    // permanent TooFast and cannot be laundered by a later slow submit.
+    let mut gpu = SolveTime::new_v011();
+    gpu.issue(Duration::from_secs(10), difficulty);
+    assert_eq!(
+        gpu.submit(true, Duration::from_secs(10) + MS(1)),
+        Outcome::Solved
+    );
+    gpu.issue(Duration::from_secs(11), difficulty);
+    assert_eq!(
+        gpu.submit(true, Duration::from_secs(11) + MS(1)),
+        Outcome::TooFast { elapsed_ms: 1 }
+    );
+    assert!(gpu.too_fast());
+    gpu.issue(Duration::from_secs(12), difficulty);
+    assert!(matches!(
+        gpu.submit(true, Duration::from_secs(12) + Duration::from_secs(5)),
+        Outcome::TooFast { .. }
+    ));
+}

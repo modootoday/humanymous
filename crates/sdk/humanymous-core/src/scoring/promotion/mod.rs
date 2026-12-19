@@ -9,6 +9,7 @@ pub(in crate::scoring) struct RuleContext<'a> {
     pub browser_claim: bool,
     pub modes: &'a BTreeMap<String, String>,
     pub net_policy: Option<&'a BTreeMap<String, String>>,
+    pub v011_refinements: bool,
 }
 impl RuleContext<'_> {
     fn fired(&self, id: &str) -> bool {
@@ -356,6 +357,24 @@ fn rule_mode<'a>(context: &'a RuleContext<'_>, id: &str) -> &'a str {
         .map(String::as_str)
         .unwrap_or("enforce")
 }
+fn effective_verdict(rule: &Rule, v011_refinements: bool) -> SessionVerdict {
+    if v011_refinements && rule.id == "HR-18" {
+        return SessionVerdict::Challenge;
+    }
+    rule.verdict
+}
+
+/// Recoverable challenge hard rules that verified server-side `l7.pass.solved`
+/// may upgrade to `ALLOW` under `Policy::V011_VERSION`
+/// (`sot:root/detection-freeze-v011-refinements`). Never includes `DENY` rules
+/// or missing-client/RIT integrity rules (`HR-10`, `HR-17`).
+pub(in crate::scoring) fn is_pass_recoverable_rule(id: &str) -> bool {
+    matches!(
+        id,
+        "HR-11" | "HR-12" | "HR-18" | "HR-22" | "HR-23" | "HR-24"
+    )
+}
+
 pub(in crate::scoring) fn apply(
     context: &RuleContext<'_>,
 ) -> Option<(SessionVerdict, &'static str)> {
@@ -364,7 +383,7 @@ pub(in crate::scoring) fn apply(
         .find(|rule| {
             !matches!(rule_mode(context, rule.id), "monitor" | "off") && (rule.predicate)(context)
         })
-        .map(|rule| (rule.verdict, rule.id))
+        .map(|rule| (effective_verdict(rule, context.v011_refinements), rule.id))
 }
 pub(in crate::scoring) fn evaluations(context: &RuleContext<'_>) -> Vec<HardRuleEval> {
     let mut won = false;
@@ -376,7 +395,9 @@ pub(in crate::scoring) fn evaluations(context: &RuleContext<'_>) -> Vec<HardRule
             won |= winner;
             HardRuleEval {
                 rule: rule.id.into(),
-                verdict: rule.verdict.as_str().into(),
+                verdict: effective_verdict(rule, context.v011_refinements)
+                    .as_str()
+                    .into(),
                 why: rule.why.into(),
                 matched,
                 won: winner,

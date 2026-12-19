@@ -10,11 +10,26 @@ use std::time::Duration;
 
 /// Conservative ceiling on browser JS hashing throughput, hashes per second.
 pub const CEILING_HASHES_PER_SEC: f64 = 3_000_000.0;
+/// Owner-approved `v0.1.1` floor multiplier (`sot:root/detection-freeze-v011-refinements`):
+/// 5% of mean attempts (`0.05 * 2^d / CEILING`) prevents ordinary lucky nonces
+/// from triggering `l7.pow.too_fast`.
+pub const V011_FLOOR_FRACTION: f64 = 0.05;
+/// Consecutive sub-floor solves required under `SolveTime::new_v011()` before
+/// latching permanent `too_fast` (`HR-19`).
+pub const V011_FAST_SOLVE_STREAK: u32 = 2;
 
 /// Fastest plausible browser solve at `difficulty`; `None` outside 0..=63.
 pub fn plausible_browser_solve(difficulty: i32) -> Option<Duration> {
     let shift = u32::try_from(difficulty).ok().filter(|d| *d < 64)?;
     let attempts = (1u64 << shift) as f64;
+    Some(Duration::from_secs_f64(attempts / CEILING_HASHES_PER_SEC))
+}
+
+/// Owner-approved `v0.1.1` probabilistic lower bound (`0.05 * 2^d / CEILING`)
+/// at `difficulty`; `None` outside 0..=63.
+pub fn plausible_browser_solve_v011(difficulty: i32) -> Option<Duration> {
+    let shift = u32::try_from(difficulty).ok().filter(|d| *d < 64)?;
+    let attempts = (1u64 << shift) as f64 * V011_FLOOR_FRACTION;
     Some(Duration::from_secs_f64(attempts / CEILING_HASHES_PER_SEC))
 }
 
@@ -38,9 +53,24 @@ pub enum Outcome {
 pub struct SolveTime {
     issued: Option<(Duration, i32)>,
     too_fast: bool,
+    v011_probabilistic: bool,
+    fast_streak: u32,
 }
 
 impl SolveTime {
+    /// Construct a `v0.1.1` probabilistic solve-time analyzer
+    /// (`sot:root/detection-freeze-v011-refinements`) requiring
+    /// [`V011_FAST_SOLVE_STREAK`] consecutive solves below
+    /// [`plausible_browser_solve_v011`] before latching permanent `too_fast`.
+    pub fn new_v011() -> Self {
+        Self {
+            issued: None,
+            too_fast: false,
+            v011_probabilistic: true,
+            fast_streak: 0,
+        }
+    }
+
     /// Record that a challenge at `difficulty` was issued at `now`.
     pub fn issue(&mut self, now: Duration, difficulty: i32) {
         self.issued = Some((now, difficulty));
@@ -66,6 +96,28 @@ impl SolveTime {
             return Outcome::Rejected;
         }
         let elapsed = now.saturating_sub(issued);
+        if self.v011_probabilistic {
+            let floor = plausible_browser_solve_v011(difficulty);
+            if floor.is_none() || self.too_fast {
+                self.too_fast = true;
+                return Outcome::TooFast {
+                    elapsed_ms: u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX),
+                };
+            }
+            let floor = floor.expect("checked above");
+            if elapsed < floor {
+                self.fast_streak = self.fast_streak.saturating_add(1);
+                if self.fast_streak >= V011_FAST_SOLVE_STREAK {
+                    self.too_fast = true;
+                    return Outcome::TooFast {
+                        elapsed_ms: u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX),
+                    };
+                }
+            } else {
+                self.fast_streak = 0;
+            }
+            return Outcome::Solved;
+        }
         // An unrepresentable difficulty has no plausible floor: fail closed.
         let too_fast_now = plausible_browser_solve(difficulty).is_none_or(|floor| elapsed < floor);
         if too_fast_now || self.too_fast {
