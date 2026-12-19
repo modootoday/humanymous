@@ -16,23 +16,23 @@
   .sub{color:var(--muted);font-size:15px;margin:8px 0 0}
   .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--border);border-radius:14px;padding:18px;margin:18px 0}
   .prompt{font-size:15px;color:var(--ink2);margin:0 0 12px}
-  .reels{position:relative;background:#0b0f15;border:1px solid var(--border);border-radius:12px;padding:26px 8px 16px;user-select:none;touch-action:pan-y;outline:none}
+  .reels{position:relative;background:#0b0f15;border:1px solid var(--border);border-radius:12px;padding:26px 8px 16px;user-select:none;touch-action:pan-y;outline:none;overflow-x:auto}
   .reels:focus-visible{box-shadow:0 0 0 2px var(--accent)}
-  .slot{position:absolute;top:12px;bottom:44px;width:40px;border:1.5px solid var(--accent);border-radius:8px;background:rgba(53,208,186,.12);pointer-events:none}
+  .slot{position:absolute;top:12px;bottom:44px;width:clamp(24px,7.2vw,40px);border:1.5px solid var(--accent);border-radius:8px;background:rgba(53,208,186,.12);pointer-events:none}
   .slot.ok{border-color:var(--allow);background:rgba(63,185,80,.16)}
   .reel{position:relative;display:flex;justify-content:center;margin:6px 0;cursor:grab;border-radius:8px;transition:background .15s}
   .reel.active{background:rgba(53,208,186,.07)}
   .reel.active::before{content:"\25B8";position:absolute;left:4px;top:50%;transform:translateY(-50%);color:var(--accent);font-size:13px}
   .reel.drag{cursor:grabbing}
-  .cell{width:40px;height:44px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:21px;color:var(--muted)}
+  .cell{width:clamp(24px,7.2vw,40px);height:44px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:clamp(16px,4.5vw,21px);color:var(--muted);flex:0 0 auto}
   .cell.key{color:var(--ink2);font-weight:700}
   .reel.solved .cell.key{color:var(--allow)}
   .reel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .taps{display:flex;gap:8px;justify-content:center;margin-top:12px}
-  .taps button{min-width:44px;min-height:36px;font-size:15px}
+  .taps button{min-width:48px;min-height:44px;font-size:15px}
   .hint{font-family:var(--mono);font-size:12px;color:var(--faint);text-align:center;margin-top:8px}
   .row2{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
-  button{font-family:var(--sans);font-size:14px;font-weight:600;border-radius:9px;border:1px solid var(--border);padding:9px 16px;cursor:pointer;background:var(--panel);color:var(--ink2)}
+  button{font-family:var(--sans);font-size:14px;font-weight:600;border-radius:9px;border:1px solid var(--border);padding:10px 18px;min-height:44px;cursor:pointer;background:var(--panel);color:var(--ink2)}
   button.go{background:var(--accent);color:#04120f;border-color:transparent}
   button:disabled{opacity:.5;cursor:default}
   .status{font-family:var(--mono);font-size:13px;text-align:center;margin-top:14px;min-height:20px}
@@ -46,7 +46,7 @@
 <main class="wrap">
   <p class="eyebrow">humanymous · verification</p>
   <h1 aria-label="humanymous Pass"><span aria-hidden="true">huma<span class="p">nym</span>ous Pass</span></h1>
-  <p class="sub">Slide the three rows so each bright key sits in the teal slot. No speed requirement — take your time (each puzzle stays valid for about 10 minutes; if it expires, press New puzzle without penalty).</p>
+  <p class="sub" id="subCopy">Slide the three rows so each bright key sits in the teal slot. No speed requirement — take your time (each puzzle stays valid for about 10 minutes; if it expires, press New puzzle without penalty).</p>
 
   <div class="card">
     <p class="prompt" id="prompt">Align the three <b style="color:var(--accent)">keys</b> into the center slot, then press Submit.</p>
@@ -61,7 +61,7 @@
       <button type="button" id="tapSnap" aria-label="Snap the selected row's key into the slot">⊙ snap</button>
       <button type="button" id="tapR" aria-label="Slide the selected row right">▶</button>
     </div>
-    <p class="hint">Tap a row, then ◀ ▶ ⊙ · or Tab in · ↑ ↓ pick a row · ← → slide · Home snap · or drag</p>
+    <p class="hint" id="hintCopy">Tap a row, then ◀ ▶ ⊙ · or Tab in · ↑ ↓ pick a row · ← → slide · Home snap · or drag</p>
     <div class="row2">
       <button type="button" id="submit" class="go">Submit</button>
       <button type="button" id="newp">New puzzle</button>
@@ -74,54 +74,131 @@
   operable by <b>keyboard and screen reader</b>, and <b>speed or motor richness are never required</b> (each puzzle stays valid for about 10 minutes; if it expires, you can request a fresh puzzle with no penalty).
   Completing the exercise raises the cost of automation; it does not prove that a person is present. The reference Gate does not automatically route every challenged visitor here.</p>
   <p class="note"><b>Can't complete this check?</b> No interactive challenge works for everyone. Read
-  <a href="https://humanymous.net/help/challenge-accessibility">accessibility help</a>. A production integrator must provide an alternative access and appeal path; this reference page does not provide one.</p>
+  <a id="helpLink" href="https://humanymous.net/help/challenge-accessibility">accessibility help</a>. A production integrator must provide an alternative access and appeal path; this reference page does not provide one.</p>
 </main>
 
 <script>
+const params = new URLSearchParams(window.location.search || '');
+const isKo = params.get('lang') === 'ko';
+const I18N = isKo ? {
+  sub: '세 줄의 밝은 키를 가운데 청록색 슬롯에 맞춰 주세요. 속도 제한이 없으므로 천천히 조작해도 됩니다(약 10분간 유효하며, 만료 시 패널티 없이 새 퍼즐을 받을 수 있습니다).',
+  prompt: '세 개의 <b style="color:var(--accent)">키</b>를 가운데 슬롯에 맞춘 뒤 제출을 누르세요.',
+  hint: '행을 선택 후 ◀ ▶ ⊙ 버튼 · 또는 Tab · ↑ ↓ 행 이동 · ← → 이동 · Home 정렬 · 드래그',
+  submit: '제출', newp: '새 퍼즐',
+  checking: '확인 중…', powRetry: '브라우저 확인을 재시도하는 중…',
+  powFail: '✕ 브라우저 확인에 실패했습니다. 다시 제출하거나 새 퍼즐을 눌러 주세요.',
+  netErr: '✕ 연결 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.',
+  cleared: '이미 확인이 완료되었습니다 ✓',
+  okPrefix: '✓ 추가 확인 완료 (',
+  expiredFallback: '유효 시간이 만료되었습니다. 새 퍼즐을 눌러 다시 시작하세요(패널티 없음).',
+  notThisTime: '일치하지 않았습니다',
+  allAligned: '. 3개 행이 모두 정렬되었습니다. 제출을 누르세요.',
+} : {
+  sub: null, prompt: null, hint: null, submit: null, newp: null,
+  checking: 'checking…', powRetry: 'retrying browser verification…',
+  powFail: '✕ verifying your browser failed — press Submit to retry or press New puzzle',
+  netErr: '✕ connection error — please try again',
+  cleared: 'already cleared ✓',
+  okPrefix: '✓ additional check completed (',
+  expiredFallback: 'This puzzle expired after its validity window. Press New puzzle to start a fresh one — there is no penalty.',
+  notThisTime: 'not this time',
+  allAligned: '. All 3 rows aligned. Press Submit.',
+};
+if (isKo) {
+  document.documentElement.lang = 'ko';
+  document.getElementById('subCopy').textContent = I18N.sub;
+  document.getElementById('prompt').innerHTML = I18N.prompt;
+  document.getElementById('hintCopy').textContent = I18N.hint;
+  document.getElementById('submit').textContent = I18N.submit;
+  document.getElementById('newp').textContent = I18N.newp;
+}
+(function applySafeHelpUrl() {
+  const raw = params.get('help_url');
+  if (!raw) return;
+  if ((raw.startsWith('/') && !raw.startsWith('//')) || raw.startsWith('https://')) {
+    document.getElementById('helpLink').setAttribute('href', raw);
+  }
+})();
+function safeReturnTo() {
+  const rt = params.get('return_to');
+  return (rt && rt.startsWith('/') && !rt.startsWith('//')) ? rt : null;
+}
+
 let ch=null, bucket=0, N=11, CENTER=5, offsets=[0,0,0], activeRow=0, solved=false;
-let challengeNonce='', attestToken='', powReady=Promise.resolve(false);
+let challengeNonce='', attestToken='', attestRequired=false, lastNewResp=null;
+let powReady=Promise.resolve(false), solveGen=0, activeWorker=null;
 const reelsEl=document.getElementById('reels'), slot=document.getElementById('slot');
 const statusEl=document.getElementById('status'), live=document.getElementById('live');
 let cap=resetCap();
 function resetCap(){return {events:0,coalesced:0,trusted:true,pathLen:0,durs:[],last:0,rawT:[],pressures:[],keys:0,keyDurs:[],lastK:0,motion:[],ptype:''};}
 // Mobile sensor guard (SoT-36 §5): a real phone carries hand-tremor micro-motion.
-// Capture device-motion magnitude; the server soft-flags a touch claim without it.
 if(window.DeviceMotionEvent){ window.addEventListener('devicemotion',e=>{
   const a=e.accelerationIncludingGravity||e.acceleration; if(!a||cap.motion.length>=200)return;
   cap.motion.push(+Math.hypot(a.x||0,a.y||0,a.z||0).toFixed(4)); }); }
 
-// Axis ① — the non-interactive crypto proof (SoT-36 §2). Solve the PoW in the
-// background while the person aligns the rows, so it never gates their time.
+function stopPowWorker(){ if(activeWorker){ try{ activeWorker.terminate(); }catch{} activeWorker=null; } }
+
+// Axis ① — background non-interactive PoW. Uses a Blob Web Worker when supported
+// so the main UI thread and screen readers never freeze, with a yielding async fallback.
 function hexToBytes(h){ const a=new Uint8Array(h.length/2); for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16); return a; }
 function lzBits(bytes){ let n=0; for(const b of bytes){ if(b===0){n+=8;continue;} for(let k=7;k>=0;k--){ if((b&(1<<k))===0)n++; else return n; } return n; } return n; }
-async function solvePoW(p){
+function solvePoWWorker(p, gen){
+  if(typeof Worker==='undefined'||typeof Blob==='undefined'||typeof URL==='undefined'||!URL.createObjectURL) return null;
+  try{
+    const code=`self.onmessage=async({data:{seedHex,difficulty}})=>{const s=new Uint8Array(seedHex.length/2);for(let i=0;i<s.length;i++)s[i]=parseInt(seedHex.substr(i*2,2),16);const enc=new TextEncoder();const lz=b=>{let n=0;for(const x of b){if(x===0){n+=8;continue;}for(let k=7;k>=0;k--){if((x&(1<<k))===0)n++;else return n;}return n;}return n;};for(let i=0;i<(1<<24);i++){const ns=enc.encode(String(i)),m=new Uint8Array(s.length+ns.length);m.set(s,0);m.set(ns,s.length);const d=new Uint8Array(await crypto.subtle.digest('SHA-256',m));if(lz(d)>=difficulty){self.postMessage({nonce:String(i)});return;}}self.postMessage({nonce:null});};`;
+    const url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
+    const w=new Worker(url); activeWorker=w;
+    return new Promise(resolve=>{
+      w.onmessage=e=>{ URL.revokeObjectURL(url); if(activeWorker===w)activeWorker=null; w.terminate(); resolve(gen===solveGen?e.data.nonce:null); };
+      w.onerror=()=>{ URL.revokeObjectURL(url); if(activeWorker===w)activeWorker=null; w.terminate(); resolve(null); };
+      w.postMessage({seedHex:p.seed,difficulty:p.difficulty});
+    });
+  }catch{ return null; }
+}
+async function solvePoW(p, gen){
+  const wp=solvePoWWorker(p, gen);
+  if(wp){ const res=await wp; if(res!=null||gen!==solveGen) return res; }
   const seed=hexToBytes(p.seed), enc=new TextEncoder();
   for(let i=0;i<(1<<24);i++){
+    if(gen!==solveGen) return null;
     const ns=enc.encode(String(i)), msg=new Uint8Array(seed.length+ns.length);
     msg.set(seed,0); msg.set(ns,seed.length);
     const dg=new Uint8Array(await crypto.subtle.digest('SHA-256',msg));
     if(lzBits(dg)>=p.difficulty) return String(i);
+    if((i&255)===255) await new Promise(r=>setTimeout(r,0));
   }
   return null;
 }
-async function preflightPoW(p){
-  const nonce=await solvePoW(p); if(nonce==null) return false;
-  const r=await (await fetch('/api/pass/pow',{method:'POST',credentials:'include',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({bucket:p.bucket,nonce,challengeNonce})})).json();
-  return !!r.ok;
+async function fetchJsonSafe(url, opts){
+  const res=await fetch(url, opts);
+  const text=await res.text();
+  try{ return { ok:res.ok, status:res.status, data:JSON.parse(text) }; }
+  catch{ return { ok:false, status:res.status, data:{ ok:false, reason:text.trim()||('HTTP '+res.status) } }; }
 }
-// Full crypto axis (①): always the PoW; plus, when the fingerprint is flagged, a
-// rate-limited attestation token (identity budget). Both run in the background.
-async function doPreflight(j){
-  const pf=j.preflight||{}; if(!pf.pow) return false;
-  if(!(await preflightPoW(pf.pow))) return false;
-  if(pf.attestRequired){
-    const r=await (await fetch('/api/pass/attest',{method:'POST',credentials:'include',
-      headers:{'Content-Type':'application/json'},body:JSON.stringify({challengeNonce})})).json();
-    if(!r.ok) return false; // issuance budget exhausted for this fingerprint — retry shortly
-    attestToken=r.token;
-  }
+async function preflightPoW(p, gen){
+  const nonce=await solvePoW(p, gen);
+  if(nonce==null||gen!==solveGen) return false;
+  const r=await fetchJsonSafe('/api/pass/pow',{method:'POST',credentials:'include',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({bucket:p.bucket,nonce,challengeNonce})});
+  return !!(r.ok && r.data && r.data.ok);
+}
+// Background preflight runs only PoW; `/api/pass/attest` is deferred to Submit
+// so assistive-tech users taking several minutes never hit the 60-120s attest TTL.
+async function doPreflight(j, gen){
+  try{
+    const pf=(j&&j.preflight)||{};
+    attestRequired=!!pf.attestRequired;
+    if(!pf.pow) return false;
+    return await preflightPoW(pf.pow, gen);
+  }catch{ return false; }
+}
+async function ensureAttestToken(){
+  if(!attestRequired || attestToken) return true;
+  const r=await fetchJsonSafe('/api/pass/attest',{method:'POST',credentials:'include',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({challengeNonce})});
+  if(!r.ok || !r.data || !r.data.ok || !r.data.token) return false;
+  attestToken=r.data.token;
   return true;
 }
 
@@ -147,9 +224,7 @@ function build(){
   setActive(0); render(); updateSlot();
 }
 function setActive(i){ activeRow=Math.max(0,Math.min(2,i)); [...reelsEl.querySelectorAll('.reel')].forEach((el,idx)=>el.classList.toggle('active',idx===activeRow)); }
-function cellW(){ const c=reelsEl.querySelector('.reel .cell'); return c? c.getBoundingClientRect().width : 40; }
-// Align the slot to the CENTER cell's real position (cells are fixed-width and
-// centre-justified, so reelWidth/N would be wrong).
+function cellW(){ const c=reelsEl.querySelector('.reel .cell'); return c? (c.getBoundingClientRect().width||40) : 40; }
 function updateSlot(){
   const reels=reelsEl.querySelectorAll('.reel');
   if(!reels.length || !reels[0].children[CENTER]) return;
@@ -158,7 +233,7 @@ function updateSlot(){
   const fr=reels[0].getBoundingClientRect(), lr=reels[reels.length-1].getBoundingClientRect();
   slot.style.width=cell.width+'px';
   slot.style.left=(cell.left-cr.left+cell.width/2)+'px';
-  slot.style.top=(fr.top-cr.top-2)+'px';          // span exactly the three rows
+  slot.style.top=(fr.top-cr.top-2)+'px';
   slot.style.height=(lr.bottom-fr.top+4)+'px';
   slot.style.bottom='auto';
   slot.style.transform='translateX(-50%)';
@@ -179,16 +254,18 @@ function snapRow(r){ offsets[r]=((CENTER-ch.rows[r].keyIndex)%N+N)%N; render(); 
 function focusRow(i){ const rows=reelsEl.querySelectorAll('.reel'); i=Math.max(0,Math.min(rows.length-1,i)); if(rows[i]){ rows[i].focus(); setActive(i); } }
 function announce(){
   if(!ch)return;
-  const r=activeRow, row=ch.rows[r], allOk=offsets.every((o,idx)=>((ch.rows[idx].keyIndex+o)%N)===CENTER);
-  const msg='Row '+(r+1)+' '+keyDist(r)+(allOk?'. All 3 rows aligned. Press Submit.':'');
+  const r=activeRow, allOk=offsets.every((o,idx)=>((ch.rows[idx].keyIndex+o)%N)===CENTER);
+  const msg='Row '+(r+1)+' '+keyDist(r)+(allOk?I18N.allAligned:'');
   live.textContent='';
   setTimeout(()=>{ live.textContent=msg; },20);
 }
 
 function wireRow(el,r){ let dragging=false,startX=0,startOff=0,cw=40;
-  el.addEventListener('pointerdown',e=>{ if(solved)return; dragging=true; setActive(r); reelsEl.focus(); el.classList.add('drag'); el.setPointerCapture(e.pointerId); startX=e.clientX; startOff=offsets[r]; cw=cellW(); onMove(e); });
+  const endDrag=(shouldAnnounce)=>{ if(!dragging)return; dragging=false; el.classList.remove('drag'); if(shouldAnnounce)announce(); };
+  el.addEventListener('pointerdown',e=>{ if(solved)return; dragging=true; setActive(r); el.focus(); el.classList.add('drag'); if(el.setPointerCapture)el.setPointerCapture(e.pointerId); startX=e.clientX; startOff=offsets[r]; cw=cellW(); onMove(e); });
   el.addEventListener('pointermove',e=>{ if(!dragging)return; onMove(e); const d=Math.round((e.clientX-startX)/cw); offsets[r]=((startOff+d)%N+N)%N; render(); });
-  el.addEventListener('pointerup',()=>{ dragging=false; el.classList.remove('drag'); announce(); });
+  el.addEventListener('pointerup',()=>endDrag(true));
+  el.addEventListener('pointercancel',()=>endDrag(false));
   // Each row is a real, focusable slider (WCAG 4.1.2): Tab to it and operate it directly.
   el.addEventListener('focus',()=>setActive(r));
   el.addEventListener('keydown',e=>{ if(solved||!ch)return;
@@ -200,9 +277,6 @@ function wireRow(el,r){ let dragging=false,startX=0,startOff=0,cw=40;
     else if(e.key==='ArrowDown'){ focusRow(r+1); e.preventDefault(); e.stopPropagation(); }
   });
 }
-// On-screen tap controls (WCAG 2.5.7): a pointer-only user who cannot drag operates the
-// selected row by tapping. Each tap is a trusted discrete input, counted like a keypress
-// so the real-event proof is satisfied without any drag path.
 function tapMove(dir){ if(solved||!ch)return; shift(activeRow,dir); onKey(); announce(); }
 document.getElementById('tapL').addEventListener('click',()=>tapMove(-1));
 document.getElementById('tapR').addEventListener('click',()=>tapMove(1));
@@ -217,25 +291,54 @@ reelsEl.addEventListener('keydown',e=>{ if(solved||!ch)return;
 });
 window.addEventListener('resize',updateSlot);
 
-async function loadNew(){ solved=false; statusEl.textContent=' '; statusEl.className='status'; cap=resetCap();
-  const j=await (await fetch('/api/pass/new',{credentials:'include'})).json();
-  if(j.alreadySolved){ statusEl.textContent='already cleared ✓'; statusEl.className='status ok'; return; }
-  ch=j.challenge; bucket=j.bucket; N=ch.n; CENTER=ch.center; offsets=[0,0,0];
-  challengeNonce=j.challengeNonce||''; attestToken='';
-  powReady = doPreflight(j);
-  document.getElementById('submit').disabled=false; build();
+async function loadNew(){
+  solveGen++; stopPowWorker();
+  const gen=solveGen;
+  solved=false; statusEl.textContent=' '; statusEl.className='status'; cap=resetCap();
+  try{
+    const r=await fetchJsonSafe('/api/pass/new',{credentials:'include'});
+    if(gen!==solveGen) return;
+    if(!r.ok){ statusEl.textContent='✕ '+(r.data.reason||I18N.netErr); statusEl.className='status bad'; return; }
+    const j=r.data; lastNewResp=j;
+    if(j.alreadySolved){ statusEl.textContent=I18N.cleared; statusEl.className='status ok'; return; }
+    ch=j.challenge; bucket=j.bucket; N=ch.n; CENTER=ch.center; offsets=[0,0,0];
+    challengeNonce=j.challengeNonce||''; attestToken=''; attestRequired=false;
+    powReady = doPreflight(j, gen);
+    document.getElementById('submit').disabled=false; build();
+  }catch{
+    statusEl.textContent=I18N.netErr; statusEl.className='status bad';
+  }
 }
 document.getElementById('submit').addEventListener('click',async()=>{
-  if(solved||!ch)return; statusEl.textContent='checking…'; statusEl.className='status warn';
-  const cryptoOK=await powReady; // axis ①: wait for the background crypto proof
-  if(!cryptoOK){ statusEl.textContent='✕ verifying your browser… try Submit again'; statusEl.className='status warn'; return; }
-  const body={bucket,challengeNonce,attestToken,offsets,trusted:cap.trusted,moves:cap.events,coalesced:cap.coalesced,pathLen:cap.pathLen,
-    durations:cap.durs.slice(0,60),rawT:cap.rawT.slice(-80),pressures:cap.pressures.slice(0,60),keys:cap.keys,keyDurs:cap.keyDurs.slice(0,60),
-    motion:cap.motion.slice(-60),pointerType:cap.ptype};
-  const j=await (await fetch('/api/pass/solve',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json();
-  if(j.ok){ solved=true; statusEl.textContent='✓ additional check completed ('+(j.verdict||'ALLOW')+')'; statusEl.className='status ok'; document.getElementById('submit').disabled=true; }
-  else if(j.expired){ statusEl.textContent='⟳ '+(j.reason||'This puzzle expired after its validity window. Press New puzzle to start a fresh one — there is no penalty.'); statusEl.className='status warn'; document.getElementById('newp').focus(); }
-  else{ statusEl.textContent='✕ '+(j.reason||'not this time')+(j.triesLeft!=null?` · ${j.triesLeft} tries left`:''); statusEl.className='status bad'; if(j.triesLeft===0)setTimeout(loadNew,900); }
+  if(solved||!ch)return; statusEl.textContent=I18N.checking; statusEl.className='status warn';
+  try{
+    let cryptoOK=await powReady;
+    if(!cryptoOK && lastNewResp){
+      statusEl.textContent=I18N.powRetry;
+      powReady=doPreflight(lastNewResp, solveGen);
+      cryptoOK=await powReady;
+    }
+    if(!cryptoOK){ statusEl.textContent=I18N.powFail; statusEl.className='status warn'; return; }
+    if(!(await ensureAttestToken())){ statusEl.textContent=I18N.powFail; statusEl.className='status warn'; return; }
+    const body={bucket,challengeNonce,attestToken,offsets,trusted:cap.trusted,moves:cap.events,coalesced:cap.coalesced,pathLen:cap.pathLen,
+      durations:cap.durs.slice(0,60),rawT:cap.rawT.slice(-80),pressures:cap.pressures.slice(0,60),keys:cap.keys,keyDurs:cap.keyDurs.slice(0,60),
+      motion:cap.motion.slice(-60),pointerType:cap.ptype};
+    const r=await fetchJsonSafe('/api/pass/solve',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=r.data||{};
+    if(r.ok && j.ok){
+      solved=true; statusEl.textContent=I18N.okPrefix+(j.verdict||'ALLOW')+')'; statusEl.className='status ok';
+      document.getElementById('submit').disabled=true;
+      if(window.parent && window.parent!==window){ try{ window.parent.postMessage({type:'humanymous:pass-solved',verdict:j.verdict||'ALLOW'},window.location.origin); }catch{} }
+      const rt=safeReturnTo(); if(rt) setTimeout(()=>{ window.location.assign(rt); }, 350);
+    }else if(j.expired){
+      statusEl.textContent='⟳ '+(j.reason||I18N.expiredFallback); statusEl.className='status warn'; document.getElementById('newp').focus();
+    }else{
+      statusEl.textContent='✕ '+(j.reason||I18N.notThisTime)+(j.triesLeft!=null?` · ${j.triesLeft} tries left`:''); statusEl.className='status bad';
+      if(j.triesLeft===0) setTimeout(loadNew,900);
+    }
+  }catch{
+    statusEl.textContent=I18N.netErr; statusEl.className='status bad';
+  }
 });
 document.getElementById('newp').addEventListener('click',loadNew);
 loadNew();

@@ -618,6 +618,11 @@ impl Application {
             && enforcing
             && attested
             && self.floor_holds(req, tls, id, &route_class)?;
+        // Gateway Pass recovery: a session that solved `/_humanymous/pass/solve`
+        // holds a fingerprint-bound step-up proof that unlocks CHALLENGE (never
+        // DENY) while preserving the frozen core verdict and rules in the audit log.
+        let challenge_recovered =
+            verdict == "CHALLENGE" && !collect && enforcing && self.has_step_up(req, tls, id);
         let record = Record {
             event_type: if collect {
                 "runtime.collect"
@@ -636,6 +641,8 @@ impl Application {
                 "collect"
             } else if held {
                 "step_up_challenge"
+            } else if challenge_recovered {
+                "pass_step_up_allow"
             } else {
                 &verdict
             }
@@ -665,7 +672,7 @@ impl Application {
                 serde_json::to_vec(&serde_json::json!({"verdict":verdict,"step_up":"required"}))
                     .map_err(|_| Rejection::new(503, "serialization"))?,
             ))
-        } else if verdict == "ALLOW" || !collect && !enforcing {
+        } else if verdict == "ALLOW" || challenge_recovered || (!collect && !enforcing) {
             Ok(Decision::Origin { deadline, upstream })
         } else {
             Ok(Decision::Local(

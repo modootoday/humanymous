@@ -289,3 +289,95 @@ fn attested_needs_the_pass_object_and_pass_routes_are_reserved_without_it() {
         Some(crate::gateway::Rejection::new(403, "reserved_route"))
     );
 }
+
+/// Phase 2 Pass recovery: solving `/_humanymous/pass/*` unlocks a scored
+/// `CHALLENGE` request (`enforcement_action == "pass_step_up_allow"`, frozen
+/// `verdict == "CHALLENGE"` and `triggered_rules` preserved in the audit log),
+/// while a scored `DENY` session is never unlocked by a Pass step-up proof.
+#[test]
+fn pass_step_up_recovers_challenge_and_never_unlocks_deny() {
+    let audit = Audit::default();
+    let mut cfg = config();
+    cfg.pass = Some(serde_json::from_value(json!({})).unwrap());
+    let mut app_cfg = config();
+    app_cfg.pass = Some(serde_json::from_value(json!({})).unwrap());
+    let mut app = Application::new(app_cfg, Default::default(), Box::new(audit.clone())).unwrap();
+
+    // 1. Session triggers HR-24 CHALLENGE before Pass -> blocked with 403 CHALLENGE.
+    let mut client = Client::start(&mut app, &cfg);
+    let challenged = client.send(
+        &mut app,
+        &cfg,
+        "POST",
+        "/effect?exact=1",
+        b"original bytes".to_vec(),
+        |req| {
+            req.headers
+                .push(("True-Client-Ip".into(), "203.0.113.9".into()));
+        },
+    );
+    let Decision::Local(403, body) = challenged else {
+        panic!("expected 403 CHALLENGE before Pass");
+    };
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).unwrap(),
+        json!({"verdict":"CHALLENGE"})
+    );
+
+    // 2. Solve gateway Pass -> same CHALLENGE request now reaches origin while
+    // keeping frozen verdict and triggered_rules intact in the audit log.
+    assert_eq!(client.solve_pass(&mut app, &cfg)["ok"], json!(true));
+    let recovered = client.send(
+        &mut app,
+        &cfg,
+        "POST",
+        "/effect?exact=1",
+        b"original bytes".to_vec(),
+        |req| {
+            req.headers
+                .push(("True-Client-Ip".into(), "203.0.113.9".into()));
+        },
+    );
+    assert!(matches!(recovered, Decision::Origin { .. }));
+    let rec = records(&audit, "runtime.decision").pop().unwrap();
+    assert_eq!(rec.verdict, "CHALLENGE");
+    assert_eq!(rec.enforcement_action, "pass_step_up_allow");
+    assert_eq!(rec.triggered_rules, Some(vec!["HR-24".to_owned()]));
+
+    // 3. A DENY session is NEVER unlocked even if it already holds a valid
+    // step-up proof minted before sending a bot beacon.
+    let mut bot_app_cfg = config();
+    bot_app_cfg.pass = Some(serde_json::from_value(json!({})).unwrap());
+    let mut bot_app =
+        Application::new(bot_app_cfg, Default::default(), Box::new(Audit::default())).unwrap();
+    let mut bot = Client::start(&mut bot_app, &cfg);
+    assert_eq!(bot.solve_pass(&mut bot_app, &cfg)["ok"], json!(true));
+    let bot_beacon = serde_json::to_vec(&json!({
+        "sessionId": bot.id,
+        "userAgent": "HeadlessChrome/126",
+        "environment": {"probed": true},
+        "behavior": {"mouse": {"samples": 0}, "events": {"totalEvents": 0}},
+        "signals": [
+            {"id": "l1.navigator.webdriver", "value": true, "verdict": "BOT", "confidence": 0.95, "collected": "wasm"},
+            {"id": "l1.ua.headless_token", "value": true, "verdict": "BOT", "confidence": 0.95, "collected": "wasm"}
+        ]
+    }))
+    .unwrap();
+    let collected = bot.send(
+        &mut bot_app,
+        &cfg,
+        "POST",
+        "/_humanymous/collect",
+        bot_beacon,
+        |_| {},
+    );
+    assert!(matches!(collected, Decision::Local(200, _)));
+    let denied = bot.effect(&mut bot_app, &cfg);
+    let Decision::Local(403, body) = denied else {
+        panic!("DENY must never be unlocked by Pass step-up");
+    };
+    assert_eq!(
+        serde_json::from_slice::<Value>(&body).unwrap(),
+        json!({"verdict":"DENY"})
+    );
+}
