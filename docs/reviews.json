@@ -4623,9 +4623,9 @@
     },
     {
       "source": "crates/defender/src/a11y_benchmark/parsers.rs",
-      "sha256": "c0d25f489b9ffa240f51c40b4708bddcfb91ff37a4d63721e8e2697f77f5580f",
+      "sha256": "82b296b042a38026cca68f6ebf81e33e25d9a371b7b71fcc16aec08eefc812f8",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
-      "notes": "Pure-Rust dataset parsers converting Balabit Mouse Dynamics CSV, raw SapiMouse CSV, UCSF Parkinson remote assessment RFC-4180 CSV, PhysioNet keystroke hold/flight CSV/TSV, zero-motor controls, and synthetic bot baselines into BehaviorSummary via the production humanymous_collector::behavior::Recorder. Re-reviewed 2026-12-19: added pure-Rust parsers for DELBOT-Mouse web sessions, PhysioNet neuroQWERTY MIT-CSXPD keystroke CSVs, PhysioNet Tappy clinical metadata and tab-delimited keystroke logs, and the SingleSwitchMouseControl hardware firmware model.",
+      "notes": "Pure-Rust dataset parsers converting Balabit Mouse Dynamics CSV, raw SapiMouse CSV, UCSF Parkinson remote assessment RFC-4180 CSV, PhysioNet keystroke hold/flight CSV/TSV, zero-motor controls, and synthetic bot baselines into BehaviorSummary via the production humanymous_collector::behavior::Recorder. Re-reviewed 2026-12-19: added pure-Rust parsers for DELBOT-Mouse web sessions, PhysioNet neuroQWERTY MIT-CSXPD keystroke CSVs, PhysioNet Tappy clinical metadata and tab-delimited keystroke logs, and the SingleSwitchMouseControl hardware firmware model. Re-reviewed 2026-12-19: added parse_aalto_keystroke_tsv parser for Aalto 136M Keystrokes TSV exports.",
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/explanation/detection-engine-internals.md",
@@ -4634,9 +4634,9 @@
     },
     {
       "source": "crates/defender/src/a11y_benchmark/sources.rs",
-      "sha256": "9c4ffa9cf609091f92e94df85c2f7d687b98052b896602d8f3b76de628aaefaa",
+      "sha256": "daf5da74b658d2c1af673d3b87e38cb192281e2bda28d60b153a63fade221289",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
-      "notes": "Fail-closed Tier 1 pinned gitlink verification (submodule_not_initialized, submodule_gitlink_unreadable, submodule_head_mismatch, submodule_dirty, submodule_file_missing) for third_party/a11y-research/* and Tier 2 checksum-pinned non-Git academic archive manifest loader with SHA-256 verification. Re-reviewed 2026-12-19: expanded RESEARCH_SUBMODULES from 5 to 15 pinned Tier 1 gitlinks (DELBOT-Mouse, BeCAPTCHA-Mouse, HuMIdb, Balabit/ChaoShen/DFL, W3C CAPTCHA accessibility, switch-access, single-switch-mouse, guidepup virtual-screen-reader/aria-at-tests, tactual) and raised MAX_ARCHIVE_BYTES to 256 MiB for PhysioNet Tappy archive verification.",
+      "notes": "Fail-closed Tier 1 pinned gitlink verification (submodule_not_initialized, submodule_gitlink_unreadable, submodule_head_mismatch, submodule_dirty, submodule_file_missing) for third_party/a11y-research/* and Tier 2 checksum-pinned non-Git academic archive manifest loader with SHA-256 verification. Re-reviewed 2026-12-19: expanded RESEARCH_SUBMODULES from 5 to 15 pinned Tier 1 gitlinks (DELBOT-Mouse, BeCAPTCHA-Mouse, HuMIdb, Balabit/ChaoShen/DFL, W3C CAPTCHA accessibility, switch-access, single-switch-mouse, guidepup virtual-screen-reader/aria-at-tests, tactual) and raised MAX_ARCHIVE_BYTES to 256 MiB for PhysioNet Tappy archive verification. Re-reviewed 2026-12-19: expanded RESEARCH_SUBMODULES from 15 to 22 pinned Tier 1 gitlinks (aalto-136m-keystrokes, guidepup, mind2web, webarena, osworld, windows-agent-arena, workarena).",
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/explanation/detection-engine-internals.md",
@@ -4706,9 +4706,9 @@
     },
     {
       "source": "crates/defender/tests/a11y_benchmark.rs",
-      "sha256": "059797fbeb3ab176e7ed1a4dd3aa9a017b580aee41bfc892bfb407b31a7d4cb4",
+      "sha256": "2bf376bbd5194629f236eb1e954bce67c60e2eb90918b9419f476ccd0ec694df",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
-      "notes": "Offline CI contract test suite verifying .gitmodules alignment with RESEARCH_SUBMODULES, Tier 2 non-Git manifest schema, fail-closed submodule and SHA-256 refusals, and Apache-2.0 synthetic fixtures across pointer, keyboard, atypical_motor, zero_motor, and bot_synthetic cohorts. Re-reviewed 2026-12-19: verifies all 15 RESEARCH_SUBMODULES against .gitmodules, official PhysioNet neuroQWERTY/Tappy SHA-256 pins in non-git-datasets.json, and Tier 3 offline synthetic fixtures for DELBOT, neuroQWERTY, Tappy, and SingleSwitchMouseControl.",
+      "notes": "Offline CI contract test suite verifying .gitmodules alignment with RESEARCH_SUBMODULES, Tier 2 non-Git manifest schema, fail-closed submodule and SHA-256 refusals, and Apache-2.0 synthetic fixtures across pointer, keyboard, atypical_motor, zero_motor, and bot_synthetic cohorts. Re-reviewed 2026-12-19: verifies all 15 RESEARCH_SUBMODULES against .gitmodules, official PhysioNet neuroQWERTY/Tappy SHA-256 pins in non-git-datasets.json, and Tier 3 offline synthetic fixtures for DELBOT, neuroQWERTY, Tappy, and SingleSwitchMouseControl. Re-reviewed 2026-12-19: asserts all 22 RESEARCH_SUBMODULES match .gitmodules and tests parse_aalto_keystroke_tsv against a synthetic Apache-2.0 TSV fixture.",
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/explanation/detection-engine-internals.md",
@@ -4723,6 +4723,17 @@
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/reference/standards-mapping.md",
+        "docs/explanation/red-catalog-architecture.md"
+      ]
+    },
+    {
+      "source": "crates/defender/tests/fixtures/a11y_benchmark/aalto_keystrokes_sample.tsv",
+      "sha256": "f54d723a1fa3d6123dc4ac93ad63f2f0c6e879e1b18025625a79f25ef58718ee",
+      "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
+      "notes": "Small synthetic Apache-2.0 Aalto 136M Keystrokes TSV fixture used by offline CI tests.",
+      "pages": [
+        "docs/how-to/run-human-test-lab.md",
+        "docs/explanation/detection-engine-internals.md",
         "docs/explanation/red-catalog-architecture.md"
       ]
     },
@@ -13354,9 +13365,9 @@
     },
     {
       "source": "web/pass.html",
-      "sha256": "5716cc2a6c869832e5a74bbfb5c4060860cb14056f08f676a4ccfa694f2d548b",
+      "sha256": "52c6cba15c2db4eda450214b1107bf07c5fde48ace4076edaad500fb28df4c6a",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
-      "notes": "Existing browser assets still include Go WASM loader/runtime paths and historical demonstrations. Reader pages do not offer these as the new Rust installation or verified UI, and browser/accessibility parity remains a migration gate. Reviewed canonical LF checkout bytes under the user-requested root .gitattributes; semantics unchanged by line-ending normalization. Re-reviewed 2026-12-19: upgraded Pass markup against W3C ARIA-AT horizontal-slider and main patterns (<main> landmark, aria-orientation=\"horizontal\" on static and dynamic sliders, explicit type=\"button\" on action buttons, End key handler).",
+      "notes": "Existing browser assets still include Go WASM loader/runtime paths and historical demonstrations. Reader pages do not offer these as the new Rust installation or verified UI, and browser/accessibility parity remains a migration gate. Reviewed canonical LF checkout bytes under the user-requested root .gitattributes; semantics unchanged by line-ending normalization. Re-reviewed 2026-12-19: upgraded Pass markup against W3C ARIA-AT horizontal-slider and main patterns (<main> landmark, aria-orientation=\"horizontal\" on static and dynamic sliders, explicit type=\"button\" on action buttons, End key handler). Re-reviewed 2026-12-19: added aria-label=\"humanymous Pass\" with aria-hidden=\"true\" visual split on <h1> after dynamic @guidepup/virtual-screen-reader traversal caught fragmented speech output (\"huma | nym | ous Pass\").",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/help/challenge-accessibility.md",

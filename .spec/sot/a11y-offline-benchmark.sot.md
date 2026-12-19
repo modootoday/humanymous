@@ -3,16 +3,16 @@ id: sot:root/a11y-offline-benchmark
 title: Offline human and assistive-technology benchmark contract
 status: active
 created: 2026-12-19T14:15:00Z
-updated: 2026-12-19T15:50:00Z
+updated: 2026-12-19T16:18:00Z
 verify: cargo test --locked -p humanymous-defender --test a11y_benchmark && cargo test --locked -p humanymous-defender --test a11y_ui_gate
 rel:
-  governs: [third_party/a11y-research/**, crates/defender/src/a11y_benchmark/**, crates/defender/tests/a11y_benchmark.rs, crates/defender/tests/a11y_ui_gate.rs, crates/defender/tests/fixtures/a11y_benchmark/**]
+  governs: [third_party/a11y-research/**, crates/defender/src/a11y_benchmark/**, crates/defender/tests/a11y_benchmark.rs, crates/defender/tests/a11y_ui_gate.rs, crates/defender/tests/fixtures/a11y_benchmark/**, scripts/a11y/pass-vsr-check.mjs]
   depends_on: [sot:root/governance, sot:root/accessibility-agent-tools, sot:root/ip-reputation]
 ---
 
 # Offline human and assistive-technology benchmark contract
 
-Document version 0.2.0.
+Document version 0.3.0.
 
 ## Decision
 
@@ -69,8 +69,15 @@ not a copy or redistribution of upstream data.
 | `third_party/a11y-research/switch-access` | `https://github.com/leifcr/switch_access.git` | `01346070e8d8607e5d4da2b5afd01469b7581481` | Open-source web switch-scanning module (pointer-only) | Web switch-scanning zero-motor assistive navigation reference |
 | `third_party/a11y-research/single-switch-mouse` | `https://github.com/bobparadiso/SingleSwitchMouseControl.git` | `ca019b9c0571f56447989f95f7853ca4579baeb6` | MIT | Single-switch hardware mouse emulator parameters (axis-aligned assistive pointer) |
 | `third_party/a11y-research/guidepup-virtual-screen-reader` | `https://github.com/guidepup/virtual-screen-reader.git` | `9dfe134508d4a84d4b38096df83faf40d70bd1e3` | MIT | DOM-level virtual screen reader reference harness |
+| `third_party/a11y-research/guidepup` | `https://github.com/guidepup/guidepup.git` | `da663beda201692e0c3d7a52e92a89e23a0f781c` | MIT | Cross-platform VoiceOver and NVDA automation driver reference |
 | `third_party/a11y-research/guidepup-aria-at-tests` | `https://github.com/guidepup/aria-at-tests.git` | `2eff812eaf8f98f2f137a0fda5250a8261adae15` | MIT | Automated ARIA-AT screen-reader test runner reference |
 | `third_party/a11y-research/tactual` | `https://github.com/tactual-dev/tactual.git` | `69d32e89f2cc4a60fa800855ca9aa334b035eed4` | Apache-2.0 | Keyboard and accessibility-tree navigation cost measurement reference |
+| `third_party/a11y-research/aalto-136m-keystrokes` | `https://github.com/aalto-ui/136m-keystrokes.git` | `98dcee94dc6c0464b35e8ca43d60e1b225cc621f` | MIT | Aalto 136M Keystrokes collector and TSV schema reference (`git config core.longpaths true` required on Windows) |
+| `third_party/a11y-research/mind2web` | `https://github.com/OSU-NLP-Group/Mind2Web.git` | `33bd95caeee7bba22dd08ecc935845e15c5e5dc7` | MIT | Human-demonstrated real-website task trajectories for T4 comparison |
+| `third_party/a11y-research/webarena` | `https://github.com/web-arena-x/webarena.git` | `dce04686a56253aefba7b18a4fa0937cf1dc987b` | Apache-2.0 | Reproducible local web environment and AXTree agent benchmark reference (T4 ceiling) |
+| `third_party/a11y-research/osworld` | `https://github.com/xlang-ai/OSWorld.git` | `824274da89357f35f0be3d2dcb5c1f568c0ebf80` | Apache-2.0 | OS and browser human vs agent trajectory benchmark reference (T4 ceiling) |
+| `third_party/a11y-research/windows-agent-arena` | `https://github.com/microsoft/WindowsAgentArena.git` | `eb220c4dcf64babefc1bfc287edda91ab04132ed` | MIT | Windows desktop/browser agent benchmark reference (T4 ceiling) |
+| `third_party/a11y-research/workarena` | `https://github.com/ServiceNow/WorkArena.git` | `e885130962f61fb64ac305497996a46cfc7d18f0` | Apache-2.0 / ServiceNow research terms | Enterprise multi-step web workflow agent benchmark reference (T4 ceiling) |
 
 #### Fail-closed submodule integrity contract
 
@@ -164,3 +171,19 @@ aligned with pinned `third_party/a11y-research/w3c-aria-at` APG assertions
 
 These automated checks are `component-only` regression gates and never replace
 real human + assistive-technology testing (`docs/how-to/run-human-test-lab.md`).
+
+### Dynamic Virtual Screen Reader component check (`scripts/a11y/pass-vsr-check.mjs`)
+
+To verify dynamic DOM behavior beyond static markup inspection,
+`scripts/a11y/pass-vsr-check.mjs` executes `web/pass.html` inside JSDOM with
+`@guidepup/virtual-screen-reader` (installed strictly in gitignored
+`third_party/a11y-research/.cache/vsr-runner/`):
+
+- Traverses the live rendered DOM via `virtual.next()` and asserts spoken
+  phrases cover the `main` landmark, heading, all 3 slider rows, non-drag tap
+  buttons, Submit/New puzzle buttons, and bounded completion at
+  `end of document` (zero keyboard traps).
+- Solves all 3 sliders strictly via keyboard events (`ArrowDown`, `ArrowLeft`,
+  `Home`, `End`) with `moves === 0`, verifies `#live` announces alignment, and
+  confirms `/api/pass/solve` completes with zero mouse motion.
+- Emits `evidence_class = "virtual-screen-reader-component"`, `scope = "component-only"`.
