@@ -3,7 +3,7 @@ id: sot:root/common-automation-rules
 title: Common automation rules (humanymous copy and project profile)
 status: active
 created: 2026-11-16T07:44:00Z
-updated: 2026-11-20T04:15:33Z
+updated: 2026-12-19T13:08:00Z
 verify: [spec check --no-local, cargo test --locked --manifest-path scripts/ci/delivery/Cargo.toml, cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- policy]
 rel:
   depends_on: [sot:root/delivery, sot:root/milestones]
@@ -48,7 +48,7 @@ They apply to new commits. History is not rewritten.
 
 ## 2. Branch protection and repository settings
 
-- C2.1 The protection rules are the rulesets `main-protected` (for `main`) and `codex-rust-protected` (for `codex/rust`), stored as JSON under `.github/rulesets/`. The file is the canon. It is applied from the owner's computer (C2.7). Agents cannot apply it and do not try.
+- C2.1 The active protection ruleset is `main-protected` (for `main`), stored as JSON under `.github/rulesets/` alongside `v-tags.json` (historical `codex-rust-protected` was retired after Rust promoted to `main`). The file is the canon. It is applied from the owner's computer (C2.7). Agents cannot apply it and do not try.
 - C2.2 Minimum rules: `deletion`, `non_fast_forward`, `pull_request`, `required_status_checks`.
 - C2.3 The ruleset covers every base branch agents open pull requests against, not only the default branch.
 - C2.4 Release tags are protected by a `v-tags` ruleset (no update, no deletion, no non-fast-forward) as soon as a release workflow exists.
@@ -137,17 +137,17 @@ Each repository has `SECURITY.md`, a pull request template with an `Agent-Provid
 
 | Value | humanymous |
 | --- | --- |
-| Base branch for agent work | `codex/rust` (O6, owner confirmed 2026-11-16). `main` is frozen except Dependabot and security fixes until the parity-gated main merge in [[sot:root/milestones]] |
+| Base branch for agent work | `main` (promoted from historical `codex/rust`; protected by active ruleset `main-protected`) |
 | Merge method | merge commit; topic branches clean at merge time (section 13, H1 and H3) |
 | Lock unit (C1.5) | lane (`.agents/sessions/lanes.json`); `detection-core` and `gate-edge` mutually exclusive |
-| Ruleset files | `.github/rulesets/main-protected.json` (`main`), `.github/rulesets/codex-rust-protected.json` (`codex/rust`), `.github/rulesets/v-tags.json` |
+| Ruleset files | `.github/rulesets/main-protected.json` (`main`), `.github/rulesets/v-tags.json` (release tags) |
 | Settings files | `.github/labels.json`, `.github/settings/repository.json` |
-| Project gate checks | On `codex/rust` the ruleset requires the per-check jobs `validate / policy`, `validate / quality` and `validate / msrv` (owner change to ruleset 27382552 on 2026-11-17, recorded on issue #75); `validate / merge-ready` still runs and is reported but is no longer required there. `validate / merge-ready` is the merge aggregate of the reusable Rust validation, called by job `validate`; owner decision on issue #16, option 1). It needs policy, native, msrv, quality, nginx, images, packages, node, advisories and documentation to succeed, and the Docker and browser pilots to show no regression: zero failed assertions and no error other than the honest component-only block. `validate / ready` stays the release gate and is not a merge check |
+| Project gate checks | `main-protected` requires `Public surface`, `Secret scan`, `validate / policy`, `validate / quality`, and `validate / msrv`. `validate / merge-ready` runs as an advisory aggregate; `validate / ready` stays the release gate |
 | Shared checks | `Public surface`, `Secret scan` in `.github/workflows/surface.yml` |
 | Deny secret | `HUMANYMOUS_DENY_TERMS` (Actions and Dependabot; required, fails closed), plus optional `HUMANYMOUS_DENY_TERMS_EXTRA` (same format; the check uses the union; unset or empty adds nothing). The extra secret exists because a secret cannot be read back to append terms (fleet mailbox 72, 2026-11-24) |
 | Public surface implementation | Rust: `delivery public-surface <base> <head>` in `scripts/ci/delivery` |
 | Secret scan implementation | Gitleaks 8.28.0 linux x64 release archive, SHA-256 verified in the workflow |
-| Settings drift implementation | Rust: `delivery settings-drift --issue`, workflow `.github/workflows/settings-drift.yml`. Runs on push to `codex/rust` touching settings paths and on dispatch. The weekly schedule is added after the main merge, because scheduled runs use the default branch |
+| Settings drift implementation | Rust: `delivery settings-drift --issue`, workflow `.github/workflows/settings-drift.yml`. Runs on push to `main` touching settings paths, on weekly schedule, and on dispatch |
 | Identity check cutoff (C10.5) | commit `7e986a5`; commits after it are checked by `delivery commit-trailers` |
 | Machine-local state (C9.2) | `.agents/sessions/ACTIVE.md`, `.agents/sessions/claims/`, `.agent-runs/`, `.spec.local/` |
 | Document language | English |

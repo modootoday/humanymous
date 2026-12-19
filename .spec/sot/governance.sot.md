@@ -3,7 +3,7 @@ id: sot:root/governance
 title: Unified agent, human, convention, and architecture governance
 status: active
 created: 2026-12-04T02:50:00Z
-updated: 2026-12-05T07:45:00Z
+updated: 2026-12-19T13:08:00Z
 verify:
   - spec check --no-local
   - cargo run --locked --manifest-path scripts/ci/delivery/Cargo.toml -- policy
@@ -79,9 +79,9 @@ Canon: `AGENTS.md`, [[sot:root/common-automation-rules]],
   - Cloud and scheduled sessions treat GitHub (open PRs, Issues, workflow
     concurrency) as the sole arbiter (`.agents/rules/97-github-coordination.md`).
 - **G1.3 Change and pull-request flow**:
-  - Every change reaches `codex/rust` through a pull request from a clean
+  - Every change reaches `main` through a pull request from a clean
     `<provider>/<slug>` topic branch (`C1.1`, `C1.2`, `H3`). Direct pushes to
-    `main` or `codex/rust`, tag pushes, and base rewrites are forbidden (`H4`).
+    `main`, tag pushes, and base rewrites are forbidden (`H4`).
   - One coherent slice per pull request (`U2.6`): code and its governing records
     (SoT, plan step, FM11 ledger row, `docs/reviews.json`) land together.
   - Agents enable GitHub auto-merge (merge commit, `H1`, `H7`) immediately after
@@ -121,7 +121,7 @@ Canon: [[sot:root/unattended-operation]] (U3, U9),
     applying GitHub rulesets/settings/labels/secrets/environments, external
     registry ownership and OIDC Trusted Publisher bootstrap (Issue #62), real
     human + assistive-technology Pass attestation, legacy Go tree deletion,
-    `codex/rust` → `main` promotion, SemVer release tags, and publication.
+    SemVer release tags, and publication.
 - **G2.2 Decision provenance**:
   - Only the owner's direct instruction in this repository's session or the
     owner's action on GitHub counts as approval (`C0.3`, `U3.2`).
