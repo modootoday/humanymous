@@ -384,6 +384,18 @@ impl Application {
         } = args;
         let response = match decision {
             Decision::Local(status, body) => {
+                if let Some((delay, _permit)) = self.take_pending_tarpit() {
+                    let remaining = until.saturating_duration_since(Instant::now());
+                    let bounded = delay.min(remaining);
+                    if !bounded.is_zero() {
+                        let mut stop = shutdown.clone();
+                        tokio::select! {
+                            biased;
+                            _ = stop.changed() => {}
+                            _ = tokio::time::sleep(bounded) => {}
+                        }
+                    }
+                }
                 let body = zeroize::Zeroizing::new(body);
                 let headers = ack
                     .as_ref()

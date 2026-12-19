@@ -6,6 +6,7 @@ use std::net::SocketAddr;
 pub mod admin;
 mod audit;
 pub mod credentials;
+pub mod deception;
 mod edge;
 pub mod exposure;
 pub mod inject;
@@ -108,6 +109,10 @@ pub struct Configuration {
     /// serves no Pass API and refuses the `attested` preset. See [`pass`].
     #[serde(default)]
     pub pass: Option<pass::Pass>,
+    /// Opt-in conditional deception layer (`sot:root/conditional-deception`);
+    /// absent or `mode: "off"` intercepts no decoy routes. See [`deception`].
+    #[serde(default)]
+    pub deception: Option<deception::Deception>,
 }
 
 /// Distinct integrity contracts. A browser subset never claims full wire binding.
@@ -270,6 +275,10 @@ impl Configuration {
                 .verdict_fast_path
                 .as_ref()
                 .is_some_and(|fast| !fast.valid())
+            || self
+                .deception
+                .as_ref()
+                .is_some_and(|deception| !deception.valid(&self.routes))
             || self.edge.hsts && self.tls.is_none()
         {
             return Err(bad);

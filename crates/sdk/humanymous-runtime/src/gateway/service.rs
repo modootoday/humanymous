@@ -516,6 +516,10 @@ impl ServiceHost {
         if let Some(inject) = &configuration.inject {
             profile["inject"] = inject.readiness();
         }
+        // Conditional deception (`sot:root/conditional-deception`) only when configured.
+        if let Some(deception) = &configuration.deception {
+            profile["deception"] = deception.readiness();
+        }
         profile["administration_writable"] = serde_json::json!(operator.is_some());
         let profile_shared = Arc::new(std::sync::RwLock::new(profile.clone()));
         let (operator, commands) = if let Some(operator) = operator {

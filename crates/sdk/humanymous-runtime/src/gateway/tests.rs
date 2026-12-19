@@ -1,5 +1,6 @@
 //! Bounded fixture controls and real TCP ingress/origin counters, not browser e2e.
 mod browser;
+mod deception;
 mod edge;
 mod exposure;
 mod gates;
