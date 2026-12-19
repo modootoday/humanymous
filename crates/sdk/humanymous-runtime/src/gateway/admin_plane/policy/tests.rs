@@ -312,6 +312,30 @@ fn strip_console_aria_upgrades(page: &str) -> String {
             r#"<button type="button" class="btn primary" id="cOk">"#,
             r#"<button class="btn primary" id="cOk">"#,
         ),
+        (
+            r#"function verdictCell(v){ v=String(v||'none').toLowerCase();"#,
+            r#"function verdictCell(v){ v=(v||'none');"#,
+        ),
+        (
+            "  recs.forEach(r=>{ const v=String(r.verdict||'none').toLowerCase(); c[v]=(c[v]||0)+1; if(r.event_type==='ban.enforced'||r.event_type==='ban.applied')bans++; });\n  const total=recs.length||1;\n  const prevHost=$('#ovHost')?$('#ovHost').value:'';\n  const prevF=($('#ovFilters')&&$('#ovFilters').querySelector('.chip.on'))?$('#ovFilters').querySelector('.chip.on').dataset.f:'all';\n  const hadFocus=document.activeElement&&document.activeElement.id==='ovHost';",
+            "  recs.forEach(r=>{ c[r.verdict||'none']=(c[r.verdict||'none']||0)+1; if(r.event_type==='ban.enforced'||r.event_type==='ban.applied')bans++; });\n  const total=recs.length||1;",
+        ),
+        (
+            "  let curF=prevF;\n  function draw(f){\n    curF=f;\n    const hostq=($('#ovHost').value||'').toLowerCase();\n    const list=recs.filter(r=>{const rv=String(r.verdict||'none').toLowerCase();return (f==='all'||rv===f) && (!hostq||(r.host||'').toLowerCase().includes(hostq));});",
+            "  let curF='all';\n  function draw(f){\n    curF=f;\n    const hostq=($('#ovHost').value||'').toLowerCase();\n    const list=recs.filter(r=>(f==='all'||r.verdict===f) && (!hostq||(r.host||'').toLowerCase().includes(hostq)));",
+        ),
+        (
+            "  if(prevHost) $('#ovHost').value=prevHost;\n  $('#ovFilters').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.f===curF));\n  draw(curF);\n  if(hadFocus) $('#ovHost').focus();",
+            "  draw('all');",
+        ),
+        (
+            "  const rows=(d.records||[]).filter(r=>{const rv=String(r.verdict||'').toLowerCase();return rv==='deny'||rv==='challenge';}).slice(0,25);",
+            "  const rows=(d.records||[]).filter(r=>r.verdict==='deny'||r.verdict==='challenge').slice(0,25);",
+        ),
+        (
+            "async function refreshStatus(cached){\n  try{ const d=await api(cached?'/integrity?cached=1':'/integrity'); $('#sb-chain').innerHTML=d.ok?'<span class=\"ok\">●</span> chain verified':'<span class=\"bad\">●</span> chain VIOLATION';\n    $('#sb-node').textContent='node '+d.node+' · '+d.records+' rec'; $('#liveLabel').textContent='live · '+d.records+' records';\n  }catch(e){ $('#liveLabel').textContent='offline'; $('#sb-chain').innerHTML='<span class=\"bad\">●</span> chain unreachable'; }\n  if(!cached){\n    try{ const b=await api('/bans'); $('#banBadge').textContent=b.count; }catch(e){}\n    try{ const a=await api('/approvals'); $('#approvalsBadge').textContent=a.count; }catch(e){}\n  }\n}\n$('#refreshBtn').onclick=()=>{ loaders[current](); refreshStatus(false); toast('Refreshed'); };\n// lightweight cached heartbeat (avoids WAL flood and full self-verify per poll)\nsetInterval(()=>{ refreshStatus(true); },15000);\nrefreshStatus(false); loadOverview();",
+            "async function refreshStatus(){\n  try{ const d=await api('/integrity'); $('#sb-chain').innerHTML=d.ok?'<span class=\"ok\">●</span> chain verified':'<span class=\"bad\">●</span> chain VIOLATION';\n    $('#sb-node').textContent='node '+d.node+' · '+d.records+' rec'; $('#liveLabel').textContent='live · '+d.records+' records';\n  }catch(e){ $('#liveLabel').textContent='offline'; $('#sb-chain').innerHTML='<span class=\"bad\">●</span> chain unreachable'; }\n  try{ const b=await api('/bans'); $('#banBadge').textContent=b.count; }catch(e){}\n  try{ const a=await api('/approvals'); $('#approvalsBadge').textContent=a.count; }catch(e){}\n}\n$('#refreshBtn').onclick=()=>{ loaders[current](); refreshStatus(); toast('Refreshed'); };\n// auto-refresh overview + status\nsetInterval(()=>{ refreshStatus(); if(current==='overview')loadOverview(); },4000);\nrefreshStatus(); loadOverview();",
+        ),
     ] {
         out = out.replace(upgraded, legacy);
     }

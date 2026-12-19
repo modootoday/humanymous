@@ -141,9 +141,13 @@ impl AdminService {
                 .map_err(|_| io::Error::other("admin operator refused"))?;
         }
         let epoch = Instant::now();
+        let mut boot_routes = BTreeMap::new();
+        for route in &configuration.routes {
+            boot_routes.insert(route.path.clone(), route.policy().name.to_owned());
+        }
         let boot = BootPolicy {
             global_monitor: false,
-            routes: BTreeMap::new(),
+            routes: boot_routes,
             rate_window_nanos: admin
                 .bans
                 .window_sec

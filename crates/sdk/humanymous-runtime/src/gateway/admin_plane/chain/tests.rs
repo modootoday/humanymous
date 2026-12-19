@@ -752,3 +752,24 @@ fn refresh_without_a_chain_is_inert() {
     assert!(!body(&response).contains("hmn_gate_audit_records_total"));
     assert!(!body(&response).contains("hmn_gate_audit_integrity_ok"));
 }
+
+#[test]
+fn cached_integrity_heartbeat_avoids_wal_write() {
+    let s = ban_stack();
+    s.log
+        .lock()
+        .unwrap()
+        .append(Record {
+            event_type: "runtime.decision".into(),
+            ..Default::default()
+        })
+        .unwrap();
+    s.plane.refresh_integrity_metrics();
+    let before = s.records().len();
+    let res = s.get("auditor", "integrity?cached=1");
+    assert_eq!(res.status, 200);
+    let parsed = json(&res);
+    assert_eq!(parsed["ok"], true);
+    assert_eq!(parsed["cached"], true);
+    assert_eq!(s.records().len(), before, "cached poll must not grow WAL");
+}

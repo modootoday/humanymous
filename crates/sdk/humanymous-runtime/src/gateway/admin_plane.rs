@@ -651,15 +651,21 @@ impl AdminPlane {
             ));
             return Response::not_found();
         };
-        // Meta-audit every authenticated access before serving it.
-        if self
-            .emit(self.record(
-                "admin.access",
-                self.actor(&operator.id),
-                &request.method,
-                format!("{sub} (role={})", operator.role.as_str()),
-            ))
-            .is_err()
+        // Meta-audit every authenticated access before serving it, except
+        // explicit cached console heartbeats (`GET integrity?cached=1`) so an
+        // idle console tab does not flood the durable WAL.
+        let cached_heartbeat = request.method == "GET"
+            && sub == "integrity"
+            && query_value(&request.target, "cached") == "1";
+        if !cached_heartbeat
+            && self
+                .emit(self.record(
+                    "admin.access",
+                    self.actor(&operator.id),
+                    &request.method,
+                    format!("{sub} (role={})", operator.role.as_str()),
+                ))
+                .is_err()
         {
             return audit_unavailable();
         }
@@ -683,7 +689,7 @@ impl AdminPlane {
             }
             return match handler {
                 Handler::ListBans => self.list_bans(clock),
-                Handler::Integrity => self.integrity(),
+                Handler::Integrity => self.integrity_for(&request.target),
                 Handler::Proof => self.proof(&request.target),
                 Handler::Audit => self.audit_stream(&request.target),
                 Handler::Incident => self.incident(argument, &operator, clock),
