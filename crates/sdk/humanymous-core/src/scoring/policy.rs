@@ -46,7 +46,7 @@ pub struct Policy {
 impl Default for Policy {
     fn default() -> Self {
         Self {
-            version: "1.0.0".into(),
+            version: Self::FROZEN_V1_VERSION.into(),
             challenge_at: 30.0,
             deny_at: 70.0,
             layer_cap: 60.0,
@@ -55,6 +55,25 @@ impl Default for Policy {
 }
 
 impl Policy {
+    /// Frozen Go `981d25c` differential-parity policy version.
+    pub const FROZEN_V1_VERSION: &'static str = "1.0.0";
+    /// Owner-approved `v0.1.1` refined policy version
+    /// (`sot:root/detection-freeze-v011-refinements`).
+    pub const V011_VERSION: &'static str = "1.1.0-v011";
+
+    /// Construct the owner-approved `v0.1.1` refined scoring policy.
+    pub fn v011() -> Self {
+        Self {
+            version: Self::V011_VERSION.into(),
+            ..Self::default()
+        }
+    }
+
+    /// Whether this policy enables the owner-approved `v0.1.1` refinements.
+    pub fn is_v011(&self) -> bool {
+        self.version == Self::V011_VERSION
+    }
+
     /// Map numeric risk using the frozen inclusive thresholds, before hard rules.
     pub fn verdict_for(&self, score: f64) -> SessionVerdict {
         if score >= self.deny_at {

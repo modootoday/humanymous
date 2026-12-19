@@ -77,6 +77,18 @@ pub fn environment_signals(environment: &Environment, has_client: bool) -> Envir
     result
 }
 
+/// Owner-approved `v0.1.1` environment derivation
+/// (`sot:root/detection-freeze-v011-refinements`): removes the false-positive
+/// `l2.env.privacy_inconsistent` penalty for GPC/DNT users without an
+/// ad-blocker while keeping `l2.env.probe_dead` and privacy mitigation intact.
+pub fn environment_signals_v011(environment: &Environment, has_client: bool) -> EnvironmentResult {
+    let mut result = environment_signals(environment, has_client);
+    result
+        .signals
+        .retain(|signal| signal.id != "l2.env.privacy_inconsistent");
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

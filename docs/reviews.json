@@ -5567,9 +5567,9 @@
     },
     {
       "source": "crates/sdk/humanymous-core/src/challenge/proof_of_work/solve_time.rs",
-      "sha256": "f1953031855de32d8ad146e7260ddc93d09f6c143253cb34b5fc22d654ab987c",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Ports the legacy Go PoW solve-time check: plausible browser floor = 2^difficulty / 3,000,000 hashes/s (None outside 0..63), and per-session SolveTime that rejects unissued, zero-difficulty or unverified submissions, returns TooFast (for l7.pow.too_fast) when elapsed is below the floor or the difficulty is unrepresentable (fail-closed), and makes the too-fast observation sticky so delayed resubmits never earn pow.solved.",
+      "sha256": "c1b1c15832127b13a98a23bd8848eebf7b04999caae30e37894150c91c2c15f7",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
+      "notes": "Ports the legacy Go PoW solve-time check: plausible browser floor = 2^difficulty / 3,000,000 hashes/s (None outside 0..63), and per-session SolveTime that rejects unissued, zero-difficulty or unverified submissions, returns TooFast (for l7.pow.too_fast) when elapsed is below the floor or the difficulty is unrepresentable (fail-closed), and makes the too-fast observation sticky so delayed resubmits never earn pow.solved. Re-reviewed 2026-12-20 (A1 owner-approved): adds SolveTime::new_v011() probabilistic floor (0.05 * 2^d / CEILING, 2-solve streak) eliminating lucky-nonce HR-19 false positives.",
       "pages": [
         "docs/reference/hard-rules-verdicts.md",
         "docs/reference/production-vs-reference.md"
@@ -5577,8 +5577,8 @@
     },
     {
       "source": "crates/sdk/humanymous-core/src/challenge/proof_of_work/solve_time/tests.rs",
-      "sha256": "3dd496f93b1caa0e9b7f7265a2b8e411e9e7cb55f89b569e40c07f4bd2cb2f2d",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
+      "sha256": "12d3d1583d82cbd1b49cdf509c1fd9464b120911f61854c4a22950b5984980f9",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
       "notes": "Tests porting the legacy powhandler launder test: floor nanosecond values match Go at difficulty 0 and 16 with None at 64/-1, an instant solve is TooFast and a later plausible resubmit stays flagged, elapsed equal to the floor is Solved, unissued/zero-difficulty/unverified submissions are Rejected without recording a tell, and huge difficulty or clock regression fail closed as TooFast.",
       "pages": [
         "docs/reference/hard-rules-verdicts.md",
@@ -6472,9 +6472,9 @@
     },
     {
       "source": "crates/sdk/humanymous-core/src/scoring/derivation/advanced.rs",
-      "sha256": "a2460d9d6386602dbe3be409db8ab7275424c66594759b171a1e5c839e8d618a",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Derives L2 advanced-probe signals with frozen confidences when the probe ran: 24 kHz audio (Bot 0.8), no speech voices, empty media devices on desktop, no Widevine under a Chrome UA, zero connection RTT on desktop, throwing measureUserAgentSpecificMemory (Suspicious), WebGL/WebGPU vendor-keyword mismatch (Bot 0.9; unknown vendors never contradict) and mobile UA with desktop pointer/touch profile (Bot 0.8).",
+      "sha256": "6acaead09372e9ed6b37f225868cd71fb5f2d4b5f66716db8615522ff9d4bf94",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
+      "notes": "Derives L2 advanced-probe signals with frozen confidences when the probe ran: 24 kHz audio (Bot 0.8), no speech voices, empty media devices on desktop, no Widevine under a Chrome UA, zero connection RTT on desktop, throwing measureUserAgentSpecificMemory (Suspicious), WebGL/WebGPU vendor-keyword mismatch (Bot 0.9; unknown vendors never contradict) and mobile UA with desktop pointer/touch profile (Bot 0.8). Re-reviewed 2026-12-20 (A1 owner-approved): adds advanced_signals_v011 softening hardware-only hybrid-GPU webgpu_mismatch while keeping software-renderer spoofing as BOT.",
       "pages": [
         "docs/explanation/detection-engine-internals.md",
         "docs/reference/hard-rules-verdicts.md",
@@ -6483,9 +6483,9 @@
     },
     {
       "source": "crates/sdk/humanymous-core/src/scoring/derivation/behavior.rs",
-      "sha256": "32995d8868b7b29d5958d09bdc3326e1e7c3589113c042a9512ce87965bfacb5",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Frozen L4 behavioral heuristics over BehaviorSummary: no interaction (>1.5 s, <4 pointer samples, no keys), untrusted events, no-move clicks, perfect timing, LLM burst/silence cadence, clicks without trajectory, machine-speed typing, pointer straightness/velocity/teleport/coalesced tells above 12 samples with sample-scaled confidence, key dwell/flight/zero-dwell tells above 6 keystrokes, paste-only input, plus a score-exempt l4.ml.behavioral observation from the shared model Runtime (Suspicious at or above the runtime fire threshold, confidence 2*|p-0.5|). Tests pin the strict 1.5 s and confidence boundaries and overflow-safe click comparison.",
+      "sha256": "75a612a5e81362ebcc797f25c6b97b0270857e52e425be47654c98d724847e42",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
+      "notes": "Frozen L4 behavioral heuristics over BehaviorSummary: no interaction (>1.5 s, <4 pointer samples, no keys), untrusted events, no-move clicks, perfect timing, LLM burst/silence cadence, clicks without trajectory, machine-speed typing, pointer straightness/velocity/teleport/coalesced tells above 12 samples with sample-scaled confidence, key dwell/flight/zero-dwell tells above 6 keystrokes, paste-only input, plus a score-exempt l4.ml.behavioral observation from the shared model Runtime (Suspicious at or above the runtime fire threshold, confidence 2*|p-0.5|). Tests pin the strict 1.5 s and confidence boundaries and overflow-safe click comparison. Re-reviewed 2026-12-20 (A1 owner-approved): adds behavior_signals_v011 protecting touch/keyboard-AT users, Firefox/Safari/RDP coalesced_ratio=1.0, and password-manager paste.",
       "pages": [
         "docs/explanation/detection-engine-internals.md",
         "docs/reference/hard-rules-verdicts.md",
@@ -6494,9 +6494,9 @@
     },
     {
       "source": "crates/sdk/humanymous-core/src/scoring/derivation/environment.rs",
-      "sha256": "eed4a4561af861a5a79b5723ab0b6b6aa83de8dc9331f25759cd4f6ffc066d48",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Derives L2 environment signals: a present client whose environment probe did not run yields l2.env.probe_dead (Suspicious 0.5); ad-block and tracking protection (incl. GPC, DNT=1, Brave Shields) yield OK signals and set the privacy flag used to halve fingerprint scores; privacy claims without observed blocking yield l2.env.privacy_inconsistent (Suspicious 0.6).",
+      "sha256": "4a1aaeed0531d110283facb34d5c53fa9eb5f21a05d240d3dbea52638e3515f4",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
+      "notes": "Derives L2 environment signals: a present client whose environment probe did not run yields l2.env.probe_dead (Suspicious 0.5); ad-block and tracking protection (incl. GPC, DNT=1, Brave Shields) yield OK signals and set the privacy flag used to halve fingerprint scores; privacy claims without observed blocking yield l2.env.privacy_inconsistent (Suspicious 0.6). Re-reviewed 2026-12-20 (A1 owner-approved): adds environment_signals_v011 removing l2.env.privacy_inconsistent penalty for GPC/DNT users.",
       "pages": [
         "docs/explanation/detection-engine-internals.md",
         "docs/reference/hard-rules-verdicts.md"
@@ -6514,8 +6514,8 @@
     },
     {
       "source": "crates/sdk/humanymous-core/src/scoring/derivation/mod.rs",
-      "sha256": "37f9c2e98ec8ccee9297da96a5610765726bf10792ca663340f994730f524b61",
-      "reviewer": "codex/rust-pages",
+      "sha256": "292cb02f6003fc728b479464d94c5490f55fa59c7417c4c52c4ba61c07e00788",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
       "notes": "Shared observation/scoring transforms and comparison fixtures do not prove complete deployed-engine parity. Reader pages retain frozen policy, provenance, missing-input/error distinctions and explicitly withhold full Rust equivalence claims. Carried unchanged from crates/scoring/src/derivation/mod.rs: identical SHA-256 after the crate consolidation, so the reviewed bytes are the same.",
       "pages": [
         "docs/reference/production-vs-reference.md",
@@ -6525,9 +6525,9 @@
     },
     {
       "source": "crates/sdk/humanymous-core/src/scoring/engine/mod.rs",
-      "sha256": "59faa8c488b715643779915c4e1b0593dd5c0f44f822202dfcc38647485cf772",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Single scoring Engine (policy, rule modes, weight multipliers clamped 0..2, optional net policy, shared model Runtime): assembles client/network/behavior/environment/guard/advanced signals and failed cross-checks into contributions, halves canvas/webgl (and audio/font under privacy) scores, rejects nonfinite policy or contributions, combines to risk, maps to the policy band, lets the first enforced hard rule override, and upgrades a rule-free CHALLENGE to ALLOW on a server OK l7.pow.solved or l7.pass.solved; score_with_trace adds an additive explanation. Large frozen-fixture test suite covers every Deny/Challenge hard rule, score bands, an a11y sparse-motor case, fail-closed numeric config and legacy Go net-policy/rule-mode overlays.",
+      "sha256": "18748d4d67f50f76eb383dee854154650cd6732b45639c78fa130f6424a79ab6",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
+      "notes": "Single scoring Engine (policy, rule modes, weight multipliers clamped 0..2, optional net policy, shared model Runtime): assembles client/network/behavior/environment/guard/advanced signals and failed cross-checks into contributions, halves canvas/webgl (and audio/font under privacy) scores, rejects nonfinite policy or contributions, combines to risk, maps to the policy band, lets the first enforced hard rule override, and upgrades a rule-free CHALLENGE to ALLOW on a server OK l7.pow.solved or l7.pass.solved; score_with_trace adds an additive explanation. Large frozen-fixture test suite covers every Deny/Challenge hard rule, score bands, an a11y sparse-motor case, fail-closed numeric config and legacy Go net-policy/rule-mode overlays. Re-reviewed 2026-12-20 (A1 owner-approved): adds Engine::v011() enabling v0.1.1 derivation refinements and Pass-upgrade over recoverable challenge hard rules while keeping 1.0.0 Go-parity unchanged.",
       "pages": [
         "docs/explanation/detection-engine-internals.md",
         "docs/reference/hard-rules-verdicts.md",
@@ -6547,9 +6547,9 @@
     },
     {
       "source": "crates/sdk/humanymous-core/src/scoring/policy.rs",
-      "sha256": "4c414bec267fe120957c5a04729aad5cc6eeccc83f5634aa885a3ea03b110930",
-      "reviewer": "codex/rust-pages",
-      "notes": "Shared observation/scoring transforms and comparison fixtures do not prove complete deployed-engine parity. Reader pages retain frozen policy, provenance, missing-input/error distinctions and explicitly withhold full Rust equivalence claims. Carried unchanged from crates/scoring/src/policy.rs: identical SHA-256 after the crate consolidation, so the reviewed bytes are the same.",
+      "sha256": "61fcfed57f068f1a6555feddd4d599122ef762528c0f525cc360d2ccc7d5ef5e",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
+      "notes": "Shared observation/scoring transforms and comparison fixtures do not prove complete deployed-engine parity. Reader pages retain frozen policy, provenance, missing-input/error distinctions and explicitly withhold full Rust equivalence claims. Carried unchanged from crates/scoring/src/policy.rs: identical SHA-256 after the crate consolidation, so the reviewed bytes are the same. Re-reviewed 2026-12-20 (A1 owner-approved): adds versioned Policy::V011_VERSION (1.1.0-v011) alongside immutable Policy::default() (1.0.0).",
       "pages": [
         "docs/reference/production-vs-reference.md",
         "docs/explanation/detection-engine-internals.md",
@@ -6558,9 +6558,9 @@
     },
     {
       "source": "crates/sdk/humanymous-core/src/scoring/promotion/mod.rs",
-      "sha256": "8dc2f2de0bbda376549fd4509d54d039d8096b4e3d410f86a39e009c63ddfad1",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
-      "notes": "Frozen ordered table of 24 hard rules (HR-1..HR-24) with Deny/Challenge verdicts, predicates over signal verdicts and failed cross-checks, and rationales, including net-policy classes for HR-19 and HR-24 (net.correlation defaults to enforce, other classes to monitor when a policy map is supplied). apply() returns the first rule not in monitor/off mode whose predicate matches; evaluations() reports matched and winning rules for traces. Test checks unique well-formed IDs, verdicts and rationales.",
+      "sha256": "241acadb971d406a0321b3106257aed90d6d157e8cb0e24c59697505cf7ca8b1",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
+      "notes": "Frozen ordered table of 24 hard rules (HR-1..HR-24) with Deny/Challenge verdicts, predicates over signal verdicts and failed cross-checks, and rationales, including net-policy classes for HR-19 and HR-24 (net.correlation defaults to enforce, other classes to monitor when a policy map is supplied). apply() returns the first rule not in monitor/off mode whose predicate matches; evaluations() reports matched and winning rules for traces. Test checks unique well-formed IDs, verdicts and rationales. Re-reviewed 2026-12-20 (A1 owner-approved): adds v0.1.1 HR-18 CHALLENGE demotion and is_pass_recoverable_rule whitelist (never DENY or HR-10/HR-17).",
       "pages": [
         "docs/reference/hard-rules-verdicts.md",
         "docs/explanation/detection-engine-internals.md"
@@ -7296,8 +7296,8 @@
     },
     {
       "source": "crates/sdk/humanymous-core/tests/scoring.rs",
-      "sha256": "f3b2544dd47453f342d3f03e1ee32242f73cc734a996c0c656ba0a838f07f1b5",
-      "reviewer": "claude agent first-pass review 2026-11-16 (Claude Code session; owner sample pending)",
+      "sha256": "7b0b1d412b44d1e9ff89e51b4ad3590923ecf44fbc38f3326fea1f6142772199",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
       "notes": "Integration-test root for frozen scoring contracts; includes behavior, crosscheck, derivation and engine parity tests plus trust_upgrades via #[path] modules. No logic of its own.",
       "pages": [
         "docs/reference/production-vs-reference.md",
@@ -7463,6 +7463,15 @@
         "docs/explanation/detection-engine-internals.md",
         "docs/help/challenge-accessibility.md"
       ]
+    },
+    {
+      "source": "crates/sdk/humanymous-core/tests/scoring/v011_refinements.rs",
+      "reviewer": "gemini agent review 2026-12-20 (Antigravity session; owner sample pending)",
+      "notes": "Integration verification suite for owner-approved v0.1.1 detection-freeze refinements (sot:root/detection-freeze-v011-refinements): verifies Pass-upgrade over recoverable challenge hard rules (HR-11/HR-12/HR-18/HR-22/HR-23/HR-24) while refusing DENY/HR-17, plus mobile touch, keyboard AT, Firefox/RDP coalesced=1.0, GPC, hybrid-GPU, NoScript HR-18, and desktop AI-agent HR-20 detection.",
+      "pages": [
+        "docs/reference/production-vs-reference.md"
+      ],
+      "sha256": "792424fd26a9adf5f63d1bb51d641ae9fa63b22035f69c13a2f0e2ab770b7ce5"
     },
     {
       "source": "crates/sdk/humanymous-core/tests/signals.rs",

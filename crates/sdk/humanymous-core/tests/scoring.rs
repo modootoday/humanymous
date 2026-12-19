@@ -9,3 +9,5 @@ mod derivation_parity;
 mod engine_parity;
 #[path = "scoring/trust_upgrades.rs"]
 mod trust_upgrades;
+#[path = "scoring/v011_refinements.rs"]
+mod v011_refinements;

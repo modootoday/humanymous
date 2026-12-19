@@ -3,7 +3,10 @@ use crate::model::inference::Runtime;
 use crate::scoring::{
     combination::{Contribution, combine, top_contributors},
     consistency::{cross_checks, user_agent::is_browser_ua},
-    derivation::{advanced_signals, behavior_signals, environment_signals, guard_signals},
+    derivation::{
+        advanced_signals, advanced_signals_v011, behavior_signals, behavior_signals_v011,
+        environment_signals, environment_signals_v011, guard_signals,
+    },
     policy::{Policy, SessionVerdict},
     promotion::{self, RuleContext},
     trace::{ContributionTrace, PolicyView, ScoreTrace},
@@ -49,6 +52,15 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// Construct an engine using the owner-approved `v0.1.1` refined policy
+    /// (`sot:root/detection-freeze-v011-refinements`).
+    pub fn v011() -> Self {
+        Self {
+            policy: Policy::v011(),
+            ..Self::default()
+        }
+    }
+
     /// Score a merged report, replacing its cross-check and scoring fields.
     pub fn score(&self, report: &mut SessionReport) -> Result<ScoreResult, ScoringError> {
         self.evaluate(report, false).map(|(result, _)| result)
@@ -99,7 +111,8 @@ impl Engine {
             fired = "PoW-upgrade";
         }
         if verdict == SessionVerdict::Challenge
-            && fired.is_empty()
+            && (fired.is_empty()
+                || (self.policy.is_v011() && promotion::is_pass_recoverable_rule(fired)))
             && server_signal(report, "l7.pass.solved")
         {
             verdict = SessionVerdict::Allow;
@@ -150,10 +163,27 @@ impl Engine {
                 .as_ref()
                 .is_some_and(|signals| !signals.is_empty())
             || report.client.environment.probed;
-        let behavior = behavior_signals(&report.client.behavior, &self.model);
-        let environment = environment_signals(&report.client.environment, has_client);
+        let v011 = self.policy.is_v011();
+        let behavior = if v011 {
+            behavior_signals_v011(
+                &report.client.behavior,
+                &report.client.advanced,
+                &self.model,
+            )
+        } else {
+            behavior_signals(&report.client.behavior, &self.model)
+        };
+        let environment = if v011 {
+            environment_signals_v011(&report.client.environment, has_client)
+        } else {
+            environment_signals(&report.client.environment, has_client)
+        };
         let guard = guard_signals(&report.client.guard);
-        let advanced = advanced_signals(&report.client.advanced, &report.client.user_agent);
+        let advanced = if v011 {
+            advanced_signals_v011(&report.client.advanced, &report.client.user_agent)
+        } else {
+            advanced_signals(&report.client.advanced, &report.client.user_agent)
+        };
         let cross = cross_checks(report);
         report.cross_checks = (!cross.is_empty()).then(|| cross.clone());
         let mut contributions = Vec::new();
@@ -224,6 +254,7 @@ impl Engine {
                 browser_claim: is_browser_ua(&report.client.user_agent),
                 modes: &self.rule_modes,
                 net_policy: self.net_policy.as_ref(),
+                v011_refinements: v011,
             },
         ))
     }

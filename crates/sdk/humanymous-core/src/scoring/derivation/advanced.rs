@@ -127,6 +127,39 @@ pub fn advanced_signals(advanced: &Advanced, user_agent: &str) -> Vec<Signal> {
     result
 }
 
+const SOFTWARE_RENDERERS: [&str; 4] = ["swiftshader", "llvmpipe", "google", "microsoft"];
+
+fn has_software_renderer(vendor: &str) -> bool {
+    let lower = lowercase(vendor);
+    SOFTWARE_RENDERERS.iter().any(|kw| lower.contains(kw))
+}
+
+/// Owner-approved `v0.1.1` advanced derivation
+/// (`sot:root/detection-freeze-v011-refinements`): softens
+/// `l2.adv.webgpu_mismatch` from `BOT` (which fires `HR-22`) to `SUSPICIOUS`
+/// on dual-GPU laptops where both WebGL and WebGPU report real hardware
+/// vendors, while keeping software-renderer spoofing as `BOT`.
+pub fn advanced_signals_v011(advanced: &Advanced, user_agent: &str) -> Vec<Signal> {
+    let mut signals = advanced_signals(advanced, user_agent);
+    let hardware_only = !has_software_renderer(&advanced.web_gl_vendor)
+        && !has_software_renderer(&advanced.web_gpu_vendor);
+    if hardware_only {
+        for signal in &mut signals {
+            if signal.id == "l2.adv.webgpu_mismatch" {
+                *signal = Signal::new(
+                    "l2.adv.webgpu_mismatch",
+                    signal.value.clone(),
+                    Verdict::Suspicious,
+                    0.4,
+                    Source::Js,
+                    "WebGL vs WebGPU hardware GPU vendor difference (hybrid GPU)",
+                );
+            }
+        }
+    }
+    signals
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
