@@ -122,6 +122,8 @@ pub struct Application {
     deception: Option<crate::gateway::deception::DeceptionRuntime>,
     /// Bounded tarpit delay and concurrency permit awaiting response write.
     pending_tarpit: Option<(Duration, crate::gateway::deception::TarpitPermit)>,
+    /// Shared lock-free SRE telemetry counters exposed via admin `/metrics`.
+    telemetry: Option<Arc<crate::gateway::telemetry::GatewayTelemetry>>,
 }
 impl Application {
     /// Compose existing services without changing policy or deriving new tells.
@@ -160,6 +162,7 @@ impl Application {
             pass,
             deception,
             pending_tarpit: None,
+            telemetry: None,
         })
     }
 
@@ -275,6 +278,15 @@ impl Application {
     pub fn readiness(&self) -> serde_json::Value {
         self.config.readiness()
     }
+    /// Install shared lock-free SRE telemetry counters for decision, latency,
+    /// and conditional deception metrics.
+    pub fn install_telemetry(
+        &mut self,
+        telemetry: Arc<crate::gateway::telemetry::GatewayTelemetry>,
+    ) {
+        self.telemetry = Some(telemetry);
+    }
+
     /// Non-secret conditional deception counters, when configured.
     pub fn deception_counters(&self) -> Option<crate::gateway::deception::DeceptionCounters> {
         self.deception.as_ref().map(|d| d.counters())
@@ -317,6 +329,9 @@ impl Application {
             self.pending_tarpit = None;
             self.sessions.poison();
             return Err(Rejection::new(503, "durable_audit"));
+        }
+        if let Some(t) = &self.telemetry {
+            t.record_deception(action);
         }
         Ok(Some(Decision::Local(404, DECOY_NOT_FOUND_BODY.to_vec())))
     }
@@ -551,6 +566,7 @@ impl Application {
                 }
             }
         }
+        let decide_started = Instant::now();
         let (verdict, risk, rule) = if collect {
             match authorized.profile {
                 RitProfile::NativeFull => {
@@ -715,6 +731,11 @@ impl Application {
         if self.audit.append(record).is_err() {
             self.sessions.poison();
             return Err(Rejection::new(503, "durable_audit"));
+        }
+        if !collect && let Some(t) = &self.telemetry {
+            let latency_ms =
+                u64::try_from(decide_started.elapsed().as_millis()).unwrap_or(u64::MAX);
+            t.record_decision(&verdict, challenge_recovered, latency_ms);
         }
         self.check_deadline(deadline, clock())?;
         // Owner decision #4 (option 1): a scored ALLOW on an enforcing route

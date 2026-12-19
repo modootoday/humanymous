@@ -352,3 +352,32 @@ fn operational_log_families_match_go_golden_and_track_write_errors() {
     assert!(text2.contains("hmn_gate_operational_log_write_errors_total 1\n"));
     assert!(text2.contains("hmn_gate_operational_log_sink_healthy 0\n"));
 }
+
+#[test]
+fn attached_sre_telemetry_appends_decisions_deception_tls_and_intel_families() {
+    let telemetry = Arc::new(crate::gateway::telemetry::GatewayTelemetry::default());
+    telemetry.record_decision("ALLOW", false, 4);
+    telemetry.record_decision("CHALLENGE", true, 9);
+    telemetry.record_decision("DENY", false, 2);
+    telemetry.record_deception("deception_shadow");
+    telemetry.record_deception("tarpit");
+    telemetry.record_deception("tarpit_saturated");
+    telemetry.set_tls_cert_not_after_unix(1_900_000_000);
+    telemetry.set_ip_intel_snapshot_unix(1_799_999_400);
+
+    let (plane, _scratch, _) = plane();
+    let plane = plane.with_telemetry(telemetry);
+    let (response, text) = scrape(&plane, Role::Auditor, 10);
+    assert_eq!(response.status, 200);
+    assert!(text.contains("hmn_gate_decisions_total{verdict=\"ALLOW\"} 1\n"));
+    assert!(text.contains("hmn_gate_decisions_total{verdict=\"CHALLENGE\"} 1\n"));
+    assert!(text.contains("hmn_gate_decisions_total{verdict=\"DENY\"} 1\n"));
+    assert!(text.contains("hmn_gate_challenge_recovered_total 1\n"));
+    assert!(text.contains("hmn_gate_decision_latency_ms_sum 15\n"));
+    assert!(text.contains("hmn_gate_decision_latency_ms_count 3\n"));
+    assert!(text.contains("hmn_gate_deception_hits_total{action=\"shadow\"} 1\n"));
+    assert!(text.contains("hmn_gate_deception_hits_total{action=\"tarpit\"} 1\n"));
+    assert!(text.contains("hmn_gate_deception_hits_total{action=\"saturated\"} 1\n"));
+    assert!(text.contains("hmn_gate_tls_cert_not_after_seconds 1900000000\n"));
+    assert!(text.contains("hmn_gate_ip_intel_snapshot_age_seconds 610\n"));
+}

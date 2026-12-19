@@ -2,9 +2,17 @@
 //!
 //! Reads the custody passphrase exclusively from a private input stream (stdin
 //! pipe), never from argv, environment variables, or logs.
-use humanymous_runtime::{audit::keys::custody::Owner, gateway::custody_init::create_custody_once};
+use humanymous_runtime::{
+    audit::keys::{
+        custody::{Custody, Owner},
+        open,
+    },
+    gateway::custody_init::create_custody_once,
+};
 use serde::Serialize;
+use sha2::{Digest, Sha256};
 use std::{
+    fs,
     io::{self, Read},
     path::Path,
 };
@@ -21,6 +29,35 @@ pub struct CustodyReceipt {
     pub created: bool,
     /// Hex-encoded 32-byte Ed25519 writer verification key.
     pub writer_public_key: String,
+}
+
+/// Non-secret custody directory status emitted by `humanymous keys inspect`.
+#[derive(Debug, Serialize)]
+pub struct CustodyInspection {
+    /// Whether `keys.sealed` exists as a regular file.
+    pub sealed_present: bool,
+    /// SHA-256 hex digest of `keys.sealed`, when present.
+    pub sealed_sha256: Option<String>,
+    /// Whether an interrupted `keys.pending` rotation artifact exists.
+    pub pending_present: bool,
+    /// SHA-256 hex digest of `keys.pending`, when present.
+    pub pending_sha256: Option<String>,
+}
+
+/// Non-secret receipt emitted by `humanymous keys verify-passphrase`.
+#[derive(Debug, Serialize)]
+pub struct PassphraseVerification {
+    /// `true` when `keys.sealed` decrypted and authenticated cleanly.
+    pub valid: bool,
+    /// Hex-encoded 32-byte Ed25519 writer verification key.
+    pub writer_public_key: String,
+}
+
+/// Non-secret commitment emitted by `humanymous keys prepare-rotation`.
+#[derive(Debug, Serialize)]
+pub struct RotationPreparation {
+    /// Dual-control approval commitment target for `Action::RotatePassphrase`.
+    pub target_commitment: String,
 }
 
 /// Read the custody passphrase from a private pipe, trimming at most one
@@ -63,6 +100,101 @@ pub fn init_custody(
     Ok(CustodyReceipt {
         created: true,
         writer_public_key: hex::encode(writer_public),
+    })
+}
+
+fn sha256_file_optional(path: &Path) -> io::Result<Option<String>> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) if meta.is_file() => {
+            let file = fs::File::open(path)?;
+            let mut bytes = Vec::new();
+            file.take(1 << 20).read_to_end(&mut bytes)?;
+            Ok(Some(hex::encode(Sha256::digest(&bytes))))
+        }
+        Ok(_) => Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "custody artifact must be a regular file",
+        )),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+
+/// Inspect a custody directory without secrets or side effects.
+pub fn inspect_custody(directory: &Path) -> io::Result<CustodyInspection> {
+    let sealed_sha256 = sha256_file_optional(&directory.join("keys.sealed"))?;
+    let pending_sha256 = sha256_file_optional(&directory.join("keys.pending"))?;
+    Ok(CustodyInspection {
+        sealed_present: sealed_sha256.is_some(),
+        sealed_sha256,
+        pending_present: pending_sha256.is_some(),
+        pending_sha256,
+    })
+}
+
+/// Pair of zeroizing old and new passphrases for key rotation.
+pub type PassphrasePair = (Zeroizing<Vec<u8>>, Zeroizing<Vec<u8>>);
+
+/// Read two newline-separated passphrases (`old\nnew\n`) from a private pipe.
+pub fn read_passphrase_pair(input: impl Read) -> io::Result<PassphrasePair> {
+    let mut raw = Zeroizing::new(Vec::new());
+    input
+        .take((MAX_PASSPHRASE_BYTES * 2 + 6) as u64)
+        .read_to_end(&mut raw)?;
+    let text = std::str::from_utf8(&raw)
+        .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "passphrases must be UTF-8"))?;
+    let mut lines = text.lines();
+    let old = lines.next().unwrap_or("");
+    let new = lines.next().unwrap_or("");
+    if old.is_empty() || new.is_empty() || lines.next().is_some() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "expected exactly two newline-separated passphrases on stdin",
+        ));
+    }
+    if old.len() > MAX_PASSPHRASE_BYTES || new.len() > MAX_PASSPHRASE_BYTES {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "custody passphrase exceeds budget",
+        ));
+    }
+    Ok((
+        Zeroizing::new(old.as_bytes().to_vec()),
+        Zeroizing::new(new.as_bytes().to_vec()),
+    ))
+}
+
+/// Verify that the passphrase read from `input` authenticates `keys.sealed`.
+pub fn verify_passphrase(directory: &Path, input: impl Read) -> io::Result<PassphraseVerification> {
+    let passphrase = read_passphrase(input)?;
+    let sealed = fs::read(directory.join("keys.sealed"))?;
+    let material = open(&sealed, &passphrase).map_err(|_| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "sealed custody authentication failed",
+        )
+    })?;
+    let writer_public = ed25519_dalek::SigningKey::from_bytes(material.signing_seed())
+        .verifying_key()
+        .to_bytes();
+    Ok(PassphraseVerification {
+        valid: true,
+        writer_public_key: hex::encode(writer_public),
+    })
+}
+
+/// Prepare a passphrase rotation candidate and return its deterministic
+/// dual-control `target_commitment` without modifying `keys.sealed`.
+pub fn prepare_rotation(
+    directory: &Path,
+    owner: Owner,
+    input: impl Read,
+) -> io::Result<RotationPreparation> {
+    let (old_pass, new_pass) = read_passphrase_pair(input)?;
+    let mut custody = Custody::acquire(directory, owner)?;
+    let prepared = custody.prepare_rotation(&old_pass, &new_pass)?;
+    Ok(RotationPreparation {
+        target_commitment: prepared.target().to_owned(),
     })
 }
 
@@ -138,5 +270,18 @@ mod tests {
                 .kind(),
             io::ErrorKind::AlreadyExists
         );
+        let inspected = inspect_custody(&keys).unwrap();
+        assert!(inspected.sealed_present);
+        assert!(!inspected.pending_present);
+        assert!(inspected.sealed_sha256.is_some());
+
+        let verified = verify_passphrase(&keys, &pass[..]).unwrap();
+        assert!(verified.valid);
+        assert_eq!(verified.writer_public_key, receipt.writer_public_key);
+        assert!(verify_passphrase(&keys, &b"wrong-passphrase\n"[..]).is_err());
+
+        let pair = b"strong-passphrase-for-cli-custody-init-2026!\nnew-strong-passphrase-2026!\n";
+        let prepared = prepare_rotation(&keys, Owner::CurrentUser, &pair[..]).unwrap();
+        assert!(!prepared.target_commitment.is_empty());
     }
 }

@@ -167,9 +167,10 @@ function confirmAction({title,msg,danger,word}){
     $('#cModal').classList.toggle('danger',!!danger);
     const needWord=!!word; $('#cConfirmRow').hidden=!needWord;
     if(needWord){ $('#cWord').textContent=word; $('#cInput').value=''; $('#cInput').style.borderColor=''; }
+    const prevFocus=document.activeElement;
     $('#cScrim').classList.add('show'); $('#cModal').classList.add('show');
     setTimeout(()=>{(needWord?$('#cInput'):$('#cOk')).focus();},50);
-    const close=v=>{ $('#cScrim').classList.remove('show'); $('#cModal').classList.remove('show'); $('#cOk').onclick=$('#cCancel').onclick=$('#cScrim').onclick=null; document.removeEventListener('keydown',key); resolve(v); };
+    const close=v=>{ $('#cScrim').classList.remove('show'); $('#cModal').classList.remove('show'); $('#cOk').onclick=$('#cCancel').onclick=$('#cScrim').onclick=null; document.removeEventListener('keydown',key); if(prevFocus&&prevFocus.focus) prevFocus.focus(); resolve(v); };
     const ok=()=>{ if(needWord && $('#cInput').value.trim()!==word){ $('#cInput').style.borderColor='var(--deny)'; return; } close(true); };
     function key(e){ if(e.key==='Escape')close(false); if(e.key==='Enter')ok(); }
     $('#cOk').onclick=ok; $('#cCancel').onclick=()=>close(false); $('#cScrim').onclick=()=>close(false); document.addEventListener('keydown',key);
@@ -242,7 +243,7 @@ async function loadOverview(){
     const list=recs.filter(r=>{const rv=String(r.verdict||'none').toLowerCase();return (f==='all'||rv===f) && (!hostq||(r.host||'').toLowerCase().includes(hostq));});
     rows.innerHTML=list.slice(0,25).map(r=>{
       const hr=(r.triggered_rules||[])[0];
-      return `<tr class="clk" data-inc="${r.incident||''}"><td class="mono t-ts" data-tip="incident ${r.incident||''}">#${r.seq}</td>
+      return `<tr class="clk" tabindex="0" role="button" data-inc="${r.incident||''}"><td class="mono t-ts" data-tip="incident ${r.incident||''}">#${r.seq}</td>
         <td class="mono" style="font-size:12px;color:var(--muted)">${esc(r.event_type)}</td>
         <td class="t-host">${esc(r.host||'—')}</td>
         <td>${verdictCell(r.verdict)}</td>
@@ -250,7 +251,7 @@ async function loadOverview(){
         <td class="num">${r.risk_score||0}</td>
         <td><span class="mode-badge mode-${r.enforcement_mode==='monitor'?'monitor':'enforce'}">${esc(r.enforcement_mode||'—')}</span></td></tr>`;
     }).join('')|| '<tr><td colspan="7" class="empty">No records.</td></tr>';
-    rows.querySelectorAll('tr.clk').forEach(tr=>tr.onclick=()=>drill(tr.dataset.inc));
+    rows.querySelectorAll('tr.clk').forEach(tr=>{const go=()=>drill(tr.dataset.inc);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
   }
   if(prevHost) $('#ovHost').value=prevHost;
   $('#ovFilters').querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.f===curF));
@@ -261,8 +262,8 @@ async function loadOverview(){
   $('#ovExport').onclick=()=>{
     const cols=['seq','ts','event_type','host','verdict','risk_score','triggered_rules'];
     const q=($('#ovHost').value||'').toLowerCase();
-    const list=recs.filter(r=>(curF==='all'||r.verdict===curF)&&(!q||(r.host||'').toLowerCase().includes(q)));
-    const cell=v=>'"'+String(Array.isArray(v)?v.join(' '):(v==null?'':v)).replace(/"/g,'""')+'"';
+    const list=recs.filter(r=>{const rv=String(r.verdict||'none').toLowerCase();return (curF==='all'||rv===curF)&&(!q||(r.host||'').toLowerCase().includes(q));});
+    const cell=v=>{let s=String(Array.isArray(v)?v.join(' '):(v==null?'':v));if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
     const csv=[cols.join(',')].concat(list.map(r=>cols.map(c=>cell(r[c])).join(','))).join('\n');
     const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download='audit-feed.csv'; a.click(); URL.revokeObjectURL(a.href);
     toast('Exported '+list.length+' records');
@@ -289,7 +290,7 @@ async function loadIntegrity(){
         ${ok?'':`<div class="integ-row"><span class="lbl">Class</span><span class="val bad">${esc(d.class)}</span></div>`}
       </section>
       <div class="side">
-        <section class="card"><header><h2>Node</h2></header>
+        <section class="card"><header><h2>Node</h2><div class="push"></div><button type="button" class="btn" id="intKeys">Keys</button><button type="button" class="btn" id="intSth">Checkpoints</button></header>
           <div class="integ-row"><span class="lbl">Node id</span><span class="val">${esc(d.node)}</span></div>
           <div class="integ-row" data-tip="Auditors can export signed tree checkpoints from the checkpoints endpoint and pin the public key returned by the keys endpoint."><span class="lbl">Checkpoint signing</span><span class="val" style="color:var(--allow)">✓ Ed25519</span></div>
           <div class="integ-row" data-tip="This live view checks hash linkage, per-record keyed authentication, signed tree checkpoints, and the local witness with this node's key material. Public-key-only offline verification cannot check the keyed record authentication."><span class="lbl">Verification method</span><span class="val">live node verification</span></div>
@@ -299,6 +300,9 @@ async function loadIntegrity(){
         </section>
       </div>
     </div>`;
+  const dlJson=async(ep,fn)=>{ try{ const j=await api(ep); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); a.download=fn; a.click(); URL.revokeObjectURL(a.href); toast('Exported '+fn); }catch(e){ toast('Export failed: '+e.message); } };
+  $('#intKeys').onclick=()=>dlJson('/keys','audit-keys.json');
+  $('#intSth').onclick=()=>dlJson('/checkpoints','audit-checkpoints.json');
 }
 
 // ---------- Sessions (incident drill-down) ----------
@@ -320,11 +324,11 @@ async function loadSessions(){
   $('#incSeq').onkeydown=e=>{if(e.key==='Enter'){const v=$('#incSeq').value.trim();if(v)drill(v);}};
   let d; try{ d=await api('/audit?limit=100'); }catch(e){ return; }
   const rows=(d.records||[]).filter(r=>{const rv=String(r.verdict||'').toLowerCase();return rv==='deny'||rv==='challenge';}).slice(0,25);
-  $('#sessRows').innerHTML=rows.map(r=>`<tr class="clk" data-inc="${r.incident||''}"><td class="mono t-ts">#${r.seq}</td>
+  $('#sessRows').innerHTML=rows.map(r=>`<tr class="clk" tabindex="0" role="button" data-inc="${r.incident||''}"><td class="mono t-ts">#${r.seq}</td>
     <td class="t-host">${esc(r.host||'—')}</td><td>${verdictCell(r.verdict)}</td>
     <td>${(r.triggered_rules||[]).map(h=>hrBadge(h,true)).join(' ')||'—'}</td>
     <td style="color:var(--muted);font-size:12px">${esc(r.fail_reason||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No enforcement events yet.</td></tr>';
-  $('#sessRows').querySelectorAll('tr.clk').forEach(tr=>tr.onclick=()=>drill(tr.dataset.inc));
+  $('#sessRows').querySelectorAll('tr.clk').forEach(tr=>{const go=()=>drill(tr.dataset.inc);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
 }
 
 // ---------- Bans ----------
@@ -345,7 +349,7 @@ async function loadBans(){
     <div class="split">
       <section class="card">
         <header><h2>Active bans</h2><div class="push"></div><div class="chiprow" id="banFilters">
-          <span class="chip ${banFilter==='all'?'on':''}" data-bf="all">all</span><span class="chip ${banFilter==='auto'?'on':''}" data-bf="auto">auto</span><span class="chip ${banFilter==='manual'?'on':''}" data-bf="manual">manual</span></div></header>
+          <span class="chip ${banFilter==='all'?'on':''}" data-bf="all" role="button" tabindex="0" aria-pressed="${banFilter==='all'}">all</span><span class="chip ${banFilter==='auto'?'on':''}" data-bf="auto" role="button" tabindex="0" aria-pressed="${banFilter==='auto'}">auto</span><span class="chip ${banFilter==='manual'?'on':''}" data-bf="manual" role="button" tabindex="0" aria-pressed="${banFilter==='manual'}">manual</span></div></header>
         <div class="streamwrap"><table><thead><tr><th>Key</th><th>Source</th><th>Reason</th><th>Strike</th><th>Expires</th><th></th></tr></thead><tbody id="banRows"></tbody></table></div>
       </section>
       <div class="side">
@@ -357,6 +361,12 @@ async function loadBans(){
             <p class="note" id="b-dcnote" hidden style="margin:0">Permanent or network-range placement is dual-control: this request enters Approvals, where a <b>distinct Approver</b> commits it with their authenticated identity.</p>
             <button class="btn primary" id="b-add" style="justify-content:center" data-tip="One Operator can place a temporary ban. Permanent or network-range placement waits for a distinct Approver in Approvals.">Apply ban</button>
             <p class="note" style="margin:0">Every ban/unblock is written to the audit chain before it takes effect. Lift is single-Operator.</p>
+          </div>
+        </section>
+        <section class="card" style="margin-top:16px"><header><h2>Bulk temporary ban</h2></header>
+          <div style="padding:15px 16px;display:flex;flex-direction:column;gap:10px">
+            <label class="fld"><span>Keys (one per line)</span><textarea id="b-bulk-keys" rows="3" placeholder="ip:203.0.113.10&#10;ip:203.0.113.11" style="font-family:var(--mono);font-size:12px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px"></textarea></label>
+            <button type="button" class="btn" id="b-bulk-add" style="justify-content:center">Apply bulk ban</button>
           </div>
         </section>
       </div>
@@ -374,7 +384,16 @@ async function loadBans(){
     });
   }
   drawBans();
-  $('#banFilters').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{banFilter=c.dataset.bf;$('#banFilters').querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');drawBans();});
+  $('#banFilters').querySelectorAll('.chip').forEach(c=>{const go=()=>{banFilter=c.dataset.bf;$('#banFilters').querySelectorAll('.chip').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false');});c.classList.add('on');c.setAttribute('aria-pressed','true');drawBans();};c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+  $('#b-bulk-add').onclick=async()=>{
+    const keys=$('#b-bulk-keys').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    if(!keys.length){$('#b-bulk-keys').focus();return;}
+    const dur=Math.max(60, +durSel.value||3600);
+    try{
+      const r=await api('/bans/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Keys:keys,Reason:$('#b-reason').value||'bulk manual ban',DurationSec:dur})});
+      toast('Bulk ban: '+(r.applied||0)+' applied, '+(r.skipped||0)+' skipped'); loadBans();
+    }catch(e){ toast('Bulk ban failed: '+e.message); }
+  };
   $('#b-add').onclick=async()=>{
     const key=$('#b-key').value.trim(); if(!key){$('#b-key').focus();return;}
     // Body carries Key/Reason/Duration only — actor is server-derived from the bearer.
@@ -569,16 +588,19 @@ async function loadApprovals(){
       <td style="text-align:right"><button class="btn primary" data-id="${esc(String(p.id))}" data-tip="Commit this action with a distinct approver account. Erasure requires the privacy-officer role. The action is written to the audit chain.">Commit</button></td></tr>`;
   }).join('')||'<tr><td colspan="5" class="empty">No pending approvals.</td></tr>';
   rows.querySelectorAll('button[data-id]').forEach(btn=>btn.onclick=async()=>{
+    if(!await confirmAction({title:'Commit dual-control approval',danger:true,msg:'Commit pending action <b class="mono">'+esc(btn.dataset.id)+'</b>? Separation of duty is enforced by the server and the action is sealed to the audit chain.'})) return;
     try{ await api('/approvals/'+encodeURIComponent(btn.dataset.id),{method:'POST'}); toast('Approved & committed — audited'); loadApprovals(); }
     catch(e){ toast(e.message||'Commit failed'); }
   });
 }
 
 // ---------- drill-over ----------
+let drawerPrevFocus=null;
 async function drill(ref){
+  drawerPrevFocus=document.activeElement;
   const scrim=$('#scrim'),dr=$('#drawer');
   $('#d-title').textContent=ref||'record'; $('#d-body').innerHTML='<div class="empty">Loading…</div>';
-  scrim.classList.add('show'); dr.classList.add('show');
+  scrim.classList.add('show'); dr.classList.add('show'); $('#d-close').focus();
   let r; try{ r=await api('/incidents/'+encodeURIComponent(ref)); }catch(e){ $('#d-body').innerHTML=`<div class="note">${esc(e.message)}</div>`; return; }
   const sig=(r.top_signals||[]).map(s=>`<div class="kv"><span class="k mono" style="font-size:12px">${esc(s.id)}</span><span class="v">${(s.conf||0).toFixed(2)}</span></div>`).join('');
   $('#d-body').innerHTML=`
@@ -610,8 +632,9 @@ async function drill(ref){
   });
   $('#d-rescore') && ($('#d-rescore').onclick=()=>{ navigator.clipboard && navigator.clipboard.writeText(r.incident||('#'+r.seq)); toast('Incident id copied'); });
 }
-$('#d-close').onclick=$('#scrim').onclick=()=>{$('#scrim').classList.remove('show');$('#drawer').classList.remove('show');};
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('#scrim').classList.remove('show');$('#drawer').classList.remove('show');}});
+function closeDrawer(){ $('#scrim').classList.remove('show'); $('#drawer').classList.remove('show'); if(drawerPrevFocus&&drawerPrevFocus.focus) drawerPrevFocus.focus(); drawerPrevFocus=null; }
+$('#d-close').onclick=$('#scrim').onclick=closeDrawer;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#drawer').classList.contains('show'))closeDrawer();});
 
 // ---------- status bar + live ----------
 // ---------- Settings ----------

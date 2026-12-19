@@ -78,6 +78,8 @@ pub(in crate::gateway) struct AdminService {
     /// The active-overlay slot the settings engine mirrors, when settings are
     /// configured.
     overlay: Option<Arc<RwLock<Option<Overlay>>>>,
+    /// Shared lock-free SRE telemetry counters exposed via `/metrics`.
+    telemetry: Arc<crate::gateway::telemetry::GatewayTelemetry>,
 }
 
 fn clock(epoch: Instant) -> io::Result<Clock> {
@@ -119,6 +121,7 @@ impl AdminService {
             .map_err(|_| io::Error::other("admin incident limits refused"))?;
         let chain = Chain::from_sealed(audit.clone(), incident_key, incident_limits)
             .map_err(|_| io::Error::other("admin audit chain refused"))?;
+        let telemetry = Arc::new(crate::gateway::telemetry::GatewayTelemetry::default());
         let mut plane = AdminPlane::new(
             &configuration.audit.node_id,
             scope,
@@ -126,7 +129,8 @@ impl AdminService {
             bans.clone(),
             Box::new(SharedAudit(audit)),
         )
-        .with_chain(chain);
+        .with_chain(chain)
+        .with_telemetry(telemetry.clone());
         if let Some(logger) = operational_log {
             plane = plane.with_operational_log(logger);
         }
@@ -201,6 +205,7 @@ impl AdminService {
             signed,
             models,
             overlay: admin.settings_dir.as_ref().map(|_| overlay_slot),
+            telemetry,
         })
     }
 
@@ -224,6 +229,12 @@ impl AdminService {
     /// decision #3), when a settings engine mirrors into it.
     pub(in crate::gateway) fn gate_overlay(&self) -> Option<Arc<RwLock<Option<Overlay>>>> {
         self.overlay.clone()
+    }
+
+    /// Shared lock-free SRE telemetry counters wired to both `Application` and
+    /// `AdminPlane`.
+    pub(in crate::gateway) fn telemetry(&self) -> Arc<crate::gateway::telemetry::GatewayTelemetry> {
+        self.telemetry.clone()
     }
 
     /// Readiness facts; no tokens, ids or keys.
