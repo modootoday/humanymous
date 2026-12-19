@@ -557,6 +557,7 @@ pub struct AdminPlane {
     settings: Option<settings::Settings>,
     models: Option<models::Models>,
     operational_log: Option<Arc<Mutex<crate::gateway::logging::OperationalLogger>>>,
+    telemetry: Option<Arc<crate::gateway::telemetry::GatewayTelemetry>>,
 }
 
 impl AdminPlane {
@@ -587,6 +588,7 @@ impl AdminPlane {
             settings: None,
             models: None,
             operational_log: None,
+            telemetry: None,
         }
     }
 
@@ -598,6 +600,17 @@ impl AdminPlane {
         logger: Arc<Mutex<crate::gateway::logging::OperationalLogger>>,
     ) -> Self {
         self.operational_log = Some(logger);
+        self
+    }
+
+    /// Attach lock-free SRE gateway telemetry so `GET metrics` appends
+    /// decision, latency, deception, TLS expiry, and IP-intel age families
+    /// after the Go-compatible families.
+    pub fn with_telemetry(
+        mut self,
+        telemetry: Arc<crate::gateway::telemetry::GatewayTelemetry>,
+    ) -> Self {
+        self.telemetry = Some(telemetry);
         self
     }
 

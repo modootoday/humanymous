@@ -336,6 +336,58 @@ fn strip_console_aria_upgrades(page: &str) -> String {
             "async function refreshStatus(cached){\n  try{ const d=await api(cached?'/integrity?cached=1':'/integrity'); $('#sb-chain').innerHTML=d.ok?'<span class=\"ok\">●</span> chain verified':'<span class=\"bad\">●</span> chain VIOLATION';\n    $('#sb-node').textContent='node '+d.node+' · '+d.records+' rec'; $('#liveLabel').textContent='live · '+d.records+' records';\n  }catch(e){ $('#liveLabel').textContent='offline'; $('#sb-chain').innerHTML='<span class=\"bad\">●</span> chain unreachable'; }\n  if(!cached){\n    try{ const b=await api('/bans'); $('#banBadge').textContent=b.count; }catch(e){}\n    try{ const a=await api('/approvals'); $('#approvalsBadge').textContent=a.count; }catch(e){}\n  }\n}\n$('#refreshBtn').onclick=()=>{ loaders[current](); refreshStatus(false); toast('Refreshed'); };\n// lightweight cached heartbeat (avoids WAL flood and full self-verify per poll)\nsetInterval(()=>{ refreshStatus(true); },15000);\nrefreshStatus(false); loadOverview();",
             "async function refreshStatus(){\n  try{ const d=await api('/integrity'); $('#sb-chain').innerHTML=d.ok?'<span class=\"ok\">●</span> chain verified':'<span class=\"bad\">●</span> chain VIOLATION';\n    $('#sb-node').textContent='node '+d.node+' · '+d.records+' rec'; $('#liveLabel').textContent='live · '+d.records+' records';\n  }catch(e){ $('#liveLabel').textContent='offline'; $('#sb-chain').innerHTML='<span class=\"bad\">●</span> chain unreachable'; }\n  try{ const b=await api('/bans'); $('#banBadge').textContent=b.count; }catch(e){}\n  try{ const a=await api('/approvals'); $('#approvalsBadge').textContent=a.count; }catch(e){}\n}\n$('#refreshBtn').onclick=()=>{ loaders[current](); refreshStatus(); toast('Refreshed'); };\n// auto-refresh overview + status\nsetInterval(()=>{ refreshStatus(); if(current==='overview')loadOverview(); },4000);\nrefreshStatus(); loadOverview();",
         ),
+        (
+            "    const prevFocus=document.activeElement;\n    $('#cScrim').classList.add('show'); $('#cModal').classList.add('show');\n    setTimeout(()=>{(needWord?$('#cInput'):$('#cOk')).focus();},50);\n    const close=v=>{ $('#cScrim').classList.remove('show'); $('#cModal').classList.remove('show'); $('#cOk').onclick=$('#cCancel').onclick=$('#cScrim').onclick=null; document.removeEventListener('keydown',key); if(prevFocus&&prevFocus.focus) prevFocus.focus(); resolve(v); };",
+            "    $('#cScrim').classList.add('show'); $('#cModal').classList.add('show');\n    setTimeout(()=>{(needWord?$('#cInput'):$('#cOk')).focus();},50);\n    const close=v=>{ $('#cScrim').classList.remove('show'); $('#cModal').classList.remove('show'); $('#cOk').onclick=$('#cCancel').onclick=$('#cScrim').onclick=null; document.removeEventListener('keydown',key); resolve(v); };",
+        ),
+        (
+            r#"<tr class="clk" tabindex="0" role="button" data-inc=""#,
+            r#"<tr class="clk" data-inc=""#,
+        ),
+        (
+            "    rows.querySelectorAll('tr.clk').forEach(tr=>{const go=()=>drill(tr.dataset.inc);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});",
+            "    rows.querySelectorAll('tr.clk').forEach(tr=>tr.onclick=()=>drill(tr.dataset.inc));",
+        ),
+        (
+            "    const list=recs.filter(r=>{const rv=String(r.verdict||'none').toLowerCase();return (curF==='all'||rv===curF)&&(!q||(r.host||'').toLowerCase().includes(q));});\n    const cell=v=>{let s=String(Array.isArray(v)?v.join(' '):(v==null?'':v));if(/^[=+\\-@\\t\\r]/.test(s))s=\"'\"+s;return '\"'+s.replace(/\"/g,'\"\"')+'\"';};",
+            "    const list=recs.filter(r=>(curF==='all'||r.verdict===curF)&&(!q||(r.host||'').toLowerCase().includes(q)));\n    const cell=v=>'\"'+String(Array.isArray(v)?v.join(' '):(v==null?'':v)).replace(/\"/g,'\"\"')+'\"';",
+        ),
+        (
+            r#"        <section class="card"><header><h2>Node</h2><div class="push"></div><button type="button" class="btn" id="intKeys">Keys</button><button type="button" class="btn" id="intSth">Checkpoints</button></header>"#,
+            r#"        <section class="card"><header><h2>Node</h2></header>"#,
+        ),
+        (
+            "  const dlJson=async(ep,fn)=>{ try{ const j=await api(ep); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(j,null,2)],{type:'application/json'})); a.download=fn; a.click(); URL.revokeObjectURL(a.href); toast('Exported '+fn); }catch(e){ toast('Export failed: '+e.message); } };\n  $('#intKeys').onclick=()=>dlJson('/keys','audit-keys.json');\n  $('#intSth').onclick=()=>dlJson('/checkpoints','audit-checkpoints.json');\n}",
+            "}",
+        ),
+        (
+            "  $('#sessRows').querySelectorAll('tr.clk').forEach(tr=>{const go=()=>drill(tr.dataset.inc);tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});",
+            "  $('#sessRows').querySelectorAll('tr.clk').forEach(tr=>tr.onclick=()=>drill(tr.dataset.inc));",
+        ),
+        (
+            "          <span class=\"chip ${banFilter==='all'?'on':''}\" data-bf=\"all\" role=\"button\" tabindex=\"0\" aria-pressed=\"${banFilter==='all'}\">all</span><span class=\"chip ${banFilter==='auto'?'on':''}\" data-bf=\"auto\" role=\"button\" tabindex=\"0\" aria-pressed=\"${banFilter==='auto'}\">auto</span><span class=\"chip ${banFilter==='manual'?'on':''}\" data-bf=\"manual\" role=\"button\" tabindex=\"0\" aria-pressed=\"${banFilter==='manual'}\">manual</span></div></header>",
+            "          <span class=\"chip ${banFilter==='all'?'on':''}\" data-bf=\"all\">all</span><span class=\"chip ${banFilter==='auto'?'on':''}\" data-bf=\"auto\">auto</span><span class=\"chip ${banFilter==='manual'?'on':''}\" data-bf=\"manual\">manual</span></div></header>",
+        ),
+        (
+            "        </section>\n        <section class=\"card\" style=\"margin-top:16px\"><header><h2>Bulk temporary ban</h2></header>\n          <div style=\"padding:15px 16px;display:flex;flex-direction:column;gap:10px\">\n            <label class=\"fld\"><span>Keys (one per line)</span><textarea id=\"b-bulk-keys\" rows=\"3\" placeholder=\"ip:203.0.113.10&#10;ip:203.0.113.11\" style=\"font-family:var(--mono);font-size:12px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px\"></textarea></label>\n            <button type=\"button\" class=\"btn\" id=\"b-bulk-add\" style=\"justify-content:center\">Apply bulk ban</button>\n          </div>\n        </section>\n      </div>\n    </div>`;",
+            "        </section>\n      </div>\n    </div>`;",
+        ),
+        (
+            "  $('#banFilters').querySelectorAll('.chip').forEach(c=>{const go=()=>{banFilter=c.dataset.bf;$('#banFilters').querySelectorAll('.chip').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false');});c.classList.add('on');c.setAttribute('aria-pressed','true');drawBans();};c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});\n  $('#b-bulk-add').onclick=async()=>{\n    const keys=$('#b-bulk-keys').value.split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean);\n    if(!keys.length){$('#b-bulk-keys').focus();return;}\n    const dur=Math.max(60, +durSel.value||3600);\n    try{\n      const r=await api('/bans/bulk',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({Keys:keys,Reason:$('#b-reason').value||'bulk manual ban',DurationSec:dur})});\n      toast('Bulk ban: '+(r.applied||0)+' applied, '+(r.skipped||0)+' skipped'); loadBans();\n    }catch(e){ toast('Bulk ban failed: '+e.message); }\n  };",
+            "  $('#banFilters').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{banFilter=c.dataset.bf;$('#banFilters').querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');drawBans();});",
+        ),
+        (
+            "  rows.querySelectorAll('button[data-id]').forEach(btn=>btn.onclick=async()=>{\n    if(!await confirmAction({title:'Commit dual-control approval',danger:true,msg:'Commit pending action <b class=\"mono\">'+esc(btn.dataset.id)+'</b>? Separation of duty is enforced by the server and the action is sealed to the audit chain.'})) return;\n    try{ await api('/approvals/'+encodeURIComponent(btn.dataset.id),{method:'POST'}); toast('Approved & committed — audited'); loadApprovals(); }",
+            "  rows.querySelectorAll('button[data-id]').forEach(btn=>btn.onclick=async()=>{\n    try{ await api('/approvals/'+encodeURIComponent(btn.dataset.id),{method:'POST'}); toast('Approved & committed — audited'); loadApprovals(); }",
+        ),
+        (
+            "let drawerPrevFocus=null;\nasync function drill(ref){\n  drawerPrevFocus=document.activeElement;\n  const scrim=$('#scrim'),dr=$('#drawer');\n  $('#d-title').textContent=ref||'record'; $('#d-body').innerHTML='<div class=\"empty\">Loading…</div>';\n  scrim.classList.add('show'); dr.classList.add('show'); $('#d-close').focus();",
+            "async function drill(ref){\n  const scrim=$('#scrim'),dr=$('#drawer');\n  $('#d-title').textContent=ref||'record'; $('#d-body').innerHTML='<div class=\"empty\">Loading…</div>';\n  scrim.classList.add('show'); dr.classList.add('show');",
+        ),
+        (
+            "function closeDrawer(){ $('#scrim').classList.remove('show'); $('#drawer').classList.remove('show'); if(drawerPrevFocus&&drawerPrevFocus.focus) drawerPrevFocus.focus(); drawerPrevFocus=null; }\n$('#d-close').onclick=$('#scrim').onclick=closeDrawer;\naddEventListener('keydown',e=>{if(e.key==='Escape'&&$('#drawer').classList.contains('show'))closeDrawer();});",
+            "$('#d-close').onclick=$('#scrim').onclick=()=>{$('#scrim').classList.remove('show');$('#drawer').classList.remove('show');};\naddEventListener('keydown',e=>{if(e.key==='Escape'){$('#scrim').classList.remove('show');$('#drawer').classList.remove('show');}});",
+        ),
     ] {
         out = out.replace(upgraded, legacy);
     }

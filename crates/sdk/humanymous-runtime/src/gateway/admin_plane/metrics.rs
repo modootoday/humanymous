@@ -242,6 +242,80 @@ impl AdminPlane {
                 u8::from(write_errors == 0),
             );
         }
+        if let Some(telemetry) = &self.telemetry {
+            let snap = telemetry.snapshot();
+            family(
+                &mut out,
+                "hmn_gate_decisions_total",
+                "Scored request decisions by verdict.",
+                "counter",
+            );
+            for (verdict, count) in [
+                ("ALLOW", snap.decisions_allow),
+                ("CHALLENGE", snap.decisions_challenge),
+                ("DENY", snap.decisions_deny),
+            ] {
+                let _ = writeln!(
+                    out,
+                    "hmn_gate_decisions_total{{verdict=\"{verdict}\"}} {count}"
+                );
+            }
+            single(
+                &mut out,
+                "hmn_gate_challenge_recovered_total",
+                "CHALLENGE verdicts recovered via a verified gateway Pass step-up proof.",
+                "counter",
+                snap.challenge_recovered,
+            );
+            single(
+                &mut out,
+                "hmn_gate_decision_latency_ms_sum",
+                "Cumulative decision evaluation latency in milliseconds.",
+                "counter",
+                snap.decision_latency_ms_sum,
+            );
+            single(
+                &mut out,
+                "hmn_gate_decision_latency_ms_count",
+                "Total timed decision evaluations.",
+                "counter",
+                snap.decision_latency_ms_count,
+            );
+            family(
+                &mut out,
+                "hmn_gate_deception_hits_total",
+                "Conditional deception decoy route hits by action.",
+                "counter",
+            );
+            for (action, count) in [
+                ("shadow", snap.deception_shadow),
+                ("tarpit", snap.deception_tarpit),
+                ("saturated", snap.deception_saturated),
+            ] {
+                let _ = writeln!(
+                    out,
+                    "hmn_gate_deception_hits_total{{action=\"{action}\"}} {count}"
+                );
+            }
+            if snap.tls_cert_not_after_unix > 0 {
+                single(
+                    &mut out,
+                    "hmn_gate_tls_cert_not_after_seconds",
+                    "Unix timestamp when the active listener TLS certificate expires.",
+                    "gauge",
+                    snap.tls_cert_not_after_unix,
+                );
+            }
+            if snap.ip_intel_snapshot_unix > 0 {
+                single(
+                    &mut out,
+                    "hmn_gate_ip_intel_snapshot_age_seconds",
+                    "Age in seconds of the active IP intelligence snapshot.",
+                    "gauge",
+                    clock.unix.saturating_sub(snap.ip_intel_snapshot_unix),
+                );
+            }
+        }
         Response {
             status: 200,
             content_type: CONTENT_TYPE,

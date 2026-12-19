@@ -21,7 +21,7 @@ fn print_help() {
          OPERATIONS:\n\
          \x20 service     Manage signed OS service lifecycle (plan|install|upgrade|status|rollback|remove)\n\
          \x20 artifact    Manage local release artifact (verify|install|rollback)\n\
-         \x20 keys        Manage sealed audit key custody (init)\n\
+         \x20 keys        Manage sealed audit key custody (init|inspect|verify-passphrase|prepare-rotation)\n\
          \x20 ip-intel    Manage IP intelligence snapshots (sources|update|inspect)\n\
          \n\
          OPTIONS:\n\

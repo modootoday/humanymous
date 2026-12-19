@@ -50,6 +50,7 @@ pub mod shipping;
 pub mod smuggle;
 pub mod startup;
 pub mod surface_attestation;
+pub mod telemetry;
 pub mod tls;
 pub mod token;
 pub mod verdict_store;

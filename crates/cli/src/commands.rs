@@ -570,14 +570,83 @@ pub(super) fn keys_group(arguments: Vec<String>) -> Result<()> {
                  \n\
                  USAGE:\n\
                  \x20 humanymous keys init --directory PATH [--owner-sid SID]\n\
+                 \x20 humanymous keys inspect --directory PATH\n\
+                 \x20 humanymous keys verify-passphrase --directory PATH\n\
+                 \x20 humanymous keys prepare-rotation --directory PATH [--owner-sid SID]\n\
                  \n\
-                 Creates keys.sealed once in an owner-only directory, reading the passphrase from stdin."
+                 Reads passphrases exclusively from stdin (never argv or env)."
             );
             Ok(())
         }
         Some("init") => custody_init(args.collect()),
-        _ => Err("usage: humanymous keys init --directory PATH [--owner-sid SID]".into()),
+        Some("inspect") => custody_inspect(args.collect()),
+        Some("verify-passphrase") => custody_verify_passphrase(args.collect()),
+        Some("prepare-rotation") => custody_prepare_rotation(args.collect()),
+        _ => Err("usage: humanymous keys init|inspect|verify-passphrase|prepare-rotation --directory PATH [--owner-sid SID]".into()),
     }
+}
+
+#[cfg(feature = "runtime-service")]
+fn parse_directory_flag(arguments: Vec<String>) -> Result<String> {
+    let mut arguments = arguments.into_iter();
+    let mut directory = None;
+    while let Some(flag) = arguments.next() {
+        match flag.as_str() {
+            "--directory" if directory.is_none() => {
+                directory = Some(arguments.next().ok_or("--directory value required")?)
+            }
+            _ => return Err("unknown or duplicate keys option".into()),
+        }
+    }
+    directory.ok_or_else(|| "--directory required".into())
+}
+
+#[cfg(feature = "runtime-service")]
+fn custody_inspect(arguments: Vec<String>) -> Result<()> {
+    let directory = parse_directory_flag(arguments)?;
+    let inspection = humanymous_cli::custody::inspect_custody(Path::new(&directory))?;
+    println!("{}", serde_json::to_string(&inspection)?);
+    Ok(())
+}
+
+#[cfg(feature = "runtime-service")]
+fn custody_verify_passphrase(arguments: Vec<String>) -> Result<()> {
+    let directory = parse_directory_flag(arguments)?;
+    let receipt =
+        humanymous_cli::custody::verify_passphrase(Path::new(&directory), std::io::stdin())?;
+    println!("{}", serde_json::to_string(&receipt)?);
+    Ok(())
+}
+
+#[cfg(feature = "runtime-service")]
+fn custody_prepare_rotation(arguments: Vec<String>) -> Result<()> {
+    let mut arguments = arguments.into_iter();
+    let mut directory = None;
+    #[cfg(windows)]
+    let mut owner_sid = None;
+    while let Some(flag) = arguments.next() {
+        match flag.as_str() {
+            "--directory" if directory.is_none() => {
+                directory = Some(arguments.next().ok_or("--directory value required")?)
+            }
+            #[cfg(windows)]
+            "--owner-sid" if owner_sid.is_none() => {
+                owner_sid = Some(arguments.next().ok_or("--owner-sid value required")?)
+            }
+            _ => return Err("unknown or duplicate keys prepare-rotation option".into()),
+        }
+    }
+    let directory = directory.ok_or("--directory required")?;
+    #[cfg(unix)]
+    let owner = humanymous_runtime::audit::keys::custody::Owner::CurrentUser;
+    #[cfg(windows)]
+    let owner = humanymous_runtime::audit::keys::custody::Owner::WindowsSid(
+        owner_sid.ok_or("--owner-sid required on Windows")?,
+    );
+    let receipt =
+        humanymous_cli::custody::prepare_rotation(Path::new(&directory), owner, std::io::stdin())?;
+    println!("{}", serde_json::to_string(&receipt)?);
+    Ok(())
 }
 
 /// `humanymous keys init --directory PATH [--owner-sid SID]`: create
