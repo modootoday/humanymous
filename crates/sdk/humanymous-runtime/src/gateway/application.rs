@@ -118,6 +118,10 @@ pub struct Application {
     /// Gateway Pass API for the step-up proof (owner decision #4), when
     /// configured.
     pass: Option<pass::Mounted>,
+    /// Opt-in conditional deception runtime (`sot:root/conditional-deception`).
+    deception: Option<crate::gateway::deception::DeceptionRuntime>,
+    /// Bounded tarpit delay and concurrency permit awaiting response write.
+    pending_tarpit: Option<(Duration, crate::gateway::deception::TarpitPermit)>,
 }
 impl Application {
     /// Compose existing services without changing policy or deriving new tells.
@@ -134,6 +138,10 @@ impl Application {
             .as_ref()
             .map(|pass| pass::Mounted::new(Duration::from_millis(pass.step_up_ttl_ms)))
             .transpose()?;
+        let deception = config
+            .deception
+            .as_ref()
+            .map(crate::gateway::deception::DeceptionRuntime::new);
         Ok(Self {
             config,
             sessions: Sessions::new(),
@@ -150,6 +158,8 @@ impl Application {
             signed_policy: None,
             gate_overlay: None,
             pass,
+            deception,
+            pending_tarpit: None,
         })
     }
 
@@ -264,6 +274,51 @@ impl Application {
     /// Exact readiness manifest; no session secrets or raw client observations.
     pub fn readiness(&self) -> serde_json::Value {
         self.config.readiness()
+    }
+    /// Non-secret conditional deception counters, when configured.
+    pub fn deception_counters(&self) -> Option<crate::gateway::deception::DeceptionCounters> {
+        self.deception.as_ref().map(|d| d.counters())
+    }
+    /// Consume a pending bounded tarpit permit scheduled by the last decision.
+    pub fn take_pending_tarpit(
+        &mut self,
+    ) -> Option<(Duration, crate::gateway::deception::TarpitPermit)> {
+        self.pending_tarpit.take()
+    }
+    /// Evaluate opt-in conditional deception decoy routes before route inventory
+    /// lookup. Never mutates frozen core scoring or emits automatic DENY.
+    fn check_deception(&mut self, path: &str) -> Result<Option<Decision>, Rejection> {
+        use crate::audit::record::events::EVENT_ENF_TARPIT;
+        use crate::gateway::deception::{DECOY_NOT_FOUND_BODY, DeceptionOutcome};
+        let Some(outcome) = self.deception.as_ref().and_then(|d| d.evaluate(path)) else {
+            return Ok(None);
+        };
+        let (verdict, mode, action) = match outcome {
+            DeceptionOutcome::Shadow => ("ALLOW", "shadow", "deception_shadow"),
+            DeceptionOutcome::Tarpit { delay, permit } => {
+                self.pending_tarpit = Some((delay, permit));
+                ("CHALLENGE", "enforce", "tarpit")
+            }
+            DeceptionOutcome::TarpitSaturated => ("CHALLENGE", "enforce", "tarpit_saturated"),
+        };
+        let record = Record {
+            event_type: EVENT_ENF_TARPIT.into(),
+            tenant_id: self.config.scope.tenant.clone(),
+            route_class: "deception".into(),
+            config_version: self.config_version(),
+            verdict: verdict.into(),
+            enforcement_action: action.into(),
+            enforcement_mode: mode.into(),
+            fail_mode: "fail_closed".into(),
+            fail_reason: "deception decoy route hit".into(),
+            ..Default::default()
+        };
+        if self.audit.append(record).is_err() {
+            self.pending_tarpit = None;
+            self.sessions.poison();
+            return Err(Rejection::new(503, "durable_audit"));
+        }
+        Ok(Some(Decision::Local(404, DECOY_NOT_FOUND_BODY.to_vec())))
     }
     /// Live fail-closed latch of this serving epoch; see [`EpochHealth`].
     ///
@@ -404,6 +459,9 @@ impl Application {
             match self.front_gates(req)? {
                 edge::Front::Refuse(refusal) => return Ok(refusal),
                 edge::Front::Continue(headers) => stripped = headers,
+            }
+            if let Some(decoy) = self.check_deception(path)? {
+                return Ok(decoy);
             }
             let route = self
                 .config
@@ -919,6 +977,18 @@ impl Application {
         }
         match decision {
             Decision::Local(status, body) => {
+                if let Some((delay, _permit)) = self.take_pending_tarpit() {
+                    let remaining = connection_until.saturating_duration_since(Instant::now());
+                    let bounded = delay.min(remaining);
+                    if !bounded.is_zero() {
+                        let mut stop = shutdown.clone();
+                        tokio::select! {
+                            biased;
+                            _ = stop.changed() => {}
+                            _ = tokio::time::sleep(bounded) => {}
+                        }
+                    }
+                }
                 let body = zeroize::Zeroizing::new(body);
                 let extra = ack
                     .as_ref()

@@ -216,6 +216,37 @@ assert.ok(
   `expected completion status, got: "${statusText}"`
 );
 
+// 4. Conditional deception A11y isolation check (sot:root/conditional-deception):
+// Injecting the exact decoy_field_snippet markup must produce ZERO extra spoken
+// phrases in @guidepup/virtual-screen-reader.
+const decoyHtml =
+  '<div aria-hidden="true" hidden style="display:none!important">' +
+  '<a href="/.well-known/decoy-trap" tabindex="-1" rel="nofollow noindex" aria-hidden="true"></a>' +
+  '<input type="text" name="hp_company_site" tabindex="-1" autocomplete="new-password" aria-hidden="true" readonly>' +
+  "</div>";
+const decoyDom = new JSDOM(
+  `<!doctype html><html lang="en"><body><main><h1>Visible Page</h1><p>Content</p>${decoyHtml}</main></body></html>`,
+  { url: "https://localhost/decoy-check", pretendToBeVisual: true }
+);
+await virtual.start({ container: decoyDom.window.document.body });
+const decoySpoken = [];
+for (let step = 0; step < 30; step++) {
+  const phrase = await virtual.lastSpokenPhrase();
+  decoySpoken.push(phrase);
+  if (phrase === "end of document") {
+    break;
+  }
+  await virtual.next();
+}
+await virtual.stop();
+const decoyJoined = decoySpoken.join(" | ");
+for (const forbidden of ["decoy-trap", "hp_company_site", "textbox", "link"]) {
+  assert.ok(
+    !decoyJoined.toLowerCase().includes(forbidden),
+    `conditional decoy leaked into virtual screen reader speech ("${forbidden}"): ${decoyJoined}`
+  );
+}
+
 console.log(
   JSON.stringify(
     {
@@ -225,6 +256,7 @@ console.log(
       target: "web/pass.html",
       vsr_steps: spoken.length,
       reached_end_of_document: true,
+      decoy_vsr_isolated: true,
       keyboard_only_moves: solvePayload.moves,
       keyboard_only_keys: solvePayload.keys,
       live_announcement: liveAnnouncement,
