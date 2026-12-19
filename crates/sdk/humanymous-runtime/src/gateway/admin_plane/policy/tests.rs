@@ -257,15 +257,80 @@ fn policy_route_is_not_served_without_a_policy() {
     assert_eq!((w.status, body(&w)), (404, "404 page not found\n"));
 }
 
-/// The console page is Go `styledConsoleHTML` byte for byte, served as
-/// `text/html` at the bare prefix and at `console` to any authenticated role.
-/// Deliberate difference: an unauthenticated request (Go: 200) and a POST
-/// (Go: 200) keep the 404, and no bearer token is ever injected.
+/// Reverse only the documented W3C ARIA-AT accessibility upgrades applied to
+/// `console.html` under `sot:root/a11y-offline-benchmark` so every other byte
+/// remains proven equal to the immutable Go `981d25c` oracle capture.
+fn strip_console_aria_upgrades(page: &str) -> String {
+    let mut out = page.to_owned();
+    for (upgraded, legacy) in [
+        (
+            r#"<nav class="rail" aria-label="Console navigation">"#,
+            r#"<nav class="rail">"#,
+        ),
+        (
+            r#"<svg class="ico" aria-hidden="true" "#,
+            r#"<svg class="ico" "#,
+        ),
+        (r#"<main class="main">"#, r#"<div class="main">"#),
+        (
+            "  </main>\n</div>\n\n<div class=\"scrim\" id=\"scrim\"></div>",
+            "  </div>\n</div>\n\n<div class=\"scrim\" id=\"scrim\"></div>",
+        ),
+        (
+            r#"<button type="button" class="hamburger" id="navToggle""#,
+            r#"<button class="hamburger" id="navToggle""#,
+        ),
+        (
+            r#"<button type="button" class="iconbtn" id="refreshBtn" aria-label="Refresh view and verify chain" "#,
+            r#"<button class="iconbtn" id="refreshBtn" "#,
+        ),
+        (
+            r#"<button type="button" class="iconbtn" id="themeBtn" aria-label="Toggle light or dark theme" "#,
+            r#"<button class="iconbtn" id="themeBtn" "#,
+        ),
+        (
+            r#"<button type="button" class="iconbtn" id="d-close" aria-label="Close session detail" "#,
+            r#"<button class="iconbtn" id="d-close" "#,
+        ),
+        (
+            r#"<svg aria-hidden="true" width="16""#,
+            r#"<svg width="16""#,
+        ),
+        (
+            r#"aria-labelledby="cTitle" aria-describedby="cMsg">"#,
+            r#"aria-labelledby="cTitle">"#,
+        ),
+        (
+            r#"<input id="cInput" aria-label="Confirmation phrase" autocomplete="off">"#,
+            r#"<input id="cInput" autocomplete="off">"#,
+        ),
+        (
+            r#"<button type="button" class="btn" id="cCancel">"#,
+            r#"<button class="btn" id="cCancel">"#,
+        ),
+        (
+            r#"<button type="button" class="btn primary" id="cOk">"#,
+            r#"<button class="btn primary" id="cOk">"#,
+        ),
+    ] {
+        out = out.replace(upgraded, legacy);
+    }
+    out
+}
+
+/// The console page is Go `styledConsoleHTML` byte for byte apart from the
+/// documented W3C ARIA-AT landmark/accessible-name upgrades
+/// (`sot:root/a11y-offline-benchmark`), served as `text/html` at the bare
+/// prefix and at `console` to any authenticated role. Deliberate differences:
+/// an unauthenticated request (Go: 200) and a POST (Go: 200) keep the 404, no
+/// bearer token is ever injected, and ARIA-AT attributes are stripped reversibly
+/// when proving parity against the immutable Go `981d25c` golden capture.
 #[test]
 fn go_console_page_matches_capture() {
     let golden = &GOLDEN["console"];
-    assert_eq!(console::page().len() as u64, golden["styled_len"]);
-    assert_eq!(sha256(console::page().as_bytes()), golden["styled_sha256"]);
+    let stripped_page = strip_console_aria_upgrades(console::page());
+    assert_eq!(stripped_page.len() as u64, golden["styled_len"]);
+    assert_eq!(sha256(stripped_page.as_bytes()), golden["styled_sha256"]);
     let s = stack(routes_boot());
     for (role, sub, name) in [
         ("auditor", "console", "auditor_console"),
@@ -277,8 +342,13 @@ fn go_console_page_matches_capture() {
         let want = &golden[name];
         assert_eq!(w.status, want["status"], "{role} {sub}");
         assert_eq!(w.content_type, want["content_type"], "{role} {sub}");
-        assert_eq!(w.body.len() as u64, want["body_len"], "{role} {sub}");
-        assert_eq!(sha256(&w.body), want["body_sha256"], "{role} {sub}");
+        let stripped_body = strip_console_aria_upgrades(body(&w));
+        assert_eq!(stripped_body.len() as u64, want["body_len"], "{role} {sub}");
+        assert_eq!(
+            sha256(stripped_body.as_bytes()),
+            want["body_sha256"],
+            "{role} {sub}"
+        );
         assert!(body(&w).contains("Ledger"));
         assert!(!body(&w).contains("window.__HMN_TOKEN="));
     }

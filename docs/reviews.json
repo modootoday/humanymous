@@ -4717,9 +4717,9 @@
     },
     {
       "source": "crates/defender/tests/a11y_ui_gate.rs",
-      "sha256": "06bd353c038789525315d5cc0f1e3afc903ca62ead419b70d689447101bb60f6",
+      "sha256": "7bab53bcee5975c71c5bd65f6d4cb8c292092265df9513fcac3b69690e523cce",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
-      "notes": "Track 2 ARIA-AT and keyboard accessibility regression gate governed by sot:root/a11y-offline-benchmark: validates web/pass.html horizontal-slider/keyboard/live-region/landmark invariants, console.html baseline dialog/nav invariants, MotorEvidence::Off mounting on PassFlow, and fail-closed cross-check against pinned third_party/a11y-research/w3c-aria-at assertions.",
+      "notes": "Track 2 ARIA-AT and keyboard accessibility regression gate governed by sot:root/a11y-offline-benchmark: validates web/pass.html horizontal-slider/keyboard/live-region/landmark invariants, console.html baseline dialog/nav invariants, MotorEvidence::Off mounting on PassFlow, and fail-closed cross-check against pinned third_party/a11y-research/w3c-aria-at assertions. Re-reviewed 2026-12-19: upgraded console test to enforce full W3C ARIA-AT command-button, landmark (<nav aria-label>, <main>), decorative SVG aria-hidden=\"true\", and modal-dialog (#cModal aria-describedby + #cInput aria-label) invariants.",
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/reference/standards-mapping.md",
@@ -7579,9 +7579,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/assets/console/console.html",
-      "sha256": "1ffdcacbdb8e90455c6717f69569435a8833a80e1ef7fc2951ce40d37a64c403",
-      "reviewer": "claude agent first-pass review 2026-11-18 (Claude Code session; owner sample pending)",
-      "notes": "Operator console page markup (port of internal/gate/console.go's page) with an empty <style id=\"app-css\"> placeholder that console.rs fills, and one inline script. Nine views (overview, integrity, sessions, virtual USB lab, bans, policy, settings, compliance, approvals) call the admin API relative to the page path with an optional bearer token: /audit, /integrity, /incidents/{ref}, /bans and /bans/lift, /policy and /killswitch, /virtual-usb, /erasure and /erasures, /approvals, /settings effective/schema/dry-run/overlays/rollback, and /whoami. It renders an audit decision feed with CSV export, a session drill-down drawer, typed-word confirm modals for destructive actions, and repeatedly states limits: permanent or range bans, kill switch, erasure and protection-reducing settings need a distinct approver, retention tiers are declared and not enforced, virtual USB results are unverified lab artifacts, and settings cannot make coherent human-paced automation distinguishable. Status polls every 4 s. It is a client; it enforces none of these rules itself.",
+      "sha256": "877a101e6db5956427b25f1b4fca14638343deee0cc6d6a204b03ba0badb0881",
+      "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
+      "notes": "Operator console page markup (port of internal/gate/console.go's page) with an empty <style id=\"app-css\"> placeholder that console.rs fills, and one inline script. Nine views (overview, integrity, sessions, virtual USB lab, bans, policy, settings, compliance, approvals) call the admin API relative to the page path with an optional bearer token: /audit, /integrity, /incidents/{ref}, /bans and /bans/lift, /policy and /killswitch, /virtual-usb, /erasure and /erasures, /approvals, /settings effective/schema/dry-run/overlays/rollback, and /whoami. It renders an audit decision feed with CSV export, a session drill-down drawer, typed-word confirm modals for destructive actions, and repeatedly states limits: permanent or range bans, kill switch, erasure and protection-reducing settings need a distinct approver, retention tiers are declared and not enforced, virtual USB results are unverified lab artifacts, and settings cannot make coherent human-paced automation distinguishable. Status polls every 4 s. It is a client; it enforces none of these rules itself. Re-reviewed 2026-12-19: upgraded operator console markup against W3C ARIA-AT command-button, modal-dialog, and landmark patterns (<nav aria-label>, <main>, explicit type=\"button\" and aria-label on #refreshBtn/#themeBtn/#d-close, aria-hidden=\"true\" on decorative SVGs, aria-describedby=\"cMsg\" on #cModal, aria-label on #cInput).",
       "pages": [
         "docs/how-to/audit-console-tour.md",
         "docs/reference/console-localization.md"
@@ -9192,9 +9192,9 @@
     },
     {
       "source": "crates/sdk/humanymous-runtime/src/gateway/admin_plane/policy/tests.rs",
-      "sha256": "1145e585b01811015ace7f53b4ec6a6485162f9bf11263d13458ecb689a4de1f",
-      "reviewer": "claude agent review 2026-11-19 (Claude Code session; owner sample pending)",
-      "notes": "Differential tests against the Go capture admin-policy-console-go-golden.json: two policy reads byte-identical to Go (routes in the capture order), their admin.access records, the kill-switch flip, POST policy 404, unauthenticated 404 and a query string; defaults under the boot global monitor; the version follows the active overlay while the view only reads; no policy attached is 404; the console page equals Go styledConsoleHTML (length and SHA-256), served at the bare prefix and console to authenticated roles, while unauthenticated GET and POST (Go 200) keep the 404 and no bearer is injected. In-process requests through AdminPlane::handle; no network.",
+      "sha256": "1fee3b3759d619ddccbf54b93eace7e49bf83e90c23113d4f858bb8b34559bb5",
+      "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
+      "notes": "Differential tests against the Go capture admin-policy-console-go-golden.json: two policy reads byte-identical to Go (routes in the capture order), their admin.access records, the kill-switch flip, POST policy 404, unauthenticated 404 and a query string; defaults under the boot global monitor; the version follows the active overlay while the view only reads; no policy attached is 404; the console page equals Go styledConsoleHTML (length and SHA-256), served at the bare prefix and console to authenticated roles, while unauthenticated GET and POST (Go 200) keep the 404 and no bearer is injected. In-process requests through AdminPlane::handle; no network. Re-reviewed 2026-12-19: added strip_console_aria_upgrades in go_console_page_matches_capture so every non-ARIA byte of console::page() remains proven byte-for-byte SHA-256 identical to the immutable legacy Go 981d25c oracle capture.",
       "pages": [
         "docs/reference/rbac-separation-of-duties.md",
         "docs/reference/security-audit.md"
