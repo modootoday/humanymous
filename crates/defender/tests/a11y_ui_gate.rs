@@ -276,7 +276,7 @@ fn pass_html_satisfies_horizontal_slider_and_keyboard_aria_at_contract() {
 }
 
 #[test]
-fn console_html_preserves_baseline_dialog_and_keyboard_nav_contract() {
+fn console_html_satisfies_command_button_dialog_and_landmark_aria_at_contract() {
     let page = console::page();
     let elements = static_markup_elements(page);
 
@@ -285,26 +285,51 @@ fn console_html_preserves_baseline_dialog_and_keyboard_nav_contract() {
         .find(|el| el.name == "html")
         .expect("html element");
     assert_eq!(html_el.attrs.get("lang").map(String::as_str), Some("en"));
+    let nav = elements
+        .iter()
+        .find(|el| el.name == "nav")
+        .expect("nav landmark");
     assert!(
-        elements.iter().any(|el| el.name == "nav"),
-        "console must expose a <nav> landmark"
-    );
-
-    let nav_toggle = find_by_id(&elements, "navToggle");
-    assert!(
-        accessible_name(nav_toggle).is_some(),
-        "console #navToggle must carry an accessible name"
-    );
-    let drawer = find_by_id(&elements, "drawer");
-    assert!(
-        drawer
-            .attrs
+        nav.attrs
             .get("aria-label")
             .is_some_and(|v| !v.trim().is_empty()),
-        "console #drawer must carry aria-label"
+        "console <nav> must carry aria-label"
+    );
+    assert!(
+        elements.iter().any(|el| el.name == "main"),
+        "console must expose a <main> landmark"
     );
 
-    // Modal dialog contract (W3C ARIA-AT modal-dialog baseline).
+    // Every static button satisfies W3C ARIA-AT command-button (role + accessible name + type).
+    let buttons: Vec<&ElementTag> = elements.iter().filter(|el| el.name == "button").collect();
+    assert!(
+        buttons.len() >= 6,
+        "expected navToggle, refreshBtn, themeBtn, d-close, cCancel, cOk"
+    );
+    for btn in buttons {
+        assert_eq!(
+            btn.attrs.get("type").map(String::as_str),
+            Some("button"),
+            "console button missing type=\"button\": {btn:?}"
+        );
+        assert!(
+            accessible_name(btn).is_some(),
+            "console button missing accessible name: {btn:?}"
+        );
+    }
+
+    // All static decorative SVGs in nav and icon buttons are aria-hidden="true".
+    let svgs: Vec<&ElementTag> = elements.iter().filter(|el| el.name == "svg").collect();
+    assert!(!svgs.is_empty());
+    for svg in svgs {
+        assert_eq!(
+            svg.attrs.get("aria-hidden").map(String::as_str),
+            Some("true"),
+            "decorative console <svg> must set aria-hidden=\"true\": {svg:?}"
+        );
+    }
+
+    // Modal dialog contract (W3C ARIA-AT modal-dialog).
     let modal = find_by_id(&elements, "cModal");
     assert_eq!(modal.attrs.get("role").map(String::as_str), Some("dialog"));
     assert_eq!(
@@ -315,12 +340,18 @@ fn console_html_preserves_baseline_dialog_and_keyboard_nav_contract() {
         modal.attrs.get("aria-labelledby").map(String::as_str),
         Some("cTitle")
     );
-    for id in ["cCancel", "cOk"] {
-        assert!(
-            accessible_name(find_by_id(&elements, id)).is_some(),
-            "console modal button #{id} must carry an accessible name"
-        );
-    }
+    assert_eq!(
+        modal.attrs.get("aria-describedby").map(String::as_str),
+        Some("cMsg")
+    );
+    let confirm_input = find_by_id(&elements, "cInput");
+    assert!(
+        confirm_input
+            .attrs
+            .get("aria-label")
+            .is_some_and(|v| !v.trim().is_empty()),
+        "confirmation input #cInput must carry an accessible name"
+    );
 
     // Live toast region and keyboard-operable nav items.
     let toast = find_by_id(&elements, "toast");

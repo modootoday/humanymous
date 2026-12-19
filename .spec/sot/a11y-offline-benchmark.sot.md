@@ -3,7 +3,7 @@ id: sot:root/a11y-offline-benchmark
 title: Offline human and assistive-technology benchmark contract
 status: active
 created: 2026-12-19T14:15:00Z
-updated: 2026-12-19T16:18:00Z
+updated: 2026-12-19T16:40:00Z
 verify: cargo test --locked -p humanymous-defender --test a11y_benchmark && cargo test --locked -p humanymous-defender --test a11y_ui_gate
 rel:
   governs: [third_party/a11y-research/**, crates/defender/src/a11y_benchmark/**, crates/defender/tests/a11y_benchmark.rs, crates/defender/tests/a11y_ui_gate.rs, crates/defender/tests/fixtures/a11y_benchmark/**, scripts/a11y/pass-vsr-check.mjs]
@@ -12,7 +12,7 @@ rel:
 
 # Offline human and assistive-technology benchmark contract
 
-Document version 0.3.0.
+Document version 0.4.0.
 
 ## Decision
 
@@ -157,15 +157,17 @@ aligned with pinned `third_party/a11y-research/w3c-aria-at` APG assertions
   carry explicit `type="button"` and `aria-label`; live regions expose
   `role="status"` and `aria-live="polite"`; decorative slot/cells carry
   `aria-hidden="true"`.
-- **Console baseline invariants (`console.html`)**: preserves `<html lang="en">`,
-  `<nav>`, labeled `#navToggle`, `#drawer[aria-label]`, `#cModal`
-  (`role="dialog"`, `aria-modal="true"`, `aria-labelledby="cTitle"`), `#toast`
-  (`role="status"`, `aria-live="polite"`), and keyboard-operable `.navitem`
-  controls (`role="button"`, `tabindex="0"`, `aria-current`). Three icon-only
-  console controls (`#refreshBtn`, `#themeBtn`, `#d-close`) and `<main>`
-  landmark promotion remain tracked follow-up items because `console.html` is
-  currently byte-pinned to the legacy Go oracle capture
-  (`admin-policy-console-go-golden.json`).
+- **Console ARIA-AT contract (`console.html`)**: exposes `<html lang="en">`,
+  labeled `<nav aria-label="Console navigation">`, `<main class="main">`
+  landmark, `type="button"` and nonempty accessible names on every static
+  `<button>` (including `#navToggle`, `#refreshBtn`, `#themeBtn`, `#d-close`,
+  `#cCancel`, `#cOk`), `aria-hidden="true"` on decorative `<svg>` icons,
+  `#drawer[aria-label]`, `#cModal` (`role="dialog"`, `aria-modal="true"`,
+  `aria-labelledby="cTitle"`, `aria-describedby="cMsg"`), `#cInput[aria-label]`,
+  `#toast` (`role="status"`, `aria-live="polite"`), and keyboard-operable
+  `.navitem` controls. `go_console_page_matches_capture` proves byte-for-byte
+  SHA-256 parity with the immutable legacy Go `981d25c` capture once only these
+  explicit ARIA-AT attributes are stripped reversibly.
 - **No motor gating (AX-01 / AX-04)**: `PassFlow` mounts strictly with
   `MotorEvidence::Off`.
 
