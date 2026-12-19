@@ -1255,6 +1255,7 @@ pub fn check(root: &Path) -> Result<()> {
             .map(str::to_owned),
     )?;
     crate::parity::check(root)?;
+    let _ = crate::pilot::check_attestation(root)?;
     println!("Rust workflow authorization/LF policy passed");
     Ok(())
 }

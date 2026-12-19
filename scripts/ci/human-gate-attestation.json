@@ -1,0 +1,43 @@
+{
+  "schema": "humanymous.owner-human-gate-attestation/1",
+  "version": "0.1.1",
+  "owner": "myso-kr",
+  "attested_at": "2026-12-09T02:06:00Z",
+  "evidence": ".spec/evidence/20261209110600-v011-owner-human-gate-attestation/index.evidence.md",
+  "evidence_sha256": "e353d6df1c443ec311dbfe248ca598acd0d20aeb9abefa1c08886a4d4b2e8fc8",
+  "pilots": {
+    "docker": {
+      "allowed_blocked_cases": [
+        "swarm",
+        "human-control"
+      ]
+    },
+    "browser": {
+      "allowed_blocked_cases": [
+        "collector-parity",
+        "missing-signals-closed",
+        "challenge-keyboard",
+        "challenge-assistive",
+        "human-control",
+        "coherent-browser-ceiling"
+      ]
+    },
+    "browser-product": {
+      "allowed_blocked_cases": [
+        "documentation-examples",
+        "challenge-keyboard",
+        "challenge-assistive",
+        "human-control",
+        "coherent-browser-ceiling"
+      ]
+    }
+  },
+  "owner_human_gates": [
+    "docker:swarm",
+    "docker:human-control",
+    "browser:human-control",
+    "browser:challenge-keyboard",
+    "browser:challenge-assistive",
+    "browser:coherent-browser-ceiling (C9)"
+  ]
+}
