@@ -1,4 +1,5 @@
 //! Lab observation replay through the sole detection authority; no HTTP enforcement.
+pub mod a11y_benchmark;
 pub mod lab;
 use humanymous_core::scoring::{
     engine::{Engine, ScoringError},

@@ -6,3 +6,23 @@
 	path = third_party/ip-intel/x4bnet-datacenter
 	url = https://github.com/X4BNet/lists_vpn.git
 	shallow = true
+[submodule "third_party/a11y-research/w3c-aria-at"]
+	path = third_party/a11y-research/w3c-aria-at
+	url = https://github.com/w3c/aria-at.git
+	shallow = true
+[submodule "third_party/a11y-research/balabit-mouse"]
+	path = third_party/a11y-research/balabit-mouse
+	url = https://github.com/balabit/Mouse-Dynamics-Challenge.git
+	shallow = true
+[submodule "third_party/a11y-research/sapimouse"]
+	path = third_party/a11y-research/sapimouse
+	url = https://github.com/margitantal68/sapimouse.git
+	shallow = true
+[submodule "third_party/a11y-research/sapiagent"]
+	path = third_party/a11y-research/sapiagent
+	url = https://github.com/margitantal68/sapiagent.git
+	shallow = true
+[submodule "third_party/a11y-research/ucsf-parkinsons-input"]
+	path = third_party/a11y-research/ucsf-parkinsons-input
+	url = https://github.com/ucsfdigitalhealth/Structured-Parkinson-s-Dataset-from-Keyboard-and-Mouse-Inputs-using-Remote-Assessment-Website.git
+	shallow = true

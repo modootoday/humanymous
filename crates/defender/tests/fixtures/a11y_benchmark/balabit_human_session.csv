@@ -1,0 +1,21 @@
+record timestamp,client timestamp,button,state,x,y
+0.000,0.000,NoButton,Move,412,305
+0.028,0.025,NoButton,Move,421,309
+0.064,0.061,NoButton,Move,438,318
+0.112,0.109,NoButton,Move,461,334
+0.155,0.151,NoButton,Move,489,356
+0.209,0.204,NoButton,Move,514,373
+0.271,0.268,NoButton,Move,533,383
+0.340,0.336,NoButton,Move,546,389
+0.422,0.418,NoButton,Move,553,392
+0.510,0.506,NoButton,Move,558,395
+0.680,0.675,NoButton,Move,562,396
+0.745,0.742,NoButton,Move,565,398
+0.812,0.809,NoButton,Move,566,399
+0.870,0.866,Left,Pressed,566,399
+0.955,0.952,Left,Released,566,399
+1.140,1.136,NoButton,Move,552,412
+1.198,1.194,NoButton,Move,529,431
+1.261,1.258,NoButton,Move,501,445
+1.335,1.331,NoButton,Move,478,452
+1.425,1.421,NoButton,Move,463,456
