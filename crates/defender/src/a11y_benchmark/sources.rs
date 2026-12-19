@@ -136,6 +136,13 @@ pub const RESEARCH_SUBMODULES: &[ResearchSubmoduleSpec] = &[
         sentinel_file: "package.json",
     },
     ResearchSubmoduleSpec {
+        name: "guidepup",
+        repository: "https://github.com/guidepup/guidepup.git",
+        license: "MIT",
+        role: "Cross-platform VoiceOver and NVDA automation driver reference",
+        sentinel_file: "package.json",
+    },
+    ResearchSubmoduleSpec {
         name: "guidepup-aria-at-tests",
         repository: "https://github.com/guidepup/aria-at-tests.git",
         license: "MIT",
@@ -148,6 +155,48 @@ pub const RESEARCH_SUBMODULES: &[ResearchSubmoduleSpec] = &[
         license: "Apache-2.0",
         role: "Keyboard and accessibility-tree navigation cost measurement reference",
         sentinel_file: "package.json",
+    },
+    ResearchSubmoduleSpec {
+        name: "aalto-136m-keystrokes",
+        repository: "https://github.com/aalto-ui/136m-keystrokes.git",
+        license: "MIT",
+        role: "Aalto 136M Keystrokes typing-test collector and schema reference (requires git core.longpaths=true on Windows)",
+        sentinel_file: "README.md",
+    },
+    ResearchSubmoduleSpec {
+        name: "mind2web",
+        repository: "https://github.com/OSU-NLP-Group/Mind2Web.git",
+        license: "MIT",
+        role: "Human-demonstrated real-website task trajectories for T4 comparison",
+        sentinel_file: "README.md",
+    },
+    ResearchSubmoduleSpec {
+        name: "webarena",
+        repository: "https://github.com/web-arena-x/webarena.git",
+        license: "Apache-2.0",
+        role: "Reproducible local web environment and AXTree agent benchmark reference (T4 ceiling)",
+        sentinel_file: "README.md",
+    },
+    ResearchSubmoduleSpec {
+        name: "osworld",
+        repository: "https://github.com/xlang-ai/OSWorld.git",
+        license: "Apache-2.0",
+        role: "OS and browser human vs agent trajectory benchmark reference (T4 ceiling)",
+        sentinel_file: "README.md",
+    },
+    ResearchSubmoduleSpec {
+        name: "windows-agent-arena",
+        repository: "https://github.com/microsoft/WindowsAgentArena.git",
+        license: "MIT",
+        role: "Windows desktop/browser agent benchmark reference (T4 ceiling)",
+        sentinel_file: "README.md",
+    },
+    ResearchSubmoduleSpec {
+        name: "workarena",
+        repository: "https://github.com/ServiceNow/WorkArena.git",
+        license: "Apache-2.0 / ServiceNow research terms",
+        role: "Enterprise multi-step web workflow agent benchmark reference (T4 ceiling)",
+        sentinel_file: "CITATION.cff",
     },
 ];
 

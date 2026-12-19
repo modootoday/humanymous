@@ -8,10 +8,10 @@
 use humanymous_defender::a11y_benchmark::{
     BenchmarkCohort, CLAIM_SCOPE, EVIDENCE_CLASS, evaluate_behavior,
     parsers::{
-        parse_balabit_session, parse_delbot_session, parse_neuroqwerty_csv,
-        parse_physionet_keystroke, parse_sapimouse_raw_session, parse_tappy_keystroke_log,
-        parse_tappy_user_metadata, parse_ucsf_raw_dataset, single_switch_mouse_summary,
-        synthetic_browser_bot_summary, zero_motor_summary,
+        parse_aalto_keystroke_tsv, parse_balabit_session, parse_delbot_session,
+        parse_neuroqwerty_csv, parse_physionet_keystroke, parse_sapimouse_raw_session,
+        parse_tappy_keystroke_log, parse_tappy_user_metadata, parse_ucsf_raw_dataset,
+        single_switch_mouse_summary, synthetic_browser_bot_summary, zero_motor_summary,
     },
     sources::{
         RESEARCH_SUBMODULES, SUBMODULE_ROOT, SourceError, load_non_git_manifest,
@@ -74,7 +74,7 @@ fn a11y_gitmodules(root: &Path) -> BTreeMap<String, (String, bool)> {
 
 #[test]
 fn gitmodules_match_a11y_research_registry_exactly() {
-    assert_eq!(RESEARCH_SUBMODULES.len(), 15);
+    assert_eq!(RESEARCH_SUBMODULES.len(), 22);
     let expected: BTreeMap<_, _> = RESEARCH_SUBMODULES
         .iter()
         .map(|spec| (spec.submodule_path(), (spec.repository.to_owned(), true)))
@@ -262,6 +262,20 @@ fn synthetic_fixtures_preserve_a11y_invariants_and_flag_bot() {
     .unwrap();
     assert_eq!(ctrl_out.verdict, "ALLOW");
     outcomes.push(ctrl_out);
+
+    // 7b. Aalto 136M Keystrokes TSV fixture -> Keyboard cohort, ALLOW.
+    let aalto_keys = parse_aalto_keystroke_tsv(&fixture("aalto_keystrokes_sample.tsv")).unwrap();
+    assert_eq!(aalto_keys.key.keystrokes, 11);
+    let aalto_out = evaluate_behavior(
+        "fixture-aalto-keys",
+        "fixture:aalto_136m",
+        BenchmarkCohort::Keyboard,
+        aalto_keys,
+    )
+    .unwrap();
+    assert_eq!(aalto_out.verdict, "ALLOW");
+    assert_eq!(aalto_out.core_cohort, "keyboard");
+    outcomes.push(aalto_out);
 
     // 8. Single-switch assistive pointer hardware model (AX-04): must never be DENY.
     let switch_mouse = single_switch_mouse_summary().unwrap();

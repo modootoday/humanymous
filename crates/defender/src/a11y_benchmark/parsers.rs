@@ -672,3 +672,84 @@ pub fn single_switch_mouse_summary() -> Result<BehaviorSummary, ParseError> {
     summary.mouse.coalesced_ratio = 0.0;
     Ok(summary)
 }
+
+/// Parse an Aalto 136M Keystrokes TSV export
+/// (`PARTICIPANT_ID\tTEST_SECTION_ID\tSENTENCE\tUSER_INPUT\tKEYSTROKE_ID\tPRESS_TIME\tRELEASE_TIME\tLETTER\tKEYCODE`)
+/// into a [`BehaviorSummary`] using exact millisecond press and release timestamps.
+pub fn parse_aalto_keystroke_tsv(tsv: &str) -> Result<BehaviorSummary, ParseError> {
+    let mut lines = tsv.lines().filter(|l| !l.trim().is_empty());
+    let header = lines
+        .next()
+        .ok_or_else(|| ParseError("empty Aalto keystroke TSV".into()))?;
+    let cols: Vec<&str> = header.split('\t').map(str::trim).collect();
+    let press_idx = cols
+        .iter()
+        .position(|c| c.eq_ignore_ascii_case("PRESS_TIME"))
+        .ok_or_else(|| ParseError("missing PRESS_TIME column in Aalto TSV".into()))?;
+    let release_idx = cols
+        .iter()
+        .position(|c| c.eq_ignore_ascii_case("RELEASE_TIME"))
+        .ok_or_else(|| ParseError("missing RELEASE_TIME column in Aalto TSV".into()))?;
+
+    let mut recorder = Recorder::new(0.0).map_err(|e| ParseError(e.into()))?;
+    let mut base_ms: Option<f64> = None;
+    let mut last_down_ms = 0.0_f64;
+    let mut last_event_ms = 0.0_f64;
+    let mut token = 1u32;
+    let mut count = 0usize;
+
+    for raw in lines {
+        if count >= humanymous_collector::behavior::MAX_SAMPLES {
+            break;
+        }
+        let fields: Vec<&str> = raw.split('\t').map(str::trim).collect();
+        if fields.len() <= press_idx.max(release_idx) {
+            continue;
+        }
+        let (Ok(press_raw), Ok(release_raw)) = (
+            fields[press_idx].parse::<f64>(),
+            fields[release_idx].parse::<f64>(),
+        ) else {
+            continue;
+        };
+        if !press_raw.is_finite()
+            || !release_raw.is_finite()
+            || release_raw < press_raw
+            || (release_raw - press_raw) > 5000.0
+        {
+            continue;
+        }
+        let origin = *base_ms.get_or_insert(press_raw);
+        let down_ms = (press_raw - origin).max(0.0).max(last_down_ms);
+        let dwell_ms = (release_raw - press_raw).max(0.0);
+        let up_ms = down_ms + dwell_ms;
+        last_down_ms = down_ms;
+        last_event_ms = last_event_ms.max(up_ms);
+
+        recorder
+            .key_down(
+                KeySample {
+                    token,
+                    time_ms: down_ms,
+                },
+                down_ms,
+                true,
+            )
+            .map_err(|e| ParseError(e.into()))?;
+        recorder
+            .key_up(KeySample {
+                token,
+                time_ms: up_ms,
+            })
+            .map_err(|e| ParseError(e.into()))?;
+        token = token.wrapping_add(1).max(1);
+        count += 1;
+    }
+
+    if count == 0 {
+        return Err(ParseError("no usable rows in Aalto keystroke TSV".into()));
+    }
+    recorder
+        .summary(last_event_ms)
+        .map_err(|e| ParseError(e.into()))
+}

@@ -66,3 +66,31 @@
 	path = third_party/a11y-research/tactual
 	url = https://github.com/tactual-dev/tactual.git
 	shallow = true
+[submodule "third_party/a11y-research/aalto-136m-keystrokes"]
+	path = third_party/a11y-research/aalto-136m-keystrokes
+	url = https://github.com/aalto-ui/136m-keystrokes.git
+	shallow = true
+[submodule "third_party/a11y-research/guidepup"]
+	path = third_party/a11y-research/guidepup
+	url = https://github.com/guidepup/guidepup.git
+	shallow = true
+[submodule "third_party/a11y-research/mind2web"]
+	path = third_party/a11y-research/mind2web
+	url = https://github.com/OSU-NLP-Group/Mind2Web.git
+	shallow = true
+[submodule "third_party/a11y-research/webarena"]
+	path = third_party/a11y-research/webarena
+	url = https://github.com/web-arena-x/webarena.git
+	shallow = true
+[submodule "third_party/a11y-research/osworld"]
+	path = third_party/a11y-research/osworld
+	url = https://github.com/xlang-ai/OSWorld.git
+	shallow = true
+[submodule "third_party/a11y-research/windows-agent-arena"]
+	path = third_party/a11y-research/windows-agent-arena
+	url = https://github.com/microsoft/WindowsAgentArena.git
+	shallow = true
+[submodule "third_party/a11y-research/workarena"]
+	path = third_party/a11y-research/workarena
+	url = https://github.com/ServiceNow/WorkArena.git
+	shallow = true
