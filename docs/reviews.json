@@ -4601,9 +4601,9 @@
     },
     {
       "source": "crates/defender/examples/a11y_benchmark.rs",
-      "sha256": "502f0c4ceabbab0edacaa352a335385096efae2e65d3a0d0e89e63749e89dea3",
+      "sha256": "8890b3acc45fd14ce7e9ce5be20694bef57a49c249f4047b31edf8efb2080dc7",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
-      "notes": "Operator example runner evaluating initialized third_party/a11y-research/balabit-mouse and ucsf-parkinsons-input submodules plus zero-motor and synthetic bot controls and printing a JSON offline-benchmark report.",
+      "notes": "Operator example runner evaluating initialized third_party/a11y-research/balabit-mouse and ucsf-parkinsons-input submodules plus zero-motor and synthetic bot controls and printing a JSON offline-benchmark report. Re-reviewed 2026-12-19: evaluates Balabit, UCSF, DELBOT-Mouse (dataset.tar.gz), SHA-256 verified cached PhysioNet neuroQWERTY and Tappy corpora, and single-switch/zero-motor/bot controls with per-dataset and aggregate JSON summaries.",
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/explanation/detection-engine-internals.md",
@@ -4623,9 +4623,9 @@
     },
     {
       "source": "crates/defender/src/a11y_benchmark/parsers.rs",
-      "sha256": "e047cd6a742537f5b509c2378e8518a51ef1fc2efbe6ebca2ea2205658084546",
+      "sha256": "c0d25f489b9ffa240f51c40b4708bddcfb91ff37a4d63721e8e2697f77f5580f",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
-      "notes": "Pure-Rust dataset parsers converting Balabit Mouse Dynamics CSV, raw SapiMouse CSV, UCSF Parkinson remote assessment RFC-4180 CSV, PhysioNet keystroke hold/flight CSV/TSV, zero-motor controls, and synthetic bot baselines into BehaviorSummary via the production humanymous_collector::behavior::Recorder.",
+      "notes": "Pure-Rust dataset parsers converting Balabit Mouse Dynamics CSV, raw SapiMouse CSV, UCSF Parkinson remote assessment RFC-4180 CSV, PhysioNet keystroke hold/flight CSV/TSV, zero-motor controls, and synthetic bot baselines into BehaviorSummary via the production humanymous_collector::behavior::Recorder. Re-reviewed 2026-12-19: added pure-Rust parsers for DELBOT-Mouse web sessions, PhysioNet neuroQWERTY MIT-CSXPD keystroke CSVs, PhysioNet Tappy clinical metadata and tab-delimited keystroke logs, and the SingleSwitchMouseControl hardware firmware model.",
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/explanation/detection-engine-internals.md",
@@ -4634,9 +4634,9 @@
     },
     {
       "source": "crates/defender/src/a11y_benchmark/sources.rs",
-      "sha256": "7b34f8af4a9b1bd11956f10517f618c0f2abc9fff8267b34f0c5eee48e281d67",
+      "sha256": "9c4ffa9cf609091f92e94df85c2f7d687b98052b896602d8f3b76de628aaefaa",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
-      "notes": "Fail-closed Tier 1 pinned gitlink verification (submodule_not_initialized, submodule_gitlink_unreadable, submodule_head_mismatch, submodule_dirty, submodule_file_missing) for third_party/a11y-research/* and Tier 2 checksum-pinned non-Git academic archive manifest loader with SHA-256 verification.",
+      "notes": "Fail-closed Tier 1 pinned gitlink verification (submodule_not_initialized, submodule_gitlink_unreadable, submodule_head_mismatch, submodule_dirty, submodule_file_missing) for third_party/a11y-research/* and Tier 2 checksum-pinned non-Git academic archive manifest loader with SHA-256 verification. Re-reviewed 2026-12-19: expanded RESEARCH_SUBMODULES from 5 to 15 pinned Tier 1 gitlinks (DELBOT-Mouse, BeCAPTCHA-Mouse, HuMIdb, Balabit/ChaoShen/DFL, W3C CAPTCHA accessibility, switch-access, single-switch-mouse, guidepup virtual-screen-reader/aria-at-tests, tactual) and raised MAX_ARCHIVE_BYTES to 256 MiB for PhysioNet Tappy archive verification.",
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/explanation/detection-engine-internals.md",
@@ -4706,9 +4706,9 @@
     },
     {
       "source": "crates/defender/tests/a11y_benchmark.rs",
-      "sha256": "e8b1cac385a3dbf3a2fbae8eea098e8925e7eb59a7a3a0099bbe7584e28c878c",
+      "sha256": "059797fbeb3ab176e7ed1a4dd3aa9a017b580aee41bfc892bfb407b31a7d4cb4",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
-      "notes": "Offline CI contract test suite verifying .gitmodules alignment with RESEARCH_SUBMODULES, Tier 2 non-Git manifest schema, fail-closed submodule and SHA-256 refusals, and Apache-2.0 synthetic fixtures across pointer, keyboard, atypical_motor, zero_motor, and bot_synthetic cohorts.",
+      "notes": "Offline CI contract test suite verifying .gitmodules alignment with RESEARCH_SUBMODULES, Tier 2 non-Git manifest schema, fail-closed submodule and SHA-256 refusals, and Apache-2.0 synthetic fixtures across pointer, keyboard, atypical_motor, zero_motor, and bot_synthetic cohorts. Re-reviewed 2026-12-19: verifies all 15 RESEARCH_SUBMODULES against .gitmodules, official PhysioNet neuroQWERTY/Tappy SHA-256 pins in non-git-datasets.json, and Tier 3 offline synthetic fixtures for DELBOT, neuroQWERTY, Tappy, and SingleSwitchMouseControl.",
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/explanation/detection-engine-internals.md",
@@ -4731,6 +4731,39 @@
       "sha256": "1399f6194f6cb96957b22dea649b2566815938f11a901d831dc3a788486a0196",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
       "notes": "Small synthetic Apache-2.0 Balabit-format human pointer trajectory fixture used by offline CI tests.",
+      "pages": [
+        "docs/how-to/run-human-test-lab.md",
+        "docs/explanation/detection-engine-internals.md",
+        "docs/explanation/red-catalog-architecture.md"
+      ]
+    },
+    {
+      "source": "crates/defender/tests/fixtures/a11y_benchmark/delbot_bot_gan_session.txt",
+      "sha256": "470e7015def00540c9f9a366f3d2312fd41489e31bf3f46ee80410d0c95925ea",
+      "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
+      "notes": "Small synthetic Apache-2.0 DELBOT-Mouse straight-line bot pointer trajectory fixture used by offline CI tests.",
+      "pages": [
+        "docs/how-to/run-human-test-lab.md",
+        "docs/explanation/detection-engine-internals.md",
+        "docs/explanation/red-catalog-architecture.md"
+      ]
+    },
+    {
+      "source": "crates/defender/tests/fixtures/a11y_benchmark/delbot_human_session.txt",
+      "sha256": "9532ab41ee98e24cdb8591a2bcd16614bf39753100979e7baca2d12878276f2a",
+      "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
+      "notes": "Small synthetic Apache-2.0 DELBOT-Mouse human web pointer trajectory fixture used by offline CI tests.",
+      "pages": [
+        "docs/how-to/run-human-test-lab.md",
+        "docs/explanation/detection-engine-internals.md",
+        "docs/explanation/red-catalog-architecture.md"
+      ]
+    },
+    {
+      "source": "crates/defender/tests/fixtures/a11y_benchmark/neuroqwerty_pd_sample.csv",
+      "sha256": "dec48238f1ae4d284c77544cea97ce01805ffa22703663d10683b3b9ca12455d",
+      "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
+      "notes": "Small synthetic Apache-2.0 PhysioNet neuroQWERTY keystroke CSV fixture (including skipped mouse_left and negative-epoch rows) used by offline CI tests.",
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/explanation/detection-engine-internals.md",
@@ -4764,6 +4797,28 @@
       "sha256": "6cd4992de2d8ad9434540d6edb85d03d59197ce3e2f90927e31dd44487fb92c1",
       "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
       "notes": "Small synthetic Apache-2.0 raw SapiMouse-format human pointer trajectory fixture used by offline CI tests.",
+      "pages": [
+        "docs/how-to/run-human-test-lab.md",
+        "docs/explanation/detection-engine-internals.md",
+        "docs/explanation/red-catalog-architecture.md"
+      ]
+    },
+    {
+      "source": "crates/defender/tests/fixtures/a11y_benchmark/tappy_pd_sample.txt",
+      "sha256": "a5c1692008213e875405bb94d08fbf06024f66c50c3422084ff4bb5880dbc652",
+      "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
+      "notes": "Small synthetic Apache-2.0 PhysioNet Tappy 8-column tab-delimited keystroke log fixture used by offline CI tests.",
+      "pages": [
+        "docs/how-to/run-human-test-lab.md",
+        "docs/explanation/detection-engine-internals.md",
+        "docs/explanation/red-catalog-architecture.md"
+      ]
+    },
+    {
+      "source": "crates/defender/tests/fixtures/a11y_benchmark/tappy_user_pd.txt",
+      "sha256": "969895b673e8a43c0bf1f60b0eaa99460e48eae39066040a92305a12b263d479",
+      "reviewer": "gemini agent review 2026-12-19 (Antigravity session; owner sample pending)",
+      "notes": "Small synthetic Apache-2.0 PhysioNet Tappy clinical user metadata fixture used by offline CI tests.",
       "pages": [
         "docs/how-to/run-human-test-lab.md",
         "docs/explanation/detection-engine-internals.md",

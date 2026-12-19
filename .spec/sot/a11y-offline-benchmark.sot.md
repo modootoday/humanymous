@@ -3,7 +3,7 @@ id: sot:root/a11y-offline-benchmark
 title: Offline human and assistive-technology benchmark contract
 status: active
 created: 2026-12-19T14:15:00Z
-updated: 2026-12-19T14:46:00Z
+updated: 2026-12-19T15:50:00Z
 verify: cargo test --locked -p humanymous-defender --test a11y_benchmark && cargo test --locked -p humanymous-defender --test a11y_ui_gate
 rel:
   governs: [third_party/a11y-research/**, crates/defender/src/a11y_benchmark/**, crates/defender/tests/a11y_benchmark.rs, crates/defender/tests/a11y_ui_gate.rs, crates/defender/tests/fixtures/a11y_benchmark/**]
@@ -12,7 +12,7 @@ rel:
 
 # Offline human and assistive-technology benchmark contract
 
-Document version 0.1.0.
+Document version 0.2.0.
 
 ## Decision
 
@@ -56,11 +56,21 @@ not a copy or redistribution of upstream data.
 
 | Submodule path | Upstream repository | Pinned SHA | Upstream license / terms | Benchmark role |
 | --- | --- | --- | --- | --- |
-| `third_party/a11y-research/w3c-aria-at` | `https://github.com/w3c/aria-at.git` | `7e13515e788f9873fef983185e51d3f7aeca7edd` | W3C Document License | APG horizontal-slider, button, alert ARIA-AT assertions (Track 2) |
+| `third_party/a11y-research/w3c-aria-at` | `https://github.com/w3c/aria-at.git` | `7e13515e788f9873fef983185e51d3f7aeca7edd` | W3C Document License | APG horizontal-slider, button, dialog ARIA-AT assertions (Track 2) |
+| `third_party/a11y-research/w3c-captcha-accessibility` | `https://github.com/w3c/captcha-accessibility.git` | `9347083158c8ffb8924e9c969c275bc2423dfc72` | W3C Document License | W3C APA Inaccessibility of CAPTCHA specification reference |
 | `third_party/a11y-research/balabit-mouse` | `https://github.com/balabit/Mouse-Dynamics-Challenge.git` | `d00d6f779254a2a917deeab4a5b7a9e8643bd91e` | Public research challenge data (pointer-only, no redistribution) | Real human pointer trajectories (`Pointer` cohort FP rate) |
+| `third_party/a11y-research/balabit-chaoshen-dfl` | `https://github.com/margitantal68/mouse_dynamics_balabit_chaoshen_dfl.git` | `04f01e15fd0ce0fce1093eca2b528616271884bf` | Public academic research code (pointer-only, no redistribution) | Multi-corpus Balabit/ChaoShen/DFL mouse-dynamics evaluation reference |
 | `third_party/a11y-research/ucsf-parkinsons-input` | `https://github.com/ucsfdigitalhealth/Structured-Parkinson-s-Dataset-from-Keyboard-and-Mouse-Inputs-using-Remote-Assessment-Website.git` | `bcc5671cae5be472addc41052fd7e8ce3a6df7c0` | MIT | Real Parkinson's (`pd`, `suspectedpd`) and control (`nonpd`) remote keyboard/mouse timing (`AtypicalMotor` and `Keyboard` cohorts) |
 | `third_party/a11y-research/sapimouse` | `https://github.com/margitantal68/sapimouse.git` | `951d3ef86366046acef1a1c3a06382670ecc01f0` | Apache-2.0 | Reference mouse-dynamics research metadata and delta blocks |
 | `third_party/a11y-research/sapiagent` | `https://github.com/margitantal68/sapiagent.git` | `694573e47e5cd178ce0d90cccfd32bb0e792219d` | Public academic research code (pointer-only, no redistribution) | Reference synthetic mouse trajectory endpoint statistics |
+| `third_party/a11y-research/delbot-mouse` | `https://github.com/chrisgdt/DELBOT-Mouse.git` | `712a00ea994738b680b0b11bb4b518979385d07b` | MIT | Real web-browser human (desktop/trackpad/mobile/VM) vs bot (GAN/NaturalMouseMotion/PyHM/PyNput) mouse trajectories |
+| `third_party/a11y-research/becaptcha-mouse` | `https://github.com/BiDAlab/BeCAPTCHA-Mouse.git` | `daaad5adc9235fdc3cf17ebf50c709eea790d10d` | Academic research reference (pointer-only, no redistribution) | BiDAlab BeCAPTCHA-Mouse neuromotor/GAN human vs bot benchmark metadata |
+| `third_party/a11y-research/humidb` | `https://github.com/BiDAlab/HuMIdb.git` | `6cc51481d8808a65afa976427e1771832be9596d` | Academic research reference (pointer-only, no redistribution) | BiDAlab HuMIdb mobile touchscreen human interaction benchmark metadata |
+| `third_party/a11y-research/switch-access` | `https://github.com/leifcr/switch_access.git` | `01346070e8d8607e5d4da2b5afd01469b7581481` | Open-source web switch-scanning module (pointer-only) | Web switch-scanning zero-motor assistive navigation reference |
+| `third_party/a11y-research/single-switch-mouse` | `https://github.com/bobparadiso/SingleSwitchMouseControl.git` | `ca019b9c0571f56447989f95f7853ca4579baeb6` | MIT | Single-switch hardware mouse emulator parameters (axis-aligned assistive pointer) |
+| `third_party/a11y-research/guidepup-virtual-screen-reader` | `https://github.com/guidepup/virtual-screen-reader.git` | `9dfe134508d4a84d4b38096df83faf40d70bd1e3` | MIT | DOM-level virtual screen reader reference harness |
+| `third_party/a11y-research/guidepup-aria-at-tests` | `https://github.com/guidepup/aria-at-tests.git` | `2eff812eaf8f98f2f137a0fda5250a8261adae15` | MIT | Automated ARIA-AT screen-reader test runner reference |
+| `third_party/a11y-research/tactual` | `https://github.com/tactual-dev/tactual.git` | `69d32e89f2cc4a60fa800855ca9aa334b035eed4` | Apache-2.0 | Keyboard and accessibility-tree navigation cost measurement reference |
 
 #### Fail-closed submodule integrity contract
 
