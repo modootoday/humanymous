@@ -1,6 +1,6 @@
 {
   "adapter": "humanymous.node",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "protocol": "humanymous.adapter/0.1",
   "status": "production-linux-x64-gnu-qualified",
   "productionNativeRequirements": {"hostPilotEnabled": false, "actualCapabilityReceiptRequired": true},
