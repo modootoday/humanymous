@@ -65,3 +65,5 @@ deployments/artifacts/
 .DS_Store
 Thumbs.db
 node_modules/
+# Offline research & IP-intel gitlinks — never shipped in runtime images
+third_party/
