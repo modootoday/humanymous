@@ -88,7 +88,7 @@ fn inspect(wheel: &Path) -> Result<(), String> {
             ));
         }
         let version = parsed.get_item(1)?.str()?.to_str()?.to_owned();
-        if version != "0.1.1" {
+        if version != "0.1.2" {
             return Err(pyo3::exceptions::PyRuntimeError::new_err(
                 "unexpected wheel version",
             ));

@@ -52,7 +52,7 @@ pub(super) fn execute(archive: &Path) -> Result<(), String> {
     )
     .map_err(|e| e.to_string())?;
     if metadata["name"] != "@modootoday/humanymous"
-        || metadata["version"] != "0.1.1"
+        || metadata["version"] != "0.1.2"
         || metadata["exports"]["."]["require"]["default"] != "./native/index.cjs"
         || metadata["exports"]["."]["import"]["default"] != "./native/index.mjs"
     {
