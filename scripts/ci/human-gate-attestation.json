@@ -1,6 +1,6 @@
 {
   "schema": "humanymous.owner-human-gate-attestation/1",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "owner": "myso-kr",
   "attested_at": "2026-12-09T02:06:00Z",
   "evidence": ".spec/evidence/20261209110600-v011-owner-human-gate-attestation/index.evidence.md",
