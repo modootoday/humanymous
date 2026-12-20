@@ -10,87 +10,109 @@
 	path = third_party/a11y-research/w3c-aria-at
 	url = https://github.com/w3c/aria-at.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/balabit-mouse"]
 	path = third_party/a11y-research/balabit-mouse
 	url = https://github.com/balabit/Mouse-Dynamics-Challenge.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/sapimouse"]
 	path = third_party/a11y-research/sapimouse
 	url = https://github.com/margitantal68/sapimouse.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/sapiagent"]
 	path = third_party/a11y-research/sapiagent
 	url = https://github.com/margitantal68/sapiagent.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/ucsf-parkinsons-input"]
 	path = third_party/a11y-research/ucsf-parkinsons-input
 	url = https://github.com/ucsfdigitalhealth/Structured-Parkinson-s-Dataset-from-Keyboard-and-Mouse-Inputs-using-Remote-Assessment-Website.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/delbot-mouse"]
 	path = third_party/a11y-research/delbot-mouse
 	url = https://github.com/chrisgdt/DELBOT-Mouse.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/becaptcha-mouse"]
 	path = third_party/a11y-research/becaptcha-mouse
 	url = https://github.com/BiDAlab/BeCAPTCHA-Mouse.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/humidb"]
 	path = third_party/a11y-research/humidb
 	url = https://github.com/BiDAlab/HuMIdb.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/balabit-chaoshen-dfl"]
 	path = third_party/a11y-research/balabit-chaoshen-dfl
 	url = https://github.com/margitantal68/mouse_dynamics_balabit_chaoshen_dfl.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/w3c-captcha-accessibility"]
 	path = third_party/a11y-research/w3c-captcha-accessibility
 	url = https://github.com/w3c/captcha-accessibility.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/switch-access"]
 	path = third_party/a11y-research/switch-access
 	url = https://github.com/leifcr/switch_access.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/single-switch-mouse"]
 	path = third_party/a11y-research/single-switch-mouse
 	url = https://github.com/bobparadiso/SingleSwitchMouseControl.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/guidepup-virtual-screen-reader"]
 	path = third_party/a11y-research/guidepup-virtual-screen-reader
 	url = https://github.com/guidepup/virtual-screen-reader.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/guidepup-aria-at-tests"]
 	path = third_party/a11y-research/guidepup-aria-at-tests
 	url = https://github.com/guidepup/aria-at-tests.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/tactual"]
 	path = third_party/a11y-research/tactual
 	url = https://github.com/tactual-dev/tactual.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/aalto-136m-keystrokes"]
 	path = third_party/a11y-research/aalto-136m-keystrokes
 	url = https://github.com/aalto-ui/136m-keystrokes.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/guidepup"]
 	path = third_party/a11y-research/guidepup
 	url = https://github.com/guidepup/guidepup.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/mind2web"]
 	path = third_party/a11y-research/mind2web
 	url = https://github.com/OSU-NLP-Group/Mind2Web.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/webarena"]
 	path = third_party/a11y-research/webarena
 	url = https://github.com/web-arena-x/webarena.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/osworld"]
 	path = third_party/a11y-research/osworld
 	url = https://github.com/xlang-ai/OSWorld.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/windows-agent-arena"]
 	path = third_party/a11y-research/windows-agent-arena
 	url = https://github.com/microsoft/WindowsAgentArena.git
 	shallow = true
+	update = none
 [submodule "third_party/a11y-research/workarena"]
 	path = third_party/a11y-research/workarena
 	url = https://github.com/ServiceNow/WorkArena.git
 	shallow = true
+	update = none
