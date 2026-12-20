@@ -8,7 +8,7 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-humanymous-collector = { path = "../collector", version = "0.1.2" }
+humanymous-collector = { path = "../collector", version = "0.1.3" }
 humanymous-core.workspace = true
 humanymous-runtime = { workspace = true, features = ["audit", "gateway"] }
 serde.workspace = true

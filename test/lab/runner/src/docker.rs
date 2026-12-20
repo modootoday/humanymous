@@ -20,7 +20,7 @@ impl CommandBudget {
         match self {
             Self::Control => 600,
             Self::Input => 30,
-            Self::ImageBuild => 1200,
+            Self::ImageBuild => 2100,
             Self::Observation => 30,
         }
     }
@@ -851,7 +851,7 @@ mod failure_tests {
     fn build_failures_use_typed_errors_and_only_owned_static_targets() {
         assert_eq!(super::CommandBudget::Control.seconds(), 600);
         assert_eq!(super::CommandBudget::Input.seconds(), 30);
-        assert_eq!(super::CommandBudget::ImageBuild.seconds(), 1200);
+        assert_eq!(super::CommandBudget::ImageBuild.seconds(), 2100);
         assert_eq!(super::CommandBudget::Observation.seconds(), 30);
         assert_eq!(FailureKind::output(false, false), Some(FailureKind::Exit));
         assert_eq!(FailureKind::output(true, false), Some(FailureKind::Capture));

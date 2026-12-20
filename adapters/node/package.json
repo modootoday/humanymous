@@ -1,6 +1,6 @@
 {
   "name": "@modootoday/humanymous",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Experimental Rust Node-API Express and Hono bridge to the shared authority",
   "license": "Apache-2.0",
   "type": "module",
