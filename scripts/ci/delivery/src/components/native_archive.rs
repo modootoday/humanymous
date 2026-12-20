@@ -279,7 +279,7 @@ mod tests {
     fn opaque_native_ids_join_exact_metadata_without_suffix_grammar() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
         for prefix in [
-            "path+file:///fixture/humanymous-cli#0.1.1",
+            "path+file:///fixture/humanymous-cli#0.1.2",
             "opaque-identity",
         ] {
             let (mut rows, mut metadata) = fixture(&root);

@@ -2,7 +2,7 @@
   "schema": "humanymous.native-gem-metadata/1",
   "name": "humanymous",
   "nameStatus": "canonical-pending-oidc",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "summary": "Experimental Rust native Rack authority bridge",
   "authors": ["Humanymous contributors"],
   "license": "Apache-2.0",
